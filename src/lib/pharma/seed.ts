@@ -2,7 +2,7 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
-// PRE-LOADED MEDICINE CATALOG — 8864 medicines (A-H, ALL entries)
+// PRE-LOADED MEDICINE CATALOG — 9353 medicines (A-I)
 // Only Name, Category, Manufacturer filled. Price/Stock/Expiry blank.
 export const INITIAL_MEDICINES: Medicine[] = [
   {
@@ -263,7 +263,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-33', name: 'Aminovel 600mg Injection', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Otsuka',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Otsuka',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -4207,7 +4207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-526', name: 'Albumin Human 100ml', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -4215,7 +4215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-527', name: 'Albumin Human 50ml', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -20951,7 +20951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2619', name: 'Climole', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34231,7 +34231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4279', name: 'Cephradine Injection', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Haji medicine',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Haji medicine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -58279,7 +58279,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7285', name: 'Fosfomycin Injection IM', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'S.Ejazuddin',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'S.Ejazuddin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -58287,7 +58287,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7286', name: 'Fosfomycin Injection IV', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'S.Ejazuddin',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'S.Ejazuddin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -58455,7 +58455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7307', name: 'Frusemide Injection', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -60975,7 +60975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7622', name: 'Frusemide Injection', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67807,7 +67807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8476', name: 'HMG MASSONE ( Gonadotrophin ) 75IU INJECTION', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Excel Health Care',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Excel Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68551,7 +68551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8569', name: 'Heparin Injection 25000 Units', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -70912,6 +70912,3918 @@ export const INITIAL_MEDICINES: Medicine[] = [
   {
     id: 'med-8864', name: 'Hi-Salz Double Action Power Toothpaste 40gm', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8865', name: 'Indrop D.', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Neutro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8866', name: 'Irovant', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Avant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8867', name: 'Iberogast Solution 20ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8868', name: 'Ipride 50mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Horizon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8869', name: 'Iberet Folic 500 Gradumet', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8870', name: 'Imidol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Siza International (Pvt.) Ltd',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8871', name: 'Ivermite', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8872', name: 'IVF-M', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8873', name: 'IVF-C', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8874', name: 'Inosita', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8875', name: 'Inosita', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8876', name: 'Inosita', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8877', name: 'Inosita Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8878', name: 'Inosita Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8879', name: 'Imazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8880', name: 'Imazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8881', name: 'Irecon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8882', name: 'Irecon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8883', name: 'Irecon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8884', name: 'Irecon-H', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8885', name: 'Irecon-H', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8886', name: 'Ibnate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8887', name: 'Indazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8888', name: 'Indazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8889', name: 'Ipneb', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8890', name: 'Isozam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Leo-Zam Zam',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8891', name: 'Isozam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Leo-Zam Zam',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8892', name: 'Isotin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8893', name: 'Icon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8894', name: 'Itraderm', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Derma Techno',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8895', name: 'Itraneu', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Neutro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8896', name: 'Itrazox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Varioline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8897', name: 'Itrofit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bryon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8898', name: 'Inhibitol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8899', name: 'Insuget 70/30', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8900', name: 'Insuget Regular', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8901', name: 'Insulatard HM', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novo Nordisk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8902', name: 'ICEF', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8903', name: 'ICEF', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8904', name: 'ICEF', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8905', name: 'ICEF', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8906', name: 'Incetax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8907', name: 'Incetax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8908', name: 'Ivcef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8909', name: 'Ivcef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8910', name: 'Inocef I.V', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8911', name: 'Inocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8912', name: 'Inocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8913', name: 'Inocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8914', name: 'Invanz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'OBS',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8915', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8916', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8917', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8918', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8919', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8920', name: 'Idarac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8921', name: 'Inflamatix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8922', name: 'Inflamatix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8923', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8924', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8925', name: 'ITP 50 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8926', name: 'Ironone 120ml', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'RG Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8927', name: 'ITORIDE 50 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8928', name: 'Inoquin 500mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8929', name: 'Ikodil 10mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8930', name: 'Inspirol HFA', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8931', name: 'Imutec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8932', name: 'I-Lite-Roll-On', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8933', name: 'Izilon 400mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8934', name: 'Izilon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8935', name: 'Intig-D 250mg 60ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8936', name: 'ITP OD 150mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8937', name: 'Itaglip Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8938', name: 'Introcan - W', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'B.Braun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8939', name: 'Intig-D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8940', name: 'Indokast 10mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8941', name: 'Itaglip Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8942', name: 'Itaglip Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8943', name: 'Iberet Gradumet 500', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8944', name: 'Indokast 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8945', name: 'Incobal 500 mcg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8946', name: 'Intapan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8947', name: 'Isdin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8948', name: 'Imdur', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8949', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8950', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8951', name: 'Ivagen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8952', name: 'Ivagen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8953', name: 'Ivaset', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8954', name: 'Ivaset', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8955', name: 'Ivatab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8956', name: 'Ivatab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8957', name: 'Ikodil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'OBS',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8958', name: 'Inspra', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8959', name: 'Inspra', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8960', name: 'Inspra', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8961', name: 'Inspra', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8962', name: 'Inosita Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8963', name: 'Ironone 150mg', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'RG Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8964', name: 'Inograf', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8965', name: 'Inograf', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8966', name: 'Inograf', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8967', name: 'Inaba', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8968', name: 'Inosita Plus XR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8969', name: 'Inosita Plus XR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8970', name: 'Inosita Plus XR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8971', name: 'Ilevro Eye Drop', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8972', name: 'Itaglip', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8973', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8974', name: 'Irobest', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8975', name: 'Irobest-F', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8976', name: 'Indazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8977', name: 'Itotab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8978', name: 'Itotab-OD', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8979', name: 'Imuzer', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8980', name: 'Inderal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8981', name: 'Infacol Plus Gel Suspension 60 ml', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Ambrosia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8982', name: 'Inderal 40 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8983', name: 'Imodium 2 mg Capsule 5 x 12\'s Pack', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8984', name: 'Imutrex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Crystolite Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8985', name: 'Indiga', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8986', name: 'Incetax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8987', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8988', name: 'Infexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8989', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8990', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8991', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8992', name: 'Inflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8993', name: 'Ibulis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8994', name: 'Irobest', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8995', name: 'Inosita Plus 50/1000mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8996', name: 'Imuran', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8997', name: 'Inofolic', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Galaxy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8998', name: 'Inventive', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-8999', name: 'Insulin Pen', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Novo Nordisk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9000', name: 'IMIGRAN 100MG TABLET', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9001', name: 'IMIGRAN FDT( Sumatriptan Succinate) 50MG TABLET', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9002', name: 'INFANRIX HEXA', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9003', name: 'Ismo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9004', name: 'Ivatab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9005', name: 'IVEFER 100MG INJECTION', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9006', name: 'Inderal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9007', name: 'Inderal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9008', name: 'Initial', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9009', name: 'Initial', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9010', name: 'Initial', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9011', name: 'Isoflurane inj', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9012', name: 'Isoflurane inj', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akhai',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9013', name: 'Isoflurane inj', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akhai',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9014', name: 'Indiga', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9015', name: 'Indiga', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9016', name: 'Innomax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Avital Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9017', name: 'Innomax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Avital Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9018', name: 'Ibandro', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9019', name: 'Irzazitho', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9020', name: 'Irzazitho', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9021', name: 'Irzazitho', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9022', name: 'Irzaphenicol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9023', name: 'Irzaclare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9024', name: 'Irzaclare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9025', name: 'Irzaclare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9026', name: 'Intezole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Ethics',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9027', name: 'Isomez', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9028', name: 'Isomez', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9029', name: 'Infectoflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9030', name: 'Infectran', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9031', name: 'Infectoflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9032', name: 'I-Menate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9033', name: 'I-Mazine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9034', name: 'Irene', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zephyr Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9035', name: 'Ipracin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9036', name: 'I-Cit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9037', name: 'I-Cit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9038', name: 'Ifosfamin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9039', name: 'Ifosfamin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9040', name: 'INF-A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9041', name: 'Intefen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9042', name: 'Intefen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9043', name: 'Intefen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9044', name: 'Inter 2A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gene-Tech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9045', name: 'Inter 2A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gene-Tech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9046', name: 'Inter 2A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gene-Tech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9047', name: 'Intermax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9048', name: 'Intermax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9049', name: 'INF', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9050', name: 'Interlong', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Accurate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9051', name: 'Interlong', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Accurate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9052', name: 'Ipratec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9053', name: 'Ipratec-S', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9054', name: 'Ipratee', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9055', name: 'Iron(PS)', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9056', name: 'Iron(PS)', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9057', name: 'Isoniazid Tab', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9058', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9059', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Jawa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9060', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9061', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9062', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9063', name: 'Isoderm', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Candid',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9064', name: 'Isoface', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9065', name: 'Isoface', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9066', name: 'Isogyl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9067', name: 'Isogyl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9068', name: 'Isolex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9069', name: 'Isonas', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dermagen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9070', name: 'Isonex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9071', name: 'Isonex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9072', name: 'Isonex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9073', name: 'Isonex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9074', name: 'Isopearl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9075', name: 'Isopearl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9076', name: 'Isosupra', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9077', name: 'Isotop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9078', name: 'Isowan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9079', name: 'Isowel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9080', name: 'Isozam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Leo-Zam Zam',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9081', name: 'Isonex Topical', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9082', name: 'Isotrex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9083', name: 'IT-Cap', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9084', name: 'Itazol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9085', name: 'Itracon', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Reko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9086', name: 'Itranex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dermagen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9087', name: 'Itraval', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9088', name: 'Itrazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9089', name: 'Itrazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9090', name: 'Itrop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9091', name: 'Itropan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9092', name: 'Itrox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9093', name: 'I-Bid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9094', name: 'Ib-Proof', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9095', name: 'Injectionectionlamatix', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Asian Continental',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9096', name: 'Instagesic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dyson R L',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9097', name: 'Irzalac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9098', name: 'I-Zole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9099', name: 'I-Zole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9100', name: 'Iflocin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9101', name: 'Infecure', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9102', name: 'Infecure', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9103', name: 'Infecure', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9104', name: 'Inflox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9105', name: 'Inflox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9106', name: 'Iovanic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9107', name: 'Iovanic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9108', name: 'Irza par', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9109', name: 'Innogen M30', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9110', name: 'Innogen-N', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9111', name: 'Innogen-R', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9112', name: 'Insuget', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9113', name: 'Insulatard Penfill Cartridges', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novo Nordisk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9114', name: 'Insuman Basal', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9115', name: 'Insuman Comb 25', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9116', name: 'Insuman Rapid', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9117', name: 'Imodium', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9118', name: 'Inflanil Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9119', name: 'Irzapole Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9120', name: 'Idecef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Neo Medix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9121', name: 'Idecef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Neo Medix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9122', name: 'Idecef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Neo Medix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9123', name: 'Idecef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Neo Medix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9124', name: 'Ipra-clor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9125', name: 'Ipra-clor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9126', name: 'Iderox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9127', name: 'Iderox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9128', name: 'Idezem', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9129', name: 'Idezem', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9130', name: 'Idexime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9131', name: 'Idexime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9132', name: 'Idexime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9133', name: 'If-tar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9134', name: 'If-tar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9135', name: 'If-tar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9136', name: 'Isocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9137', name: 'Isocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9138', name: 'Isocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9139', name: 'Isocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9140', name: 'Injectazone Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9141', name: 'Injectazone Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9142', name: 'Ixim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9143', name: 'Izafaxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9144', name: 'Izafaxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9145', name: 'Iprome', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9146', name: 'Iprome', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9147', name: 'Ipod', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9148', name: 'Ipod', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9149', name: 'Ipra-Dime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9150', name: 'Ipra-Dime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9151', name: 'Idezone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9152', name: 'Idezone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9153', name: 'Idezone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9154', name: 'Injectacef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9155', name: 'Infrid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9156', name: 'Infrid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9157', name: 'Infrid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9158', name: 'Infrid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9159', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9160', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9161', name: 'Izfadin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9162', name: 'Instaren', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helicon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9163', name: 'Isfen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9164', name: 'Ibofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9165', name: 'Ibofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9166', name: 'Ibowin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9167', name: 'Ibu', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9168', name: 'Ibu', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9169', name: 'Ibu', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9170', name: 'Ibu-profen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9171', name: 'Ibucare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aims Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9172', name: 'Ibufin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9173', name: 'Ibufin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9174', name: 'Ibugen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9175', name: 'Ibugen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9176', name: 'Ibugray', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9177', name: 'Ibumid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9178', name: 'Ibumid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9179', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9180', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9181', name: 'Ibuprofen drop', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9182', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9183', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Nawab sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9184', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Nawab sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9185', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Nawab sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9186', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9187', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9188', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9189', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9190', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9191', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9192', name: 'Ibupulse', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9193', name: 'Ibuquik', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9194', name: 'Ibuquik', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9195', name: 'Ibuquik', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9196', name: 'Ibuquik', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9197', name: 'Iburfen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9198', name: 'Igrafen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Specific',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9199', name: 'Ifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9200', name: 'Inzel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Raazee',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9201', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9202', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9203', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9204', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9205', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9206', name: 'Indacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9207', name: 'Indigo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9208', name: 'Indobid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9209', name: 'Indocin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Siza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9210', name: 'Indomethacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9211', name: 'Inflo-Ket', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9212', name: 'Inflo-Ket', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9213', name: 'Inficam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Convell',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9214', name: 'Inficam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Convell',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9215', name: 'Infarel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mercy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9216', name: 'Infladex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9217', name: 'Inflarox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9218', name: 'Imatet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Chiron Biocine-Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9219', name: 'Imovax Polio', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9220', name: 'Indirab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9221', name: 'Influvac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9222', name: 'Inventive', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9223', name: 'Inventive', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9224', name: 'Inofolic (Combi)', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Lo.Li Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9225', name: 'Isotop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9226', name: 'Itaglip', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9227', name: 'Intapan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9228', name: 'Isoket', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9229', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9230', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9231', name: 'Ipramol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9232', name: 'Idalgin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9233', name: 'Iodopyrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9234', name: 'Inhalerin', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9235', name: 'Inhalerin', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9236', name: 'Impulse Injection 500mcg', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9237', name: 'Imatet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Chiron Biocine-Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9238', name: 'Inofolic Plus', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Galaxy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9239', name: 'Insulatard HM Penfill', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novo Nordisk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9240', name: 'Incremin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wyeth',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9241', name: 'Isotop Gel', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9242', name: 'Ibenese', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Usawa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9243', name: 'Initial', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9244', name: 'Intapan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AL-Hameed',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9245', name: 'Irzaphenicol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9246', name: 'I-Menate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9247', name: 'I-Menate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9248', name: 'Ievocen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9249', name: 'Invocet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aries',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9250', name: 'Irnazin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9251', name: 'Ivocen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aries',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9252', name: 'I-Mazine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9253', name: 'I-Mazine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9254', name: 'I-Mazine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9255', name: 'Irene', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zephyr Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9256', name: 'Isonefrine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9257', name: 'Intestinil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sapient',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9258', name: 'Ipracin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9259', name: 'Ipracin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9260', name: 'Ipracin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9261', name: 'I-Cit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9262', name: 'I-Cit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9263', name: 'Instazin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Friends',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9264', name: 'Inzee', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9265', name: 'Inzee', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9266', name: 'Itrat', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9267', name: 'Ipratec-S', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9268', name: 'Isoniazid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9269', name: 'Isozide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9270', name: 'ISO-A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9271', name: 'Isonex Topical', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9272', name: 'Isopearl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9273', name: 'Isotrol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9274', name: 'Iovanic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9275', name: 'I-Tadine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9276', name: 'I-Tadine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9277', name: 'I-Tadine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9278', name: 'Irza par', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9279', name: 'Infalyte (bubble gum)', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mac & Rains',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9280', name: 'Infalyte (orange)', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mac & Rains',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9281', name: 'INZA', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9282', name: 'Irzapole 6 Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9283', name: 'Ipra-clor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9284', name: 'Ixim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9285', name: 'Ixim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9286', name: 'Izafaxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9287', name: 'Ipra-Dime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9288', name: 'Injectacef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9289', name: 'Infrid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9290', name: 'Ipralexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9291', name: 'Ipralexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9292', name: 'Ipralexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9293', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9294', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9295', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9296', name: 'Ipraceph', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9297', name: 'Izfadin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9298', name: 'Izfadin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9299', name: 'Izfadin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9300', name: 'Inflamac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9301', name: 'Instaren', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helicon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9302', name: 'IBO-Z', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9303', name: 'Ibofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9304', name: 'Ibowin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9305', name: 'Ibu', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9306', name: 'Ibucil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9307', name: 'Ibucil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9308', name: 'Ibugen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9309', name: 'Ibugesic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9310', name: 'Ibugray', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9311', name: 'Ibulis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9312', name: 'Ibulis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9313', name: 'Ibumid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9314', name: 'Ibunol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Miracle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9315', name: 'Ibunol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Miracle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9316', name: 'Ibuped', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9317', name: 'Ibuped', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9318', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9319', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Nawab sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9320', name: 'Ibuprofen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Nawab sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9321', name: 'Ibupros', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9322', name: 'Ibupros', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9323', name: 'Ibupros', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9324', name: 'Ibusim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Simz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9325', name: 'Ibusim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Simz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9326', name: 'Ifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9327', name: 'Iodofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9328', name: 'Indomethacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shanxi Guangsheng Pharmaceutical Co.',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9329', name: 'Inflacid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9330', name: 'Isotop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9331', name: 'Infant\'s Carminative', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bliss',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9332', name: 'Inopan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9333', name: 'Isoket', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9334', name: 'Isoket', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9335', name: 'Isonit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9336', name: 'Isonit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9337', name: 'Isordil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9338', name: 'Isordil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9339', name: 'Isornit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9340', name: 'Isolive', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9341', name: 'Isomon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9342', name: 'Isotab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9343', name: 'Isotab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9344', name: 'Isotab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9345', name: 'Isotime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9346', name: 'Isotime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9347', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9348', name: 'Isotrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9349', name: 'Irzapole 6 plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9350', name: 'Irzapole Pediatric', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9351', name: 'Infacol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9352', name: 'Inhalerin', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-9353', name: 'Inhalerin', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Werick',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
