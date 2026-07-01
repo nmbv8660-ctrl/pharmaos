@@ -1,0 +1,368 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search, Plus, Edit, Trash2, Package, Filter, X,
+  AlertTriangle, CheckCircle, Pill, DollarSign, Boxes
+} from 'lucide-react';
+import { getMedicines, saveMedicines } from '@/lib/pharma/store';
+import { getProfile } from '@/lib/pharma/store';
+import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
+
+const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
+const DOSAGE_FORMS: DosageForm[] = ['Tablet', 'Syrup', 'Injection', 'Capsule', 'Cream', 'Drop', 'Ointment', 'Powder', 'Inhaler', 'Suppository'];
+const PACK_UNITS: PackUnit[] = ['Strip', 'Bottle', 'Vial', 'Tube', 'Box', 'Sachet', 'Ampoule'];
+
+const emptyMed: Omit<Medicine, 'id'> = {
+  name: '', generic_name: '', brand: '', category: 'Other', sub_category: '',
+  manufacturer: '', dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+  purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+  is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+  total_stock: 0, nearest_expiry: '', status: 'active'
+};
+
+export function MedicinesView() {
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
+  const [showForm, setShowForm] = useState(false);
+  const [editingMed, setEditingMed] = useState<Medicine | null>(null);
+  const [formData, setFormData] = useState<Omit<Medicine, 'id'>>(emptyMed);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMedicines(getMedicines());
+  }, []);
+
+  const filteredMeds = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return medicines.filter(m => {
+      if (categoryFilter !== 'all' && m.category !== categoryFilter) return false;
+      if (stockFilter === 'low' && m.total_stock > m.reorder_level) return false;
+      if (stockFilter === 'out' && m.total_stock !== 0) return false;
+      if (!q) return true;
+      return m.name.toLowerCase().includes(q) ||
+        (m.generic_name || '').toLowerCase().includes(q) ||
+        (m.brand || '').toLowerCase().includes(q) ||
+        (m.manufacturer || '').toLowerCase().includes(q);
+    });
+  }, [medicines, searchQuery, categoryFilter, stockFilter]);
+
+  const stats = useMemo(() => ({
+    total: medicines.length,
+    lowStock: medicines.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
+    outOfStock: medicines.filter(m => m.total_stock === 0).length,
+    totalValue: medicines.reduce((acc, m) => acc + m.total_stock * m.purchase_price, 0),
+  }), [medicines]);
+
+  const profile = getProfile();
+  const currency = profile.currency || 'PKR';
+
+  const handleOpenAdd = () => {
+    setEditingMed(null);
+    setFormData(emptyMed);
+    setShowForm(true);
+  };
+
+  const handleOpenEdit = (med: Medicine) => {
+    setEditingMed(med);
+    const { id, ...rest } = med;
+    setFormData(rest);
+    setShowForm(true);
+  };
+
+  const handleSave = () => {
+    if (!formData.name.trim()) {
+      alert('Medicine name is required');
+      return;
+    }
+    const meds = getMedicines();
+    if (editingMed) {
+      const idx = meds.findIndex(m => m.id === editingMed.id);
+      if (idx !== -1) {
+        meds[idx] = { ...formData, id: editingMed.id };
+      }
+    } else {
+      meds.push({ ...formData, id: `med-${Date.now().toString(36)}` });
+    }
+    saveMedicines(meds);
+    setMedicines([...meds]);
+    setShowForm(false);
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm('Delete this medicine? This cannot be undone.')) return;
+    const meds = getMedicines().filter(m => m.id !== id);
+    saveMedicines(meds);
+    setMedicines([...meds]);
+  };
+
+  const handleStockAdjust = (id: string, delta: number) => {
+    const meds = getMedicines();
+    const idx = meds.findIndex(m => m.id === id);
+    if (idx !== -1) {
+      meds[idx].total_stock = Math.max(0, meds[idx].total_stock + delta);
+      saveMedicines(meds);
+      setMedicines([...meds]);
+    }
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Medicines</span>
+            <span className="text-lg font-bold text-slate-100 font-mono">{stats.total}</span>
+          </div>
+          <Package className="h-5 w-5 text-brand" />
+        </div>
+        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Low Stock</span>
+            <span className="text-lg font-bold text-amber-400 font-mono">{stats.lowStock}</span>
+          </div>
+          <AlertTriangle className="h-5 w-5 text-amber-400" />
+        </div>
+        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Out of Stock</span>
+            <span className="text-lg font-bold text-red-400 font-mono">{stats.outOfStock}</span>
+          </div>
+          <X className="h-5 w-5 text-red-400" />
+        </div>
+        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Stock Value</span>
+            <span className="text-lg font-bold text-brand font-mono">{currency} {stats.totalValue.toLocaleString()}</span>
+          </div>
+          <DollarSign className="h-5 w-5 text-brand" />
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="immersive-card rounded-xl p-4">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <input
+              type="text"
+              placeholder="Search medicines..."
+              className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-2 rounded-lg text-sm focus:outline-none focus:border-brand"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <select
+            className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
+            value={categoryFilter}
+            onChange={e => setCategoryFilter(e.target.value)}
+          >
+            <option value="all">All Categories</option>
+            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select
+            className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
+            value={stockFilter}
+            onChange={e => setStockFilter(e.target.value as any)}
+          >
+            <option value="all">All Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+          <button
+            onClick={handleOpenAdd}
+            className="glow-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="h-4 w-4" /> Add Medicine
+          </button>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="immersive-card rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+                <th className="text-left p-3">Name</th>
+                <th className="text-left p-3 hidden md:table-cell">Category</th>
+                <th className="text-left p-3 hidden lg:table-cell">Manufacturer</th>
+                <th className="text-right p-3">Price</th>
+                <th className="text-center p-3">Stock</th>
+                <th className="text-center p-3 hidden sm:table-cell">Expiry</th>
+                <th className="text-center p-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredMeds.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="text-center py-12 text-slate-500">
+                    <Pill className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    No medicines found
+                  </td>
+                </tr>
+              ) : (
+                filteredMeds.map(med => (
+                  <tr key={med.id} className="border-b border-slate-800/30 hover:bg-slate-900/30 transition-colors">
+                    <td className="p-3">
+                      <p className="font-semibold text-slate-200">{med.name}</p>
+                      <p className="text-[10px] text-slate-500">{med.generic_name} {med.strength && `• ${med.strength}`}</p>
+                      {med.is_prescription_required && <span className="inline-block text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded mt-0.5 font-bold">Rx</span>}
+                    </td>
+                    <td className="p-3 hidden md:table-cell text-slate-300">{med.category}</td>
+                    <td className="p-3 hidden lg:table-cell text-slate-400">{med.manufacturer || '-'}</td>
+                    <td className="p-3 text-right">
+                      <p className="font-bold text-brand font-mono">{currency} {med.sale_price}</p>
+                      <p className="text-[9px] text-slate-500">MRP: {currency} {med.mrp}</p>
+                    </td>
+                    <td className="p-3 text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        <button onClick={() => handleStockAdjust(med.id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">-</button>
+                        <span className={`font-mono font-bold w-10 text-center ${med.total_stock === 0 ? 'text-red-400' : med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-200'}`}>
+                          {med.total_stock}
+                        </span>
+                        <button onClick={() => handleStockAdjust(med.id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">+</button>
+                      </div>
+                    </td>
+                    <td className="p-3 text-center hidden sm:table-cell text-slate-400 text-[10px]">{med.nearest_expiry || '-'}</td>
+                    <td className="p-3">
+                      <div className="flex items-center justify-center gap-1">
+                        <button onClick={() => handleOpenEdit(med)} className="p-1.5 bg-slate-800 hover:bg-brand/20 text-slate-300 hover:text-brand rounded cursor-pointer transition-colors">
+                          <Edit className="h-3.5 w-3.5" />
+                        </button>
+                        <button onClick={() => handleDelete(med.id)} className="p-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer transition-colors">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add/Edit Modal */}
+      {showForm && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-2xl w-full my-8">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold text-white">{editingMed ? 'Edit Medicine' : 'Add New Medicine'}</h3>
+              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1">
+              <FormField label="Name *" full>
+                <input className="form-input" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+              </FormField>
+              <FormField label="Generic Name">
+                <input className="form-input" value={formData.generic_name} onChange={e => setFormData({...formData, generic_name: e.target.value})} />
+              </FormField>
+              <FormField label="Brand">
+                <input className="form-input" value={formData.brand} onChange={e => setFormData({...formData, brand: e.target.value})} />
+              </FormField>
+              <FormField label="Category">
+                <select className="form-input" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value as MedicineCategory})}>
+                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </FormField>
+              <FormField label="Dosage Form">
+                <select className="form-input" value={formData.dosage_form} onChange={e => setFormData({...formData, dosage_form: e.target.value as DosageForm})}>
+                  {DOSAGE_FORMS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </FormField>
+              <FormField label="Strength">
+                <input className="form-input" value={formData.strength} onChange={e => setFormData({...formData, strength: e.target.value})} placeholder="e.g. 500mg" />
+              </FormField>
+              <FormField label="Manufacturer">
+                <input className="form-input" value={formData.manufacturer} onChange={e => setFormData({...formData, manufacturer: e.target.value})} />
+              </FormField>
+              <FormField label="Pack Size">
+                <input type="number" className="form-input" value={formData.pack_size} onChange={e => setFormData({...formData, pack_size: Number(e.target.value)})} />
+              </FormField>
+              <FormField label="Pack Unit">
+                <select className="form-input" value={formData.unit} onChange={e => setFormData({...formData, unit: e.target.value as PackUnit})}>
+                  {PACK_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </FormField>
+              <FormField label={`Purchase Price (${currency})`}>
+                <input type="number" className="form-input" value={formData.purchase_price} onChange={e => setFormData({...formData, purchase_price: Number(e.target.value)})} />
+              </FormField>
+              <FormField label={`Sale Price (${currency})`}>
+                <input type="number" className="form-input" value={formData.sale_price} onChange={e => setFormData({...formData, sale_price: Number(e.target.value)})} />
+              </FormField>
+              <FormField label={`MRP (${currency})`}>
+                <input type="number" className="form-input" value={formData.mrp} onChange={e => setFormData({...formData, mrp: Number(e.target.value)})} />
+              </FormField>
+              <FormField label="Reorder Level">
+                <input type="number" className="form-input" value={formData.reorder_level} onChange={e => setFormData({...formData, reorder_level: Number(e.target.value)})} />
+              </FormField>
+              <FormField label="Current Stock">
+                <input type="number" className="form-input" value={formData.total_stock} onChange={e => setFormData({...formData, total_stock: Number(e.target.value)})} />
+              </FormField>
+              <FormField label="Nearest Expiry">
+                <input type="date" className="form-input" value={formData.nearest_expiry || ''} onChange={e => setFormData({...formData, nearest_expiry: e.target.value})} />
+              </FormField>
+              <FormField label="Storage Conditions">
+                <input className="form-input" value={formData.storage_conditions} onChange={e => setFormData({...formData, storage_conditions: e.target.value})} />
+              </FormField>
+
+              <div className="col-span-2 flex gap-4 items-center pt-2">
+                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input type="checkbox" checked={formData.is_prescription_required} onChange={e => setFormData({...formData, is_prescription_required: e.target.checked})} className="accent-brand" />
+                  Prescription Required
+                </label>
+                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input type="checkbox" checked={formData.is_controlled_substance} onChange={e => setFormData({...formData, is_controlled_substance: e.target.checked})} className="accent-brand" />
+                  Controlled Substance
+                </label>
+              </div>
+            </div>
+
+            <div className="flex gap-2 mt-5">
+              <button onClick={handleSave} className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+                {editingMed ? 'Update Medicine' : 'Add Medicine'}
+              </button>
+              <button onClick={() => setShowForm(false)} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        :global(.form-input) {
+          width: 100%;
+          background-color: #020617;
+          border: 1px solid #1e293b;
+          color: #f1f5f9;
+          padding: 0.5rem 0.75rem;
+          border-radius: 0.375rem;
+          font-size: 0.75rem;
+          outline: none;
+          transition: border-color 0.2s;
+        }
+        :global(.form-input:focus) {
+          border-color: #02c39a;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function FormField({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+  return (
+    <div className={full ? 'col-span-2' : ''}>
+      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>
+      {children}
+    </div>
+  );
+}

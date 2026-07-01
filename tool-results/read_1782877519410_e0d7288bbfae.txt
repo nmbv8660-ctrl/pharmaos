@@ -1,0 +1,2002 @@
+     1→     1→
+     2→     2→// ===================================================================
+     3→     3→// FILE: _gitignore
+     4→     4→// ===================================================================
+     5→     5→
+     6→     6→*
+     7→     7→
+     8→     8→
+     9→     9→// ===================================================================
+    10→    10→// FILE: vite-env_d.ts
+    11→    11→// ===================================================================
+    12→    12→
+    13→    13→declare module '*?raw' {
+    14→    14→  const content: string;
+    15→    15→  export default content;
+    16→    16→}
+    17→    17→
+    18→    18→
+    19→    19→// ===================================================================
+    20→    20→// FILE: main.tsx
+    21→    21→// ===================================================================
+    22→    22→
+    23→    23→import {StrictMode} from 'react';
+    24→    24→import {createRoot} from 'react-dom/client';
+    25→    25→import App from './App.tsx';
+    26→    26→import './index.css';
+    27→    27→
+    28→    28→createRoot(document.getElementById('root')!).render(
+    29→    29→  <StrictMode>
+    30→    30→    <App />
+    31→    31→  </StrictMode>,
+    32→    32→);
+    33→    33→
+    34→    34→
+    35→    35→// ===================================================================
+    36→    36→// FILE: index.css
+    37→    37→// ===================================================================
+    38→    38→
+    39→    39→@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    40→    40→@import "tailwindcss";
+    41→    41→
+    42→    42→@theme {
+    43→    43→  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    44→    44→  --font-display: "Space Grotesk", sans-serif;
+    45→    45→  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    46→    46→  
+    47→    47→  /* Immersive UI Palette */
+    48→    48→  --color-brand: #02c39a;
+    49→    49→  --color-brand-hover: #00a884;
+    50→    50→  --color-brand-glow: rgba(2, 195, 154, 0.15);
+    51→    51→  --color-bg-immersive: #050a15;
+    52→    52→  --color-bg-darkpanel: #0b132b;
+    53→    53→}
+    54→    54→
+    55→    55→body {
+    56→    56→  background-color: #050a15;
+    57→    57→  background-image: 
+    58→    58→    radial-gradient(circle at 10% 20%, rgba(2, 195, 154, 0.05) 0%, transparent 40%),
+    59→    59→    radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.03) 0%, transparent 50%),
+    60→    60→    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, #050a15 100%);
+    61→    61→  background-attachment: fixed;
+    62→    62→  color: #f1f5f9;
+    63→    63→  font-family: var(--font-sans);
+    64→    64→  -webkit-font-smoothing: antialiased;
+    65→    65→}
+    66→    66→
+    67→    67→/* Custom Scrollbar */
+    68→    68→::-webkit-scrollbar {
+    69→    69→  width: 6px;
+    70→    70→  height: 6px;
+    71→    71→}
+    72→    72→
+    73→    73→::-webkit-scrollbar-track {
+    74→    74→  background: #050a15;
+    75→    75→}
+    76→    76→
+    77→    77→::-webkit-scrollbar-thumb {
+    78→    78→  background: #1e293b;
+    79→    79→  border-radius: 4px;
+    80→    80→}
+    81→    81→
+    82→    82→::-webkit-scrollbar-thumb:hover {
+    83→    83→  background: #02c39a;
+    84→    84→}
+    85→    85→
+    86→    86→/* Immersive Card & UI elements */
+    87→    87→.immersive-card {
+    88→    88→  background: rgba(11, 19, 43, 0.65);
+    89→    89→  backdrop-filter: blur(12px);
+    90→    90→  border: 1px solid rgba(255, 255, 255, 0.04);
+    91→    91→  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    92→    92→  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    93→    93→}
+    94→    94→
+    95→    95→.immersive-card:hover {
+    96→    96→  border-color: rgba(2, 195, 154, 0.2);
+    97→    97→  box-shadow: 0 12px 40px 0 rgba(2, 195, 154, 0.05), 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    98→    98→  transform: translateY(-2px);
+    99→    99→}
+   100→   100→
+   101→   101→.glass-panel {
+   102→   102→  background: rgba(11, 19, 43, 0.45);
+   103→   103→  backdrop-filter: blur(8px);
+   104→   104→  border: 1px solid rgba(255, 255, 255, 0.03);
+   105→   105→}
+   106→   106→
+   107→   107→.glow-btn {
+   108→   108→  background: #02c39a;
+   109→   109→  color: #050a15;
+   110→   110→  font-weight: 700;
+   111→   111→  box-shadow: 0 0 15px rgba(2, 195, 154, 0.25);
+   112→   112→  transition: all 0.2s ease-in-out;
+   113→   113→}
+   114→   114→
+   115→   115→.glow-btn:hover {
+   116→   116→  background: #00a884;
+   117→   117→  box-shadow: 0 0 25px rgba(2, 195, 154, 0.45);
+   118→   118→}
+   119→   119→
+   120→   120→.neon-border {
+   121→   121→  border: 1px solid rgba(2, 195, 154, 0.2);
+   122→   122→  box-shadow: 0 0 15px rgba(2, 195, 154, 0.05) inset, 0 0 10px rgba(2, 195, 154, 0.02);
+   123→   123→}
+   124→   124→
+   125→   125→/* Animations helper */
+   126→   126→@keyframes fadeIn {
+   127→   127→  from { opacity: 0; transform: translateY(6px); }
+   128→   128→  to { opacity: 1; transform: translateY(0); }
+   129→   129→}
+   130→   130→
+   131→   131→.animate-fade-in {
+   132→   132→  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+   133→   133→}
+   134→   134→
+   135→   135→
+   136→   136→
+   137→   137→// ===================================================================
+   138→   138→// FILE: types.ts
+   139→   139→// ===================================================================
+   140→   140→
+   141→   141→export type MedicineCategory =
+   142→   142→  | 'Antibiotic'
+   143→   143→  | 'Painkiller'
+   144→   144→  | 'Cardiac'
+   145→   145→  | 'Diabetes'
+   146→   146→  | 'Dermatology'
+   147→   147→  | 'Gastro'
+   148→   148→  | 'Respiratory'
+   149→   149→  | 'Neurology'
+   150→   150→  | 'Ophthalmic'
+   151→   151→  | 'Vitamins'
+   152→   152→  | 'Antifungal'
+   153→   153→  | 'Antiviral'
+   154→   154→  | 'Hormonal'
+   155→   155→  | 'Other';
+   156→   156→
+   157→   157→export type DosageForm =
+   158→   158→  | 'Tablet'
+   159→   159→  | 'Syrup'
+   160→   160→  | 'Injection'
+   161→   161→  | 'Capsule'
+   162→   162→  | 'Cream'
+   163→   163→  | 'Drop'
+   164→   164→  | 'Ointment'
+   165→   165→  | 'Powder'
+   166→   166→  | 'Inhaler'
+   167→   167→  | 'Suppository';
+   168→   168→
+   169→   169→export type PackUnit =
+   170→   170→  | 'Strip'
+   171→   171→  | 'Bottle'
+   172→   172→  | 'Vial'
+   173→   173→  | 'Tube'
+   174→   174→  | 'Box'
+   175→   175→  | 'Sachet'
+   176→   176→  | 'Ampoule';
+   177→   177→
+   178→   178→export interface Medicine {
+   179→   179→  id: string;
+   180→   180→  name: string;
+   181→   181→  generic_name?: string;
+   182→   182→  brand?: string;
+   183→   183→  category: MedicineCategory;
+   184→   184→  sub_category?: string;
+   185→   185→  manufacturer?: string;
+   186→   186→  dosage_form: DosageForm;
+   187→   187→  strength?: string;
+   188→   188→  pack_size: number;
+   189→   189→  unit: PackUnit;
+   190→   190→  purchase_price: number;
+   191→   191→  sale_price: number;
+   192→   192→  mrp: number;
+   193→   193→  tax_percentage: number;
+   194→   194→  reorder_level: number;
+   195→   195→  is_prescription_required: boolean;
+   196→   196→  is_controlled_substance: boolean;
+   197→   197→  storage_conditions?: string;
+   198→   198→  total_stock: number;
+   199→   199→  nearest_expiry?: string; // YYYY-MM-DD
+   200→   200→  status: 'active' | 'discontinued' | 'archived';
+   201→   201→}
+   202→   202→
+   203→   203→export interface Branch {
+   204→   204→  id: string;
+   205→   205→  name: string;
+   206→   206→  address?: string;
+   207→   207→  city: string;
+   208→   208→  phone?: string;
+   209→   209→  manager_name?: string;
+   210→   210→  is_active: boolean;
+   211→   211→}
+   212→   212→
+   213→   213→export interface SaleItem {
+   214→   214→  medicine_id: string;
+   215→   215→  medicine_name: string;
+   216→   216→  quantity: number;
+   217→   217→  unit_price: number;
+   218→   218→  discount: number; // percentage or direct amount
+   219→   219→  total: number;
+   220→   220→}
+   221→   221→
+   222→   222→export interface Sale {
+   223→   223→  id: string;
+   224→   224→  invoice_number: string;
+   225→   225→  patient_name?: string;
+   226→   226→  patient_phone?: string;
+   227→   227→  items: SaleItem[];
+   228→   228→  subtotal: number;
+   229→   229→  tax_amount: number;
+   230→   230→  discount_amount: number;
+   231→   231→  total_amount: number;
+   232→   232→  payment_method: 'cash' | 'card' | 'upi' | 'credit';
+   233→   233→  payment_status: 'paid' | 'pending' | 'partial';
+   234→   234→  branch_id?: string;
+   235→   235→  sale_date: string; // ISO string
+   236→   236→  seller_id?: string;
+   237→   237→  seller_name?: string;
+   238→   238→}
+   239→   239→
+   240→   240→export interface Supplier {
+   241→   241→  id: string;
+   242→   242→  name: string;
+   243→   243→  contact_person?: string;
+   244→   244→  phone: string;
+   245→   245→  email?: string;
+   246→   246→  address?: string;
+   247→   247→  city?: string;
+   248→   248→  credit_days: number;
+   249→   249→  payment_terms?: string;
+   250→   250→  is_active: boolean;
+   251→   251→}
+   252→   252→
+   253→   253→export interface Inventory {
+   254→   254→  id: string;
+   255→   255→  medicine_id: string;
+   256→   256→  medicine_name: string; // cached
+   257→   257→  batch_number: string;
+   258→   258→  expiry_date: string; // YYYY-MM-DD
+   259→   259→  quantity: number;
+   260→   260→  initial_quantity: number;
+   261→   261→  location?: string;
+   262→   262→  supplier_id?: string;
+   263→   263→  supplier_name?: string; // cached
+   264→   264→  purchase_date?: string; // YYYY-MM-DD
+   265→   265→  purchase_price: number;
+   266→   266→  purchase_invoice_number?: string;
+   267→   267→}
+   268→   268→
+   269→   269→export type SellerRole = 'seller' | 'senior_seller' | 'manager' | 'admin';
+   270→   270→
+   271→   271→export interface Seller {
+   272→   272→  id: string;
+   273→   273→  seller_code: string; // e.g. S001
+   274→   274→  full_name: string;
+   275→   275→  pin_hash: string; // numeric 4-digit PIN (plain text or simple hash)
+   276→   276→  role: SellerRole;
+   277→   277→  branch_id?: string;
+   278→   278→  branch_name?: string;
+   279→   279→  shift: 'morning' | 'evening' | 'night' | 'full_day';
+   280→   280→  discount_limit: number; // percentage (default 5)
+   281→   281→  commission_rate: number; // percentage (default 0)
+   282→   282→  sales_target?: number;
+   283→   283→  is_active: boolean;
+   284→   284→  is_locked: boolean;
+   285→   285→  failed_attempts: number;
+   286→   286→  locked_until?: string; // ISO String
+   287→   287→  last_login?: string; // ISO String
+   288→   288→}
+   289→   289→
+   290→   290→export interface SellerSession {
+   291→   291→  id: string;
+   292→   292→  seller_id: string;
+   293→   293→  seller_code: string;
+   294→   294→  seller_name: string;
+   295→   295→  login_time: string; // ISO string
+   296→   296→  logout_time?: string; // ISO string
+   297→   297→  computer_name?: string;
+   298→   298→  total_sales_amount: number;
+   299→   299→  total_invoices: number;
+   300→   300→  total_returns: number;
+   301→   301→  status: 'active' | 'closed' | 'force_closed';
+   302→   302→  shift: string;
+   303→   303→  branch_id?: string;
+   304→   304→}
+   305→   305→
+   306→   306→export interface Return {
+   307→   307→  id: string;
+   308→   308→  original_invoice_id?: string;
+   309→   309→  original_invoice_number?: string;
+   310→   310→  seller_id?: string; // who processed
+   311→   311→  seller_name?: string;
+   312→   312→  original_seller_id?: string;
+   313→   313→  original_seller_name?: string;
+   314→   314→  session_id?: string;
+   315→   315→  approved_by_id?: string;
+   316→   316→  approved_by_name?: string;
+   317→   317→  medicine_id: string;
+   318→   318→  medicine_name: string;
+   319→   319→  quantity: number;
+   320→   320→  amount: number;
+   321→   321→  reason: 'wrong_medicine' | 'expired' | 'customer_changed_mind' | 'doctor_changed_prescription' | 'other';
+   322→   322→  return_date: string; // ISO string
+   323→   323→  status: 'pending_approval' | 'approved' | 'rejected';
+   324→   324→}
+   325→   325→
+   326→   326→export interface PharmacyProfile {
+   327→   327→  pharmacy_name: string;
+   328→   328→  owner_name: string;
+   329→   329→  owner_phone: string;
+   330→   330→  owner_email?: string;
+   331→   331→  address?: string;
+   332→   332→  city?: string;
+   333→   333→  phone?: string;
+   334→   334→  license_number?: string;
+   335→   335→  ntn_number?: string;
+   336→   336→  logo_url?: string;
+   337→   337→  subscription_plan: 'trial' | 'monthly' | 'lifetime';
+   338→   338→  trial_start_date: string;
+   339→   339→  trial_end_date: string;
+   340→   340→  subscription_start_date?: string;
+   341→   341→  subscription_status: 'active' | 'expired' | 'cancelled';
+   342→   342→  payment_method: 'easypaisa' | 'jazzcash' | 'bank' | 'none';
+   343→   343→  payment_reference?: string;
+   344→   344→  groq_api_key?: string;
+   345→   345→  invoice_prefix: string; // default "INV-"
+   346→   346→  tax_rate: number; // percentage
+   347→   347→  currency: string; // default "PKR"
+   348→   348→  whatsapp_number?: string;
+   349→   349→  is_setup_complete: boolean;
+   350→   350→}
+   351→   351→
+   352→   352→export interface Patient {
+   353→   353→  id: string;
+   354→   354→  full_name: string;
+   355→   355→  phone: string;
+   356→   356→  age?: number;
+   357→   357→  gender?: 'Male' | 'Female' | 'Other';
+   358→   358→  date_of_birth?: string; // YYYY-MM-DD
+   359→   359→  blood_group?: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'Unknown';
+   360→   360→  address?: string;
+   361→   361→  city?: string;
+   362→   362→  email?: string;
+   363→   363→  allergies?: string;
+   364→   364→  chronic_conditions?: string;
+   365→   365→  notes?: string;
+   366→   366→  patient_code: string; // auto-generated
+   367→   367→  last_visit?: string; // ISO string
+   368→   368→  visit_count: number;
+   369→   369→  total_purchases: number;
+   370→   370→  created_by_role?: string;
+   371→   371→}
+   372→   372→
+   373→   373→export interface PrescriptionItem {
+   374→   374→  medicine_id?: string;
+   375→   375→  medicine_name: string;
+   376→   376→  strength?: string;
+   377→   377→  quantity_prescribed: number;
+   378→   378→  quantity_dispensed: number;
+   379→   379→  frequency: string; // e.g. 1-0-1
+   380→   380→  duration_days: number;
+   381→   381→  dosage_instructions?: string;
+   382→   382→}
+   383→   383→
+   384→   384→export interface Prescription {
+   385→   385→  id: string;
+   386→   386→  patient_id?: string;
+   387→   387→  patient_name: string;
+   388→   388→  patient_phone?: string;
+   389→   389→  doctor_name: string;
+   390→   390→  doctor_phone?: string;
+   391→   391→  doctor_address?: string;
+   392→   392→  prescription_date: string; // YYYY-MM-DD
+   393→   393→  valid_until?: string; // YYYY-MM-DD
+   394→   394→  followup_date?: string; // YYYY-MM-DD
+   395→   395→  diagnosis?: string;
+   396→   396→  notes?: string;
+   397→   397→  prescription_number?: string;
+   398→   398→  image_url?: string;
+   399→   399→  medicines: PrescriptionItem[];
+   400→   400→  sale_id?: string;
+   401→   401→  status: 'active' | 'dispensed' | 'partial' | 'expired' | 'cancelled';
+   402→   402→}
+   403→   403→
+   404→   404→export interface Subscription {
+   405→   405→  id: string;
+   406→   406→  plan: 'trial' | 'monthly' | 'lifetime';
+   407→   407→  payment_method: 'easypaisa' | 'jazzcash' | 'bank_transfer' | 'trial';
+   408→   408→  amount_paid: number;
+   409→   409→  payment_reference?: string;
+   410→   410→  payment_screenshot_url?: string;
+   411→   411→  payment_status: 'pending' | 'verified' | 'rejected';
+   412→   412→  pharmacy_name: string;
+   413→   413→  plan_start_date: string;
+   414→   414→  plan_end_date: string;
+   415→   415→  subscriber_name: string;
+   416→   416→  subscriber_phone: string;
+   417→   417→  subscriber_email?: string;
+   418→   418→  verified_by?: string;
+   419→   419→  verified_date?: string;
+   420→   420→}
+   421→   421→
+   422→   422→export interface AuditItemDiscrepancy {
+   423→   423→  medicine_id: string;
+   424→   424→  medicine_name: string;
+   425→   425→  expected: number;
+   426→   426→  found: number;
+   427→   427→  notes?: string;
+   428→   428→}
+   429→   429→
+   430→   430→export interface AuditLog {
+   431→   431→  id: string;
+   432→   432→  audit_type: 'full_inventory' | 'expiry_check' | 'stock_count' | 'financial' | 'custom';
+   433→   433→  conducted_by: string;
+   434→   434→  conducted_by_role?: string;
+   435→   435→  start_time: string;
+   436→   436→  end_time?: string;
+   437→   437→  status: 'running' | 'completed' | 'failed';
+   438→   438→  total_medicines: number;
+   439→   439→  items_audited: number;
+   440→   440→  items_discrepant: number;
+   441→   441→  out_of_stock_count: number;
+   442→   442→  low_stock_count: number;
+   443→   443→  expiry_items_count: number;
+   444→   444→  total_inventory_value: number;
+   445→   445→  total_stock_value: number;
+   446→   446→  discrepancies: AuditItemDiscrepancy[];
+   447→   447→  findings_summary?: string;
+   448→   448→  recommendations?: string;
+   449→   449→  groq_analysis?: string;
+   450→   450→  period_start?: string;
+   451→   451→  period_end?: string;
+   452→   452→}
+   453→   453→
+   454→   454→export interface Expense {
+   455→   455→  id: string;
+   456→   456→  expense_date: string;
+   457→   457→  category:
+   458→   458→    | 'Rent'
+   459→   459→    | 'Electricity'
+   460→   460→    | 'Gas'
+   461→   461→    | 'Internet'
+   462→   462→    | 'Staff Salary'
+   463→   463→    | 'Medicine Purchase'
+   464→   464→    | 'Equipment'
+   465→   465→    | 'Maintenance'
+   466→   466→    | 'Marketing'
+   467→   467→    | 'Packaging'
+   468→   468→    | 'Cleaning'
+   469→   469→    | 'Tax'
+   470→   470→    | 'Insurance'
+   471→   471→    | 'Other';
+   472→   472→  title: string;
+   473→   473→  amount: number;
+   474→   474→  payment_method?: 'cash' | 'easypaisa' | 'jazzcash' | 'bank_transfer' | 'cheque';
+   475→   475→  reference_number?: string;
+   476→   476→  vendor_name?: string;
+   477→   477→  notes?: string;
+   478→   478→  added_by?: string;
+   479→   479→  added_by_role?: string;
+   480→   480→  is_recurring: boolean;
+   481→   481→  recurring_frequency?: 'daily' | 'weekly' | 'monthly' | 'yearly';
+   482→   482→  receipt_url?: string;
+   483→   483→}
+   484→   484→
+   485→   485→export interface WhatsAppAlert {
+   486→   486→  id: string;
+   487→   487→  alert_type: 'daily_report' | 'expiry_alert' | 'low_stock' | 'audit_summary' | 'expense_report' | 'sales_summary';
+   488→   488→  recipient_phone: string;
+   489→   489→  recipient_name: string;
+   490→   490→  pharmacy_name?: string;
+   491→   491→  message_content?: string;
+   492→   492→  scheduled_time: string;
+   493→   493→  sent_at?: string;
+   494→   494→  delivery_status: 'pending' | 'sent' | 'failed';
+   495→   495→}
+   496→   496→
+   497→   497→export interface User {
+   498→   498→  id: string;
+   499→   499→  email: string;
+   500→   500→  role: 'admin' | 'user';
+   501→   501→}
+   502→   502→
+   503→   503→export type AppRoute =
+   504→   504→  | 'dashboard'
+   505→   505→  | 'medicines'
+   506→   506→  | 'billing'
+   507→   507→  | 'prescriptions'
+   508→   508→  | 'patients'
+   509→   509→  | 'suppliers'
+   510→   510→  | 'expenses'
+   511→   511→  | 'reports'
+   512→   512→  | 'ai-agents'
+   513→   513→  | 'bulk-import'
+   514→   514→  | 'owner-dashboard'
+   515→   515→  | 'owner-login'
+   516→   516→  | 'manager'
+   517→   517→  | 'seller-login'
+   518→   518→  | 'seller-dashboard'
+   519→   519→  | 'settings'
+   520→   520→  | 'profile'
+   521→   521→  | 'dev-panel'
+   522→   522→  | 'pricing'
+   523→   523→  | 'setup'
+   524→   524→  | 'login'
+   525→   525→  | 'register'
+   526→   526→  | 'forgot-password'
+   527→   527→  | 'reset-password';
+   528→   528→
+   529→   529→
+   530→   530→// ===================================================================
+   531→   531→// FILE: db.ts
+   532→   532→// ===================================================================
+   533→   533→
+   534→   534→import {
+   535→   535→  Medicine,
+   536→   536→  Branch,
+   537→   537→  Sale,
+   538→   538→  Supplier,
+   539→   539→  Inventory,
+   540→   540→  Seller,
+   541→   541→  SellerSession,
+   542→   542→  Return,
+   543→   543→  PharmacyProfile,
+   544→   544→  Patient,
+   545→   545→  Prescription,
+   546→   546→  Subscription,
+   547→   547→  AuditLog,
+   548→   548→  Expense,
+   549→   549→  WhatsAppAlert
+   550→   550→} from '../types';
+   551→   551→
+   552→   552→// Helper to generate IDs
+   553→   553→const generateId = () => Math.random().toString(36).substr(2, 9);
+   554→   554→
+   555→   555→// Complete Pre-populated Medicines starting with B (Live Data from Dawaai.pk sequence)
+   556→   556→const INITIAL_MEDICINES: Medicine[] = [
+   557→   557→  {
+   558→   558→    id: 'med-b1',
+   559→   559→    name: 'Baclosal 10mg',
+   560→   560→    generic_name: 'Baclofen',
+   561→   561→    brand: 'Baclosal',
+   562→   562→    category: 'Neurology',
+   563→   563→    sub_category: 'Muscle Relaxants',
+   564→   564→    manufacturer: 'Polpharma',
+   565→   565→    dosage_form: 'Tablet',
+   566→   566→    strength: '10mg',
+   567→   567→    pack_size: 50,
+   568→   568→    unit: 'Box',
+   569→   569→    purchase_price: 450,
+   570→   570→    sale_price: 550,
+   571→   571→    mrp: 580,
+   572→   572→    tax_percentage: 0,
+   573→   573→    reorder_level: 5,
+   574→   574→    is_prescription_required: true,
+   575→   575→    is_controlled_substance: false,
+   576→   576→    storage_conditions: 'Store below 25°C',
+   577→   577→    total_stock: 45,
+   578→   578→    nearest_expiry: '2027-12-30',
+   579→   579→    status: 'active'
+   580→   580→  },
+   581→   581→  {
+   582→   582→    id: 'med-b2',
+   583→   583→    name: 'Baclosal 25mg',
+   584→   584→    generic_name: 'Baclofen',
+   585→   585→    brand: 'Baclosal',
+   586→   586→    category: 'Neurology',
+   587→   587→    sub_category: 'Muscle Relaxants',
+   588→   588→    manufacturer: 'Polpharma',
+   589→   589→    dosage_form: 'Tablet',
+   590→   590→    strength: '25mg',
+   591→   591→    pack_size: 50,
+   592→   592→    unit: 'Box',
+   593→   593→    purchase_price: 850,
+   594→   594→    sale_price: 1050,
+   595→   595→    mrp: 1100,
+   596→   596→    tax_percentage: 0,
+   597→   597→    reorder_level: 5,
+   598→   598→    is_prescription_required: true,
+   599→   599→    is_controlled_substance: false,
+   600→   600→    storage_conditions: 'Store below 25°C',
+   601→   601→    total_stock: 30,
+   602→   602→    nearest_expiry: '2028-01-15',
+   603→   603→    status: 'active'
+   604→   604→  },
+   605→   605→  {
+   606→   606→    id: 'med-b3',
+   607→   607→    name: 'Bactoclav 375mg',
+   608→   608→    generic_name: 'Co-Amoxiclav',
+   609→   609→    brand: 'Bactoclav',
+   610→   610→    category: 'Antibiotic',
+   611→   611→    sub_category: 'Penicillins',
+   612→   612→    manufacturer: 'Bosch Pharmaceuticals',
+   613→   613→    dosage_form: 'Tablet',
+   614→   614→    strength: '375mg',
+   615→   615→    pack_size: 6,
+   616→   616→    unit: 'Strip',
+   617→   617→    purchase_price: 180,
+   618→   618→    sale_price: 220,
+   619→   619→    mrp: 235,
+   620→   620→    tax_percentage: 0,
+   621→   621→    reorder_level: 10,
+   622→   622→    is_prescription_required: true,
+   623→   623→    is_controlled_substance: false,
+   624→   624→    storage_conditions: 'Store below 25°C',
+   625→   625→    total_stock: 60,
+   626→   626→    nearest_expiry: '2027-06-20',
+   627→   627→    status: 'active'
+   628→   628→  },
+   629→   629→  {
+   630→   630→    id: 'med-b4',
+   631→   631→    name: 'Bactoclav 625mg',
+   632→   632→    generic_name: 'Co-Amoxiclav',
+   633→   633→    brand: 'Bactoclav',
+   634→   634→    category: 'Antibiotic',
+   635→   635→    sub_category: 'Penicillins',
+   636→   636→    manufacturer: 'Bosch Pharmaceuticals',
+   637→   637→    dosage_form: 'Tablet',
+   638→   638→    strength: '625mg',
+   639→   639→    pack_size: 10,
+   640→   640→    unit: 'Strip',
+   641→   641→    purchase_price: 310,
+   642→   642→    sale_price: 380,
+   643→   643→    mrp: 410,
+   644→   644→    tax_percentage: 0,
+   645→   645→    reorder_level: 15,
+   646→   646→    is_prescription_required: true,
+   647→   647→    is_controlled_substance: false,
+   648→   648→    storage_conditions: 'Protect from moisture',
+   649→   649→    total_stock: 80,
+   650→   650→    nearest_expiry: '2027-09-12',
+   651→   651→    status: 'active'
+   652→   652→  },
+   653→   653→  {
+   654→   654→    id: 'med-b5',
+   655→   655→    name: 'Bactoclav 1g',
+   656→   656→    generic_name: 'Co-Amoxiclav',
+   657→   657→    brand: 'Bactoclav',
+   658→   658→    category: 'Antibiotic',
+   659→   659→    sub_category: 'Penicillins',
+   660→   660→    manufacturer: 'Bosch Pharmaceuticals',
+   661→   661→    dosage_form: 'Tablet',
+   662→   662→    strength: '1g',
+   663→   663→    pack_size: 10,
+   664→   664→    unit: 'Strip',
+   665→   665→    purchase_price: 520,
+   666→   666→    sale_price: 640,
+   667→   667→    mrp: 690,
+   668→   668→    tax_percentage: 0,
+   669→   669→    reorder_level: 15,
+   670→   670→    is_prescription_required: true,
+   671→   671→    is_controlled_substance: false,
+   672→   672→    storage_conditions: 'Store dry below 25°C',
+   673→   673→    total_stock: 55,
+   674→   674→    nearest_expiry: '2027-08-25',
+   675→   675→    status: 'active'
+   676→   676→  },
+   677→   677→  {
+   678→   678→    id: 'med-b6',
+   679→   679→    name: 'Bactoclav DS Suspension 312.5mg/5ml',
+   680→   680→    generic_name: 'Co-Amoxiclav',
+   681→   681→    brand: 'Bactoclav',
+   682→   682→    category: 'Antibiotic',
+   683→   683→    sub_category: 'Penicillins',
+   684→   684→    manufacturer: 'Bosch Pharmaceuticals',
+   685→   685→    dosage_form: 'Syrup',
+   686→   686→    strength: '312.5mg/5ml',
+   687→   687→    pack_size: 1,
+   688→   688→    unit: 'Bottle',
+   689→   689→    purchase_price: 195,
+   690→   690→    sale_price: 240,
+   691→   691→    mrp: 260,
+   692→   692→    tax_percentage: 0,
+   693→   693→    reorder_level: 8,
+   694→   694→    is_prescription_required: true,
+   695→   695→    is_controlled_substance: false,
+   696→   696→    storage_conditions: 'Keep bottle tightly closed',
+   697→   697→    total_stock: 40,
+   698→   698→    nearest_expiry: '2027-04-18',
+   699→   699→    status: 'active'
+   700→   700→  },
+   701→   701→  {
+   702→   702→    id: 'med-b7',
+   703→   703→    name: 'Bactroban Ointment 2%',
+   704→   704→    generic_name: 'Mupirocin',
+   705→   705→    brand: 'Bactroban',
+   706→   706→    category: 'Dermatology',
+   707→   707→    sub_category: 'Topical Antibiotics',
+   708→   708→    manufacturer: 'GSK',
+   709→   709→    dosage_form: 'Ointment',
+   710→   710→    strength: '2%',
+   711→   711→    pack_size: 1,
+   712→   712→    unit: 'Tube',
+   713→   713→    purchase_price: 145,
+   714→   714→    sale_price: 180,
+   715→   715→    mrp: 195,
+   716→   716→    tax_percentage: 0,
+   717→   717→    reorder_level: 10,
+   718→   718→    is_prescription_required: false,
+   719→   719→    is_controlled_substance: false,
+   720→   720→    storage_conditions: 'Store below 25°C',
+   721→   721→    total_stock: 50,
+   722→   722→    nearest_expiry: '2027-11-15',
+   723→   723→    status: 'active'
+   724→   724→  },
+   725→   725→  {
+   726→   726→    id: 'med-b8',
+   727→   727→    name: 'Bactroban Cream 2%',
+   728→   728→    generic_name: 'Mupirocin',
+   729→   729→    brand: 'Bactroban',
+   730→   730→    category: 'Dermatology',
+   731→   731→    sub_category: 'Topical Antibiotics',
+   732→   732→    manufacturer: 'GSK',
+   733→   733→    dosage_form: 'Cream',
+   734→   734→    strength: '2%',
+   735→   735→    pack_size: 1,
+   736→   736→    unit: 'Tube',
+   737→   737→    purchase_price: 150,
+   738→   738→    sale_price: 185,
+   739→   739→    mrp: 200,
+   740→   740→    tax_percentage: 0,
+   741→   741→    reorder_level: 10,
+   742→   742→    is_prescription_required: false,
+   743→   743→    is_controlled_substance: false,
+   744→   744→    storage_conditions: 'Do not freeze',
+   745→   745→    total_stock: 45,
+   746→   746→    nearest_expiry: '2027-10-10',
+   747→   747→    status: 'active'
+   748→   748→  },
+   749→   749→  {
+   750→   750→    id: 'med-b9',
+   751→   751→    name: 'Bafol Tablet 5mg',
+   752→   752→    generic_name: 'Folic Acid',
+   753→   753→    brand: 'Bafol',
+   754→   754→    category: 'Vitamins',
+   755→   755→    sub_category: 'Folate Supplements',
+   756→   756→    manufacturer: 'Searle',
+   757→   757→    dosage_form: 'Tablet',
+   758→   758→    strength: '5mg',
+   759→   759→    pack_size: 100,
+   760→   760→    unit: 'Bottle',
+   761→   761→    purchase_price: 90,
+   762→   762→    sale_price: 120,
+   763→   763→    mrp: 130,
+   764→   764→    tax_percentage: 0,
+   765→   765→    reorder_level: 20,
+   766→   766→    is_prescription_required: false,
+   767→   767→    is_controlled_substance: false,
+   768→   768→    storage_conditions: 'Keep dry',
+   769→   769→    total_stock: 120,
+   770→   770→    nearest_expiry: '2028-03-30',
+   771→   771→    status: 'active'
+   772→   772→  },
+   773→   773→  {
+   774→   774→    id: 'med-b10',
+   775→   775→    name: 'Balance Suspension 120ml',
+   776→   776→    generic_name: 'Magnesium + Aluminium Hydroxide + Simethicone',
+   777→   777→    brand: 'Balance',
+   778→   778→    category: 'Gastro',
+   779→   779→    sub_category: 'Antacids',
+   780→   780→    manufacturer: 'Platinum Pharmaceuticals',
+   781→   781→    dosage_form: 'Syrup',
+   782→   782→    strength: '120ml',
+   783→   783→    pack_size: 1,
+   784→   784→    unit: 'Bottle',
+   785→   785→    purchase_price: 75,
+   786→   786→    sale_price: 98,
+   787→   787→    mrp: 105,
+   788→   788→    tax_percentage: 0,
+   789→   789→    reorder_level: 12,
+   790→   790→    is_prescription_required: false,
+   791→   791→    is_controlled_substance: false,
+   792→   792→    storage_conditions: 'Shake well before use',
+   793→   793→    total_stock: 65,
+   794→   794→    nearest_expiry: '2027-05-15',
+   795→   795→    status: 'active'
+   796→   796→  },
+   797→   797→  {
+   798→   798→    id: 'med-b11',
+   799→   799→    name: 'Balcol Syrup 120ml',
+   800→   800→    generic_name: 'Ambroxol + Levosalbutamol',
+   801→   801→    brand: 'Balcol',
+   802→   802→    category: 'Respiratory',
+   803→   803→    sub_category: 'Cough Preparations',
+   804→   804→    manufacturer: 'Sami Pharmaceuticals',
+   805→   805→    dosage_form: 'Syrup',
+   806→   806→    strength: '120ml',
+   807→   807→    pack_size: 1,
+   808→   808→    unit: 'Bottle',
+   809→   809→    purchase_price: 110,
+   810→   810→    sale_price: 140,
+   811→   811→    mrp: 155,
+   812→   812→    tax_percentage: 0,
+   813→   813→    reorder_level: 10,
+   814→   814→    is_prescription_required: true,
+   815→   815→    is_controlled_substance: false,
+   816→   816→    storage_conditions: 'Protect from light',
+   817→   817→    total_stock: 42,
+   818→   818→    nearest_expiry: '2027-02-28',
+   819→   819→    status: 'active'
+   820→   820→  },
+   821→   821→  {
+   822→   822→    id: 'med-b12',
+   823→   823→    name: 'Baraclude 0.5mg',
+   824→   824→    generic_name: 'Entecavir',
+   825→   825→    brand: 'Baraclude',
+   826→   826→    category: 'Antiviral',
+   827→   827→    sub_category: 'Hepatitis B Antivirals',
+   828→   828→    manufacturer: 'Bristol-Myers Squibb',
+   829→   829→    dosage_form: 'Tablet',
+   830→   830→    strength: '0.5mg',
+   831→   831→    pack_size: 30,
+   832→   832→    unit: 'Box',
+   833→   833→    purchase_price: 4500,
+   834→   834→    sale_price: 5200,
+   835→   835→    mrp: 5400,
+   836→   836→    tax_percentage: 0,
+   837→   837→    reorder_level: 3,
+   838→   838→    is_prescription_required: true,
+   839→   839→    is_controlled_substance: false,
+   840→   840→    storage_conditions: 'Store below 30°C',
+   841→   841→    total_stock: 12,
+   842→   842→    nearest_expiry: '2028-04-10',
+   843→   843→    status: 'active'
+   844→   844→  },
+   845→   845→  {
+   846→   846→    id: 'med-b13',
+   847→   847→    name: 'Baraclude 1mg',
+   848→   848→    generic_name: 'Entecavir',
+   849→   849→    brand: 'Baraclude',
+   850→   850→    category: 'Antiviral',
+   851→   851→    sub_category: 'Hepatitis B Antivirals',
+   852→   852→    manufacturer: 'Bristol-Myers Squibb',
+   853→   853→    dosage_form: 'Tablet',
+   854→   854→    strength: '1mg',
+   855→   855→    pack_size: 30,
+   856→   856→    unit: 'Box',
+   857→   857→    purchase_price: 7800,
+   858→   858→    sale_price: 8900,
+   859→   859→    mrp: 9200,
+   860→   860→    tax_percentage: 0,
+   861→   861→    reorder_level: 2,
+   862→   862→    is_prescription_required: true,
+   863→   863→    is_controlled_substance: false,
+   864→   864→    storage_conditions: 'Store below 30°C',
+   865→   865→    total_stock: 8,
+   866→   866→    nearest_expiry: '2028-05-18',
+   867→   867→    status: 'active'
+   868→   868→  },
+   869→   869→  {
+   870→   870→    id: 'med-b14',
+   871→   871→    name: 'Baricitinib 2mg',
+   872→   872→    generic_name: 'Baricitinib',
+   873→   873→    brand: 'Baricit',
+   874→   874→    category: 'Other',
+   875→   875→    sub_category: 'JAK Inhibitors',
+   876→   876→    manufacturer: 'Lilly',
+   877→   877→    dosage_form: 'Tablet',
+   878→   878→    strength: '2mg',
+   879→   879→    pack_size: 28,
+   880→   880→    unit: 'Box',
+   881→   881→    purchase_price: 12000,
+   882→   882→    sale_price: 13500,
+   883→   883→    mrp: 14200,
+   884→   884→    tax_percentage: 0,
+   885→   885→    reorder_level: 2,
+   886→   886→    is_prescription_required: true,
+   887→   887→    is_controlled_substance: false,
+   888→   888→    storage_conditions: 'Store in original package',
+   889→   889→    total_stock: 5,
+   890→   890→    nearest_expiry: '2027-11-20',
+   891→   891→    status: 'active'
+   892→   892→  },
+   893→   893→  {
+   894→   894→    id: 'med-b15',
+   895→   895→    name: 'Beconase Aqueous Nasal Spray 50mcg',
+   896→   896→    generic_name: 'Beclomethasone Dipropionate',
+   897→   897→    brand: 'Beconase',
+   898→   898→    category: 'Respiratory',
+   899→   899→    sub_category: 'Nasal Corticosteroids',
+   900→   900→    manufacturer: 'GSK',
+   901→   901→    dosage_form: 'Inhaler',
+   902→   902→    strength: '50mcg',
+   903→   903→    pack_size: 1,
+   904→   904→    unit: 'Box',
+   905→   905→    purchase_price: 320,
+   906→   906→    sale_price: 395,
+   907→   907→    mrp: 425,
+   908→   908→    tax_percentage: 0,
+   909→   909→    reorder_level: 5,
+   910→   910→    is_prescription_required: true,
+   911→   911→    is_controlled_substance: false,
+   912→   912→    storage_conditions: 'Do not store in direct sunlight',
+   913→   913→    total_stock: 28,
+   914→   914→    nearest_expiry: '2027-08-30',
+   915→   915→    status: 'active'
+   916→   916→  },
+   917→   917→  {
+   918→   918→    id: 'med-b16',
+   919→   919→    name: 'Befol-Z Tablet',
+   920→   920→    generic_name: 'Folic Acid + Zinc + Vitamin B-Complex',
+   921→   921→    brand: 'Befol-Z',
+   922→   922→    category: 'Vitamins',
+   923→   923→    sub_category: 'Supplements',
+   924→   924→    manufacturer: 'Searle',
+   925→   925→    dosage_form: 'Tablet',
+   926→   926→    strength: 'Standard',
+   927→   927→    pack_size: 30,
+   928→   928→    unit: 'Bottle',
+   929→   929→    purchase_price: 240,
+   930→   930→    sale_price: 295,
+   931→   931→    mrp: 320,
+   932→   932→    tax_percentage: 0,
+   933→   933→    reorder_level: 15,
+   934→   934→    is_prescription_required: false,
+   935→   935→    is_controlled_substance: false,
+   936→   936→    storage_conditions: 'Keep cool and dry',
+   937→   937→    total_stock: 90,
+   938→   938→    nearest_expiry: '2028-02-15',
+   939→   939→    status: 'active'
+   940→   940→  },
+   941→   941→  {
+   942→   942→    id: 'med-b17',
+   943→   943→    name: 'Belderm Cream 15g',
+   944→   944→    generic_name: 'Betamethasone Valerate + Gentamicin',
+   945→   945→    brand: 'Belderm',
+   946→   946→    category: 'Dermatology',
+   947→   947→    sub_category: 'Corticosteroids with Antibiotics',
+   948→   948→    manufacturer: 'Sami Pharmaceuticals',
+   949→   949→    dosage_form: 'Cream',
+   950→   950→    strength: '15g',
+   951→   951→    pack_size: 1,
+   952→   952→    unit: 'Tube',
+   953→   953→    purchase_price: 65,
+   954→   954→    sale_price: 85,
+   955→   955→    mrp: 95,
+   956→   956→    tax_percentage: 0,
+   957→   957→    reorder_level: 10,
+   958→   958→    is_prescription_required: true,
+   959→   959→    is_controlled_substance: false,
+   960→   960→    storage_conditions: 'Keep away from light',
+   961→   961→    total_stock: 55,
+   962→   962→    nearest_expiry: '2027-09-25',
+   963→   963→    status: 'active'
+   964→   964→  },
+   965→   965→  {
+   966→   966→    id: 'med-b18',
+   967→   967→    name: 'Benadryl Syrup 120ml',
+   968→   968→    generic_name: 'Diphenhydramine Hydrochloride',
+   969→   969→    brand: 'Benadryl',
+   970→   970→    category: 'Respiratory',
+   971→   971→    sub_category: 'Antihistamines',
+   972→   972→    manufacturer: 'Johnson & Johnson',
+   973→   973→    dosage_form: 'Syrup',
+   974→   974→    strength: '12.5mg/5ml',
+   975→   975→    pack_size: 1,
+   976→   976→    unit: 'Bottle',
+   977→   977→    purchase_price: 95,
+   978→   978→    sale_price: 125,
+   979→   979→    mrp: 135,
+   980→   980→    tax_percentage: 0,
+   981→   981→    reorder_level: 15,
+   982→   982→    is_prescription_required: false,
+   983→   983→    is_controlled_substance: false,
+   984→   984→    storage_conditions: 'Store at room temperature',
+   985→   985→    total_stock: 75,
+   986→   986→    nearest_expiry: '2027-10-31',
+   987→   987→    status: 'active'
+   988→   988→  },
+   989→   989→  {
+   990→   990→    id: 'med-b19',
+   991→   991→    name: 'Benecard 20mg',
+   992→   992→    generic_name: 'Benidipine Hydrochloride',
+   993→   993→    brand: 'Benecard',
+   994→   994→    category: 'Cardiac',
+   995→   995→    sub_category: 'Calcium Channel Blockers',
+   996→   996→    manufacturer: 'Highnoon Laboratories',
+   997→   997→    dosage_form: 'Tablet',
+   998→   998→    strength: '20mg',
+   999→   999→    pack_size: 14,
+  1000→  1000→    unit: 'Strip',
+  1001→  1001→    purchase_price: 280,
+  1002→  1002→    sale_price: 350,
+  1003→  1003→    mrp: 380,
+  1004→  1004→    tax_percentage: 0,
+  1005→  1005→    reorder_level: 8,
+  1006→  1006→    is_prescription_required: true,
+  1007→  1007→    is_controlled_substance: false,
+  1008→  1008→    storage_conditions: 'Store dry below 30°C',
+  1009→  1009→    total_stock: 35,
+  1010→  1010→    nearest_expiry: '2027-12-05',
+  1011→  1011→    status: 'active'
+  1012→  1012→  },
+  1013→  1013→  {
+  1014→  1014→    id: 'med-b20',
+  1015→  1015→    name: 'Benecard 4mg',
+  1016→  1016→    generic_name: 'Benidipine Hydrochloride',
+  1017→  1017→    brand: 'Benecard',
+  1018→  1018→    category: 'Cardiac',
+  1019→  1019→    sub_category: 'Calcium Channel Blockers',
+  1020→  1020→    manufacturer: 'Highnoon Laboratories',
+  1021→  1021→    dosage_form: 'Tablet',
+  1022→  1022→    strength: '4mg',
+  1023→  1023→    pack_size: 14,
+  1024→  1024→    unit: 'Strip',
+  1025→  1025→    purchase_price: 110,
+  1026→  1026→    sale_price: 145,
+  1027→  1027→    mrp: 160,
+  1028→  1028→    tax_percentage: 0,
+  1029→  1029→    reorder_level: 8,
+  1030→  1030→    is_prescription_required: true,
+  1031→  1031→    is_controlled_substance: false,
+  1032→  1032→    storage_conditions: 'Store dry below 30°C',
+  1033→  1033→    total_stock: 45,
+  1034→  1034→    nearest_expiry: '2027-11-20',
+  1035→  1035→    status: 'active'
+  1036→  1036→  },
+  1037→  1037→  {
+  1038→  1038→    id: 'med-b21',
+  1039→  1039→    name: 'Benecard 8mg',
+  1040→  1040→    generic_name: 'Benidipine Hydrochloride',
+  1041→  1041→    brand: 'Benecard',
+  1042→  1042→    category: 'Cardiac',
+  1043→  1043→    sub_category: 'Calcium Channel Blockers',
+  1044→  1044→    manufacturer: 'Highnoon Laboratories',
+  1045→  1045→    dosage_form: 'Tablet',
+  1046→  1046→    strength: '8mg',
+  1047→  1047→    pack_size: 14,
+  1048→  1048→    unit: 'Strip',
+  1049→  1049→    purchase_price: 190,
+  1050→  1050→    sale_price: 240,
+  1051→  1051→    mrp: 260,
+  1052→  1052→    tax_percentage: 0,
+  1053→  1053→    reorder_level: 8,
+  1054→  1054→    is_prescription_required: true,
+  1055→  1055→    is_controlled_substance: false,
+  1056→  1056→    storage_conditions: 'Store dry below 30°C',
+  1057→  1057→    total_stock: 40,
+  1058→  1058→    nearest_expiry: '2027-11-28',
+  1059→  1059→    status: 'active'
+  1060→  1060→  },
+  1061→  1061→  {
+  1062→  1062→    id: 'med-b22',
+  1063→  1063→    name: 'Benofit Tablet 150mg',
+  1064→  1064→    generic_name: 'Benfotiamine',
+  1065→  1065→    brand: 'Benofit',
+  1066→  1066→    category: 'Vitamins',
+  1067→  1067→    sub_category: 'Neuropathy Supplements',
+  1068→  1068→    manufacturer: 'Martin Dow',
+  1069→  1069→    dosage_form: 'Tablet',
+  1070→  1070→    strength: '150mg',
+  1071→  1071→    pack_size: 20,
+  1072→  1072→    unit: 'Strip',
+  1073→  1073→    purchase_price: 320,
+  1074→  1074→    sale_price: 395,
+  1075→  1075→    mrp: 420,
+  1076→  1076→    tax_percentage: 0,
+  1077→  1077→    reorder_level: 10,
+  1078→  1078→    is_prescription_required: false,
+  1079→  1079→    is_controlled_substance: false,
+  1080→  1080→    storage_conditions: 'Protect from moisture',
+  1081→  1081→    total_stock: 65,
+  1082→  1082→    nearest_expiry: '2028-01-10',
+  1083→  1083→    status: 'active'
+  1084→  1084→  },
+  1085→  1085→  {
+  1086→  1086→    id: 'med-b23',
+  1087→  1087→    name: 'Benzac AC Gel 5% 15g',
+  1088→  1088→    generic_name: 'Benzoyl Peroxide',
+  1089→  1089→    brand: 'Benzac',
+  1090→  1090→    category: 'Dermatology',
+  1091→  1091→    sub_category: 'Acne Preparations',
+  1092→  1092→    manufacturer: 'Galderma',
+  1093→  1093→    dosage_form: 'Cream',
+  1094→  1094→    strength: '5%',
+  1095→  1095→    pack_size: 1,
+  1096→  1096→    unit: 'Tube',
+  1097→  1097→    purchase_price: 480,
+  1098→  1098→    sale_price: 580,
+  1099→  1099→    mrp: 620,
+  1100→  1100→    tax_percentage: 0,
+  1101→  1101→    reorder_level: 5,
+  1102→  1102→    is_prescription_required: false,
+  1103→  1103→    is_controlled_substance: false,
+  1104→  1104→    storage_conditions: 'Do not freeze',
+  1105→  1105→    total_stock: 30,
+  1106→  1106→    nearest_expiry: '2027-08-15',
+  1107→  1107→    status: 'active'
+  1108→  1108→  },
+  1109→  1109→  {
+  1110→  1110→    id: 'med-b24',
+  1111→  1111→    name: 'Benzac AC Gel 2.5% 15g',
+  1112→  1112→    generic_name: 'Benzoyl Peroxide',
+  1113→  1113→    brand: 'Benzac',
+  1114→  1114→    category: 'Dermatology',
+  1115→  1115→    sub_category: 'Acne Preparations',
+  1116→  1116→    manufacturer: 'Galderma',
+  1117→  1117→    dosage_form: 'Cream',
+  1118→  1118→    strength: '2.5%',
+  1119→  1119→    pack_size: 1,
+  1120→  1120→    unit: 'Tube',
+  1121→  1121→    purchase_price: 450,
+  1122→  1122→    sale_price: 540,
+  1123→  1123→    mrp: 580,
+  1124→  1124→    tax_percentage: 0,
+  1125→  1125→    reorder_level: 5,
+  1126→  1126→    is_prescription_required: false,
+  1127→  1127→    is_controlled_substance: false,
+  1128→  1128→    storage_conditions: 'Do not freeze',
+  1129→  1129→    total_stock: 25,
+  1130→  1130→    nearest_expiry: '2027-07-20',
+  1131→  1131→    status: 'active'
+  1132→  1132→  },
+  1133→  1133→  {
+  1134→  1134→    id: 'med-b25',
+  1135→  1135→    name: 'Benzathine Penicillin 1.2M IU',
+  1136→  1136→    generic_name: 'Benzathine Penicillin G',
+  1137→  1137→    brand: 'Penidure',
+  1138→  1138→    category: 'Antibiotic',
+  1139→  1139→    sub_category: 'Penicillins',
+  1140→  1140→    manufacturer: 'Wyeth',
+  1141→  1141→    dosage_form: 'Injection',
+  1142→  1142→    strength: '1.2M IU',
+  1143→  1143→    pack_size: 1,
+  1144→  1144→    unit: 'Vial',
+  1145→  1145→    purchase_price: 85,
+  1146→  1146→    sale_price: 110,
+  1147→  1147→    mrp: 120,
+  1148→  1148→    tax_percentage: 0,
+  1149→  1149→    reorder_level: 15,
+  1150→  1150→    is_prescription_required: true,
+  1151→  1151→    is_controlled_substance: false,
+  1152→  1152→    storage_conditions: 'Store below 25°C',
+  1153→  1153→    total_stock: 150,
+  1154→  1154→    nearest_expiry: '2027-06-15',
+  1155→  1155→    status: 'active'
+  1156→  1156→  },
+  1157→  1157→  {
+  1158→  1158→    id: 'med-b26',
+  1159→  1159→    name: 'Bepanthen Ointment 30g',
+  1160→  1160→    generic_name: 'Dexpanthenol',
+  1161→  1161→    brand: 'Bepanthen',
+  1162→  1162→    category: 'Dermatology',
+  1163→  1163→    sub_category: 'Emollients',
+  1164→  1164→    manufacturer: 'Bayer',
+  1165→  1165→    dosage_form: 'Ointment',
+  1166→  1166→    strength: '5%',
+  1167→  1167→    pack_size: 1,
+  1168→  1168→    unit: 'Tube',
+  1169→  1169→    purchase_price: 280,
+  1170→  1170→    sale_price: 345,
+  1171→  1171→    mrp: 375,
+  1172→  1172→    tax_percentage: 0,
+  1173→  1173→    reorder_level: 8,
+  1174→  1174→    is_prescription_required: false,
+  1175→  1175→    is_controlled_substance: false,
+  1176→  1176→    storage_conditions: 'Keep out of reach of children',
+  1177→  1177→    total_stock: 45,
+  1178→  1178→    nearest_expiry: '2028-02-10',
+  1179→  1179→    status: 'active'
+  1180→  1180→  },
+  1181→  1181→  {
+  1182→  1182→    id: 'med-b27',
+  1183→  1183→    name: 'Bepanthen Cream 30g',
+  1184→  1184→    generic_name: 'Dexpanthenol',
+  1185→  1185→    brand: 'Bepanthen',
+  1186→  1186→    category: 'Dermatology',
+  1187→  1187→    sub_category: 'Emollients',
+  1188→  1188→    manufacturer: 'Bayer',
+  1189→  1189→    dosage_form: 'Cream',
+  1190→  1190→    strength: '5%',
+  1191→  1191→    pack_size: 1,
+  1192→  1192→    unit: 'Tube',
+  1193→  1193→    purchase_price: 270,
+  1194→  1194→    sale_price: 330,
+  1195→  1195→    mrp: 360,
+  1196→  1196→    tax_percentage: 0,
+  1197→  1197→    reorder_level: 8,
+  1198→  1198→    is_prescription_required: false,
+  1199→  1199→    is_controlled_substance: false,
+  1200→  1200→    storage_conditions: 'Do not freeze',
+  1201→  1201→    total_stock: 40,
+  1202→  1202→    nearest_expiry: '2028-01-20',
+  1203→  1203→    status: 'active'
+  1204→  1204→  },
+  1205→  1205→  {
+  1206→  1206→    id: 'med-b28',
+  1207→  1207→    name: 'Berocca Effervescent 15s',
+  1208→  1208→    generic_name: 'Vitamin B Complex + Vitamin C + Zinc',
+  1209→  1209→    brand: 'Berocca',
+  1210→  1210→    category: 'Vitamins',
+  1211→  1211→    sub_category: 'Energy Vitamins',
+  1212→  1212→    manufacturer: 'Bayer',
+  1213→  1213→    dosage_form: 'Tablet',
+  1214→  1214→    strength: 'Standard',
+  1215→  1215→    pack_size: 15,
+  1216→  1216→    unit: 'Bottle',
+  1217→  1217→    purchase_price: 520,
+  1218→  1218→    sale_price: 650,
+  1219→  1219→    mrp: 695,
+  1220→  1220→    tax_percentage: 0,
+  1221→  1221→    reorder_level: 10,
+  1222→  1222→    is_prescription_required: false,
+  1223→  1223→    is_controlled_substance: false,
+  1224→  1224→    storage_conditions: 'Keep tube tightly closed',
+  1225→  1225→    total_stock: 50,
+  1226→  1226→    nearest_expiry: '2027-10-15',
+  1227→  1227→    status: 'active'
+  1228→  1228→  },
+  1229→  1229→  {
+  1230→  1230→    id: 'med-b29',
+  1231→  1231→    name: 'Beta-one 2.5mg',
+  1232→  1232→    generic_name: 'Bisoprolol Fumarate',
+  1233→  1233→    brand: 'Beta-one',
+  1234→  1234→    category: 'Cardiac',
+  1235→  1235→    sub_category: 'Beta Blockers',
+  1236→  1236→    manufacturer: 'Sami Pharmaceuticals',
+  1237→  1237→    dosage_form: 'Tablet',
+  1238→  1238→    strength: '2.5mg',
+  1239→  1239→    pack_size: 14,
+  1240→  1240→    unit: 'Strip',
+  1241→  1241→    purchase_price: 110,
+  1242→  1242→    sale_price: 145,
+  1243→  1243→    mrp: 160,
+  1244→  1244→    tax_percentage: 0,
+  1245→  1245→    reorder_level: 10,
+  1246→  1246→    is_prescription_required: true,
+  1247→  1247→    is_controlled_substance: false,
+  1248→  1248→    storage_conditions: 'Store dry below 30°C',
+  1249→  1249→    total_stock: 90,
+  1250→  1250→    nearest_expiry: '2027-11-12',
+  1251→  1251→    status: 'active'
+  1252→  1252→  },
+  1253→  1253→  {
+  1254→  1254→    id: 'med-b30',
+  1255→  1255→    name: 'Beta-one 5mg',
+  1256→  1256→    generic_name: 'Bisoprolol Fumarate',
+  1257→  1257→    brand: 'Beta-one',
+  1258→  1258→    category: 'Cardiac',
+  1259→  1259→    sub_category: 'Beta Blockers',
+  1260→  1260→    manufacturer: 'Sami Pharmaceuticals',
+  1261→  1261→    dosage_form: 'Tablet',
+  1262→  1262→    strength: '5mg',
+  1263→  1263→    pack_size: 14,
+  1264→  1264→    unit: 'Strip',
+  1265→  1265→    purchase_price: 175,
+  1266→  1266→    sale_price: 220,
+  1267→  1267→    mrp: 240,
+  1268→  1268→    tax_percentage: 0,
+  1269→  1269→    reorder_level: 10,
+  1270→  1270→    is_prescription_required: true,
+  1271→  1271→    is_controlled_substance: false,
+  1272→  1272→    storage_conditions: 'Store dry below 30°C',
+  1273→  1273→    total_stock: 85,
+  1274→  1274→    nearest_expiry: '2027-12-18',
+  1275→  1275→    status: 'active'
+  1276→  1276→  },
+  1277→  1277→  {
+  1278→  1278→    id: 'med-b31',
+  1279→  1279→    name: 'Beta-one 10mg',
+  1280→  1280→    generic_name: 'Bisoprolol Fumarate',
+  1281→  1281→    brand: 'Beta-one',
+  1282→  1282→    category: 'Cardiac',
+  1283→  1283→    sub_category: 'Beta Blockers',
+  1284→  1284→    manufacturer: 'Sami Pharmaceuticals',
+  1285→  1285→    dosage_form: 'Tablet',
+  1286→  1286→    strength: '10mg',
+  1287→  1287→    pack_size: 14,
+  1288→  1288→    unit: 'Strip',
+  1289→  1289→    purchase_price: 290,
+  1290→  1290→    sale_price: 360,
+  1291→  1291→    mrp: 395,
+  1292→  1292→    tax_percentage: 0,
+  1293→  1293→    reorder_level: 8,
+  1294→  1294→    is_prescription_required: true,
+  1295→  1295→    is_controlled_substance: false,
+  1296→  1296→    storage_conditions: 'Store dry below 30°C',
+  1297→  1297→    total_stock: 60,
+  1298→  1298→    nearest_expiry: '2027-10-25',
+  1299→  1299→    status: 'active'
+  1300→  1300→  },
+  1301→  1301→  {
+  1302→  1302→    id: 'med-b32',
+  1303→  1303→    name: 'Betacard 25mg',
+  1304→  1304→    generic_name: 'Atenolol',
+  1305→  1305→    brand: 'Betacard',
+  1306→  1306→    category: 'Cardiac',
+  1307→  1307→    sub_category: 'Beta Blockers',
+  1308→  1308→    manufacturer: 'Searle',
+  1309→  1309→    dosage_form: 'Tablet',
+  1310→  1310→    strength: '25mg',
+  1311→  1311→    pack_size: 20,
+  1312→  1312→    unit: 'Strip',
+  1313→  1313→    purchase_price: 95,
+  1314→  1314→    sale_price: 125,
+  1315→  1315→    mrp: 140,
+  1316→  1316→    tax_percentage: 0,
+  1317→  1317→    reorder_level: 12,
+  1318→  1318→    is_prescription_required: true,
+  1319→  1319→    is_controlled_substance: false,
+  1320→  1320→    storage_conditions: 'Store below 25°C',
+  1321→  1321→    total_stock: 110,
+  1322→  1322→    nearest_expiry: '2027-09-30',
+  1323→  1323→    status: 'active'
+  1324→  1324→  },
+  1325→  1325→  {
+  1326→  1326→    id: 'med-b33',
+  1327→  1327→    name: 'Betacard 50mg',
+  1328→  1328→    generic_name: 'Atenolol',
+  1329→  1329→    brand: 'Betacard',
+  1330→  1330→    category: 'Cardiac',
+  1331→  1331→    sub_category: 'Beta Blockers',
+  1332→  1332→    manufacturer: 'Searle',
+  1333→  1333→    dosage_form: 'Tablet',
+  1334→  1334→    strength: '50mg',
+  1335→  1335→    pack_size: 20,
+  1336→  1336→    unit: 'Strip',
+  1337→  1337→    purchase_price: 140,
+  1338→  1338→    sale_price: 180,
+  1339→  1339→    mrp: 200,
+  1340→  1340→    tax_percentage: 0,
+  1341→  1341→    reorder_level: 12,
+  1342→  1342→    is_prescription_required: true,
+  1343→  1343→    is_controlled_substance: false,
+  1344→  1344→    storage_conditions: 'Store below 25°C',
+  1345→  1345→    total_stock: 95,
+  1346→  1346→    nearest_expiry: '2027-08-20',
+  1347→  1347→    status: 'active'
+  1348→  1348→  },
+  1349→  1349→  {
+  1350→  1350→    id: 'med-b34',
+  1351→  1351→    name: 'Betacard 100mg',
+  1352→  1352→    generic_name: 'Atenolol',
+  1353→  1353→    brand: 'Betacard',
+  1354→  1354→    category: 'Cardiac',
+  1355→  1355→    sub_category: 'Beta Blockers',
+  1356→  1356→    manufacturer: 'Searle',
+  1357→  1357→    dosage_form: 'Tablet',
+  1358→  1358→    strength: '100mg',
+  1359→  1359→    pack_size: 20,
+  1360→  1360→    unit: 'Strip',
+  1361→  1361→    purchase_price: 220,
+  1362→  1362→    sale_price: 280,
+  1363→  1363→    mrp: 310,
+  1364→  1364→    tax_percentage: 0,
+  1365→  1365→    reorder_level: 10,
+  1366→  1366→    is_prescription_required: true,
+  1367→  1367→    is_controlled_substance: false,
+  1368→  1368→    storage_conditions: 'Store below 25°C',
+  1369→  1369→    total_stock: 75,
+  1370→  1370→    nearest_expiry: '2027-07-15',
+  1371→  1371→    status: 'active'
+  1372→  1372→  },
+  1373→  1373→  {
+  1374→  1374→    id: 'med-b35',
+  1375→  1375→    name: 'Betadine Solution 10% 60ml',
+  1376→  1376→    generic_name: 'Povidone-Iodine',
+  1377→  1377→    brand: 'Betadine',
+  1378→  1378→    category: 'Other',
+  1379→  1379→    sub_category: 'Antiseptics',
+  1380→  1380→    manufacturer: 'Mundipharma',
+  1381→  1381→    dosage_form: 'Drop',
+  1382→  1382→    strength: '10%',
+  1383→  1383→    pack_size: 1,
+  1384→  1384→    unit: 'Bottle',
+  1385→  1385→    purchase_price: 135,
+  1386→  1386→    sale_price: 175,
+  1387→  1387→    mrp: 190,
+  1388→  1388→    tax_percentage: 0,
+  1389→  1389→    reorder_level: 15,
+  1390→  1390→    is_prescription_required: false,
+  1391→  1391→    is_controlled_substance: false,
+  1392→  1392→    storage_conditions: 'Store at room temp',
+  1393→  1393→    total_stock: 140,
+  1394→  1394→    nearest_expiry: '2028-04-15',
+  1395→  1395→    status: 'active'
+  1396→  1396→  },
+  1397→  1397→  {
+  1398→  1398→    id: 'med-b36',
+  1399→  1399→    name: 'Betadine Surgical Scrub 120ml',
+  1400→  1400→    generic_name: 'Povidone-Iodine',
+  1401→  1401→    brand: 'Betadine',
+  1402→  1402→    category: 'Other',
+  1403→  1403→    sub_category: 'Antiseptics',
+  1404→  1404→    manufacturer: 'Mundipharma',
+  1405→  1405→    dosage_form: 'Syrup',
+  1406→  1406→    strength: '7.5%',
+  1407→  1407→    pack_size: 1,
+  1408→  1408→    unit: 'Bottle',
+  1409→  1409→    purchase_price: 220,
+  1410→  1410→    sale_price: 280,
+  1411→  1411→    mrp: 300,
+  1412→  1412→    tax_percentage: 0,
+  1413→  1413→    reorder_level: 5,
+  1414→  1414→    is_prescription_required: false,
+  1415→  1415→    is_controlled_substance: false,
+  1416→  1416→    storage_conditions: 'Protect from heat',
+  1417→  1417→    total_stock: 45,
+  1418→  1418→    nearest_expiry: '2027-11-30',
+  1419→  1419→    status: 'active'
+  1420→  1420→  },
+  1421→  1421→  {
+  1422→  1422→    id: 'med-b37',
+  1423→  1423→    name: 'Betahistine 8mg',
+  1424→  1424→    generic_name: 'Betahistine Dihydrochloride',
+  1425→  1425→    brand: 'Serc',
+  1426→  1426→    category: 'Neurology',
+  1427→  1427→    sub_category: 'Antivertigo Agents',
+  1428→  1428→    manufacturer: 'Abbott',
+  1429→  1429→    dosage_form: 'Tablet',
+  1430→  1430→    strength: '8mg',
+  1431→  1431→    pack_size: 30,
+  1432→  1432→    unit: 'Box',
+  1433→  1433→    purchase_price: 180,
+  1434→  1434→    sale_price: 230,
+  1435→  1435→    mrp: 250,
+  1436→  1436→    tax_percentage: 0,
+  1437→  1437→    reorder_level: 10,
+  1438→  1438→    is_prescription_required: true,
+  1439→  1439→    is_controlled_substance: false,
+  1440→  1440→    storage_conditions: 'Store in dry place',
+  1441→  1441→    total_stock: 50,
+  1442→  1442→    nearest_expiry: '2027-08-15',
+  1443→  1443→    status: 'active'
+  1444→  1444→  },
+  1445→  1445→  {
+  1446→  1446→    id: 'med-b38',
+  1447→  1447→    name: 'Betahistine 16mg',
+  1448→  1448→    generic_name: 'Betahistine Dihydrochloride',
+  1449→  1449→    brand: 'Serc',
+  1450→  1450→    category: 'Neurology',
+  1451→  1451→    sub_category: 'Antivertigo Agents',
+  1452→  1452→    manufacturer: 'Abbott',
+  1453→  1453→    dosage_form: 'Tablet',
+  1454→  1454→    strength: '16mg',
+  1455→  1455→    pack_size: 30,
+  1456→  1456→    unit: 'Box',
+  1457→  1457→    purchase_price: 320,
+  1458→  1458→    sale_price: 395,
+  1459→  1459→    mrp: 430,
+  1460→  1460→    tax_percentage: 0,
+  1461→  1461→    reorder_level: 10,
+  1462→  1462→    is_prescription_required: true,
+  1463→  1463→    is_controlled_substance: false,
+  1464→  1464→    storage_conditions: 'Store in dry place',
+  1465→  1465→    total_stock: 45,
+  1466→  1466→    nearest_expiry: '2027-09-20',
+  1467→  1467→    status: 'active'
+  1468→  1468→  },
+  1469→  1469→  {
+  1470→  1470→    id: 'med-b39',
+  1471→  1471→    name: 'Betnelan Tablet 0.5mg',
+  1472→  1472→    generic_name: 'Betamethasone Sodium Phosphate',
+  1473→  1473→    brand: 'Betnelan',
+  1474→  1474→    category: 'Hormonal',
+  1475→  1475→    sub_category: 'Corticosteroids',
+  1476→  1476→    manufacturer: 'GSK',
+  1477→  1477→    dosage_form: 'Tablet',
+  1478→  1478→    strength: '0.5mg',
+  1479→  1479→    pack_size: 100,
+  1480→  1480→    unit: 'Bottle',
+  1481→  1481→    purchase_price: 150,
+  1482→  1482→    sale_price: 195,
+  1483→  1483→    mrp: 210,
+  1484→  1484→    tax_percentage: 0,
+  1485→  1485→    reorder_level: 25,
+  1486→  1486→    is_prescription_required: true,
+  1487→  1487→    is_controlled_substance: false,
+  1488→  1488→    storage_conditions: 'Store cool and dry',
+  1489→  1489→    total_stock: 130,
+  1490→  1490→    nearest_expiry: '2027-11-10',
+  1491→  1491→    status: 'active'
+  1492→  1492→  },
+  1493→  1493→  {
+  1494→  1494→    id: 'med-b40',
+  1495→  1495→    name: 'Betnesol Drops (Eye/Ear) 5ml',
+  1496→  1496→    generic_name: 'Betamethasone Sodium Phosphate',
+  1497→  1497→    brand: 'Betnesol',
+  1498→  1498→    category: 'Ophthalmic',
+  1499→  1499→    sub_category: 'Corticosteroid Drops',
+  1500→  1500→    manufacturer: 'GSK',
+  1501→  1501→    dosage_form: 'Drop',
+  1502→  1502→    strength: '0.1%',
+  1503→  1503→    pack_size: 1,
+  1504→  1504→    unit: 'Bottle',
+  1505→  1505→    purchase_price: 45,
+  1506→  1506→    sale_price: 60,
+  1507→  1507→    mrp: 66,
+  1508→  1508→    tax_percentage: 0,
+  1509→  1509→    reorder_level: 15,
+  1510→  1510→    is_prescription_required: true,
+  1511→  1511→    is_controlled_substance: false,
+  1512→  1512→    storage_conditions: 'Store below 25°C',
+  1513→  1513→    total_stock: 110,
+  1514→  1514→    nearest_expiry: '2027-05-15',
+  1515→  1515→    status: 'active'
+  1516→  1516→  },
+  1517→  1517→  {
+  1518→  1518→    id: 'med-b41',
+  1519→  1519→    name: 'Betnesol-N Drops 5ml',
+  1520→  1520→    generic_name: 'Betamethasone + Neomycin',
+  1521→  1521→    brand: 'Betnesol',
+  1522→  1522→    category: 'Ophthalmic',
+  1523→  1523→    sub_category: 'Corticosteroids with Antibiotics',
+  1524→  1524→    manufacturer: 'GSK',
+  1525→  1525→    dosage_form: 'Drop',
+  1526→  1526→    strength: 'Standard',
+  1527→  1527→    pack_size: 1,
+  1528→  1528→    unit: 'Bottle',
+  1529→  1529→    purchase_price: 52,
+  1530→  1530→    sale_price: 70,
+  1531→  1531→    mrp: 78,
+  1532→  1532→    tax_percentage: 0,
+  1533→  1533→    reorder_level: 15,
+  1534→  1534→    is_prescription_required: true,
+  1535→  1535→    is_controlled_substance: false,
+  1536→  1536→    storage_conditions: 'Store below 25°C',
+  1537→  1537→    total_stock: 125,
+  1538→  1538→    nearest_expiry: '2027-06-25',
+  1539→  1539→    status: 'active'
+  1540→  1540→  },
+  1541→  1541→  {
+  1542→  1542→    id: 'med-b42',
+  1543→  1543→    name: 'Betnovate Cream 0.1% 15g',
+  1544→  1544→    generic_name: 'Betamethasone Valerate',
+  1545→  1545→    brand: 'Betnovate',
+  1546→  1546→    category: 'Dermatology',
+  1547→  1547→    sub_category: 'Corticosteroids',
+  1548→  1548→    manufacturer: 'GSK',
+  1549→  1549→    dosage_form: 'Cream',
+  1550→  1550→    strength: '0.1%',
+  1551→  1551→    pack_size: 1,
+  1552→  1552→    unit: 'Tube',
+  1553→  1553→    purchase_price: 70,
+  1554→  1554→    sale_price: 90,
+  1555→  1555→    mrp: 100,
+  1556→  1556→    tax_percentage: 0,
+  1557→  1557→    reorder_level: 20,
+  1558→  1558→    is_prescription_required: true,
+  1559→  1559→    is_controlled_substance: false,
+  1560→  1560→    storage_conditions: 'Store below 30°C',
+  1561→  1561→    total_stock: 150,
+  1562→  1562→    nearest_expiry: '2028-03-10',
+  1563→  1563→    status: 'active'
+  1564→  1564→  },
+  1565→  1565→  {
+  1566→  1566→    id: 'med-b43',
+  1567→  1567→    name: 'Betnovate Ointment 0.1% 15g',
+  1568→  1568→    generic_name: 'Betamethasone Valerate',
+  1569→  1569→    brand: 'Betnovate',
+  1570→  1570→    category: 'Dermatology',
+  1571→  1571→    sub_category: 'Corticosteroids',
+  1572→  1572→    manufacturer: 'GSK',
+  1573→  1573→    dosage_form: 'Ointment',
+  1574→  1574→    strength: '0.1%',
+  1575→  1575→    pack_size: 1,
+  1576→  1576→    unit: 'Tube',
+  1577→  1577→    purchase_price: 70,
+  1578→  1578→    sale_price: 90,
+  1579→  1579→    mrp: 100,
+  1580→  1580→    tax_percentage: 0,
+  1581→  1581→    reorder_level: 20,
+  1582→  1582→    is_prescription_required: true,
+  1583→  1583→    is_controlled_substance: false,
+  1584→  1584→    storage_conditions: 'Store below 30°C',
+  1585→  1585→    total_stock: 120,
+  1586→  1586→    nearest_expiry: '2028-02-25',
+  1587→  1587→    status: 'active'
+  1588→  1588→  },
+  1589→  1589→  {
+  1590→  1590→    id: 'med-b44',
+  1591→  1591→    name: 'Betnovate-N Cream 15g',
+  1592→  1592→    generic_name: 'Betamethasone + Neomycin',
+  1593→  1593→    brand: 'Betnovate',
+  1594→  1594→    category: 'Dermatology',
+  1595→  1595→    sub_category: 'Corticosteroids with Antibiotics',
+  1596→  1596→    manufacturer: 'GSK',
+  1597→  1597→    dosage_form: 'Cream',
+  1598→  1598→    strength: 'Standard',
+  1599→  1599→    pack_size: 1,
+  1600→  1600→    unit: 'Tube',
+  1601→  1601→    purchase_price: 75,
+  1602→  1602→    sale_price: 98,
+  1603→  1603→    mrp: 110,
+  1604→  1604→    tax_percentage: 0,
+  1605→  1605→    reorder_level: 20,
+  1606→  1606→    is_prescription_required: true,
+  1607→  1607→    is_controlled_substance: false,
+  1608→  1608→    storage_conditions: 'Keep tube tightly closed',
+  1609→  1609→    total_stock: 160,
+  1610→  1610→    nearest_expiry: '2028-04-05',
+  1611→  1611→    status: 'active'
+  1612→  1612→  },
+  1613→  1613→  {
+  1614→  1614→    id: 'med-b45',
+  1615→  1615→    name: 'Betnovate-N Ointment 15g',
+  1616→  1616→    generic_name: 'Betamethasone + Neomycin',
+  1617→  1617→    brand: 'Betnovate',
+  1618→  1618→    category: 'Dermatology',
+  1619→  1619→    sub_category: 'Corticosteroids with Antibiotics',
+  1620→  1620→    manufacturer: 'GSK',
+  1621→  1621→    dosage_form: 'Ointment',
+  1622→  1622→    strength: 'Standard',
+  1623→  1623→    pack_size: 1,
+  1624→  1624→    unit: 'Tube',
+  1625→  1625→    purchase_price: 75,
+  1626→  1626→    sale_price: 98,
+  1627→  1627→    mrp: 110,
+  1628→  1628→    tax_percentage: 0,
+  1629→  1629→    reorder_level: 20,
+  1630→  1630→    is_prescription_required: true,
+  1631→  1631→    is_controlled_substance: false,
+  1632→  1632→    storage_conditions: 'Store below 30°C',
+  1633→  1633→    total_stock: 105,
+  1634→  1634→    nearest_expiry: '2028-03-15',
+  1635→  1635→    status: 'active'
+  1636→  1636→  },
+  1637→  1637→  {
+  1638→  1638→    id: 'med-b46',
+  1639→  1639→    name: 'Betnovate-C Cream 15g',
+  1640→  1640→    generic_name: 'Betamethasone + Clioquinol',
+  1641→  1641→    brand: 'Betnovate',
+  1642→  1642→    category: 'Dermatology',
+  1643→  1643→    sub_category: 'Corticosteroids with Antifungals',
+  1644→  1644→    manufacturer: 'GSK',
+  1645→  1645→    dosage_form: 'Cream',
+  1646→  1646→    strength: 'Standard',
+  1647→  1647→    pack_size: 1,
+  1648→  1648→    unit: 'Tube',
+  1649→  1649→    purchase_price: 80,
+  1650→  1650→    sale_price: 105,
+  1651→  1651→    mrp: 115,
+  1652→  1652→    tax_percentage: 0,
+  1653→  1653→    reorder_level: 15,
+  1654→  1654→    is_prescription_required: true,
+  1655→  1655→    is_controlled_substance: false,
+  1656→  1656→    storage_conditions: 'Store below 30°C',
+  1657→  1657→    total_stock: 95,
+  1658→  1658→    nearest_expiry: '2028-01-30',
+  1659→  1659→    status: 'active'
+  1660→  1660→  },
+  1661→  1661→  {
+  1662→  1662→    id: 'med-b47',
+  1663→  1663→    name: 'Bilastine 20mg',
+  1664→  1664→    generic_name: 'Bilastine',
+  1665→  1665→    brand: 'Bila',
+  1666→  1666→    category: 'Respiratory',
+  1667→  1667→    sub_category: 'Antihistamines',
+  1668→  1668→    manufacturer: 'Getz Pharma',
+  1669→  1669→    dosage_form: 'Tablet',
+  1670→  1670→    strength: '20mg',
+  1671→  1671→    pack_size: 10,
+  1672→  1672→    unit: 'Strip',
+  1673→  1673→    purchase_price: 190,
+  1674→  1674→    sale_price: 240,
+  1675→  1675→    mrp: 260,
+  1676→  1676→    tax_percentage: 0,
+  1677→  1677→    reorder_level: 10,
+  1678→  1678→    is_prescription_required: false,
+  1679→  1679→    is_controlled_substance: false,
+  1680→  1680→    storage_conditions: 'Protect from moisture',
+  1681→  1681→    total_stock: 80,
+  1682→  1682→    nearest_expiry: '2027-11-20',
+  1683→  1683→    status: 'active'
+  1684→  1684→  },
+  1685→  1685→  {
+  1686→  1686→    id: 'med-b48',
+  1687→  1687→    name: 'Bisolvon Elixir 120ml',
+  1688→  1688→    generic_name: 'Bromhexine Hydrochloride',
+  1689→  1689→    brand: 'Bisolvon',
+  1690→  1690→    category: 'Respiratory',
+  1691→  1691→    sub_category: 'Mucolytics',
+  1692→  1692→    manufacturer: 'Sanofi',
+  1693→  1693→    dosage_form: 'Syrup',
+  1694→  1694→    strength: '4mg/5ml',
+  1695→  1695→    pack_size: 1,
+  1696→  1696→    unit: 'Bottle',
+  1697→  1697→    purchase_price: 85,
+  1698→  1698→    sale_price: 110,
+  1699→  1699→    mrp: 125,
+  1700→  1700→    tax_percentage: 0,
+  1701→  1701→    reorder_level: 15,
+  1702→  1702→    is_prescription_required: false,
+  1703→  1703→    is_controlled_substance: false,
+  1704→  1704→    storage_conditions: 'Store below 25°C',
+  1705→  1705→    total_stock: 85,
+  1706→  1706→    nearest_expiry: '2027-10-15',
+  1707→  1707→    status: 'active'
+  1708→  1708→  },
+  1709→  1709→  {
+  1710→  1710→    id: 'med-b49',
+  1711→  1711→    name: 'Bonviva 150mg',
+  1712→  1712→    generic_name: 'Ibandronic Acid',
+  1713→  1713→    brand: 'Bonviva',
+  1714→  1714→    category: 'Other',
+  1715→  1715→    sub_category: 'Bisphosphonates',
+  1716→  1716→    manufacturer: 'Roche',
+  1717→  1717→    dosage_form: 'Tablet',
+  1718→  1718→    strength: '150mg',
+  1719→  1719→    pack_size: 1,
+  1720→  1720→    unit: 'Sachet',
+  1721→  1721→    purchase_price: 1800,
+  1722→  1722→    sale_price: 2150,
+  1723→  1723→    mrp: 2280,
+  1724→  1724→    tax_percentage: 0,
+  1725→  1725→    reorder_level: 3,
+  1726→  1726→    is_prescription_required: true,
+  1727→  1727→    is_controlled_substance: false,
+  1728→  1728→    storage_conditions: 'Store in dry place',
+  1729→  1729→    total_stock: 14,
+  1730→  1730→    nearest_expiry: '2028-05-10',
+  1731→  1731→    status: 'active'
+  1732→  1732→  },
+  1733→  1733→  {
+  1734→  1734→    id: 'med-b50',
+  1735→  1735→    name: 'Bravia 20mg',
+  1736→  1736→    generic_name: 'Esomeprazole Magnesium',
+  1737→  1737→    brand: 'Bravia',
+  1738→  1738→    category: 'Gastro',
+  1739→  1739→    sub_category: 'Proton Pump Inhibitors',
+  1740→  1740→    manufacturer: 'Searle',
+  1741→  1741→    dosage_form: 'Capsule',
+  1742→  1742→    strength: '20mg',
+  1743→  1743→    pack_size: 14,
+  1744→  1744→    unit: 'Box',
+  1745→  1745→    purchase_price: 160,
+  1746→  1746→    sale_price: 210,
+  1747→  1747→    mrp: 230,
+  1748→  1748→    tax_percentage: 0,
+  1749→  1749→    reorder_level: 15,
+  1750→  1750→    is_prescription_required: false,
+  1751→  1751→    is_controlled_substance: false,
+  1752→  1752→    storage_conditions: 'Protect from light and heat',
+  1753→  1753→    total_stock: 90,
+  1754→  1754→    nearest_expiry: '2027-12-15',
+  1755→  1755→    status: 'active'
+  1756→  1756→  },
+  1757→  1757→  {
+  1758→  1758→    id: 'med-b51',
+  1759→  1759→    name: 'Bravia 40mg',
+  1760→  1760→    generic_name: 'Esomeprazole Magnesium',
+  1761→  1761→    brand: 'Bravia',
+  1762→  1762→    category: 'Gastro',
+  1763→  1763→    sub_category: 'Proton Pump Inhibitors',
+  1764→  1764→    manufacturer: 'Searle',
+  1765→  1765→    dosage_form: 'Capsule',
+  1766→  1766→    strength: '40mg',
+  1767→  1767→    pack_size: 14,
+  1768→  1768→    unit: 'Box',
+  1769→  1769→    purchase_price: 240,
+  1770→  1770→    sale_price: 310,
+  1771→  1771→    mrp: 340,
+  1772→  1772→    tax_percentage: 0,
+  1773→  1773→    reorder_level: 15,
+  1774→  1774→    is_prescription_required: false,
+  1775→  1775→    is_controlled_substance: false,
+  1776→  1776→    storage_conditions: 'Protect from light and heat',
+  1777→  1777→    total_stock: 80,
+  1778→  1778→    nearest_expiry: '2027-11-28',
+  1779→  1779→    status: 'active'
+  1780→  1780→  },
+  1781→  1781→  {
+  1782→  1782→    id: 'med-b52',
+  1783→  1783→    name: 'Brexin Tablet 20mg',
+  1784→  1784→    generic_name: 'Piroxicam Beta-cyclodextrin',
+  1785→  1785→    brand: 'Brexin',
+  1786→  1786→    category: 'Painkiller',
+  1787→  1787→    sub_category: 'NSAIDs',
+  1788→  1788→    manufacturer: 'Chiesi Pharmaceuticals',
+  1789→  1789→    dosage_form: 'Tablet',
+  1790→  1790→    strength: '20mg',
+  1791→  1791→    pack_size: 20,
+  1792→  1792→    unit: 'Strip',
+  1793→  1793→    purchase_price: 280,
+  1794→  1794→    sale_price: 350,
+  1795→  1795→    mrp: 380,
+  1796→  1796→    tax_percentage: 0,
+  1797→  1797→    reorder_level: 10,
+  1798→  1798→    is_prescription_required: true,
+  1799→  1799→    is_controlled_substance: false,
+  1800→  1800→    storage_conditions: 'Store in dry place',
+  1801→  1801→    total_stock: 75,
+  1802→  1802→    nearest_expiry: '2027-08-30',
+  1803→  1803→    status: 'active'
+  1804→  1804→  },
+  1805→  1805→  {
+  1806→  1806→    id: 'med-b53',
+  1807→  1807→    name: 'Brufen Tablet 200mg',
+  1808→  1808→    generic_name: 'Ibuprofen',
+  1809→  1809→    brand: 'Brufen',
+  1810→  1810→    category: 'Painkiller',
+  1811→  1811→    sub_category: 'NSAIDs',
+  1812→  1812→    manufacturer: 'Abbott',
+  1813→  1813→    dosage_form: 'Tablet',
+  1814→  1814→    strength: '200mg',
+  1815→  1815→    pack_size: 30,
+  1816→  1816→    unit: 'Strip',
+  1817→  1817→    purchase_price: 85,
+  1818→  1818→    sale_price: 110,
+  1819→  1819→    mrp: 120,
+  1820→  1820→    tax_percentage: 0,
+  1821→  1821→    reorder_level: 25,
+  1822→  1822→    is_prescription_required: false,
+  1823→  1823→    is_controlled_substance: false,
+  1824→  1824→    storage_conditions: 'Store in original packaging',
+  1825→  1825→    total_stock: 140,
+  1826→  1826→    nearest_expiry: '2028-04-10',
+  1827→  1827→    status: 'active'
+  1828→  1828→  },
+  1829→  1829→  {
+  1830→  1830→    id: 'med-b54',
+  1831→  1831→    name: 'Brufen Tablet 400mg',
+  1832→  1832→    generic_name: 'Ibuprofen',
+  1833→  1833→    brand: 'Brufen',
+  1834→  1834→    category: 'Painkiller',
+  1835→  1835→    sub_category: 'NSAIDs',
+  1836→  1836→    manufacturer: 'Abbott',
+  1837→  1837→    dosage_form: 'Tablet',
+  1838→  1838→    strength: '400mg',
+  1839→  1839→    pack_size: 30,
+  1840→  1840→    unit: 'Strip',
+  1841→  1841→    purchase_price: 125,
+  1842→  1842→    sale_price: 165,
+  1843→  1843→    mrp: 180,
+  1844→  1844→    tax_percentage: 0,
+  1845→  1845→    reorder_level: 25,
+  1846→  1846→    is_prescription_required: false,
+  1847→  1847→    is_controlled_substance: false,
+  1848→  1848→    storage_conditions: 'Protect from heat and light',
+  1849→  1849→    total_stock: 180,
+  1850→  1850→    nearest_expiry: '2028-03-25',
+  1851→  1851→    status: 'active'
+  1852→  1852→  },
+  1853→  1853→  {
+  1854→  1854→    id: 'med-b55',
+  1855→  1855→    name: 'Brufen Tablet 600mg',
+  1856→  1856→    generic_name: 'Ibuprofen',
+  1857→  1857→    brand: 'Brufen',
+  1858→  1858→    category: 'Painkiller',
+  1859→  1859→    sub_category: 'NSAIDs',
+  1860→  1860→    manufacturer: 'Abbott',
+  1861→  1861→    dosage_form: 'Tablet',
+  1862→  1862→    strength: '600mg',
+  1863→  1863→    pack_size: 30,
+  1864→  1864→    unit: 'Strip',
+  1865→  1865→    purchase_price: 190,
+  1866→  1866→    sale_price: 250,
+  1867→  1867→    mrp: 270,
+  1868→  1868→    tax_percentage: 0,
+  1869→  1869→    reorder_level: 20,
+  1870→  1870→    is_prescription_required: false,
+  1871→  1871→    is_controlled_substance: false,
+  1872→  1872→    storage_conditions: 'Store below 30°C',
+  1873→  1873→    total_stock: 110,
+  1874→  1874→    nearest_expiry: '2028-01-15',
+  1875→  1875→    status: 'active'
+  1876→  1876→  },
+  1877→  1877→  {
+  1878→  1878→    id: 'med-b56',
+  1879→  1879→    name: 'Brufen DS Syrup 120ml',
+  1880→  1880→    generic_name: 'Ibuprofen',
+  1881→  1881→    brand: 'Brufen',
+  1882→  1882→    category: 'Painkiller',
+  1883→  1883→    sub_category: 'NSAIDs Suspension',
+  1884→  1884→    manufacturer: 'Abbott',
+  1885→  1885→    dosage_form: 'Syrup',
+  1886→  1886→    strength: '200mg/5ml',
+  1887→  1887→    pack_size: 1,
+  1888→  1888→    unit: 'Bottle',
+  1889→  1889→    purchase_price: 95,
+  1890→  1890→    sale_price: 125,
+  1891→  1891→    mrp: 135,
+  1892→  1892→    tax_percentage: 0,
+  1893→  1893→    reorder_level: 20,
+  1894→  1894→    is_prescription_required: false,
+  1895→  1895→    is_controlled_substance: false,
+  1896→  1896→    storage_conditions: 'Shake well before use',
+  1897→  1897→    total_stock: 95,
+  1898→  1898→    nearest_expiry: '2027-12-10',
+  1899→  1899→    status: 'active'
+  1900→  1900→  },
+  1901→  1901→  {
+  1902→  1902→    id: 'med-b57',
+  1903→  1903→    name: 'Buscopan Tablet 10mg',
+  1904→  1904→    generic_name: 'Hyoscine Butylbromide',
+  1905→  1905→    brand: 'Buscopan',
+  1906→  1906→    category: 'Gastro',
+  1907→  1907→    sub_category: 'Antispasmodics',
+  1908→  1908→    manufacturer: 'Sanofi',
+  1909→  1909→    dosage_form: 'Tablet',
+  1910→  1910→    strength: '10mg',
+  1911→  1911→    pack_size: 100,
+  1912→  1912→    unit: 'Box',
+  1913→  1913→    purchase_price: 340,
+  1914→  1914→    sale_price: 420,
+  1915→  1915→    mrp: 450,
+  1916→  1916→    tax_percentage: 0,
+  1917→  1917→    reorder_level: 15,
+  1918→  1918→    is_prescription_required: false,
+  1919→  1919→    is_controlled_substance: false,
+  1920→  1920→    storage_conditions: 'Store below 30°C',
+  1921→  1921→    total_stock: 130,
+  1922→  1922→    nearest_expiry: '2028-02-18',
+  1923→  1923→    status: 'active'
+  1924→  1924→  },
+  1925→  1925→  {
+  1926→  1926→    id: 'med-b58',
+  1927→  1927→    name: 'Buscopan Plus Tablet',
+  1928→  1928→    generic_name: 'Hyoscine Butylbromide + Paracetamol',
+  1929→  1929→    brand: 'Buscopan',
+  1930→  1930→    category: 'Gastro',
+  1931→  1931→    sub_category: 'Antispasmodics with Analgesics',
+  1932→  1932→    manufacturer: 'Sanofi',
+  1933→  1933→    dosage_form: 'Tablet',
+  1934→  1934→    strength: '10mg/500mg',
+  1935→  1935→    pack_size: 100,
+  1936→  1936→    unit: 'Box',
+  1937→  1937→    purchase_price: 480,
+  1938→  1938→    sale_price: 590,
+  1939→  1939→    mrp: 630,
+  1940→  1940→    tax_percentage: 0,
+  1941→  1941→    reorder_level: 15,
+  1942→  1942→    is_prescription_required: false,
+  1943→  1943→    is_controlled_substance: false,
+  1944→  1944→    storage_conditions: 'Protect from light',
+  1945→  1945→    total_stock: 120,
+  1946→  1946→    nearest_expiry: '2028-03-12',
+  1947→  1947→    status: 'active'
+  1948→  1948→  },
+  1949→  1949→  {
+  1950→  1950→    id: 'med-b59',
+  1951→  1951→    name: 'Buscopan Injection 20mg/ml',
+  1952→  1952→    generic_name: 'Hyoscine Butylbromide',
+  1953→  1953→    brand: 'Buscopan',
+  1954→  1954→    category: 'Gastro',
+  1955→  1955→    sub_category: 'Antispasmodics',
+  1956→  1956→    manufacturer: 'Sanofi',
+  1957→  1957→    dosage_form: 'Injection',
+  1958→  1958→    strength: '20mg/ml',
+  1959→  1959→    pack_size: 10,
+  1960→  1960→    unit: 'Box',
+  1961→  1961→    purchase_price: 210,
+  1962→  1962→    sale_price: 270,
+  1963→  1963→    mrp: 290,
+  1964→  1964→    tax_percentage: 0,
+  1965→  1965→    reorder_level: 5,
+  1966→  1966→    is_prescription_required: true,
+  1967→  1967→    is_controlled_substance: false,
+  1968→  1968→    storage_conditions: 'Store below 25°C',
+  1969→  1969→    total_stock: 45,
+  1970→  1970→    nearest_expiry: '2027-11-20',
+  1971→  1971→    status: 'active'
+  1972→  1972→  }
+  1973→  1973→];
+  1974→  1974→
+  1975→  1975→// Initial active Branches
+  1976→  1976→const INITIAL_BRANCHES: Branch[] = [
+  1977→  1977→  { id: 'b-1', name: 'Karachi Main', address: 'Clifton Block 5', city: 'Karachi', phone: '+923001234567', manager_name: 'Asif Khan', is_active: true },
+  1978→  1978→  { id: 'b-2', name: 'Lahore Model Town', address: 'Block C, Model Town', city: 'Lahore', phone: '+923007654321', manager_name: 'Zahid Mahmood', is_active: true },
+  1979→  1979→  { id: 'b-3', name: 'Islamabad Blue Area', address: 'Blue Area Jinnah Ave', city: 'Islamabad', phone: '+923001112223', manager_name: 'Saira Ahmed', is_active: true }
+  1980→  1980→];
+  1981→  1981→
+  1982→  1982→// Initial Suppliers
+  1983→  1983→const INITIAL_SUPPLIERS: Supplier[] = [
+  1984→  1984→  { id: 'sup-b1', name: 'Al-Farooq Distributors', contact_person: 'Farooq Shah', phone: '+923121112233', email: 'farooq@dist.com', address: 'Korangi Industrial Area', city: 'Karachi', credit_days: 30, is_active: true },
+  1985→  1985→  { id: 'sup-b2', name: 'Z-Group Pharma Wholesalers', contact_person: 'Zahid Afridi', phone: '+923334445556', email: 'sales@zgroup.com', address: 'Saddar Bazaar', city: 'Rawalpindi', credit_days: 15, is_active: true },
+  1986→  1986→  { id: 'sup-b3', name: 'GSK Pakistan Distribution', contact_person: 'Sohail Baig', phone: '+923456789012', email: 'gsk@dist.com', address: 'SITE Area', city: 'Karachi', credit_days: 45, is_active: true }
+  1987→  1987→];
+  1988→  1988→
+  1989→  1989→// Initial Sellers
+  1990→  1990→const INITIAL_SELLERS: Seller[] = [
+  1991→  1991→  {
+  1992→  1992→    id: 'sel-1',
+  1993→  1993→    seller_code: 'S001',
+  1994→  1994→    full_name: 'Zeeshan Ali',
+  1995→  1995→    pin_hash: '1234', // default PIN
+  1996→  1996→    role: 'seller',
+  1997→  1997→    branch_id: 'b-1',
+  1998→  1998→    branch_name: 'Karachi Main',
+  1999→  1999→    shift: 'morning',
+  2000→  2000→    discount_limit: 5,
+
+[showing lines 1-2000 of 2002; use offset=2001 with limit to continue reading]

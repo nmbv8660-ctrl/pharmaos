@@ -1,0 +1,252 @@
+// PharmaOS - Medical Store Management Types
+
+export type MedicineCategory =
+  | 'Antibiotic'
+  | 'Painkiller'
+  | 'Cardiac'
+  | 'Diabetes'
+  | 'Dermatology'
+  | 'Gastro'
+  | 'Respiratory'
+  | 'Neurology'
+  | 'Ophthalmic'
+  | 'Vitamins'
+  | 'Antifungal'
+  | 'Antiviral'
+  | 'Hormonal'
+  | 'Other';
+
+export type DosageForm =
+  | 'Tablet'
+  | 'Syrup'
+  | 'Injection'
+  | 'Capsule'
+  | 'Cream'
+  | 'Drop'
+  | 'Ointment'
+  | 'Powder'
+  | 'Inhaler'
+  | 'Suppository';
+
+export type PackUnit =
+  | 'Strip'
+  | 'Bottle'
+  | 'Vial'
+  | 'Tube'
+  | 'Box'
+  | 'Sachet'
+  | 'Ampoule';
+
+export interface Medicine {
+  id: string;
+  name: string;
+  generic_name?: string;
+  brand?: string;
+  category: MedicineCategory;
+  sub_category?: string;
+  manufacturer?: string;
+  dosage_form: DosageForm;
+  strength?: string;
+  pack_size: number;
+  unit: PackUnit;
+  purchase_price: number;
+  sale_price: number;
+  mrp: number;
+  tax_percentage: number;
+  reorder_level: number;
+  is_prescription_required: boolean;
+  is_controlled_substance: boolean;
+  storage_conditions?: string;
+  total_stock: number;
+  nearest_expiry?: string;
+  status: 'active' | 'discontinued' | 'archived';
+}
+
+export interface SaleItem {
+  medicine_id: string;
+  medicine_name: string;
+  quantity: number;
+  unit_price: number;
+  discount: number;
+  total: number;
+}
+
+export interface Sale {
+  id: string;
+  invoice_number: string;
+  patient_name?: string;
+  patient_phone?: string;
+  items: SaleItem[];
+  subtotal: number;
+  tax_amount: number;
+  discount_amount: number;
+  total_amount: number;
+  payment_method: 'cash' | 'card' | 'upi' | 'credit';
+  payment_status: 'paid' | 'pending' | 'partial';
+  sale_date: string;
+  seller_id?: string;
+  seller_name?: string;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  contact_person?: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  credit_days: number;
+  payment_terms?: string;
+  is_active: boolean;
+}
+
+export interface Inventory {
+  id: string;
+  medicine_id: string;
+  medicine_name: string;
+  batch_number: string;
+  expiry_date: string;
+  quantity: number;
+  initial_quantity: number;
+  location?: string;
+  supplier_id?: string;
+  supplier_name?: string;
+  purchase_date?: string;
+  purchase_price: number;
+  purchase_invoice_number?: string;
+}
+
+export type SellerRole = 'seller' | 'senior_seller' | 'manager' | 'admin';
+
+export interface Seller {
+  id: string;
+  seller_code: string;
+  full_name: string;
+  pin_hash: string;
+  role: SellerRole;
+  shift: 'morning' | 'evening' | 'night' | 'full_day';
+  discount_limit: number;
+  commission_rate: number;
+  sales_target?: number;
+  is_active: boolean;
+  is_locked: boolean;
+  failed_attempts: number;
+  locked_until?: string;
+  last_login?: string;
+}
+
+export interface SellerSession {
+  id: string;
+  seller_id: string;
+  seller_code: string;
+  seller_name: string;
+  login_time: string;
+  logout_time?: string;
+  total_sales_amount: number;
+  total_invoices: number;
+  total_returns: number;
+  status: 'active' | 'closed' | 'force_closed';
+  shift: string;
+}
+
+export interface PharmacyProfile {
+  pharmacy_name: string;
+  owner_name: string;
+  owner_phone: string;
+  owner_email?: string;
+  address?: string;
+  city?: string;
+  phone?: string;
+  license_number?: string;
+  invoice_prefix: string;
+  tax_rate: number;
+  currency: string;
+  is_setup_complete: boolean;
+}
+
+export interface Patient {
+  id: string;
+  full_name: string;
+  phone: string;
+  age?: number;
+  gender?: 'Male' | 'Female' | 'Other';
+  address?: string;
+  city?: string;
+  email?: string;
+  allergies?: string;
+  chronic_conditions?: string;
+  notes?: string;
+  patient_code: string;
+  last_visit?: string;
+  visit_count: number;
+  total_purchases: number;
+}
+
+export interface PrescriptionItem {
+  medicine_id?: string;
+  medicine_name: string;
+  strength?: string;
+  quantity_prescribed: number;
+  quantity_dispensed: number;
+  frequency: string;
+  duration_days: number;
+  dosage_instructions?: string;
+}
+
+export interface Prescription {
+  id: string;
+  patient_id?: string;
+  patient_name: string;
+  patient_phone?: string;
+  doctor_name: string;
+  doctor_phone?: string;
+  prescription_date: string;
+  valid_until?: string;
+  followup_date?: string;
+  diagnosis?: string;
+  notes?: string;
+  medicines: PrescriptionItem[];
+  status: 'active' | 'dispensed' | 'partial' | 'expired' | 'cancelled';
+}
+
+export interface Expense {
+  id: string;
+  expense_date: string;
+  category: string;
+  title: string;
+  amount: number;
+  payment_method?: string;
+  reference_number?: string;
+  vendor_name?: string;
+  notes?: string;
+  is_recurring: boolean;
+}
+
+export interface Return {
+  id: string;
+  original_invoice_id?: string;
+  original_invoice_number?: string;
+  medicine_id: string;
+  medicine_name: string;
+  quantity: number;
+  amount: number;
+  reason: string;
+  return_date: string;
+  status: 'pending_approval' | 'approved' | 'rejected';
+}
+
+export type AppRoute =
+  | 'dashboard'
+  | 'billing'
+  | 'medicines'
+  | 'ai-agents'
+  | 'prescriptions'
+  | 'patients'
+  | 'suppliers'
+  | 'expenses'
+  | 'reports'
+  | 'settings'
+  | 'bulk-import';
+
+export type UserRole = 'admin' | 'owner' | 'seller';

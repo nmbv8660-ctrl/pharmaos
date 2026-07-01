@@ -1,0 +1,453 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  Search, Plus, Minus, Trash2, ShoppingCart, Printer, X,
+  CreditCard, Banknote, Smartphone, Clock, User, Phone,
+  CheckCircle, AlertCircle, ScanLine
+} from 'lucide-react';
+import { getMedicines, processSale, getProfile } from '@/lib/pharma/store';
+import type { Medicine, Sale, SaleItem } from '@/lib/pharma/types';
+
+interface POSBillingProps {
+  currentSellerName: string;
+  currentSellerId?: string;
+}
+
+type CartItem = SaleItem;
+
+export function POSBilling({ currentSellerName, currentSellerId }: POSBillingProps) {
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [patientName, setPatientName] = useState('');
+  const [patientPhone, setPatientPhone] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'upi' | 'credit'>('cash');
+  const [discountPercent, setDiscountPercent] = useState(0);
+  const [lastSale, setLastSale] = useState<Sale | null>(null);
+  const [showInvoice, setShowInvoice] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMedicines(getMedicines());
+
+    // Check for bridged prescription cart
+    const checkBridge = () => {
+      if (typeof window !== 'undefined') {
+        const bridge = localStorage.getItem('po_transient_bridge_cart');
+        if (bridge) {
+          try {
+            const items = JSON.parse(bridge);
+            setCart(items);
+            localStorage.removeItem('po_transient_bridge_cart');
+            setToast('Prescription items loaded into cart');
+            setTimeout(() => setToast(null), 3000);
+          } catch { /* ignore */ }
+        }
+      }
+    };
+    checkBridge();
+    window.addEventListener('po-bridge-cart-updated', checkBridge);
+
+    // Keyboard shortcut: focus search with /
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+
+    return () => {
+      window.removeEventListener('po-bridge-cart-updated', checkBridge);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  const filteredMeds = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return medicines.slice(0, 24);
+    return medicines.filter(m =>
+      m.name.toLowerCase().includes(q) ||
+      (m.generic_name || '').toLowerCase().includes(q) ||
+      (m.brand || '').toLowerCase().includes(q) ||
+      (m.manufacturer || '').toLowerCase().includes(q)
+    ).slice(0, 24);
+  }, [medicines, searchQuery]);
+
+  const addToCart = (med: Medicine) => {
+    if (med.total_stock <= 0) {
+      setToast(`${med.name} is out of stock`);
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+    setCart(prev => {
+      const existing = prev.find(i => i.medicine_id === med.id);
+      if (existing) {
+        if (existing.quantity >= med.total_stock) {
+          setToast(`Only ${med.total_stock} units available`);
+          setTimeout(() => setToast(null), 3000);
+          return prev;
+        }
+        return prev.map(i =>
+          i.medicine_id === med.id
+            ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
+            : i
+        );
+      }
+      return [...prev, {
+        medicine_id: med.id,
+        medicine_name: med.name,
+        quantity: 1,
+        unit_price: med.sale_price,
+        discount: 0,
+        total: med.sale_price,
+      }];
+    });
+  };
+
+  const updateQty = (id: string, delta: number) => {
+    setCart(prev => prev.map(i => {
+      if (i.medicine_id !== id) return i;
+      const med = medicines.find(m => m.id === id);
+      const newQty = i.quantity + delta;
+      if (newQty <= 0) return i;
+      if (med && newQty > med.total_stock) {
+        setToast(`Only ${med.total_stock} units available`);
+        setTimeout(() => setToast(null), 3000);
+        return i;
+      }
+      return { ...i, quantity: newQty, total: newQty * i.unit_price };
+    }).filter(i => i.quantity > 0));
+  };
+
+  const removeFromCart = (id: string) => {
+    setCart(prev => prev.filter(i => i.medicine_id !== id));
+  };
+
+  const subtotal = cart.reduce((acc, i) => acc + i.total, 0);
+  const discountAmount = Math.round(subtotal * (discountPercent / 100));
+  const afterDiscount = subtotal - discountAmount;
+  const profile = getProfile();
+  const taxAmount = Math.round(afterDiscount * (profile.tax_rate / 100));
+  const total = afterDiscount + taxAmount;
+
+  const handleCheckout = () => {
+    if (cart.length === 0) {
+      setToast('Cart is empty');
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+
+    const sale = processSale({
+      patient_name: patientName || undefined,
+      patient_phone: patientPhone || undefined,
+      items: cart,
+      subtotal,
+      tax_amount: taxAmount,
+      discount_amount: discountAmount,
+      total_amount: total,
+      payment_method: paymentMethod,
+      payment_status: 'paid',
+      seller_id: currentSellerId,
+      seller_name: currentSellerName,
+    });
+
+    setLastSale(sale);
+    setShowInvoice(true);
+    setCart([]);
+    setPatientName('');
+    setPatientPhone('');
+    setDiscountPercent(0);
+    setMedicines(getMedicines()); // refresh stock
+  };
+
+  const paymentMethods = [
+    { id: 'cash' as const, label: 'Cash', icon: Banknote },
+    { id: 'card' as const, label: 'Card', icon: CreditCard },
+    { id: 'upi' as const, label: 'UPI', icon: Smartphone },
+    { id: 'credit' as const, label: 'Credit', icon: Clock },
+  ];
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+
+      {/* Toast */}
+      {toast && (
+        <div className="fixed top-20 right-6 z-50 bg-slate-900 border border-brand/30 text-brand px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-xs font-semibold animate-fade-in">
+          <AlertCircle className="h-4 w-4" />
+          {toast}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        {/* LEFT: Medicine Search & Grid */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* Search Bar */}
+          <div className="immersive-card rounded-xl p-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <input
+                ref={searchRef}
+                type="text"
+                placeholder="Search medicine by name, generic, brand... (press / to focus)"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-3 rounded-lg text-sm focus:outline-none focus:border-brand transition-colors"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
+              <ScanLine className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand animate-pulse" />
+            </div>
+          </div>
+
+          {/* Medicine Grid */}
+          <div className="immersive-card rounded-xl p-4">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-sm font-semibold text-slate-200">Medicine Catalog</h3>
+              <span className="text-[10px] text-slate-500 font-mono">{filteredMeds.length} items shown</span>
+            </div>
+
+            {filteredMeds.length === 0 ? (
+              <div className="text-center py-12 text-slate-500 text-xs">
+                <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                No medicines found. Try a different search.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
+                {filteredMeds.map(med => (
+                  <button
+                    key={med.id}
+                    onClick={() => addToCart(med)}
+                    disabled={med.total_stock <= 0}
+                    className={`text-left bg-slate-950/40 border rounded-lg p-3 transition-all cursor-pointer ${
+                      med.total_stock <= 0
+                        ? 'border-red-500/20 opacity-50 cursor-not-allowed'
+                        : 'border-slate-800/50 hover:border-brand/40 hover:bg-slate-900/40'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start mb-1">
+                      <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
+                    </div>
+                    <p className="text-[10px] text-slate-500 mb-2">{med.generic_name || med.category}</p>
+                    <div className="flex justify-between items-end">
+                      <div>
+                        <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>
+                        <p className={`text-[10px] font-mono ${med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-500'}`}>
+                          Stock: {med.total_stock} {med.unit}
+                        </p>
+                      </div>
+                      {med.is_prescription_required && (
+                        <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded font-bold">Rx</span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT: Cart & Checkout */}
+        <div className="lg:col-span-4">
+          <div className="immersive-card rounded-xl p-4 sticky top-0">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                <ShoppingCart className="h-4 w-4 text-brand" />
+                Current Cart
+              </h3>
+              {cart.length > 0 && (
+                <button
+                  onClick={() => setCart([])}
+                  className="text-[10px] text-red-400 hover:text-red-300 font-semibold cursor-pointer"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            {/* Patient Info */}
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className="relative">
+                <User className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500" />
+                <input
+                  type="text"
+                  placeholder="Patient name"
+                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-7 pr-2 py-1.5 rounded text-[11px] focus:outline-none focus:border-brand"
+                  value={patientName}
+                  onChange={e => setPatientName(e.target.value)}
+                />
+              </div>
+              <div className="relative">
+                <Phone className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500" />
+                <input
+                  type="text"
+                  placeholder="Phone"
+                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-7 pr-2 py-1.5 rounded text-[11px] focus:outline-none focus:border-brand"
+                  value={patientPhone}
+                  onChange={e => setPatientPhone(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* Cart Items */}
+            <div className="space-y-2 max-h-64 overflow-y-auto mb-3 pr-1">
+              {cart.length === 0 ? (
+                <div className="text-center py-8 text-slate-500 text-xs">
+                  <ShoppingCart className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  Cart is empty. Click medicines to add.
+                </div>
+              ) : (
+                cart.map(item => (
+                  <div key={item.medicine_id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5">
+                    <div className="flex justify-between items-start mb-1.5">
+                      <p className="text-[11px] font-semibold text-slate-200 leading-tight flex-1 pr-1">{item.medicine_name}</p>
+                      <button onClick={() => removeFromCart(item.medicine_id)} className="text-red-400 hover:text-red-300 cursor-pointer flex-shrink-0">
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={() => updateQty(item.medicine_id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="text-xs font-mono font-bold text-slate-100 w-6 text-center">{item.quantity}</span>
+                        <button onClick={() => updateQty(item.medicine_id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <span className="text-xs font-bold text-brand font-mono">{profile.currency} {item.total.toLocaleString()}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Discount */}
+            {cart.length > 0 && (
+              <>
+                <div className="flex items-center gap-2 mb-3">
+                  <label className="text-[10px] text-slate-400 font-mono uppercase">Discount %</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+                    value={discountPercent}
+                    onChange={e => setDiscountPercent(Math.max(0, Math.min(100, Number(e.target.value))))}
+                  />
+                </div>
+
+                {/* Payment Method */}
+                <div className="grid grid-cols-4 gap-1.5 mb-3">
+                  {paymentMethods.map(pm => {
+                    const Icon = pm.icon;
+                    return (
+                      <button
+                        key={pm.id}
+                        onClick={() => setPaymentMethod(pm.id)}
+                        className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[9px] font-semibold cursor-pointer transition-all ${
+                          paymentMethod === pm.id
+                            ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.3)]'
+                            : 'bg-slate-950 text-slate-400 border border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        {pm.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Totals */}
+                <div className="bg-slate-950/60 rounded-lg p-3 space-y-1.5 mb-3 border border-slate-800/50">
+                  <div className="flex justify-between text-[11px] text-slate-400">
+                    <span>Subtotal</span>
+                    <span className="font-mono">{profile.currency} {subtotal.toLocaleString()}</span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-[11px] text-amber-400">
+                      <span>Discount ({discountPercent}%)</span>
+                      <span className="font-mono">- {profile.currency} {discountAmount.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {taxAmount > 0 && (
+                    <div className="flex justify-between text-[11px] text-slate-400">
+                      <span>Tax ({profile.tax_rate}%)</span>
+                      <span className="font-mono">{profile.currency} {taxAmount.toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-base font-bold text-brand pt-1.5 border-t border-slate-800">
+                    <span>Total</span>
+                    <span className="font-mono">{profile.currency} {total.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                {/* Checkout Button */}
+                <button
+                  onClick={handleCheckout}
+                  className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle className="h-4 w-4" />
+                  Complete Sale
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Invoice Modal */}
+      {showInvoice && lastSale && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-xl p-6 max-w-sm w-full space-y-4 print-area">
+            <div className="text-center border-b border-slate-200 pb-3">
+              <h2 className="text-lg font-bold">{profile.pharmacy_name}</h2>
+              <p className="text-xs text-slate-500">{profile.address}, {profile.city}</p>
+              <p className="text-xs text-slate-500">{profile.phone}</p>
+              {profile.license_number && <p className="text-[10px] text-slate-400">License: {profile.license_number}</p>}
+            </div>
+
+            <div className="text-xs space-y-1">
+              <div className="flex justify-between"><span className="text-slate-500">Invoice:</span><span className="font-bold font-mono">{lastSale.invoice_number}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Date:</span><span>{new Date(lastSale.sale_date).toLocaleString()}</span></div>
+              {lastSale.patient_name && <div className="flex justify-between"><span className="text-slate-500">Patient:</span><span>{lastSale.patient_name}</span></div>}
+              <div className="flex justify-between"><span className="text-slate-500">Cashier:</span><span>{lastSale.seller_name}</span></div>
+            </div>
+
+            <div className="border-t border-b border-slate-200 py-2 space-y-1">
+              {lastSale.items.map((item, i) => (
+                <div key={i} className="flex justify-between text-xs">
+                  <span className="flex-1">{item.medicine_name} × {item.quantity}</span>
+                  <span className="font-mono">{profile.currency} {item.total.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span className="font-mono">{profile.currency} {lastSale.subtotal.toLocaleString()}</span></div>
+              {lastSale.discount_amount > 0 && <div className="flex justify-between text-amber-600"><span>Discount</span><span className="font-mono">- {profile.currency} {lastSale.discount_amount.toLocaleString()}</span></div>}
+              {lastSale.tax_amount > 0 && <div className="flex justify-between"><span className="text-slate-500">Tax</span><span className="font-mono">{profile.currency} {lastSale.tax_amount.toLocaleString()}</span></div>}
+              <div className="flex justify-between text-base font-bold pt-1 border-t border-slate-200"><span>Total</span><span className="font-mono">{profile.currency} {lastSale.total_amount.toLocaleString()}</span></div>
+              <div className="flex justify-between text-slate-500"><span>Payment</span><span className="capitalize">{lastSale.payment_method}</span></div>
+            </div>
+
+            <p className="text-center text-[10px] text-slate-400 pt-2">Thank you for your purchase!</p>
+
+            <div className="flex gap-2 no-print">
+              <button onClick={() => window.print()} className="flex-1 bg-slate-900 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <Printer className="h-4 w-4" /> Print
+              </button>
+              <button onClick={() => setShowInvoice(false)} className="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                New Sale
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+

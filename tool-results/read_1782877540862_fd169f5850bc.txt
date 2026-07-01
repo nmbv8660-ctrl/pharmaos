@@ -1,0 +1,622 @@
+  2826→// FILE: App.tsx
+  2827→// ===================================================================
+  2828→
+  2829→import React, { useState, useEffect } from 'react';
+  2830→import { motion, AnimatePresence } from 'motion/react';
+  2831→import { 
+  2832→  Bot, ShoppingCart, LayoutDashboard, Package, FileText, 
+  2833→  Users, Truck, DollarSign, BarChart3, Settings, Shield, 
+  2834→  Key, ShieldAlert, LogOut, Clock, Globe, Menu, X, Check, Lock, ChevronDown
+  2835→} from 'lucide-react';
+  2836→
+  2837→// Import local subcomponents and database
+  2838→import { 
+  2839→  initDB, getProfile, loginSeller, logoutSeller, 
+  2840→  getSessions, getSellers, getMedicines 
+  2841→} from './lib/db';
+  2842→import { AppRoute, SellerSession, Medicine, Prescription } from './types';
+  2843→
+  2844→// Page components
+  2845→import DashboardView from './components/DashboardView';
+  2846→import POSBilling from './components/POSBilling';
+  2847→import AIAgentsView from './components/AIAgentsView';
+  2848→import BulkImportView from './components/BulkImportView';
+  2849→import MedicinesView from './components/MedicinesView';
+  2850→import OperationsView from './components/OperationsView';
+  2851→
+  2852→export default function App() {
+  2853→  const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
+  2854→  const [currentTime, setCurrentTime] = useState('');
+  2855→  const [sidebarOpen, setSidebarOpen] = useState(false);
+  2856→  
+  2857→  // Security/Role states
+  2858→  // 'admin' | 'owner' | 'seller'
+  2859→  const [currentRole, setCurrentRole] = useState<'admin' | 'owner' | 'seller'>('admin');
+  2860→  const [activeSeller, setActiveSeller] = useState<any>(null);
+  2861→  const [activeSession, setActiveSession] = useState<any>(null);
+  2862→
+  2863→  // Seller Pin Login modal/screen state
+  2864→  const [showSellerLogin, setShowSellerLogin] = useState(false);
+  2865→  const [sellerCode, setSellerCode] = useState('');
+  2866→  const [sellerPin, setSellerPin] = useState('');
+  2867→  const [loginError, setLoginError] = useState('');
+  2868→
+  2869→  // Owner Login screen state
+  2870→  const [showOwnerLogin, setShowOwnerLogin] = useState(false);
+  2871→  const [ownerEmail, setOwnerEmail] = useState('');
+  2872→  const [ownerPassword, setOwnerPassword] = useState('');
+  2873→
+  2874→  // Dev Bypass Lock State
+  2875→  const [showDevLock, setShowDevLock] = useState(false);
+  2876→  const [devInput, setDevInput] = useState('');
+  2877→
+  2878→  // Cart/POS bridging for Prescription dispensing
+  2879→  const [cartBridgeItems, setCartBridgeItems] = useState<any[]>([]);
+  2880→
+  2881→  // Initialize DB once on load
+  2882→  useEffect(() => {
+  2883→    initDB();
+  2884→    
+  2885→    // Setup Tick clock
+  2886→    const updateTime = () => {
+  2887→      const now = new Date();
+  2888→      setCurrentTime(now.toLocaleString('en-US', {
+  2889→        timeZone: 'Asia/Karachi',
+  2890→        hour: '2-digit',
+  2891→        minute: '2-digit',
+  2892→        second: '2-digit',
+  2893→        hour12: true,
+  2894→        weekday: 'short',
+  2895→        month: 'short',
+  2896→        day: 'numeric'
+  2897→      }));
+  2898→    };
+  2899→    updateTime();
+  2900→    const timer = setInterval(updateTime, 1000);
+  2901→
+  2902→    // Sync roles from local storage if exists
+  2903→    const actSelId = localStorage.getItem('po_current_seller_id');
+  2904→    const actSesId = localStorage.getItem('po_active_session_id');
+  2905→    if (actSelId && actSesId) {
+  2906→      const sellers = getSellers();
+  2907→      const sel = sellers.find(s => s.id === actSelId);
+  2908→      if (sel) {
+  2909→        setActiveSeller(sel);
+  2910→        setCurrentRole('seller');
+  2911→      }
+  2912→    }
+  2913→
+  2914→    return () => clearInterval(timer);
+  2915→  }, []);
+  2916→
+  2917→  // Handle routing navigation
+  2918→  const handleNavigate = (route: string) => {
+  2919→    setCurrentRoute(route as AppRoute);
+  2920→    setSidebarOpen(false);
+  2921→  };
+  2922→
+  2923→  // Bridge action: Dispense Rx to POS Cart directly
+  2924→  const handleDispenseRxToPOS = (rx: Prescription) => {
+  2925→    // Navigate to POS billing
+  2926→    setCurrentRoute('billing');
+  2927→    
+  2928→    // We can bridge by raising a custom browser event or storing transiently
+  2929→    // The POS component will read this transient state or we can pass items inside.
+  2930→    const medList = getMedicines();
+  2931→    
+  2932→    // Assemble bridged items
+  2933→    const items = rx.medicines.map(rxMed => {
+  2934→      // Find matching medicine in database
+  2935→      const realMed = medList.find(m => m.name.toLowerCase().includes(rxMed.medicine_name.toLowerCase()) || (rxMed.medicine_id && m.id === rxMed.medicine_id));
+  2936→      
+  2937→      return {
+  2938→        medicine_id: realMed ? realMed.id : `med-bridge-${Math.random().toString(36).substr(2, 5)}`,
+  2939→        medicine_name: `${rxMed.medicine_name} (${rxMed.strength || 'N/A'}) - Bridged Rx Dispense`,
+  2940→        quantity: rxMed.quantity_prescribed,
+  2941→        unit_price: realMed ? realMed.sale_price : 100,
+  2942→        discount: 0,
+  2943→        total: rxMed.quantity_prescribed * (realMed ? realMed.sale_price : 100)
+  2944→      };
+  2945→    });
+  2946→
+  2947→    // We can set it in local storage to be read by POS on mount, or pass it natively
+  2948→    localStorage.setItem('po_transient_bridge_cart', JSON.stringify(items));
+  2949→    
+  2950→    // Force click event to let POS know to check local storage
+  2951→    window.dispatchEvent(new Event('po-bridge-cart-updated'));
+  2952→    alert(`Prescription items dispatched to checkout! Switched to POS billing.`);
+  2953→  };
+  2954→
+  2955→  // PIN-Secure NumPad keypad typing helpers
+  2956→  const handleNumPadPress = (num: string) => {
+  2957→    if (sellerPin.length < 4) {
+  2958→      setSellerPin(prev => prev + num);
+  2959→    }
+  2960→  };
+  2961→
+  2962→  const handleNumPadClear = () => {
+  2963→    setSellerPin('');
+  2964→  };
+  2965→
+  2966→  const handleSellerPINSubmit = () => {
+  2967→    setLoginError('');
+  2968→    if (!sellerCode.trim() || sellerPin.length < 4) {
+  2969→      setLoginError('Enter complete Seller Code and 4-digit PIN');
+  2970→      return;
+  2971→    }
+  2972→
+  2973→    const res = loginSeller(sellerCode, sellerPin);
+  2974→    if (res.success && res.seller) {
+  2975→      setActiveSeller(res.seller);
+  2976→      setCurrentRole('seller');
+  2977→      setShowSellerLogin(false);
+  2978→      setSellerPin('');
+  2979→      setSellerCode('');
+  2980→      setCurrentRoute('billing'); // Redirect seller immediately to billing desk
+  2981→    } else {
+  2982→      setLoginError(res.error || 'Authentication Failed');
+  2983→      setSellerPin('');
+  2984→    }
+  2985→  };
+  2986→
+  2987→  const handleSellerLogout = () => {
+  2988→    logoutSeller();
+  2989→    setActiveSeller(null);
+  2990→    setCurrentRole('admin');
+  2991→    setCurrentRoute('dashboard');
+  2992→    alert('Seller shift logged out and session closed.');
+  2993→  };
+  2994→
+  2995→  const handleOwnerLoginSubmit = (e: React.FormEvent) => {
+  2996→    e.preventDefault();
+  2997→    if (ownerEmail === 'owner@pharmacs.com' && ownerPassword === 'owner1234') {
+  2998→      setCurrentRole('owner');
+  2999→      setShowOwnerLogin(false);
+  3000→      setOwnerEmail('');
+  3001→      setOwnerPassword('');
+  3002→      setCurrentRoute('owner-dashboard');
+  3003→      alert('Logged in as Pharmacy Owner. Accented Gold Theme Active.');
+  3004→    } else {
+  3005→      alert('Invalid Owner Credentials');
+  3006→    }
+  3007→  };
+  3008→
+  3009→  const handleOwnerLogout = () => {
+  3010→    setCurrentRole('admin');
+  3011→    setCurrentRoute('dashboard');
+  3012→    alert('Logged out from Owner session.');
+  3013→  };
+  3014→
+  3015→  return (
+  3016→    <div className="min-h-screen flex flex-col bg-[#050a15] text-slate-100 font-sans selection:bg-brand/30 selection:text-white">
+  3017→      
+  3018→      {/* Top Global Navigation Header */}
+  3019→      <header className={`h-16 border-b flex items-center justify-between px-6 bg-[#070b19]/80 backdrop-blur-xl transition-colors duration-300 ${
+  3020→        currentRole === 'owner' ? 'border-amber-500/20 shadow-[0_4px_20px_rgba(245,158,11,0.02)]' : 'border-[#1e293b]/40 shadow-[0_4px_20px_rgba(2,195,154,0.02)]'
+  3021→      }`}>
+  3022→        <div className="flex items-center gap-3">
+  3023→          <button 
+  3024→            onClick={() => setSidebarOpen(true)}
+  3025→            className="lg:hidden p-1.5 hover:bg-slate-850 rounded text-slate-300 cursor-pointer transition-colors"
+  3026→          >
+  3027→            <Menu className="h-5 w-5" />
+  3028→          </button>
+  3029→          
+  3030→          <div className="flex items-center gap-2.5">
+  3031→            <div className={`p-2 rounded-lg transition-all duration-300 ${
+  3032→              currentRole === 'owner' 
+  3033→                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+  3034→                : 'bg-brand text-bg-immersive shadow-[0_0_15px_rgba(2,195,154,0.3)]'
+  3035→            }`}>
+  3036→              <Bot className="h-4.5 w-4.5" />
+  3037→            </div>
+  3038→            <span className="font-display font-bold text-sm tracking-widest text-slate-100 uppercase">
+  3039→              Pharma<span className={currentRole === 'owner' ? 'text-amber-400' : 'text-brand'}>OS</span>
+  3040→            </span>
+  3041→          </div>
+  3042→        </div>
+  3043→
+  3044→        {/* Center Live Ticking Pakistan Local Time Clock */}
+  3045→        <div className="hidden md:flex items-center gap-2 text-xs font-mono bg-slate-950/80 border border-slate-800/80 px-4 py-1.5 rounded-lg text-slate-300 shadow-inner">
+  3046→          <Clock className={`h-3.5 w-3.5 animate-pulse ${currentRole === 'owner' ? 'text-amber-400' : 'text-brand'}`} />
+  3047→          <span>PKT: {currentTime}</span>
+  3048→        </div>
+  3049→
+  3050→        {/* Right side Profile & Role Selector triggers */}
+  3051→        <div className="flex items-center gap-3">
+  3052→          {currentRole === 'admin' && (
+  3053→            <div className="flex gap-2">
+  3054→              <button
+  3055→                onClick={() => setShowSellerLogin(true)}
+  3056→                className="bg-slate-900 hover:bg-slate-850 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-slate-700"
+  3057→              >
+  3058→                Seller Desk Login
+  3059→              </button>
+  3060→              <button
+  3061→                onClick={() => setShowOwnerLogin(true)}
+  3062→                className="bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200"
+  3063→              >
+  3064→                Owner Portal
+  3065→              </button>
+  3066→            </div>
+  3067→          )}
+  3068→
+  3069→          {currentRole === 'seller' && activeSeller && (
+  3070→            <div className="flex items-center gap-3">
+  3071→              <div className="text-right">
+  3072→                <span className="text-[10px] uppercase font-mono block text-brand font-bold">Active Shift Session</span>
+  3073→                <span className="text-xs font-semibold text-slate-200">{activeSeller.full_name} ({activeSeller.seller_code})</span>
+  3074→              </div>
+  3075→              <button
+  3076→                onClick={handleSellerLogout}
+  3077→                className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
+  3078→                title="Log out Shift"
+  3079→              >
+  3080→                <LogOut className="h-4 w-4" />
+  3081→              </button>
+  3082→            </div>
+  3083→          )}
+  3084→
+  3085→          {currentRole === 'owner' && (
+  3086→            <div className="flex items-center gap-3">
+  3087→              <div className="text-right">
+  3088→                <span className="text-[10px] uppercase font-mono block text-amber-400 font-bold">Golden Master Suite</span>
+  3089→                <span className="text-xs font-semibold text-slate-200">Owner Haris Khan</span>
+  3090→              </div>
+  3091→              <button
+  3092→                onClick={handleOwnerLogout}
+  3093→                className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
+  3094→                title="Exit Owner Suite"
+  3095→              >
+  3096→                <LogOut className="h-4 w-4" />
+  3097→              </button>
+  3098→            </div>
+  3099→          )}
+  3100→        </div>
+  3101→      </header>
+  3102→
+  3103→      {/* Main workspace (Sidebar + Page body) */}
+  3104→      <div className="flex-1 flex overflow-hidden">
+  3105→        
+  3106→        {/* SIDEBAR: NAVIGATION PANEL */}
+  3107→        <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#070b19]/95 backdrop-blur-xl border-r border-[#1e293b]/40 p-5 flex flex-col justify-between transform transition-transform duration-300 lg:translate-x-0 lg:static ${
+  3108→          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+  3109→        }`}>
+  3110→          
+  3111→          <div className="space-y-6">
+  3112→            <div className="flex justify-between items-center lg:hidden">
+  3113→              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Navigation</span>
+  3114→              <button onClick={() => setSidebarOpen(false)} className="p-1 hover:bg-slate-800 rounded">
+  3115→                <X className="h-5 w-5" />
+  3116→              </button>
+  3117→            </div>
+  3118→
+  3119→            {/* Nav Group */}
+  3120→            <div className="space-y-1.5">
+  3121→              <span className="text-[10px] text-slate-500 uppercase font-mono tracking-widest px-3.5 block mb-2 font-semibold">General Workstation</span>
+  3122→              
+  3123→              {/* Dashboard */}
+  3124→              {currentRole !== 'seller' && (
+  3125→                <button
+  3126→                  onClick={() => handleNavigate('dashboard')}
+  3127→                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+  3128→                    currentRoute === 'dashboard' 
+  3129→                      ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]' 
+  3130→                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3131→                  }`}
+  3132→                >
+  3133→                  <LayoutDashboard className="h-4 w-4" />
+  3134→                  Dashboard
+  3135→                </button>
+  3136→              )}
+  3137→
+  3138→              {/* Billing / POS */}
+  3139→              <button
+  3140→                onClick={() => handleNavigate('billing')}
+  3141→                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+  3142→                  currentRoute === 'billing' 
+  3143→                    ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]' 
+  3144→                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3145→                }`}
+  3146→              >
+  3147→                <ShoppingCart className="h-4 w-4" />
+  3148→                POS Cashier Billing
+  3149→              </button>
+  3150→
+  3151→              {/* Medicines Catalog */}
+  3152→              {currentRole !== 'seller' && (
+  3153→                <button
+  3154→                  onClick={() => handleNavigate('medicines')}
+  3155→                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+  3156→                    currentRoute === 'medicines' 
+  3157→                      ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]' 
+  3158→                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3159→                  }`}
+  3160→                >
+  3161→                  <Package className="h-4 w-4" />
+  3162→                  Medicine Formulary
+  3163→                </button>
+  3164→              )}
+  3165→
+  3166→              {/* AI Agents */}
+  3167→              <button
+  3168→                onClick={() => handleNavigate('ai-agents')}
+  3169→                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+  3170→                  currentRoute === 'ai-agents' 
+  3171→                    ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]' 
+  3172→                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3173→                }`}
+  3174→              >
+  3175→                <Bot className="h-4 w-4 animate-pulse text-brand-hover" />
+  3176→                AI Agents Hub
+  3177→              </button>
+  3178→            </div>
+  3179→
+  3180→            {/* Backoffice Operations Group */}
+  3181→            {currentRole !== 'seller' && (
+  3182→              <div className="space-y-1.5">
+  3183→                <span className="text-[10px] text-slate-500 uppercase font-mono tracking-widest px-3.5 block mb-2 font-semibold">Backoffice Registers</span>
+  3184→                
+  3185→                <button
+  3186→                  onClick={() => handleNavigate('prescriptions')}
+  3187→                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+  3188→                    ['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings', 'manager'].includes(currentRoute)
+  3189→                      ? 'bg-slate-900 border border-slate-800 text-slate-200'
+  3190→                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3191→                  }`}
+  3192→                >
+  3193→                  <FileText className="h-4 w-4" />
+  3194→                  Operations Panel
+  3195→                </button>
+  3196→
+  3197→                <button
+  3198→                  onClick={() => handleNavigate('bulk-import')}
+  3199→                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+  3200→                    currentRoute === 'bulk-import' 
+  3201→                      ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]' 
+  3202→                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+  3203→                  }`}
+  3204→                >
+  3205→                  <ShieldAlert className="h-4 w-4" />
+  3206→                  Bulk CSV Import
+  3207→                </button>
+  3208→              </div>
+  3209→            )}
+  3210→          </div>
+  3211→
+  3212→          {/* Quick System Branding / Status Block at the bottom of sidebar */}
+  3213→          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-brand/10 space-y-2 neon-border">
+  3214→            <div className="flex items-center gap-2">
+  3215→              <div className="h-2 w-2 rounded-full bg-brand animate-pulse shadow-[0_0_8px_#02c39a]" />
+  3216→              <span className="text-[10px] font-mono text-brand font-bold uppercase tracking-wider">SYS_IMMERSIVE_LIVE</span>
+  3217→            </div>
+  3218→            <p className="text-[9px] text-slate-400 font-mono leading-relaxed">PHARMA-OS • Core System Active</p>
+  3219→          </div>
+  3220→
+  3221→        </aside>
+  3222→
+  3223→        {/* MAIN CONTEXT BODY */}
+  3224→        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+  3225→          
+  3226→          <AnimatePresence mode="wait">
+  3227→            <motion.div
+  3228→              key={currentRoute}
+  3229→              initial={{ opacity: 0, y: 6 }}
+  3230→              animate={{ opacity: 1, y: 0 }}
+  3231→              exit={{ opacity: 0, y: -6 }}
+  3232→              transition={{ duration: 0.15 }}
+  3233→              className="h-full"
+  3234→            >
+  3235→              
+  3236→              {/* Route Switching Logic */}
+  3237→              {currentRoute === 'dashboard' && currentRole !== 'seller' && (
+  3238→                <DashboardView onNavigate={handleNavigate} />
+  3239→              )}
+  3240→
+  3241→              {currentRoute === 'billing' && (
+  3242→                <POSBilling 
+  3243→                  onSuccessSale={() => {}}
+  3244→                  currentSellerName={activeSeller ? activeSeller.full_name : 'System Administrator'}
+  3245→                />
+  3246→              )}
+  3247→
+  3248→              {currentRoute === 'medicines' && currentRole !== 'seller' && (
+  3249→                <MedicinesView />
+  3250→              )}
+  3251→
+  3252→              {currentRoute === 'ai-agents' && (
+  3253→                <AIAgentsView />
+  3254→              )}
+  3255→
+  3256→              {currentRoute === 'bulk-import' && currentRole !== 'seller' && (
+  3257→                <BulkImportView />
+  3258→              )}
+  3259→
+  3260→              {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings', 'manager'].includes(currentRoute) && currentRole !== 'seller' && (
+  3261→                <OperationsView 
+  3262→                  initialTab={currentRoute as any}
+  3263→                  onDispensePrescription={handleDispenseRxToPOS}
+  3264→                  currentRole={currentRole}
+  3265→                />
+  3266→              )}
+  3267→
+  3268→            </motion.div>
+  3269→          </AnimatePresence>
+  3270→
+  3271→        </main>
+  3272→      </div>
+  3273→
+  3274→      {/* MODAL: SELLER PIN LOGIN DIALOG (Keypad Numpad) */}
+  3275→      {showSellerLogin && (
+  3276→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+  3277→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col justify-between">
+  3278→            <div className="space-y-1">
+  3279→              <div className="inline-flex bg-teal-500/10 p-2.5 rounded-full text-teal-400 border border-teal-500/20 mb-1">
+  3280→                <Lock className="h-5 w-5" />
+  3281→              </div>
+  3282→              <h3 className="text-base font-semibold text-white">Enter Shift Login</h3>
+  3283→              <p className="text-xs text-slate-400">Scan code and type your 4-digit security PIN to log in.</p>
+  3284→            </div>
+  3285→
+  3286→            <div className="space-y-3">
+  3287→              <input
+  3288→                type="text"
+  3289→                placeholder="Seller Code (e.g. S001)"
+  3290→                className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2 rounded text-xs text-center font-mono focus:outline-none focus:border-teal-500"
+  3291→                value={sellerCode}
+  3292→                onChange={e => setSellerCode(e.target.value)}
+  3293→              />
+  3294→
+  3295→              {/* Pin dots display */}
+  3296→              <div className="flex justify-center gap-3.5 py-1.5">
+  3297→                {[0, 1, 2, 3].map(idx => (
+  3298→                  <div
+  3299→                    key={idx}
+  3300→                    className={`h-3 w-3 rounded-full border transition-all ${
+  3301→                      idx < sellerPin.length 
+  3302→                        ? 'bg-teal-400 border-teal-400' 
+  3303→                        : 'bg-transparent border-slate-750'
+  3304→                    }`}
+  3305→                  />
+  3306→                ))}
+  3307→              </div>
+  3308→
+  3309→              {loginError && (
+  3310→                <p className="text-[10px] text-red-400 font-semibold bg-red-500/10 p-1.5 rounded border border-red-500/20">
+  3311→                  {loginError}
+  3312→                </p>
+  3313→              )}
+  3314→
+  3315→              {/* Digital NumPad */}
+  3316→              <div className="grid grid-cols-3 gap-2 max-w-[240px] mx-auto pt-1.5">
+  3317→                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(num => (
+  3318→                  <button
+  3319→                    key={num}
+  3320→                    type="button"
+  3321→                    onClick={() => handleNumPadPress(num)}
+  3322→                    className="py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-100 font-mono font-bold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+  3323→                  >
+  3324→                    {num}
+  3325→                  </button>
+  3326→                ))}
+  3327→                <button
+  3328→                  type="button"
+  3329→                  onClick={handleNumPadClear}
+  3330→                  className="py-2.5 bg-slate-950 hover:bg-slate-800 text-red-400 font-semibold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+  3331→                >
+  3332→                  Clear
+  3333→                </button>
+  3334→                <button
+  3335→                  type="button"
+  3336→                  onClick={() => handleNumPadPress('0')}
+  3337→                  className="py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-100 font-mono font-bold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+  3338→                >
+  3339→                  0
+  3340→                </button>
+  3341→                <button
+  3342→                  type="button"
+  3343→                  onClick={handleSellerPINSubmit}
+  3344→                  className="py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold rounded-lg cursor-pointer transition-colors"
+  3345→                >
+  3346→                  OK
+  3347→                </button>
+  3348→              </div>
+  3349→            </div>
+  3350→
+  3351→            <button
+  3352→              onClick={() => {
+  3353→                setShowSellerLogin(false);
+  3354→                setSellerPin('');
+  3355→                setSellerCode('');
+  3356→                setLoginError('');
+  3357→              }}
+  3358→              className="mt-4 text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
+  3359→            >
+  3360→              Cancel
+  3361→            </button>
+  3362→          </div>
+  3363→        </div>
+  3364→      )}
+  3365→
+  3366→      {/* MODAL: OWNER PORTAL PASSWORD LOGIN */}
+  3367→      {showOwnerLogin && (
+  3368→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+  3369→          <form onSubmit={handleOwnerLoginSubmit} className="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col justify-between">
+  3370→            <div className="space-y-1">
+  3371→              <div className="inline-flex bg-amber-500/10 p-2.5 rounded-full text-amber-400 border border-amber-500/20 mb-1">
+  3372→                <Key className="h-5 w-5" />
+  3373→              </div>
+  3374→              <h3 className="text-base font-semibold text-white">Owner Portal Verification</h3>
+  3375→              <p className="text-xs text-slate-400">Specify credential parameters to unlock gold statistics.</p>
+  3376→            </div>
+  3377→
+  3378→            <div className="space-y-3 text-xs text-left">
+  3379→              <div>
+  3380→                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Owner Email</label>
+  3381→                <input
+  3382→                  type="email"
+  3383→                  placeholder="owner@pharmacs.com"
+  3384→                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+  3385→                  value={ownerEmail}
+  3386→                  onChange={e => setOwnerEmail(e.target.value)}
+  3387→                  required
+  3388→                />
+  3389→              </div>
+  3390→
+  3391→              <div>
+  3392→                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Password</label>
+  3393→                <input
+  3394→                  type="password"
+  3395→                  placeholder="••••••••"
+  3396→                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500 font-mono"
+  3397→                  value={ownerPassword}
+  3398→                  onChange={e => setOwnerPassword(e.target.value)}
+  3399→                  required
+  3400→                />
+  3401→              </div>
+  3402→
+  3403→              <div className="bg-slate-950/60 p-2.5 rounded border border-slate-850 text-[10px] text-amber-400 text-center font-mono">
+  3404→                Hint: owner@pharmacs.com / owner1234
+  3405→              </div>
+  3406→
+  3407→              <button
+  3408→                type="submit"
+  3409→                className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold py-2.5 rounded-lg text-xs tracking-wider uppercase cursor-pointer"
+  3410→              >
+  3411→                Authenticate Owner Key
+  3412→              </button>
+  3413→            </div>
+  3414→
+  3415→            <button
+  3416→              type="button"
+  3417→              onClick={() => {
+  3418→                setShowOwnerLogin(false);
+  3419→                setOwnerEmail('');
+  3420→                setOwnerPassword('');
+  3421→              }}
+  3422→              className="mt-2 text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
+  3423→            >
+  3424→              Cancel
+  3425→            </button>
+  3426→          </form>
+  3427→        </div>
+  3428→      )}
+  3429→
+  3430→    </div>
+  3431→  );
+  3432→}
+  3433→
+  3434→
+  3435→// ===================================================================
+  3436→// FILE: AIAgentsView.tsx
+  3437→// ===================================================================
+  3438→
+  3439→import React, { useState, useEffect } from 'react';
+  3440→import { 
+  3441→  Bot, FileText, Calendar, Sparkles, TrendingUp, AlertTriangle, 
+  3442→  MessageSquare, Send, CalendarIcon, RefreshCw, CheckCircle, 
+  3443→  Trash2, Printer, Check, Copy, Upload, ShoppingBag 
+  3444→} from 'lucide-react';
+  3445→import { 
+
+[showing lines 2826-3445 of 22965; use offset=3446 with limit to continue reading]
