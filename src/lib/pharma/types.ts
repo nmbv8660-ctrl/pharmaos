@@ -322,6 +322,41 @@ export type AppRoute =
   | 'expiry-alerts'
   | 'branches'
   | 'online-orders'
-  | 'interaction-checker';
+  | 'interaction-checker'
+  | 'seller-management';
 
 export type UserRole = 'admin' | 'owner' | 'seller';
+
+// ============================================================
+// MULTI-STORE ACCOUNT SYSTEM
+// ============================================================
+export interface StoreAccount {
+  id: string;
+  store_name: string;
+  owner_name: string;
+  owner_phone: string;
+  owner_email: string;
+  password: string; // simple password (desktop app, localStorage)
+  address?: string;
+  city?: string;
+  license_number?: string;
+  created_at: string;
+  is_active: boolean;
+}
+
+export interface SellerStats {
+  seller_id: string;
+  seller_code: string;
+  seller_name: string;
+  total_sales: number;
+  total_invoices: number;
+  total_revenue: number;
+  total_returns: number;
+  total_refunds: number;
+  total_commission: number;
+  total_discount_given: number;
+  profit_estimate: number;
+  shift: string;
+  last_login?: string;
+  is_active: boolean;
+}

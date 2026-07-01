@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield, ShieldAlert,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download
+  ShoppingBag, Brain, Download, User
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -21,9 +21,13 @@ import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { BulkImportView } from './views/bulk-import-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView } from './views/additional-features';
 
-export function PharmaAppShell() {
+interface PharmaAppShellProps {
+  onLogout?: () => void;
+}
+
+export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
   const [currentTime, setCurrentTime] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -42,11 +46,20 @@ export function PharmaAppShell() {
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
 
+  // Current store account
+  const [storeAccount, setStoreAccount] = useState<any>(null);
+
   // Initialize DB on mount
   useEffect(() => {
     initDB();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setMounted(true);
+
+    // Load current store account
+    import('@/lib/pharma/store').then(({ getCurrentAccount }) => {
+      const acct = getCurrentAccount();
+      if (acct) setStoreAccount(acct);
+    });
 
     const updateTime = () => {
       const now = new Date();
@@ -164,6 +177,7 @@ export function PharmaAppShell() {
     { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
     ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
     ...(currentRole !== 'seller' ? [
+      { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
@@ -210,9 +224,14 @@ export function PharmaAppShell() {
             }`}>
               <Bot className="h-5 w-5" />
             </div>
-            <span className="font-bold text-sm tracking-widest text-slate-100 uppercase hidden sm:inline">
-              Pharma<span className={accentColor}>OS</span>
-            </span>
+            <div className="hidden sm:block">
+              <span className="font-bold text-sm tracking-widest text-slate-100 uppercase block leading-tight">
+                Pharma<span className={accentColor}>OS</span>
+              </span>
+              {storeAccount && (
+                <span className="text-[9px] text-slate-500 font-mono block leading-tight">{storeAccount.store_name}</span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -271,6 +290,17 @@ export function PharmaAppShell() {
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
+          )}
+
+          {/* Store Account Logout */}
+          {onLogout && (
+            <button
+              onClick={() => { if (confirm('Store account se logout karein?')) onLogout(); }}
+              className="p-1.5 bg-slate-800/50 text-slate-400 hover:bg-red-500/20 hover:text-red-400 rounded border border-slate-700/50 cursor-pointer transition-colors"
+              title="Logout Store Account"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           )}
         </div>
       </header>
@@ -396,6 +426,10 @@ export function PharmaAppShell() {
 
               {currentRoute === 'interaction-checker' && (
                 <InteractionCheckerView />
+              )}
+
+              {currentRoute === 'seller-management' && currentRole !== 'seller' && (
+                <SellerManagementView />
               )}
 
               {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && currentRole !== 'seller' && (

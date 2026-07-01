@@ -1,5 +1,5 @@
-import { PharmaAppShell } from '@/components/pharma/pharma-app-shell';
+import { AccountGate } from '@/components/pharma/account-gate';
 
 export default function Home() {
-  return <PharmaAppShell />;
+  return <AccountGate />;
 }

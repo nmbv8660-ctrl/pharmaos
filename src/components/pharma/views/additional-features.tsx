@@ -5,7 +5,8 @@ import {
   RotateCcw, Download, Upload, AlertTriangle, CheckCircle, X,
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
   Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
-  ChevronDown, Eye, Trash2, RefreshCw
+  ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
+  Award, AlertOctagon
 } from 'lucide-react';
 import {
   getMedicines, getSales, getReturns, processReturn,
@@ -13,10 +14,11 @@ import {
   getSupplierOutstanding, getSuppliers,
   getBranches, saveBranches, getActiveBranch, setActiveBranchId,
   getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
+  getSellers, addSeller, deleteSeller, getAllSellerStats,
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
   exportAllData, importAllData, getProfile, getInventory
 } from '@/lib/pharma/store';
-import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert } from '@/lib/pharma/types';
+import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats } from '@/lib/pharma/types';
 
 // ============================================================
 // 1. SALES RETURNS / REFUNDS VIEW
@@ -893,6 +895,197 @@ export function InteractionCheckerView() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 7. SELLER MANAGEMENT & ACCOUNTABILITY
+// ============================================================
+export function SellerManagementView() {
+  const [sellers, setSellers] = useState<Seller[]>([]);
+  const [stats, setStats] = useState<SellerStats[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({
+    seller_code: '', full_name: '', pin_hash: '', role: 'seller' as const,
+    shift: 'morning' as const, discount_limit: 5, commission_rate: 0, sales_target: 0,
+  });
+  const profile = getProfile();
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSellers(getSellers());
+     
+    setStats(getAllSellerStats());
+  }, []);
+
+  const handleAdd = () => {
+    if (!formData.seller_code || !formData.full_name || !formData.pin_hash) {
+      alert('Seller code, name aur PIN required');
+      return;
+    }
+    if (formData.pin_hash.length < 4) {
+      alert('PIN kam se kam 4 digits ka ho');
+      return;
+    }
+    addSeller({
+      ...formData,
+      is_active: true,
+    });
+    setSellers(getSellers());
+    setStats(getAllSellerStats());
+    setShowForm(false);
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm('Seller delete karein? Iska data reh jayega lekin login nahi kar sakega.')) return;
+    deleteSeller(id);
+    setSellers(getSellers());
+    setStats(getAllSellerStats());
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Sellers & Accountability</h2>
+          <p className="text-xs text-slate-400">Har seller ka apna code — billing, returns, commission sab track hoga. Fraud prevention.</p>
+        </div>
+        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <Plus className="h-4 w-4" /> Add Seller
+        </button>
+      </div>
+
+      {sellers.length === 0 ? (
+        <div className="immersive-card rounded-xl p-12 text-center">
+          <User className="h-12 w-12 mx-auto mb-3 text-slate-500" />
+          <p className="text-sm text-slate-400 font-semibold">Abhi koi seller nahi hai</p>
+          <p className="text-xs text-slate-500 mt-1">1-4 sellers add karein — har seller ka apna code + PIN hoga</p>
+          <button onClick={() => setShowForm(true)} className="mt-4 glow-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">Add First Seller</button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {sellers.map(seller => {
+            const stat = stats.find(st => st.seller_id === seller.id);
+            return (
+              <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3">
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/15">
+                      <User className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${seller.is_active ? 'bg-brand/10 text-brand' : 'bg-slate-700/20 text-slate-500'}`}>
+                      {seller.is_active ? 'ACTIVE' : 'INACTIVE'}
+                    </span>
+                    <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Stats Grid */}
+                {stat && (
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/50">
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Invoices</p>
+                      <p className="text-sm font-bold text-slate-200 font-mono">{stat.total_invoices}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Revenue</p>
+                      <p className="text-sm font-bold text-brand font-mono">{profile.currency} {stat.total_revenue.toLocaleString()}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Returns</p>
+                      <p className="text-sm font-bold text-red-400 font-mono">{stat.total_returns}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Refunds</p>
+                      <p className="text-xs font-bold text-red-400 font-mono">{profile.currency} {stat.total_refunds.toLocaleString()}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Commission</p>
+                      <p className="text-xs font-bold text-amber-400 font-mono">{profile.currency} {stat.total_commission.toLocaleString()}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] text-slate-500 font-mono uppercase">Discount Given</p>
+                      <p className="text-xs font-bold text-slate-300 font-mono">{profile.currency} {stat.total_discount_given.toLocaleString()}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Settings */}
+                <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
+                  <span className="flex items-center gap-1"><Award className="h-3 w-3" /> Discount Limit: {seller.discount_limit}%</span>
+                  <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> Commission: {seller.commission_rate}%</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Fraud Prevention Info */}
+      <div className="immersive-card rounded-xl p-5">
+        <div className="flex items-start gap-3">
+          <div className="bg-amber-500/10 p-2 rounded-lg text-amber-400 border border-amber-500/15 flex-shrink-0">
+            <AlertOctagon className="h-4 w-4" />
+          </div>
+          <div className="text-xs text-slate-300 space-y-1">
+            <p className="font-semibold text-slate-200">Fraud Prevention System:</p>
+            <p className="text-slate-400">• Har seller ka apna code + 4-digit PIN — bina login ke billing nahi ho sakti</p>
+            <p className="text-slate-400">• Har sale record mein seller ka naam/code save hota hai</p>
+            <p className="text-slate-400">• Discount limit per seller — zyada discount nahi de sakte</p>
+            <p className="text-slate-400">• Returns bhi seller-attributed — kaunse seller zyada returns karta hai</p>
+            <p className="text-slate-400">• Commission rate se seller ki kamai track — profit/loss calculation</p>
+            <p className="text-slate-400">• 3 ghalat PIN attempts pe account lock ho jata hai</p>
+          </div>
+        </div>
+      </div>
+
+      {showForm && (
+        <Modal title="Add Seller" onClose={() => setShowForm(false)}>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Seller Code *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder="S001" value={formData.seller_code} onChange={e => setFormData({...formData, seller_code: e.target.value.toUpperCase()})} /></Field>
+              <Field label="4-Digit PIN *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs font-mono focus:outline-none focus:border-brand" placeholder="1234" maxLength={4} value={formData.pin_hash} onChange={e => setFormData({...formData, pin_hash: e.target.value.replace(/[^0-9]/g, '')})} /></Field>
+            </div>
+            <Field label="Full Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder="Imran Qureshi" value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Role">
+                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as any})}>
+                  <option value="seller">Seller</option>
+                  <option value="senior_seller">Senior Seller</option>
+                  <option value="manager">Manager</option>
+                </select>
+              </Field>
+              <Field label="Shift">
+                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.shift} onChange={e => setFormData({...formData, shift: e.target.value as any})}>
+                  <option value="morning">Morning</option>
+                  <option value="evening">Evening</option>
+                  <option value="night">Night</option>
+                  <option value="full_day">Full Day</option>
+                </select>
+              </Field>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <Field label="Discount Limit %"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.discount_limit} onChange={e => setFormData({...formData, discount_limit: Number(e.target.value)})} /></Field>
+              <Field label="Commission %"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.commission_rate} onChange={e => setFormData({...formData, commission_rate: Number(e.target.value)})} /></Field>
+              <Field label="Sales Target"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.sales_target} onChange={e => setFormData({...formData, sales_target: Number(e.target.value)})} /></Field>
+            </div>
+            <div className="bg-brand/10 border border-brand/20 rounded-lg p-2 text-[10px] text-brand">
+              ✓ Seller login ke baad sirf POS Billing access hoga — baqi system locked
+            </div>
+            <button onClick={handleAdd} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Seller</button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
