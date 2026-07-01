@@ -1,0 +1,919 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  RotateCcw, Download, Upload, AlertTriangle, CheckCircle, X,
+  Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
+  Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
+  ChevronDown, Eye, Trash2, RefreshCw
+} from 'lucide-react';
+import {
+  getMedicines, getSales, getReturns, processReturn,
+  getSupplierPayments, addSupplierPayment, getSupplierPurchases, addSupplierPurchase,
+  getSupplierOutstanding, getSuppliers,
+  getBranches, saveBranches, getActiveBranch, setActiveBranchId,
+  getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
+  getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
+  exportAllData, importAllData, getProfile, getInventory
+} from '@/lib/pharma/store';
+import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert } from '@/lib/pharma/types';
+
+// ============================================================
+// 1. SALES RETURNS / REFUNDS VIEW
+// ============================================================
+export function ReturnsView() {
+  const [returns, setReturns] = useState<Return[]>([]);
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({
+    medicine_id: '', medicine_name: '', quantity: 1, amount: 0,
+    reason: 'wrong_medicine', original_invoice_number: '', refund_amount: 0,
+  });
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReturns(getReturns());
+     
+    setMedicines(getMedicines());
+     
+    setSales(getSales());
+  }, []);
+
+  const handleSave = () => {
+    const med = medicines.find(m => m.id === formData.medicine_id);
+    if (!med) { alert('Medicine select karein'); return; }
+    const ret = processReturn({
+      ...formData,
+      medicine_name: med.name,
+      amount: formData.refund_amount || (med.sale_price * formData.quantity),
+      status: 'approved',
+      restocked: true,
+    });
+    setReturns([ret, ...returns]);
+    setMedicines(getMedicines()); // refresh stock
+    setShowForm(false);
+    setFormData({ medicine_id: '', medicine_name: '', quantity: 1, amount: 0, reason: 'wrong_medicine', original_invoice_number: '', refund_amount: 0 });
+  };
+
+  const totalRefunds = returns.filter(r => r.status === 'approved').reduce((a, r) => a + (r.refund_amount || r.amount), 0);
+  const profile = getProfile();
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Sales Returns & Refunds</h2>
+          <p className="text-xs text-slate-400">Customer wapas medicine laya to return process karein — stock auto-restock hoga</p>
+        </div>
+        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <Plus className="h-4 w-4" /> New Return
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Returns</span>
+          <span className="text-lg font-bold text-slate-100 font-mono">{returns.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Refund Amount</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalRefunds.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Items Restocked</span>
+          <span className="text-lg font-bold text-brand font-mono">{returns.filter(r => r.restocked).reduce((a, r) => a + r.quantity, 0)}</span>
+        </div>
+      </div>
+
+      <div className="immersive-card rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+              <th className="text-left p-3">Date</th><th className="text-left p-3">Medicine</th>
+              <th className="text-center p-3">Qty</th><th className="text-right p-3">Refund</th>
+              <th className="text-left p-3 hidden md:table-cell">Reason</th><th className="text-left p-3 hidden lg:table-cell">Invoice</th>
+              <th className="text-center p-3">Status</th>
+            </tr></thead>
+            <tbody>
+              {returns.length === 0 ? (
+                <tr><td colSpan={7} className="text-center py-12 text-slate-500"><RotateCcw className="h-8 w-8 mx-auto mb-2 opacity-50" />No returns yet</td></tr>
+              ) : returns.map(r => (
+                <tr key={r.id} className="border-b border-slate-800/30 hover:bg-slate-900/30">
+                  <td className="p-3 text-slate-400">{new Date(r.return_date).toLocaleDateString()}</td>
+                  <td className="p-3 text-slate-200 font-semibold">{r.medicine_name}</td>
+                  <td className="p-3 text-center text-slate-300">{r.quantity}</td>
+                  <td className="p-3 text-right font-mono text-red-400">{profile.currency} {(r.refund_amount || r.amount).toLocaleString()}</td>
+                  <td className="p-3 hidden md:table-cell text-slate-400 capitalize">{r.reason.replace(/_/g, ' ')}</td>
+                  <td className="p-3 hidden lg:table-cell text-slate-400 font-mono">{r.original_invoice_number || '-'}</td>
+                  <td className="p-3 text-center">
+                    <span className={`text-[9px] px-2 py-0.5 rounded font-bold ${r.status === 'approved' ? 'bg-brand/10 text-brand' : 'bg-amber-500/10 text-amber-400'}`}>{r.status}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showForm && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-bold text-white">Process Return</h3>
+              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Medicine</label>
+                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.medicine_id} onChange={e => setFormData({...formData, medicine_id: e.target.value})}>
+                  <option value="">Select medicine...</option>
+                  {medicines.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Quantity</label>
+                  <input type="number" min="1" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.quantity} onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Refund Amount</label>
+                  <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.refund_amount} onChange={e => setFormData({...formData, refund_amount: Number(e.target.value)})} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Reason</label>
+                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})}>
+                  <option value="wrong_medicine">Wrong Medicine</option>
+                  <option value="expired">Expired</option>
+                  <option value="customer_changed_mind">Customer Changed Mind</option>
+                  <option value="doctor_changed_prescription">Doctor Changed Prescription</option>
+                  <option value="damaged">Damaged</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Original Invoice # (optional)</label>
+                <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.original_invoice_number} onChange={e => setFormData({...formData, original_invoice_number: e.target.value})} placeholder="INV-123456" />
+              </div>
+              <div className="bg-brand/10 border border-brand/20 rounded-lg p-2 text-[10px] text-brand">
+                ✓ Medicine stock automatically restock ho jayega
+              </div>
+            </div>
+            <button onClick={handleSave} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Process Return & Restock</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 2. SUPPLIER PAYMENTS TRACKING VIEW
+// ============================================================
+export function SupplierPaymentsView() {
+  const [payments, setPayments] = useState<SupplierPayment[]>([]);
+  const [purchases, setPurchases] = useState<SupplierPurchase[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [showPurchaseForm, setShowPurchaseForm] = useState(false);
+  const [payForm, setPayForm] = useState({ supplier_id: '', amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
+  const [purForm, setPurForm] = useState({ supplier_id: '', invoice_number: '', total_amount: 0, due_date: '' });
+  const profile = getProfile();
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPayments(getSupplierPayments());
+     
+    setPurchases(getSupplierPurchases());
+     
+    setSuppliers(getSuppliers());
+  }, []);
+
+  const handleAddPayment = () => {
+    if (!payForm.supplier_id || payForm.amount <= 0) { alert('Supplier aur amount required'); return; }
+    const supplier = suppliers.find(s => s.id === payForm.supplier_id);
+    const payment = addSupplierPayment({
+      ...payForm,
+      supplier_name: supplier?.name || '',
+      payment_date: new Date().toISOString().split('T')[0],
+    });
+    setPayments([payment, ...payments]);
+    setPurchases(getSupplierPurchases());
+    setShowPaymentForm(false);
+    setPayForm({ supplier_id: '', amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
+  };
+
+  const handleAddPurchase = () => {
+    if (!purForm.supplier_id || !purForm.invoice_number || purForm.total_amount <= 0) { alert('Sab fields required'); return; }
+    const supplier = suppliers.find(s => s.id === purForm.supplier_id);
+    const purchase = addSupplierPurchase({
+      ...purForm,
+      supplier_name: supplier?.name || '',
+      purchase_date: new Date().toISOString().split('T')[0],
+      paid_amount: 0,
+      status: 'unpaid',
+    });
+    setPurchases([purchase, ...purchases]);
+    setShowPurchaseForm(false);
+    setPurForm({ supplier_id: '', invoice_number: '', total_amount: 0, due_date: '' });
+  };
+
+  const totalOutstanding = suppliers.reduce((acc, s) => acc + getSupplierOutstanding(s.id), 0);
+  const totalPaid = payments.reduce((a, p) => a + p.amount, 0);
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Supplier Payments & Credit Management</h2>
+          <p className="text-xs text-slate-400">Distributor ko kitna dena baqi hai — outstanding balances track karein</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => setShowPurchaseForm(true)} className="bg-slate-900 border border-slate-800 text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <Plus className="h-4 w-4" /> Add Purchase
+          </button>
+          <button onClick={() => setShowPaymentForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <DollarSign className="h-4 w-4" /> Record Payment
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Outstanding</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Paid</span>
+          <span className="text-lg font-bold text-brand font-mono">{profile.currency} {totalPaid.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Active Purchases</span>
+          <span className="text-lg font-bold text-slate-100 font-mono">{purchases.filter(p => p.status !== 'paid').length}</span>
+        </div>
+      </div>
+
+      {/* Supplier Outstanding Summary */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3">Supplier-wise Outstanding</h3>
+        <div className="space-y-2">
+          {suppliers.map(s => {
+            const outstanding = getSupplierOutstanding(s.id);
+            const supplierPurchases = purchases.filter(p => p.supplier_id === s.id);
+            const supplierPaid = supplierPurchases.reduce((a, p) => a + p.paid_amount, 0);
+            return (
+              <div key={s.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+                <div>
+                  <p className="text-xs font-semibold text-slate-200">{s.name}</p>
+                  <p className="text-[10px] text-slate-500">{supplierPurchases.length} purchases • Paid: {profile.currency} {supplierPaid.toLocaleString()}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`text-sm font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+                  <p className="text-[9px] text-slate-500">{outstanding > 0 ? 'OUTSTANDING' : '✓ CLEAR'}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Recent Payments */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3">Recent Payments</h3>
+        {payments.length === 0 ? (
+          <p className="text-center py-8 text-slate-500 text-xs">No payments recorded yet</p>
+        ) : (
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {payments.slice(0, 20).map(p => (
+              <div key={p.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+                <div>
+                  <p className="text-xs font-semibold text-slate-200">{p.supplier_name}</p>
+                  <p className="text-[10px] text-slate-500">{p.payment_date} • {p.payment_method} {p.reference_number && `• ${p.reference_number}`}</p>
+                </div>
+                <span className="text-sm font-bold font-mono text-brand">{profile.currency} {p.amount.toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showPaymentForm && (
+        <Modal title="Record Payment" onClose={() => setShowPaymentForm(false)}>
+          <div className="space-y-3">
+            <Field label="Supplier">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.supplier_id} onChange={e => setPayForm({...payForm, supplier_id: e.target.value})}>
+                <option value="">Select supplier...</option>
+                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Field>
+            <Field label={`Amount (${profile.currency})`}>
+              <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.amount} onChange={e => setPayForm({...payForm, amount: Number(e.target.value)})} />
+            </Field>
+            <Field label="Payment Method">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.payment_method} onChange={e => setPayForm({...payForm, payment_method: e.target.value as any})}>
+                <option value="cash">Cash</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="cheque">Cheque</option>
+                <option value="easypaisa">EasyPaisa</option>
+              </select>
+            </Field>
+            <Field label="Reference # (optional)">
+              <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.reference_number} onChange={e => setPayForm({...payForm, reference_number: e.target.value})} />
+            </Field>
+            <button onClick={handleAddPayment} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Record Payment</button>
+          </div>
+        </Modal>
+      )}
+
+      {showPurchaseForm && (
+        <Modal title="Add Supplier Purchase (Credit)" onClose={() => setShowPurchaseForm(false)}>
+          <div className="space-y-3">
+            <Field label="Supplier">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.supplier_id} onChange={e => setPurForm({...purForm, supplier_id: e.target.value})}>
+                <option value="">Select supplier...</option>
+                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Supplier Invoice #">
+              <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.invoice_number} onChange={e => setPurForm({...purForm, invoice_number: e.target.value})} />
+            </Field>
+            <Field label={`Total Amount (${profile.currency})`}>
+              <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.total_amount} onChange={e => setPurForm({...purForm, total_amount: Number(e.target.value)})} />
+            </Field>
+            <Field label="Due Date (optional)">
+              <input type="date" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.due_date} onChange={e => setPurForm({...purForm, due_date: e.target.value})} />
+            </Field>
+            <button onClick={handleAddPurchase} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Purchase</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 3. EXPIRY ALERTS VIEW
+// ============================================================
+export function ExpiryAlertsView() {
+  const [alerts, setAlerts] = useState<ExpiryAlert[]>([]);
+  const [scanning, setScanning] = useState(false);
+  const profile = getProfile();
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAlerts(generateExpiryAlerts());
+  }, []);
+
+  const handleScan = () => {
+    setScanning(true);
+    setTimeout(() => {
+      setAlerts(generateExpiryAlerts());
+      setScanning(false);
+    }, 500);
+  };
+
+  const handleAcknowledge = (id: string) => {
+    acknowledgeAlert(id);
+    setAlerts(getExpiryAlerts());
+  };
+
+  const critical = alerts.filter(a => a.severity === 'critical' && !a.acknowledged);
+  const warning = alerts.filter(a => a.severity === 'warning' && !a.acknowledged);
+  const notice = alerts.filter(a => a.severity === 'notice' && !a.acknowledged);
+  const totalValueAtRisk = alerts.filter(a => !a.acknowledged).reduce((a, al) => a + al.value_at_risk, 0);
+
+  const severityConfig = {
+    critical: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', label: 'CRITICAL (30 days)' },
+    warning: { color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20', label: 'WARNING (60 days)' },
+    notice: { color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20', label: 'NOTICE (90 days)' },
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Expiry Alerts Automation</h2>
+          <p className="text-xs text-slate-400">Auto-scan inventory for expiring items — actionable alerts before losses</p>
+        </div>
+        <button onClick={handleScan} disabled={scanning} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+          {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Re-scan Inventory
+        </button>
+      </div>
+
+      <div className="grid grid-cols-4 gap-3">
+        <div className="immersive-card p-4 rounded-xl border border-red-500/20">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Critical (30d)</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{critical.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl border border-amber-500/20">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Warning (60d)</span>
+          <span className="text-lg font-bold text-amber-400 font-mono">{warning.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl border border-blue-500/20">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Notice (90d)</span>
+          <span className="text-lg font-bold text-blue-400 font-mono">{notice.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Value at Risk</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalValueAtRisk.toLocaleString()}</span>
+        </div>
+      </div>
+
+      {alerts.filter(a => !a.acknowledged).length === 0 ? (
+        <div className="immersive-card rounded-xl p-12 text-center">
+          <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
+          <p className="text-sm text-brand font-bold">All clear! No items expiring within 90 days.</p>
+        </div>
+      ) : (
+        <div className="space-y-2 max-h-[600px] overflow-y-auto">
+          {alerts.filter(a => !a.acknowledged).map(alert => {
+            const cfg = severityConfig[alert.severity];
+            return (
+              <div key={alert.id} className={`immersive-card rounded-xl p-4 border ${cfg.border}`}>
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="text-sm font-semibold text-slate-200">{alert.medicine_name}</p>
+                      <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${cfg.bg} ${cfg.color} ${cfg.border} border`}>{cfg.label}</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 text-[10px] text-slate-400">
+                      <span>Batch: <span className="text-slate-300 font-mono">{alert.batch_number}</span></span>
+                      <span>Expiry: <span className="text-slate-300 font-mono">{alert.expiry_date}</span></span>
+                      <span>Qty: <span className="text-slate-300 font-mono">{alert.quantity}</span></span>
+                      <span>Value: <span className="text-red-400 font-mono">{profile.currency} {alert.value_at_risk.toLocaleString()}</span></span>
+                    </div>
+                    <p className={`text-xs mt-1.5 font-bold ${cfg.color}`}>
+                      {alert.days_until_expiry <= 0 ? 'ALREADY EXPIRED!' : `${alert.days_until_expiry} days until expiry`}
+                    </p>
+                  </div>
+                  <button onClick={() => handleAcknowledge(alert.id)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer ml-2">
+                    Acknowledge
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 4. MULTI-BRANCH VIEW
+// ============================================================
+export function BranchesView() {
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [activeBranch, setActiveBranch] = useState<Branch | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({ name: '', address: '', city: '', phone: '', manager_name: '' });
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBranches(getBranches());
+     
+    setActiveBranch(getActiveBranch());
+  }, []);
+
+  const handleSwitch = (id: string) => {
+    setActiveBranchId(id);
+    setActiveBranch(getBranches().find(b => b.id === id) || null);
+    alert('Branch switched! Now viewing: ' + (getBranches().find(b => b.id === id)?.name));
+  };
+
+  const handleAdd = () => {
+    if (!formData.name) { alert('Branch name required'); return; }
+    const newBranch: Branch = {
+      id: `br-${Date.now().toString(36)}`,
+      ...formData,
+      is_active: true,
+      is_main: false,
+    };
+    const updated = [...branches, newBranch];
+    saveBranches(updated);
+    setBranches(updated);
+    setShowForm(false);
+    setFormData({ name: '', address: '', city: '', phone: '', manager_name: '' });
+  };
+
+  const handleDelete = (id: string) => {
+    const branch = branches.find(b => b.id === id);
+    if (branch?.is_main) { alert('Main branch delete nahi ho sakti'); return; }
+    if (!confirm('Delete this branch?')) return;
+    const updated = branches.filter(b => b.id !== id);
+    saveBranches(updated);
+    setBranches(updated);
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Multi-Branch Management</h2>
+          <p className="text-xs text-slate-400">Ek se zyada stores ka management — branch switch karein aur data filter karein</p>
+        </div>
+        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <Plus className="h-4 w-4" /> Add Branch
+        </button>
+      </div>
+
+      {activeBranch && (
+        <div className="bg-brand/10 border border-brand/30 rounded-xl p-4 flex items-center gap-3">
+          <Building2 className="h-5 w-5 text-brand" />
+          <div>
+            <p className="text-[10px] text-brand font-mono uppercase">Active Branch</p>
+            <p className="text-sm font-bold text-slate-200">{activeBranch.name} — {activeBranch.city}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {branches.map(br => (
+          <div key={br.id} className={`immersive-card rounded-xl p-4 space-y-2 ${activeBranch?.id === br.id ? 'border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]' : ''}`}>
+            <div className="flex justify-between items-start">
+              <div className="flex items-center gap-2">
+                <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15"><Building2 className="h-4 w-4" /></div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-200">{br.name}</p>
+                  {br.is_main && <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded font-bold">MAIN</span>}
+                </div>
+              </div>
+              {activeBranch?.id === br.id && <span className="text-[8px] bg-brand text-[#050a15] px-1.5 py-0.5 rounded font-bold">ACTIVE</span>}
+            </div>
+            <div className="space-y-1 text-[11px] text-slate-400 pt-2 border-t border-slate-800/50">
+              {br.address && <p className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {br.address}, {br.city}</p>}
+              {br.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {br.phone}</p>}
+              {br.manager_name && <p className="flex items-center gap-1.5"><Shield className="h-3 w-3" /> {br.manager_name}</p>}
+            </div>
+            <div className="flex gap-2 pt-2">
+              {activeBranch?.id !== br.id && (
+                <button onClick={() => handleSwitch(br.id)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer">Switch to this</button>
+              )}
+              {!br.is_main && (
+                <button onClick={() => handleDelete(br.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showForm && (
+        <Modal title="Add New Branch" onClose={() => setShowForm(false)}>
+          <div className="space-y-3">
+            <Field label="Branch Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g. Branch 3 - Johar Town" /></Field>
+            <Field label="Address"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} /></Field>
+            <Field label="City"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} /></Field>
+            <Field label="Phone"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></Field>
+            <Field label="Manager Name"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.manager_name} onChange={e => setFormData({...formData, manager_name: e.target.value})} /></Field>
+            <button onClick={handleAdd} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Branch</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 5. ONLINE ORDERS VIEW
+// ============================================================
+export function OnlineOrdersView() {
+  const [orders, setOrders] = useState<OnlineOrder[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [cart, setCart] = useState<any[]>([]);
+  const [custForm, setCustForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', payment_method: 'cash_on_delivery' as const, delivery_charges: 0, notes: '' });
+  const profile = getProfile();
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOrders(getOnlineOrders());
+     
+    setMedicines(getMedicines());
+  }, []);
+
+  const addToCart = (med: Medicine) => {
+    const existing = cart.find(i => i.medicine_id === med.id);
+    if (existing) {
+      setCart(cart.map(i => i.medicine_id === med.id ? {...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price} : i));
+    } else {
+      setCart([...cart, { medicine_id: med.id, medicine_name: med.name, quantity: 1, unit_price: med.sale_price, discount: 0, total: med.sale_price }]);
+    }
+  };
+
+  const handleCreate = () => {
+    if (!custForm.customer_name || !custForm.customer_phone || cart.length === 0) { alert('Customer info aur items required'); return; }
+    const subtotal = cart.reduce((a, i) => a + i.total, 0);
+    const order = createOnlineOrder({
+      ...custForm,
+      items: cart,
+      total_amount: subtotal + (custForm.delivery_charges || 0),
+    });
+    setOrders([order, ...orders]);
+    setShowForm(false);
+    setCart([]);
+    setCustForm({ customer_name: '', customer_phone: '', customer_address: '', payment_method: 'cash_on_delivery', delivery_charges: 0, notes: '' });
+  };
+
+  const handleStatusUpdate = (id: string, status: OnlineOrder['status']) => {
+    updateOnlineOrderStatus(id, status);
+    setOrders(getOnlineOrders());
+  };
+
+  const statusColors: Record<string, string> = {
+    pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    confirmed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+    preparing: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+    out_for_delivery: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+    delivered: 'bg-brand/10 text-brand border-brand/20',
+    cancelled: 'bg-red-500/10 text-red-400 border-red-500/20',
+  };
+
+  const pendingCount = orders.filter(o => o.status === 'pending').length;
+  const totalRevenue = orders.filter(o => o.status === 'delivered').reduce((a, o) => a + o.total_amount, 0);
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Online Orders</h2>
+          <p className="text-xs text-slate-400">Customer orders receive karein, prepare karein, deliver karein — full lifecycle</p>
+        </div>
+        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <Plus className="h-4 w-4" /> New Order
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Pending Orders</span><span className="text-lg font-bold text-amber-400 font-mono">{pendingCount}</span></div>
+        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Total Orders</span><span className="text-lg font-bold text-slate-100 font-mono">{orders.length}</span></div>
+        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Delivered Revenue</span><span className="text-lg font-bold text-brand font-mono">{profile.currency} {totalRevenue.toLocaleString()}</span></div>
+      </div>
+
+      <div className="space-y-2">
+        {orders.length === 0 ? (
+          <div className="immersive-card rounded-xl p-12 text-center text-slate-500 text-xs">
+            <ShoppingBag className="h-10 w-10 mx-auto mb-2 opacity-50" /> No online orders yet
+          </div>
+        ) : orders.map(o => (
+          <div key={o.id} className="immersive-card rounded-xl p-4">
+            <div className="flex justify-between items-start mb-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold text-slate-200 font-mono">{o.order_number}</p>
+                  <span className={`text-[8px] px-1.5 py-0.5 rounded border font-bold ${statusColors[o.status]}`}>{o.status.replace(/_/g, ' ').toUpperCase()}</span>
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">{o.customer_name} • {o.customer_phone}</p>
+                {o.customer_address && <p className="text-[10px] text-slate-500"><MapPin className="h-3 w-3 inline" /> {o.customer_address}</p>}
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-bold text-brand font-mono">{profile.currency} {o.total_amount.toLocaleString()}</p>
+                <p className="text-[9px] text-slate-500">{o.items.length} items • {o.payment_method.replace(/_/g, ' ')}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/50">
+              {o.status === 'pending' && <button onClick={() => handleStatusUpdate(o.id, 'confirmed')} className="bg-blue-500/10 border border-blue-500/20 text-blue-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Confirm</button>}
+              {o.status === 'confirmed' && <button onClick={() => handleStatusUpdate(o.id, 'preparing')} className="bg-purple-500/10 border border-purple-500/20 text-purple-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Start Preparing</button>}
+              {o.status === 'preparing' && <button onClick={() => handleStatusUpdate(o.id, 'out_for_delivery')} className="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Out for Delivery</button>}
+              {o.status === 'out_for_delivery' && <button onClick={() => handleStatusUpdate(o.id, 'delivered')} className="glow-btn px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Mark Delivered</button>}
+              {['pending', 'confirmed'].includes(o.status) && <button onClick={() => handleStatusUpdate(o.id, 'cancelled')} className="bg-red-500/10 border border-red-500/20 text-red-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Cancel</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showForm && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full my-8">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold text-white">New Online Order</h3>
+              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Customer Name *"><input className="form-inp" value={custForm.customer_name} onChange={e => setCustForm({...custForm, customer_name: e.target.value})} /></Field>
+                <Field label="Phone *"><input className="form-inp" value={custForm.customer_phone} onChange={e => setCustForm({...custForm, customer_phone: e.target.value})} /></Field>
+              </div>
+              <Field label="Delivery Address"><input className="form-inp" value={custForm.customer_address} onChange={e => setCustForm({...custForm, customer_address: e.target.value})} /></Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Payment Method"><select className="form-inp" value={custForm.payment_method} onChange={e => setCustForm({...custForm, payment_method: e.target.value as any})}><option value="cash_on_delivery">Cash on Delivery</option><option value="online_paid">Online Paid</option><option value="card_on_delivery">Card on Delivery</option></select></Field>
+                <Field label={`Delivery Charges (${profile.currency})`}><input type="number" className="form-inp" value={custForm.delivery_charges} onChange={e => setCustForm({...custForm, delivery_charges: Number(e.target.value)})} /></Field>
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Add Medicines</label>
+                <select className="form-inp" onChange={e => { const med = medicines.find(m => m.id === e.target.value); if (med) addToCart(med); e.target.value = ''; }}>
+                  <option value="">Select medicine to add...</option>
+                  {medicines.map(m => <option key={m.id} value={m.id}>{m.name} — {profile.currency} {m.sale_price}</option>)}
+                </select>
+              </div>
+              {cart.length > 0 && (
+                <div className="space-y-1.5 bg-slate-950/40 p-2 rounded border border-slate-800/50">
+                  {cart.map((item, i) => (
+                    <div key={i} className="flex justify-between text-xs">
+                      <span className="text-slate-300">{item.medicine_name} × {item.quantity}</span>
+                      <span className="font-mono text-brand">{profile.currency} {item.total.toLocaleString()}</span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between text-xs font-bold pt-1 border-t border-slate-800">
+                    <span className="text-slate-200">Total + Delivery</span>
+                    <span className="font-mono text-brand">{profile.currency} {(cart.reduce((a, i) => a + i.total, 0) + custForm.delivery_charges).toLocaleString()}</span>
+                  </div>
+                </div>
+              )}
+              <button onClick={handleCreate} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Create Order</button>
+            </div>
+            <style jsx>{`:global(.form-inp){width:100%;background:#020617;border:1px solid #1e293b;color:#f1f5f9;padding:0.5rem 0.75rem;border-radius:0.375rem;font-size:0.75rem;outline:none}:global(.form-inp:focus){border-color:#02c39a}`}</style>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 6. MEDICINE INTERACTION CHECKER VIEW
+// ============================================================
+export function InteractionCheckerView() {
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [analysis, setAnalysis] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+     
+    setMedicines(getMedicines());
+  }, []);
+
+  const handleToggle = (id: string) => {
+    setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+    setAnalysis(null);
+  };
+
+  const handleCheck = async () => {
+    if (selected.length < 2) { setError(' kam se kam 2 medicines select karein'); return; }
+    setError(null); setLoading(true); setAnalysis(null);
+    try {
+      const medsData = selected.map(id => medicines.find(m => m.id === id)).filter(Boolean);
+      const res = await fetch('/api/pharma/interaction-checker', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ medicines: medsData }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      setAnalysis(json.analysis);
+    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+  };
+
+  const riskConfig: Record<string, {color: string, bg: string, label: string}> = {
+    safe: { color: 'text-brand', bg: 'bg-brand/10 border-brand/20', label: '✓ SAFE' },
+    caution: { color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', label: 'CAUTION' },
+    moderate: { color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', label: 'MODERATE RISK' },
+    high_risk: { color: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20', label: 'HIGH RISK' },
+    dangerous: { color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', label: '⚠ DANGEROUS' },
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow"><Brain className="h-6 w-6" /></div>
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Medicine Interaction Checker</h2>
+          <p className="text-xs text-slate-400">AI check karega ke yeh medicines saath lein safe hain ya nahi — drug interactions, contraindications</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-200">Select Medicines ({selected.length})</h3>
+          <p className="text-xs text-slate-400">Kam se kam 2 medicines select karein interaction check karne ke liye</p>
+          <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
+            {medicines.map(m => (
+              <button
+                key={m.id}
+                onClick={() => handleToggle(m.id)}
+                className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+                  selected.includes(m.id) ? 'bg-brand/10 border-brand/40' : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-700'
+                }`}
+              >
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-200">{m.name}</p>
+                    <p className="text-[9px] text-slate-500">{m.generic_name} • {m.category}</p>
+                  </div>
+                  {selected.includes(m.id) && <CheckCircle className="h-4 w-4 text-brand" />}
+                </div>
+              </button>
+            ))}
+          </div>
+          <button onClick={handleCheck} disabled={loading || selected.length < 2} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+            {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> AI Checking...</> : <><Zap className="h-4 w-4" /> Check Interactions</>}
+          </button>
+          {error && <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[10px] text-red-400">{error}</div>}
+        </div>
+
+        <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px]">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <Loader2 className="h-10 w-10 animate-spin text-brand mb-3" />
+              <p className="text-xs text-slate-400">AI analyzing drug interactions...</p>
+            </div>
+          ) : !analysis ? (
+            <div className="text-center py-16 text-slate-500 text-xs">
+              <Shield className="h-10 w-10 mx-auto mb-3 opacity-50" />
+              Select medicines aur "Check Interactions" dabayein
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className={`rounded-xl p-4 border ${riskConfig[analysis.overall_risk]?.bg || 'bg-slate-800'}`}>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="text-[10px] text-slate-400 font-mono uppercase">Overall Risk</p>
+                    <p className={`text-xl font-bold ${riskConfig[analysis.overall_risk]?.color}`}>{riskConfig[analysis.overall_risk]?.label}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] text-slate-400 font-mono uppercase">Risk Score</p>
+                    <p className={`text-2xl font-bold font-mono ${riskConfig[analysis.overall_risk]?.color}`}>{analysis.risk_score}/10</p>
+                  </div>
+                </div>
+              </div>
+
+              {analysis.general_advice && (
+                <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+                  <p className="text-[10px] text-slate-500 font-mono uppercase mb-1">General Advice</p>
+                  <p className="text-xs text-slate-200">{analysis.general_advice}</p>
+                </div>
+              )}
+
+              {analysis.interactions && analysis.interactions.length > 0 ? (
+                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                  <p className="text-xs font-semibold text-slate-200">Interactions Found ({analysis.interactions.length})</p>
+                  {analysis.interactions.map((int: any, i: number) => (
+                    <div key={i} className={`rounded-lg p-3 border ${
+                      int.severity === 'contraindicated' ? 'bg-red-500/5 border-red-500/20' :
+                      int.severity === 'severe' ? 'bg-orange-500/5 border-orange-500/20' :
+                      int.severity === 'moderate' ? 'bg-amber-500/5 border-amber-500/20' :
+                      'bg-slate-950/40 border-slate-800/50'
+                    }`}>
+                      <div className="flex justify-between items-start mb-1">
+                        <p className="text-xs font-semibold text-slate-200">{int.medicine_a} ↔ {int.medicine_b}</p>
+                        <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${
+                          int.severity === 'contraindicated' ? 'bg-red-500/10 text-red-400' :
+                          int.severity === 'severe' ? 'bg-orange-500/10 text-orange-400' :
+                          int.severity === 'moderate' ? 'bg-amber-500/10 text-amber-400' :
+                          'bg-slate-700/30 text-slate-300'
+                        }`}>{int.severity.toUpperCase()}</span>
+                      </div>
+                      <p className="text-[10px] text-slate-400 mb-1">{int.description}</p>
+                      <p className="text-[10px] text-amber-400"><strong>Effect:</strong> {int.clinical_effect}</p>
+                      <p className="text-[10px] text-brand"><strong>Recommendation:</strong> {int.recommendation}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-brand text-xs"><CheckCircle className="h-8 w-8 mx-auto mb-2" />No interactions found — safe to take together</div>
+              )}
+
+              {analysis.patient_warnings && analysis.patient_warnings.length > 0 && (
+                <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+                  <p className="text-[10px] text-amber-400 font-mono uppercase mb-1">Patient Warnings</p>
+                  <ul className="space-y-1">
+                    {analysis.patient_warnings.map((w: string, i: number) => <li key={i} className="text-[10px] text-slate-300">• {w}</li>)}
+                  </ul>
+                </div>
+              )}
+
+              {analysis.timing_recommendations && (
+                <div className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3">
+                  <p className="text-[10px] text-blue-400 font-mono uppercase mb-1">Timing Recommendations</p>
+                  <p className="text-xs text-slate-200">{analysis.timing_recommendations}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// SHARED COMPONENTS
+// ============================================================
+function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full my-8">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-lg font-bold text-white">{title}</h3>
+          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div><label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>{children}</div>;
+}

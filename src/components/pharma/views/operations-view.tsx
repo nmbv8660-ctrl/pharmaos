@@ -5,12 +5,13 @@ import {
   FileText, Users, Truck, DollarSign, BarChart3, Settings,
   Plus, Edit, Trash2, Search, X, Printer, Download,
   Calendar, Phone, MapPin, User, Pill, Activity, TrendingUp,
-  ShoppingBag, Package, AlertTriangle, CheckCircle
+  ShoppingBag, Package, AlertTriangle, CheckCircle, Upload
 } from 'lucide-react';
 import {
   getMedicines, getSales, getSuppliers, saveSuppliers,
   getPatients, savePatients, getPrescriptions, savePrescriptions,
-  getExpenses, saveExpenses, getInventory, getProfile, saveProfile
+  getExpenses, saveExpenses, getInventory, getProfile, saveProfile,
+  exportAllData, importAllData
 } from '@/lib/pharma/store';
 import type { AppRoute, UserRole, Supplier, Patient, Prescription, Expense } from '@/lib/pharma/types';
 
@@ -695,6 +696,87 @@ function SettingsTab() {
           <div className="flex justify-between bg-slate-950/40 p-2 rounded"><span className="text-slate-400">Mode</span><span className="font-mono text-slate-200">Desktop App</span></div>
         </div>
       </div>
+
+      <BackupRestoreSection />
+    </div>
+  );
+}
+
+// ============ BACKUP / RESTORE SECTION ============
+function BackupRestoreSection() {
+  const [importText, setImportText] = useState('');
+  const [showImport, setShowImport] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const handleExport = () => {
+    const data = exportAllData();
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pharmaos-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMessage('✓ Backup downloaded successfully!');
+    setTimeout(() => setMessage(null), 3000);
+  };
+
+  const handleImport = () => {
+    if (!importText.trim()) { setMessage('Pehle backup JSON paste karein'); return; }
+    const result = importAllData(importText);
+    if (result.success) {
+      setMessage(`✓ ${result.count} collections restored! Page reload karein.`);
+      setTimeout(() => window.location.reload(), 2000);
+    } else {
+      setMessage(`✗ Error: ${result.error}`);
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setImportText(ev.target?.result as string);
+      setShowImport(true);
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="immersive-card rounded-xl p-5 space-y-4">
+      <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+        <Download className="h-4 w-4 text-brand" /> Data Backup & Restore
+      </h3>
+      <p className="text-xs text-slate-400">
+        Apne poore data ka backup file download karein. localStorage clear hone pe ya naye computer pe restore karein.
+      </p>
+
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={handleExport} className="glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <Download className="h-4 w-4" /> Download Backup
+        </button>
+        <label className="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <Upload className="h-4 w-4" /> Restore from File
+          <input type="file" accept=".json" className="hidden" onChange={handleFileUpload} />
+        </label>
+      </div>
+
+      {message && (
+        <div className={`rounded-lg p-3 text-xs ${message.startsWith('✓') ? 'bg-brand/10 text-brand border border-brand/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+          {message}
+        </div>
+      )}
+
+      {showImport && (
+        <div className="space-y-2">
+          <p className="text-[10px] text-slate-400 font-mono uppercase">Backup File Content Preview:</p>
+          <textarea className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-[10px] font-mono h-24 resize-none" value={importText.substring(0, 500) + '...'} readOnly />
+          <button onClick={handleImport} className="w-full bg-red-500/10 border border-red-500/20 text-red-400 py-2 rounded text-xs font-bold cursor-pointer">
+            ⚠ Confirm Restore (existing data overwrite ho jayega)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

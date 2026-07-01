@@ -2,7 +2,8 @@
 
 import type {
   Medicine, Sale, Supplier, Inventory, Seller, SellerSession,
-  PharmacyProfile, Patient, Prescription, Expense, Return
+  PharmacyProfile, Patient, Prescription, Expense, Return,
+  SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert
 } from './types';
 import {
   INITIAL_MEDICINES, INITIAL_SUPPLIERS, INITIAL_SELLERS,
@@ -22,6 +23,12 @@ const KEYS = {
   PRESCRIPTIONS: 'po_prescriptions',
   EXPENSES: 'po_expenses',
   RETURNS: 'po_returns',
+  SUPPLIER_PAYMENTS: 'po_supplier_payments',
+  SUPPLIER_PURCHASES: 'po_supplier_purchases',
+  BRANCHES: 'po_branches',
+  ONLINE_ORDERS: 'po_online_orders',
+  EXPIRY_ALERTS: 'po_expiry_alerts',
+  ACTIVE_BRANCH: 'po_active_branch',
   INIT: 'po_initialized',
   SELLER_ID: 'po_current_seller_id',
   SESSION_ID: 'po_active_session_id',
@@ -91,6 +98,14 @@ export function initDB(): void {
   write(KEYS.SESSIONS, []);
   write(KEYS.RETURNS, []);
   write(KEYS.PROFILE, DEFAULT_PROFILE);
+  write(KEYS.SUPPLIER_PAYMENTS, []);
+  write(KEYS.SUPPLIER_PURCHASES, []);
+  write(KEYS.BRANCHES, [
+    { id: 'br-main', name: 'Main Branch', address: 'Main Boulevard, Gulberg III', city: 'Lahore', phone: '042-111-633-422', manager_name: 'Haris Khan', is_active: true, is_main: true },
+    { id: 'br-2', name: 'Branch 2 - DHA', address: 'DHA Phase 5', city: 'Lahore', phone: '042-111-633-423', manager_name: 'Imran Qureshi', is_active: true, is_main: false },
+  ]);
+  write(KEYS.ONLINE_ORDERS, []);
+  write(KEYS.EXPIRY_ALERTS, []);
   ls.setItem(KEYS.INIT, '1');
 }
 
@@ -418,4 +433,225 @@ export function updateMedicinePrices(updates: Array<{ id: string; purchase_price
     }
   });
   saveMedicines(medicines);
+}
+
+// ============================================================
+// BACKUP / RESTORE — Full data export & import
+// ============================================================
+export function exportAllData(): string {
+  const ls = getStorage();
+  if (!ls) return '{}';
+  const data: Record<string, any> = {};
+  Object.entries(KEYS).forEach(([name, key]) => {
+    if (key === KEYS.INIT || key === KEYS.SELLER_ID || key === KEYS.SESSION_ID || key === KEYS.ACTIVE_BRANCH) return;
+    try {
+      const raw = ls.getItem(key);
+      data[name] = raw ? JSON.parse(raw) : null;
+    } catch {
+      data[name] = null;
+    }
+  });
+  return JSON.stringify({ version: '1.0', exportDate: new Date().toISOString(), data }, null, 2);
+}
+
+export function importAllData(jsonStr: string): { success: boolean; error?: string; count?: number } {
+  try {
+    const parsed = JSON.parse(jsonStr);
+    const data = parsed.data || parsed;
+    const ls = getStorage();
+    if (!ls) return { success: false, error: 'Storage not available' };
+
+    let count = 0;
+    Object.entries(data).forEach(([name, value]) => {
+      const key = (KEYS as any)[name];
+      if (key && value !== null) {
+        ls.setItem(key, JSON.stringify(value));
+        count++;
+      }
+    });
+    return { success: true, count };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}
+
+// ============================================================
+// RETURNS / REFUNDS
+// ============================================================
+// Note: getReturns and saveReturns are already defined above
+
+export function processReturn(ret: Omit<Return, 'id' | 'return_date'>): Return {
+  const returns = getReturns();
+  const newReturn: Return = {
+    ...ret,
+    id: `ret-${generateId()}`,
+    return_date: new Date().toISOString(),
+  };
+  returns.unshift(newReturn);
+  saveReturns(returns);
+
+  // Restock the medicine if approved
+  if (newReturn.status === 'approved' && newReturn.restocked !== false) {
+    const medicines = getMedicines();
+    const medIdx = medicines.findIndex(m => m.id === newReturn.medicine_id);
+    if (medIdx !== -1) {
+      medicines[medIdx].total_stock += newReturn.quantity;
+      saveMedicines(medicines);
+    }
+  }
+  return newReturn;
+}
+
+// ============================================================
+// SUPPLIER PAYMENTS & PURCHASES (Credit Management)
+// ============================================================
+export function getSupplierPayments(): SupplierPayment[] { return read<SupplierPayment[]>(KEYS.SUPPLIER_PAYMENTS, []); }
+export function saveSupplierPayments(data: SupplierPayment[]): void { write(KEYS.SUPPLIER_PAYMENTS, data); }
+
+export function getSupplierPurchases(): SupplierPurchase[] { return read<SupplierPurchase[]>(KEYS.SUPPLIER_PURCHASES, []); }
+export function saveSupplierPurchases(data: SupplierPurchase[]): void { write(KEYS.SUPPLIER_PURCHASES, data); }
+
+export function addSupplierPurchase(purchase: Omit<SupplierPurchase, 'id'>): SupplierPurchase {
+  const purchases = getSupplierPurchases();
+  const newPurchase: SupplierPurchase = { ...purchase, id: `pur-${generateId()}` };
+  purchases.unshift(newPurchase);
+  saveSupplierPurchases(purchases);
+  return newPurchase;
+}
+
+export function addSupplierPayment(payment: Omit<SupplierPayment, 'id'>): SupplierPayment {
+  const payments = getSupplierPayments();
+  const newPayment: SupplierPayment = { ...payment, id: `pay-${generateId()}` };
+  payments.unshift(newPayment);
+  saveSupplierPayments(payments);
+
+  // Update purchase paid amount if linked
+  const purchases = getSupplierPurchases();
+  const linkedPurchase = purchases.find(p =>
+    p.supplier_id === payment.supplier_id && p.status !== 'paid'
+  );
+  if (linkedPurchase) {
+    linkedPurchase.paid_amount += payment.amount;
+    if (linkedPurchase.paid_amount >= linkedPurchase.total_amount) {
+      linkedPurchase.status = 'paid';
+    } else {
+      linkedPurchase.status = 'partial';
+    }
+    saveSupplierPurchases(purchases);
+  }
+  return newPayment;
+}
+
+export function getSupplierOutstanding(supplierId: string): number {
+  const purchases = getSupplierPurchases().filter(p => p.supplier_id === supplierId);
+  const totalPurchases = purchases.reduce((a, p) => a + p.total_amount, 0);
+  const totalPaid = purchases.reduce((a, p) => a + p.paid_amount, 0);
+  return totalPurchases - totalPaid;
+}
+
+// ============================================================
+// BRANCHES
+// ============================================================
+export function getBranches(): Branch[] { return read<Branch[]>(KEYS.BRANCHES, []); }
+export function saveBranches(data: Branch[]): void { write(KEYS.BRANCHES, data); }
+
+export function getActiveBranchId(): string | null {
+  const ls = getStorage();
+  if (!ls) return null;
+  return ls.getItem(KEYS.ACTIVE_BRANCH);
+}
+
+export function setActiveBranchId(id: string): void {
+  const ls = getStorage();
+  if (!ls) return;
+  ls.setItem(KEYS.ACTIVE_BRANCH, id);
+}
+
+export function getActiveBranch(): Branch | null {
+  const id = getActiveBranchId();
+  if (!id) return null;
+  const branches = getBranches();
+  return branches.find(b => b.id === id) || branches.find(b => b.is_main) || null;
+}
+
+// ============================================================
+// ONLINE ORDERS
+// ============================================================
+export function getOnlineOrders(): OnlineOrder[] { return read<OnlineOrder[]>(KEYS.ONLINE_ORDERS, []); }
+export function saveOnlineOrders(data: OnlineOrder[]): void { write(KEYS.ONLINE_ORDERS, data); }
+
+export function createOnlineOrder(order: Omit<OnlineOrder, 'id' | 'order_number' | 'order_date'>): OnlineOrder {
+  const orders = getOnlineOrders();
+  const orderNum = `ORD-${Date.now().toString().slice(-6)}`;
+  const newOrder: OnlineOrder = {
+    ...order,
+    id: `ord-${generateId()}`,
+    order_number: orderNum,
+    order_date: new Date().toISOString(),
+  };
+  orders.unshift(newOrder);
+  saveOnlineOrders(orders);
+  return newOrder;
+}
+
+export function updateOnlineOrderStatus(id: string, status: OnlineOrder['status']): void {
+  const orders = getOnlineOrders();
+  const idx = orders.findIndex(o => o.id === id);
+  if (idx !== -1) {
+    orders[idx].status = status;
+    saveOnlineOrders(orders);
+  }
+}
+
+// ============================================================
+// EXPIRY ALERTS AUTOMATION
+// ============================================================
+export function getExpiryAlerts(): ExpiryAlert[] { return read<ExpiryAlert[]>(KEYS.EXPIRY_ALERTS, []); }
+export function saveExpiryAlerts(data: ExpiryAlert[]): void { write(KEYS.EXPIRY_ALERTS, data); }
+
+// Auto-generate expiry alerts from current inventory
+export function generateExpiryAlerts(): ExpiryAlert[] {
+  const inventory = getInventory();
+  const alerts: ExpiryAlert[] = [];
+  const now = Date.now();
+
+  inventory.forEach(inv => {
+    if (inv.quantity <= 0) return;
+    const expiryTime = new Date(inv.expiry_date).getTime();
+    const diff = expiryTime - now;
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+    if (days <= 90) {
+      let severity: ExpiryAlert['severity'] = 'notice';
+      if (days <= 30) severity = 'critical';
+      else if (days <= 60) severity = 'warning';
+
+      alerts.push({
+        id: `alert-${inv.id}`,
+        medicine_id: inv.medicine_id,
+        medicine_name: inv.medicine_name,
+        batch_number: inv.batch_number,
+        expiry_date: inv.expiry_date,
+        quantity: inv.quantity,
+        days_until_expiry: days,
+        severity,
+        value_at_risk: inv.quantity * inv.purchase_price,
+        acknowledged: false,
+      });
+    }
+  });
+
+  // Sort by days until expiry (most urgent first)
+  alerts.sort((a, b) => a.days_until_expiry - b.days_until_expiry);
+  saveExpiryAlerts(alerts);
+  return alerts;
+}
+
+export function acknowledgeAlert(id: string): void {
+  const alerts = getExpiryAlerts();
+  const idx = alerts.findIndex(a => a.id === id);
+  if (idx !== -1) {
+    alerts[idx].acknowledged = true;
+    saveExpiryAlerts(alerts);
+  }
 }

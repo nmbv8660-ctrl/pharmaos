@@ -6,7 +6,8 @@ import {
   Bot, ShoppingCart, LayoutDashboard, Package,
   DollarSign, BarChart3, Settings, Shield, ShieldAlert,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users,
-  Activity, Sparkles
+  Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
+  ShoppingBag, Brain, Download
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -20,6 +21,7 @@ import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { BulkImportView } from './views/bulk-import-view';
 import { StockReceivingView } from './views/stock-receiving-view';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView } from './views/additional-features';
 
 export function PharmaAppShell() {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
@@ -158,8 +160,14 @@ export function PharmaAppShell() {
     { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
     ...(currentRole !== 'seller' ? [{ route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
+    ...(currentRole !== 'seller' ? [{ route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag }] : []),
     { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
+    ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
     ...(currentRole !== 'seller' ? [
+      { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+      { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
+      { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
+      { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
     ] : []),
@@ -364,6 +372,30 @@ export function PharmaAppShell() {
 
               {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
                 <StockReceivingView />
+              )}
+
+              {currentRoute === 'returns' && currentRole !== 'seller' && (
+                <ReturnsView />
+              )}
+
+              {currentRoute === 'supplier-payments' && currentRole !== 'seller' && (
+                <SupplierPaymentsView />
+              )}
+
+              {currentRoute === 'expiry-alerts' && currentRole !== 'seller' && (
+                <ExpiryAlertsView />
+              )}
+
+              {currentRoute === 'branches' && currentRole !== 'seller' && (
+                <BranchesView />
+              )}
+
+              {currentRoute === 'online-orders' && currentRole !== 'seller' && (
+                <OnlineOrdersView />
+              )}
+
+              {currentRoute === 'interaction-checker' && (
+                <InteractionCheckerView />
               )}
 
               {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && currentRole !== 'seller' && (

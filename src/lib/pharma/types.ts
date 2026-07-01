@@ -234,6 +234,74 @@ export interface Return {
   reason: string;
   return_date: string;
   status: 'pending_approval' | 'approved' | 'rejected';
+  processed_by?: string;
+  refund_amount?: number;
+  restocked?: boolean;
+}
+
+export interface SupplierPayment {
+  id: string;
+  supplier_id: string;
+  supplier_name: string;
+  amount: number;
+  payment_date: string;
+  payment_method: 'cash' | 'bank_transfer' | 'cheque' | 'easypaisa';
+  reference_number?: string;
+  notes?: string;
+  recorded_by?: string;
+}
+
+export interface SupplierPurchase {
+  id: string;
+  supplier_id: string;
+  supplier_name: string;
+  invoice_number: string;
+  purchase_date: string;
+  total_amount: number;
+  paid_amount: number;
+  status: 'unpaid' | 'partial' | 'paid';
+  due_date?: string;
+  notes?: string;
+}
+
+export interface Branch {
+  id: string;
+  name: string;
+  address?: string;
+  city?: string;
+  phone?: string;
+  manager_name?: string;
+  is_active: boolean;
+  is_main: boolean;
+}
+
+export interface OnlineOrder {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_address?: string;
+  items: SaleItem[];
+  total_amount: number;
+  order_date: string;
+  status: 'pending' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  payment_method: 'cash_on_delivery' | 'online_paid' | 'card_on_delivery';
+  delivery_charges?: number;
+  notes?: string;
+  branch_id?: string;
+}
+
+export interface ExpiryAlert {
+  id: string;
+  medicine_id: string;
+  medicine_name: string;
+  batch_number: string;
+  expiry_date: string;
+  quantity: number;
+  days_until_expiry: number;
+  severity: 'critical' | 'warning' | 'notice';
+  value_at_risk: number;
+  acknowledged: boolean;
 }
 
 export type AppRoute =
@@ -248,6 +316,12 @@ export type AppRoute =
   | 'reports'
   | 'settings'
   | 'bulk-import'
-  | 'stock-receiving';
+  | 'stock-receiving'
+  | 'returns'
+  | 'supplier-payments'
+  | 'expiry-alerts'
+  | 'branches'
+  | 'online-orders'
+  | 'interaction-checker';
 
 export type UserRole = 'admin' | 'owner' | 'seller';
