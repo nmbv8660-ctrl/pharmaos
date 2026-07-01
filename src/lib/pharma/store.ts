@@ -206,20 +206,18 @@ export function isLoggedIn(): boolean {
   return getCurrentAccountId() !== null;
 }
 
-// Seed a new account's data — COMPLETELY EMPTY
-// Store adds EVERYTHING themselves:
-// - Medicines via: AI Smart Import, CSV Upload, or Manual Add
-// - Suppliers via: Operations Panel → Suppliers
-// - Sellers via: Sellers & Stats → Add Seller
-// - Stock/Expiry/Prices via: AI Delivery Scanner, AI Price Estimator
+// Seed a new account's data — Pre-loaded medicine catalog + empty everything else
+// Store gets: 950+ medicines (Name, Category, Manufacturer only — prices/stock/expiry BLANK)
+// Store adds: Suppliers, Sellers, Stock/Expiry/Prices (via AI delivery scanner, price estimator)
 function seedAccountData(account: StoreAccount): void {
   const ls = getStorage();
   if (!ls) return;
 
   const prefix = `po_${account.id}_`;
 
-  // ALL EMPTY — store starts from scratch
-  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
+  // Pre-loaded medicine catalog (Name, Category, Manufacturer only)
+  // Prices, Stock, Expiry are all BLANK — store fills via AI
+  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(INITIAL_MEDICINES));
   ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
