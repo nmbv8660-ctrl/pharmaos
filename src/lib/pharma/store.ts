@@ -207,7 +207,7 @@ export function isLoggedIn(): boolean {
 }
 
 // Seed a new account's data — Pre-loaded medicine catalog + empty everything else
-// Store gets: 950+ medicines (Name, Category, Manufacturer only — prices/stock/expiry BLANK)
+// Store gets: 12000+ medicines (Name, Category, Manufacturer only — prices/stock/expiry BLANK)
 // Store adds: Suppliers, Sellers, Stock/Expiry/Prices (via AI delivery scanner, price estimator)
 function seedAccountData(account: StoreAccount): void {
   const ls = getStorage();
@@ -215,9 +215,9 @@ function seedAccountData(account: StoreAccount): void {
 
   const prefix = `po_${account.id}_`;
 
-  // Pre-loaded medicine catalog (Name, Category, Manufacturer only)
-  // Prices, Stock, Expiry are all BLANK — store fills via AI
-  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(INITIAL_MEDICINES));
+  // Medicine catalog is SHARED globally (initialized in initDB, not here)
+  // Per-account medicine overrides (empty initially — store fills via AI)
+  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
@@ -247,11 +247,10 @@ function seedAccountData(account: StoreAccount): void {
   ls.setItem(prefix + DATA_KEYS.INIT, '1');
 }
 
-// Legacy initDB — now just ensures store accounts list exists
+// Legacy initDB — ensures store accounts list exists
 export function initDB(): void {
   const ls = getStorage();
   if (!ls) return;
-  // Ensure store accounts list exists
   if (!ls.getItem(GLOBAL_KEYS.STORE_ACCOUNTS)) {
     ls.setItem(GLOBAL_KEYS.STORE_ACCOUNTS, '[]');
   }
@@ -274,8 +273,24 @@ export function resetDB(): void {
 }
 
 // === Generic getters/setters (account-scoped) ===
-export function getMedicines(): Medicine[] { return read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []); }
-export function saveMedicines(data: Medicine[]): void { write(acctKey(DATA_KEYS.MEDICINES), data); }
+// Medicines: use in-memory INITIAL_MEDICINES as base catalog, merge with account overrides from localStorage
+// This avoids storing 12000+ medicines in localStorage (quota issues)
+export function getMedicines(): Medicine[] {
+  const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+  if (accountOverrides.length === 0) return [...INITIAL_MEDICINES];
+  // Merge: start with global in-memory catalog, apply account overrides by ID
+  const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
+  return INITIAL_MEDICINES.map(g => overrideMap.get(g.id) || g);
+}
+export function saveMedicines(data: Medicine[]): void {
+  // Only save medicines that differ from the in-memory INITIAL_MEDICINES catalog
+  const globalMap = new Map(INITIAL_MEDICINES.map(m => [m.id, m]));
+  const overrides = data.filter(m => {
+    const g = globalMap.get(m.id);
+    return !g || JSON.stringify(g) !== JSON.stringify(m);
+  });
+  write(acctKey(DATA_KEYS.MEDICINES), overrides);
+}
 
 export function getSales(): Sale[] { return read<Sale[]>(acctKey(DATA_KEYS.SALES), []); }
 export function saveSales(data: Sale[]): void { write(acctKey(DATA_KEYS.SALES), data); }
