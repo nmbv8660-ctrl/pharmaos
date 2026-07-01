@@ -206,32 +206,26 @@ export function isLoggedIn(): boolean {
   return getCurrentAccountId() !== null;
 }
 
-// Seed a new account's data — shared catalog (Name, Category, Manufacturer)
-// with BLANK price/stock/expiry (store adds their own via AI)
+// Seed a new account's data — COMPLETELY EMPTY
+// Store adds EVERYTHING themselves:
+// - Medicines via: AI Smart Import, CSV Upload, or Manual Add
+// - Suppliers via: Operations Panel → Suppliers
+// - Sellers via: Sellers & Stats → Add Seller
+// - Stock/Expiry/Prices via: AI Delivery Scanner, AI Price Estimator
 function seedAccountData(account: StoreAccount): void {
   const ls = getStorage();
   if (!ls) return;
 
   const prefix = `po_${account.id}_`;
 
-  // Copy the shared medicine catalog but with BLANK prices/stock/expiry
-  // Store will add Price, Stock, Expiry through AI (delivery scanner, price estimator)
-  const storeMedicines: Medicine[] = INITIAL_MEDICINES.map(m => ({
-    ...m,
-    purchase_price: 0,  // BLANK — store adds via AI
-    sale_price: 0,      // BLANK
-    mrp: 0,             // BLANK
-    total_stock: 0,     // BLANK — store adds via AI delivery scanner
-    nearest_expiry: '', // BLANK — store adds via AI delivery scanner
-  }));
-
-  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(storeMedicines));
-  ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify(INITIAL_SUPPLIERS));
-  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([])); // empty — store creates their own sellers
+  // ALL EMPTY — store starts from scratch
+  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
+  ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
+  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.EXPENSES, JSON.stringify([]));
-  ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify([])); // empty — filled via delivery scanner
+  ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SALES, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SESSIONS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.RETURNS, JSON.stringify([]));
