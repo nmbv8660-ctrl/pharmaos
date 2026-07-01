@@ -346,3 +346,76 @@ export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status
   saveInventory(inventory);
   return { success: true, count: imported.length };
 }
+
+// === Receive Stock (delivery) ===
+// Adds stock + creates inventory batch when actual goods arrive from supplier
+export interface ReceivedItem {
+  medicine_id: string;
+  medicine_name: string;
+  batch_number: string;
+  expiry_date: string;
+  quantity: number;
+  purchase_price: number;
+  supplier_name?: string;
+}
+
+export function receiveStock(items: ReceivedItem[]): { success: boolean; received: number } {
+  const medicines = getMedicines();
+  const inventory = getInventory();
+  let received = 0;
+
+  items.forEach(item => {
+    if (!item.medicine_id || item.quantity <= 0) return;
+
+    // Update medicine total stock
+    const medIdx = medicines.findIndex(m => m.id === item.medicine_id);
+    if (medIdx !== -1) {
+      medicines[medIdx].total_stock += item.quantity;
+      // Update purchase price if provided
+      if (item.purchase_price > 0) {
+        medicines[medIdx].purchase_price = item.purchase_price;
+      }
+      // Update nearest expiry
+      if (item.expiry_date) {
+        const current = medicines[medIdx].nearest_expiry;
+        if (!current || new Date(item.expiry_date) < new Date(current)) {
+          medicines[medIdx].nearest_expiry = item.expiry_date;
+        }
+      }
+    }
+
+    // Create inventory batch
+    inventory.push({
+      id: `inv-${generateId()}`,
+      medicine_id: item.medicine_id,
+      medicine_name: item.medicine_name,
+      batch_number: item.batch_number || `BN-${Date.now().toString(36)}`,
+      expiry_date: item.expiry_date || '',
+      quantity: item.quantity,
+      initial_quantity: item.quantity,
+      purchase_price: item.purchase_price || 0,
+      supplier_name: item.supplier_name,
+      purchase_date: new Date().toISOString().split('T')[0],
+    });
+
+    received++;
+  });
+
+  saveMedicines(medicines);
+  saveInventory(inventory);
+  return { success: true, received };
+}
+
+// === Update Medicine Prices (batch) ===
+export function updateMedicinePrices(updates: Array<{ id: string; purchase_price?: number; sale_price?: number; mrp?: number }>): void {
+  const medicines = getMedicines();
+  updates.forEach(update => {
+    const idx = medicines.findIndex(m => m.id === update.id);
+    if (idx !== -1) {
+      if (update.purchase_price !== undefined) medicines[idx].purchase_price = update.purchase_price;
+      if (update.sale_price !== undefined) medicines[idx].sale_price = update.sale_price;
+      if (update.mrp !== undefined) medicines[idx].mrp = update.mrp;
+    }
+  });
+  saveMedicines(medicines);
+}
