@@ -2,7 +2,7 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
-// PRE-LOADED MEDICINE CATALOG — 4488 medicines (A+B+C+D+E+F+G)
+// PRE-LOADED MEDICINE CATALOG — 4754 medicines (A-H)
 // Only Name, Category, Manufacturer filled. Price/Stock/Expiry blank.
 export const INITIAL_MEDICINES: Medicine[] = [
   {
@@ -2743,7 +2743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-343', name: 'Albumin Human 100ml', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -2751,7 +2751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-344', name: 'Albumin Human 50ml', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19815,7 +19815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2477', name: 'Diflucan', generic_name: '', brand: '',
-    category: 'Antifungal', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30191,7 +30191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3774', name: 'Fucicort 15G', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Leo-Zam Zam',
+    category: 'Other', sub_category: '', manufacturer: 'Leo-Zam Zam',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30999,7 +30999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3875', name: 'Flucanol', generic_name: '', brand: '',
-    category: 'Antifungal', sub_category: '', manufacturer: 'Rock PhARMA',
+    category: 'Other', sub_category: '', manufacturer: 'Rock PhARMA',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -33351,7 +33351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4169', name: 'Gluconorm', generic_name: '', brand: '',
-    category: 'Diabetes', sub_category: '', manufacturer: 'AGP',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -33383,7 +33383,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4173', name: 'Gluconormet', generic_name: '', brand: '',
-    category: 'Diabetes', sub_category: '', manufacturer: 'AGP',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -33831,7 +33831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4229', name: 'Gastron', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'A.R. Nutraceutical Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'A.R. Nutraceutical Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34663,7 +34663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4333', name: 'Gastrozole', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Hansel',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34775,7 +34775,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4347', name: 'Gastrilax', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'CSH',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34871,7 +34871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4359', name: 'Gastrolyte', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -35463,7 +35463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4433', name: 'Gliclazide Tab', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'English Pharma',
+    category: 'Diabetes', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -35679,7 +35679,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4460', name: 'Gastrizole', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Euro Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Euro Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -35904,6 +35904,2134 @@ export const INITIAL_MEDICINES: Medicine[] = [
   {
     id: 'med-4488', name: 'Glytrin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4489', name: 'Herbesser', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4490', name: 'HCQ', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4491', name: 'Helezol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biogenics',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4492', name: 'Hitone Whitening Cream 30 gm / 1.05 Fl.oz Pack', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Crystolite Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4493', name: 'Higrow', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4494', name: 'Hytrin 1mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4495', name: 'Hytrin 2mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4496', name: 'Hytrin 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4497', name: 'Hepa Merz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4498', name: 'Hydrozole Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4499', name: 'Heamocare 120ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4500', name: 'Hicap Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4501', name: 'Hivate Lotion 30ml', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4502', name: 'Hivate Nasal Spray', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4503', name: 'HMG MASSONE ( Gonadotrophin ) 75IU INJECTION', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Excel Health Care',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4504', name: 'Hyderquin Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4505', name: 'Heamocare Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4506', name: 'Hylo', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4507', name: 'Hyzonate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4508', name: 'Hart', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4509', name: 'Hilin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4510', name: 'Hitop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4511', name: 'Hiloric', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4512', name: 'Histanil -D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4513', name: 'Hastin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4514', name: 'Hiflucan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4515', name: 'Histadine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4516', name: 'Histanil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4517', name: 'Humalog Lispro', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4518', name: 'Humalog Mix  25', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4519', name: 'Humalog Mix 50', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4520', name: 'Hapicit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4521', name: 'Hilyte-R', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4522', name: 'Hiclor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4523', name: 'Helicef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4524', name: 'Hizone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4525', name: 'Hitra 550 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4526', name: 'Hifen-X', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4527', name: 'Humapen Ergo II', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4528', name: 'Hadesa Comfort', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PPP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4529', name: 'Havrix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4530', name: 'High-C 1000', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4531', name: 'Hyseke Sol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4532', name: 'Humalog Mix 25 Kwikpen', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4533', name: 'Hepa-Merz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4534', name: 'Heptocam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Le Mendoza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4535', name: 'Hi-Lacta', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4536', name: 'Hepatovit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4537', name: 'Hilgas Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Hinucon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4538', name: 'Hapicit-E', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4539', name: 'Hipro', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4540', name: 'Hapibar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4541', name: 'Haemaccel 500ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4542', name: 'Hidrasec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4543', name: 'Hivate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4544', name: 'Hair Max 2% Minoxidil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4545', name: 'Hi-Paradent 75g', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4546', name: 'Humalog Mix 50 -', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4547', name: 'Histalis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4548', name: 'Hapicite-E', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4549', name: 'Hiflox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4550', name: 'Hitica', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4551', name: 'Helixa', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4552', name: 'Hairfin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4553', name: 'Hifolic 400 mg', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4554', name: 'Hifolic 300 mg', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4555', name: 'Hifolic 600 mg', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4556', name: 'Hinubon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hinucon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4557', name: 'Hydryllin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4558', name: 'Hydryllin Dm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4559', name: 'Hydrocortisone 10g', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4560', name: 'Hydrogen Peroxide - 110 Ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'KCI Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4561', name: 'Healit Skin Ointment', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4562', name: 'Hiflone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4563', name: 'Hydro Lyte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Le Mendoza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4564', name: 'Histalyn eye drop 5ml 2%', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4565', name: 'Humulin 70/30', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4566', name: 'Hydrocortisone 5g', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4567', name: 'Humalog Vial', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4568', name: 'Hashmi Ispaghol Husk 100gm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hashmi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4569', name: 'Hair Max Plus 5%', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4570', name: 'Heparin Injection 25000 Units', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4571', name: 'Hair Vit Capsules 30s', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hair Aid',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4572', name: 'Herbo Natural Jariancare Powder', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4573', name: 'Herbo Natural Premet Powder 150g', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4574', name: 'Herbo Natural Fertilex Powder For Males', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4575', name: 'Herbo Natural Mega Pack - Shaadi Course', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4576', name: 'Herbo Natural Mega Pack - Lite Course', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4577', name: 'Herbo Natural Curve Grow', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4578', name: 'Herbo Natural Ginkgo Biloba Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4579', name: 'Herbo Natural Ginseng Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4580', name: 'Herbo Natural Ashwagandha Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4581', name: 'Herbo Natural Morman Oil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4582', name: 'Herbo Natural Stovuline Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4583', name: 'Herbo Natural Rovuline Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4584', name: 'Herbo Natural Maca Root Powder', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4585', name: 'Herbo Natural Leko Care Powder', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4586', name: 'Herbo Natural', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4587', name: 'Herbo Natural Hemorex Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4588', name: 'Herbo Natural Lactovit Powder For Females 150g', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4589', name: 'Hivate Cream 0.1%', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4590', name: 'Hydroquinone 2 ounce', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Fazaldin & sons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4591', name: 'Histazolin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4592', name: 'Hyporide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Usawa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4593', name: 'Hyprol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4594', name: 'Higesic', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4595', name: 'Hi-Gab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4596', name: 'Heligesic', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Helicon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4597', name: 'Hypeernorm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmacare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4598', name: 'Hyzaar', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'OBS',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4599', name: 'Hatide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4600', name: 'Hyocit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4601', name: 'Humatrope', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4602', name: 'Hypergen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4603', name: 'Hazid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4604', name: 'Hith', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Kanel Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4605', name: 'Hyzitek', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4606', name: 'Hyzith', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Axis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4607', name: 'Healcin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4608', name: 'Homycin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4609', name: 'H-Done', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4610', name: 'Hemax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Segionior',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4611', name: 'Healso', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4612', name: 'Hemso', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4613', name: 'Hicot', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4614', name: 'Hodacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4615', name: 'Histamol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4616', name: 'Histaset', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4617', name: 'Hydrolate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4618', name: 'Hepbi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4619', name: 'Hepiral', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4620', name: 'Hepovir', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4621', name: 'Hepsera', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4622', name: 'Healazin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4623', name: 'Heparin Inj', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'B.Braun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4624', name: 'Heparin', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'French Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4625', name: 'Hymex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'E-Lite',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4626', name: 'Hyo-Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Roryan Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4627', name: 'Hepaferon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4628', name: 'Hiferon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'A.J Mirza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4629', name: 'Heberon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4630', name: 'Healac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4631', name: 'Helilac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helicon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4632', name: 'Hepaid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Well & Well',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4633', name: 'H2-Zol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4634', name: 'Hilatan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4635', name: 'Hamflox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Caraway',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4636', name: 'Hector', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4637', name: 'Hisun', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biocare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4638', name: 'Humalog Mix', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4639', name: 'Humalog Mix 25', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4640', name: 'Hartace', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4641', name: 'Hartace Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4642', name: 'Hiace', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4643', name: 'Hyperace', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4644', name: 'Hytorac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4645', name: 'Hefmic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4646', name: 'Hepmol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4647', name: 'Heproxil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4648', name: 'Hidrox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4649', name: 'Hefixim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4650', name: 'Hanpezone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Venture',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4651', name: 'Hexime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alina',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4652', name: 'Hylaform', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Caraway',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4653', name: 'Hypertax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4654', name: 'Haridone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shawan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4655', name: 'Hantox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4656', name: 'Hiway', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4657', name: 'Hytrex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4658', name: 'Heli-Rox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4659', name: 'Hancef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4660', name: 'Healcef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4661', name: 'Hicef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4662', name: 'Hilact', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hisun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4663', name: 'Hecloron-L', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4664', name: 'Heumatic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Neutro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4665', name: 'Healsed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4666', name: 'Hyquine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4667', name: 'Hizofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4668', name: 'Hizexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4669', name: 'Harricam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Ethics',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4670', name: 'Hyal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisure',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4671', name: 'Hyalgan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4672', name: 'Hyruan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4673', name: 'Heberbiovac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Heber Biotec-Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4674', name: 'Hep-Vac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Butantan-Gene-Tech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4675', name: 'Hepatitis B vaccine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Serum institute of India-Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4676', name: 'Hepavax-Gene', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Green cross-Genesis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4677', name: 'Heprovac-B', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4678', name: 'Hi-Vax B', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4679', name: 'Hepatect', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biotest Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4680', name: 'Hilvel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4681', name: 'Herbo Natural Fertilex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4682', name: 'Hylin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Regent',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4683', name: 'HAIR VIT HAIR & NAILS 30 SOFT GELS', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Health Aid',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4684', name: 'Hepaldi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4685', name: 'Hexaxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4686', name: 'Herbal Olive Tin Soap', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hemani',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4687', name: 'Havositol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Raisin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4688', name: 'Happy Life Collection Condoms Mixed 3 in 1', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Happy Life',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4689', name: 'Hydryllin Sugar Free', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4690', name: 'Histamol-D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4691', name: 'Hadensa Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PPP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4692', name: 'Hexidyl 2mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4693', name: 'Hi-Paradent (Permethol) 40g Toothpaste', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4694', name: 'Hycodine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zeb',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4695', name: 'Hiflexil', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4696', name: 'Hedralka', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4697', name: 'Hised', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4698', name: 'HHT', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Segionior',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4699', name: 'H-Done Maleate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4700', name: 'Hydrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Miracle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4701', name: 'Helipred', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4702', name: 'Hydrinate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4703', name: 'Histagic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4704', name: 'Histanol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4705', name: 'Histom', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4706', name: 'Histosyn', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Synchro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4707', name: 'Hanstine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4708', name: 'Hibastin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4709', name: 'Hotin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4710', name: 'Helvin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zephyr Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4711', name: 'Histasun', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hisun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4712', name: 'Hetrizine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shawan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4713', name: 'Hismatec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4714', name: 'Histant', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'F.M Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4715', name: 'Histex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Xenon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4716', name: 'Hizene', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hi-Warble',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4717', name: 'Hozin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4718', name: 'Heparinol', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Biomedics',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4719', name: 'Hyomide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4720', name: 'Hyopen Plain', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Harmann',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4721', name: 'Hyoscine Plus', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Semos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4722', name: 'Hyosgen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4723', name: 'Hifluzole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4724', name: 'Heisil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4725', name: 'Hico-OD', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4726', name: 'Hisrol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4727', name: 'Histamac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mac & Rains',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4728', name: 'Histar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Roryan Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4729', name: 'Histawel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Cherwel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4730', name: 'Historat', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4731', name: 'Humulin-N', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4732', name: 'Humulin-R', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4733', name: 'Hipril', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Raazee',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4734', name: 'H2-Rec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4735', name: 'Hifal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4736', name: 'Hadensa Forte Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'PPP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4737', name: 'Heumatic-K', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Neutro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4738', name: 'Hi-Nil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zeb',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4739', name: 'Hondic-K', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4740', name: 'Heclofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shawan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4741', name: 'Heltron', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4742', name: 'Hi-Nil SR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zeb',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4743', name: 'Hondic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4744', name: 'Hebofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4745', name: 'Hibtol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Don Valley',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4746', name: 'Hugon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hizat',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4747', name: 'Haricam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shawan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4748', name: 'Healcam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4749', name: 'Heldene', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4750', name: 'Hocam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Honig',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4751', name: 'Hydrogen Peroxide 450ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4752', name: 'Hisalz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4753', name: 'Hydralazine HCL', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4754', name: 'Hi-Salz Double Action Power Toothpaste 40gm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
