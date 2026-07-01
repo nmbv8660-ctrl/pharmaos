@@ -94,11 +94,6 @@ export function initDB(): void {
   ls.setItem(KEYS.INIT, '1');
 }
 
-// Auto-initialize on module load (client-side only)
-if (typeof window !== 'undefined') {
-  initDB();
-}
-
 // Reset DB (dev utility)
 export function resetDB(): void {
   const ls = getStorage();
