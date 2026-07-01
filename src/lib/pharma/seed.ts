@@ -2,7 +2,7 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
-// PRE-LOADED MEDICINE CATALOG — 4146 medicines (A+B+C+D+E+F)
+// PRE-LOADED MEDICINE CATALOG — 4488 medicines (A+B+C+D+E+F+G)
 // Only Name, Category, Manufacturer filled. Price/Stock/Expiry blank.
 export const INITIAL_MEDICINES: Medicine[] = [
   {
@@ -1367,7 +1367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-171', name: 'Ambrogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Icon',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Icon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -2591,7 +2591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-324', name: 'Aprogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Aries',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3343,7 +3343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-418', name: 'Analgesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3415,7 +3415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-427', name: 'Acugesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'AL-Hameed',
+    category: 'Painkiller', sub_category: '', manufacturer: 'AL-Hameed',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3559,7 +3559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-445', name: 'Angesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -9023,7 +9023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1128', name: 'Begesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -10079,7 +10079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1260', name: 'Brugesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Umersons',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Umersons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -10351,7 +10351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1294', name: 'Bupregesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'PCW',
+    category: 'Painkiller', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15295,7 +15295,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1912', name: 'Calgesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Raazee',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Raazee',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15487,7 +15487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1936', name: 'Codogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16095,7 +16095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2012', name: 'Citrogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19407,7 +19407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2426', name: 'Distalgesic 37.5/325mg', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19503,7 +19503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2438', name: 'Duragesic Forte Tab', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19631,7 +19631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2454', name: 'Duragesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -20183,7 +20183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2523', name: 'Diagesic Extra 37.5/325mg', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -20439,7 +20439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2555', name: 'Duragesic-T 37.5mg + 325mg', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21239,7 +21239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2655', name: 'Dextagesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Eros',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22199,7 +22199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2775', name: 'Diagesic-P', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22687,7 +22687,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2836', name: 'Diagesic Plus', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22735,7 +22735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2842', name: 'Diclogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23055,7 +23055,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2882', name: 'Diagesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23063,7 +23063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2883', name: 'Dianagesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Helicon',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Helicon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23079,7 +23079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2885', name: 'Deprogesic-p', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'PCW',
+    category: 'Painkiller', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30415,7 +30415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3802', name: 'Finegesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30423,7 +30423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3803', name: 'Fygesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Fynk',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -31335,7 +31335,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3917', name: 'Frugesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -32511,7 +32511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4064', name: 'Flogesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -33047,7 +33047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4131', name: 'Fengesic', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Dyson R L',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Dyson R L',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -33168,6 +33168,2742 @@ export const INITIAL_MEDICINES: Medicine[] = [
   {
     id: 'med-4146', name: 'Fozitol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fozan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4147', name: 'Ganaton OD', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4148', name: 'Gaviscon', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Reckitt',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4149', name: 'Gempid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4150', name: 'Ganaton 50mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4151', name: 'Genesis 1mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4152', name: 'Gaviscon Advance', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Reckitt',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4153', name: 'Glycerine 150gm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'oval pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4154', name: 'Gen-M', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4155', name: 'Genurin Semplice 200mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4156', name: 'Gonadil-F', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4157', name: 'Gentle Iron Formula', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'The Vitamin Company',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4158', name: 'Gutcare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4159', name: 'Galza-Met', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4160', name: 'Gvia-M', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4161', name: 'Glucobay', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4162', name: 'Glicon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4163', name: 'Glimet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4164', name: 'Glucomet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4165', name: 'Glucovance', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4166', name: 'Glemex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4167', name: 'Glio', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4168', name: 'Glioptim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4169', name: 'Gluconorm', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4170', name: 'Glyper', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4171', name: 'Glyset', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4172', name: 'Getformin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4173', name: 'Gluconormet', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4174', name: 'Glucophage', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4175', name: 'Glio-P', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4176', name: 'Gaba', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4177', name: 'Gabafix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4178', name: 'Gabaplus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4179', name: 'Gabatin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zaka Healthcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4180', name: 'Gabix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4181', name: 'Gaboz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4182', name: 'Gepent', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4183', name: 'Gabica', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4184', name: 'Gablin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4185', name: 'Gynacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4186', name: 'Gynosafe', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bryon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4187', name: 'Gynosporin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4188', name: 'Gyno-Daktarin V-Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4189', name: 'Glandin E-2', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4190', name: 'Gooday', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4191', name: 'Gouric', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4192', name: 'Gerepo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4193', name: 'Gerdpill', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4194', name: 'Gocid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4195', name: 'Gravinate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4196', name: 'Genart', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4197', name: 'Gallet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4198', name: 'Grasil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4199', name: 'Grastin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4200', name: 'Gen-Levo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4201', name: 'Glit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4202', name: 'Glusit 50 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scilife',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4203', name: 'Getofin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4204', name: 'Galvecta Plus 50 mg/ 850 mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4205', name: 'Genoxen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4206', name: 'Gia', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4207', name: 'Glucophage XR', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4208', name: 'Gravibinan 1ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4209', name: 'Gravibinan 2ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4210', name: 'Gpride', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4211', name: 'Gentic 160mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4212', name: 'Gentic 80mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4213', name: 'Galvecta Plus 50/1000mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4214', name: 'Grat', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4215', name: 'Gvia', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4216', name: 'Gebon Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4217', name: 'G-Cal Vitamin D3', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4218', name: 'Galvecta 50mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4219', name: 'Glusimet 50mg/500mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scilife',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4220', name: 'Glantrim Ophthalmic 5ml', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4221', name: 'Gpride-MSR 1mg/500mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4222', name: 'Gabolest', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4223', name: 'Gneb', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4224', name: 'Galvecta Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4225', name: 'Grip', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4226', name: 'Glyzia', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4227', name: 'Gebon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4228', name: 'Glinext', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4229', name: 'Gastron', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'A.R. Nutraceutical Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4230', name: 'Gonal F', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4231', name: 'Gabilis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4232', name: 'Gynophilus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4233', name: 'Glucophage-XR', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4234', name: 'Guja Sit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4235', name: 'Glovar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4236', name: 'Glyziamet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4237', name: 'Glyzia Met', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4238', name: 'Glyrate-SR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4239', name: 'Getryl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4240', name: 'Glyrate SR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4241', name: 'Glusimet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scilife',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4242', name: 'Gla Prelox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4243', name: 'Glowin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Avant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4244', name: 'GENTICYN ( Gentamicin ) 10 G CREAM', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4245', name: 'Gynaecosid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4246', name: 'Glukil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'swiss pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4247', name: 'Genticyn HC Eye / Ear', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4248', name: 'Gravinate 60ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4249', name: 'Gixer', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4250', name: 'Genticyn Topical Discontinue', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4251', name: 'Gentic 10mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4252', name: 'Gentic 20mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4253', name: 'Glycerin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'KCI Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4254', name: 'G-helix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4255', name: 'Gentic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4256', name: 'Galvus met', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4257', name: 'Green Tea Complex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gnc',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4258', name: 'Geriatric Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geriatic Pharmaton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4259', name: 'Geriatric Pharmaton', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geriatic Pharmaton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4260', name: 'Glizid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4261', name: 'Glimin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4262', name: 'G-Taz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4263', name: 'G.P.D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Xenon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4264', name: 'Gamaryl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4265', name: 'Gempride', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4266', name: 'Genlip', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4267', name: 'Geopride', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4268', name: 'Glactil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aries',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4269', name: 'Glemser', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4270', name: 'Gligo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4271', name: 'Glimecide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4272', name: 'Glimer', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4273', name: 'Glimryl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4274', name: 'Glimtide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Beste Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4275', name: 'Glip', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4276', name: 'Gliride', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4277', name: 'Glory', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4278', name: 'Glow', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4279', name: 'Glucoglin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Festel Lab',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4280', name: 'Glucoride', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Star',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4281', name: 'Glipase', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4282', name: 'Glurenor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4283', name: 'Glytan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4284', name: 'Glapio', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4285', name: 'Gliden', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4286', name: 'Glitascot', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4287', name: 'Gliter', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4288', name: 'Glitlite', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediplus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4289', name: 'Glitos', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4290', name: 'Glyrol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisure',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4291', name: 'Glibetic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4292', name: 'Glitamap', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4293', name: 'Glitos Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4294', name: 'Glizon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Vega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4295', name: 'Galvus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4296', name: 'Geriatric Pharmaton Cap', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geriatic Pharmaton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4297', name: 'Gab', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'TG Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4298', name: 'Gabagood', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4299', name: 'Gabagyl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4300', name: 'Gabapen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4301', name: 'Gabaser', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4302', name: 'Gabatic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4303', name: 'Gabavant', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Avant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4304', name: 'Gablax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4305', name: 'Gabmor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4306', name: 'Gabon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4307', name: 'Gabril', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Cellande Gene',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4308', name: 'Gabro', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rock PhARMA',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4309', name: 'Gaby', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4310', name: 'Gaptin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4311', name: 'Glorex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dyson R L',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4312', name: 'Gabmark', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4313', name: 'Gynacin-V', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4314', name: 'Gyno', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Tagma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4315', name: 'Gyno Travogen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4316', name: 'Gynocare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4317', name: 'Gynostin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4318', name: 'Gloral', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4319', name: 'Graygesic', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4320', name: 'Glocand', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4321', name: 'Giozar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4322', name: 'Giozar-D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4323', name: 'Geonic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaf',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4324', name: 'Genurin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4325', name: 'Geozit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4326', name: 'Grazeth', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4327', name: 'Gemixa 320mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4328', name: 'Gastrocure', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4329', name: 'Gerin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4330', name: 'Gastrocure-V', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4331', name: 'Globodrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4332', name: 'Gastizol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4333', name: 'Gastrozole', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4334', name: 'Gutsy', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Liberty',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4335', name: 'Geostine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4336', name: 'Genart SP', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4337', name: 'Geniquin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4338', name: 'Gomal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4339', name: 'Geokacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4340', name: 'Grifulvin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4341', name: 'Grisol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4342', name: 'Gryso', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4343', name: 'Geneleukim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aster',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4344', name: 'Geniel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4345', name: 'Grafazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4346', name: 'G-Lac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4347', name: 'Gastrilax', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4348', name: 'Gravilose', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4349', name: 'Gerd', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4350', name: 'Gerdis', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Candid',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4351', name: 'Granocyte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4352', name: 'Gephoxin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4353', name: 'Getquin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Tagma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4354', name: 'Gyrolev', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hisun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4355', name: 'Geozole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4356', name: 'Gustorole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4357', name: 'Gopten', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4358', name: 'Gotil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4359', name: 'Gastrolyte', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4360', name: 'Gardan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4361', name: 'Gardan Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4362', name: 'Geomol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4363', name: 'GCEF', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4364', name: 'Geflor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4365', name: 'Galen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4366', name: 'Gefdrox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4367', name: 'Grafadrox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4368', name: 'Gilpime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4369', name: 'Gray pime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4370', name: 'GU-Pime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4371', name: 'Genixime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4372', name: 'Glixim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4373', name: 'Gyala', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4374', name: 'Garnet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4375', name: 'Grizone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4376', name: 'Geofbac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4377', name: 'Giltum', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4378', name: 'Greenec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Allmed Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4379', name: 'Gen-3', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4380', name: 'Genatax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4381', name: 'Gencef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Drugs Inn',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4382', name: 'Gilaxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4383', name: 'Graxime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4384', name: 'Gefglit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediplus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4385', name: 'Glosson', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4386', name: 'Gramcef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Mcolson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4387', name: 'Gratin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Accurate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4388', name: 'Gratox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4389', name: 'Gemtonix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4390', name: 'Geo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4391', name: 'Gramocin 400', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4392', name: 'Grefidim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4393', name: 'Genacef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4394', name: 'Geosef', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4395', name: 'Glifdin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4396', name: 'Goodcef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4397', name: 'Geocoxib', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4398', name: 'Gilbex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4399', name: 'Genek-75', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4400', name: 'Gencart', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4401', name: 'Gevolox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4402', name: 'Gulsafin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alina',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4403', name: 'GC-Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4404', name: 'Gencart Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4405', name: 'Gevolox Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4406', name: 'Gluconex Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4407', name: 'Glusamax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Elko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4408', name: 'Genprox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Envoy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4409', name: 'Gloxi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4410', name: 'Geoftrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4411', name: 'Gardasil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'MSD',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4412', name: 'Gendic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4413', name: 'Gendic-H', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4414', name: 'Gendic-B', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4415', name: 'Gesic', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4416', name: 'Gesnor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4417', name: 'Glyrate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4418', name: 'Graymaf forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4419', name: 'Glinext MR 60', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4420', name: 'GHC-5000', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bristol Mayer Biotech Pakistan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4421', name: 'Gastasid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4422', name: 'Genticyn', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4423', name: 'Glabinol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4424', name: 'Glaonil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4425', name: 'Glibetide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4426', name: 'Glicam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4427', name: 'Glifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4428', name: 'Glimme', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4429', name: 'Glucoban', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4430', name: 'Glibomet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4431', name: 'Glifor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4432', name: 'Gliclamed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4433', name: 'Gliclazide Tab', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4434', name: 'Glide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4435', name: 'Glimicron', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unimark',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4436', name: 'Gliguard', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4437', name: 'Glitop', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4438', name: 'G-Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4439', name: 'Gleezid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4440', name: 'Glucodal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4441', name: 'Glucoformin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4442', name: 'Glucomate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4443', name: 'Glucosic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alina',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4444', name: 'Glumet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'swiss pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4445', name: 'Glumin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4446', name: 'Glyform', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4447', name: 'Grenocin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4448', name: 'Gabafast', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Danas',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4449', name: 'Gynazol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4450', name: 'Gynemed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4451', name: 'Gynotec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4452', name: 'Gynotirm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4453', name: 'Gynox-V', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4454', name: 'Gyny', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4455', name: 'Gyton', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4456', name: 'Gytrim Vaginal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Friends',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4457', name: 'Gyzan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Fozan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4458', name: 'Geomet', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Unimark',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4459', name: 'Giol-Kali', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gaba',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4460', name: 'Gastrizole', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Euro Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4461', name: 'Gonapan DF', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4462', name: 'Gravinate 120ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4463', name: 'Geoquin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4464', name: 'Gametanil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4465', name: 'Geridar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macquins',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4466', name: 'Gibenda', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4467', name: 'Grayzine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4468', name: 'Gentamycin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4469', name: 'Germi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Caylex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4470', name: 'Griful', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Derma Techno',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4471', name: 'Grivin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4472', name: 'Gratifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4473', name: 'Garan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Siza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4474', name: 'Geofman SP Salt', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4475', name: 'Glif-A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4476', name: 'Gauld', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4477', name: 'Glif-K', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4478', name: 'G-Ron', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4479', name: 'Glen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Jafson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4480', name: 'Glare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4481', name: 'Glitfen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4482', name: 'Geoslide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4483', name: 'Gravx', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Raazee',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4484', name: 'Genetech-DPT', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Butantan-Gene-Tech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4485', name: 'GLYCERINE SUPPOSITORIES ADULTS', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sapient',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4486', name: 'Gentian Violet 1%', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Prime',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4487', name: 'Gentic 40mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-4488', name: 'Glytrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
