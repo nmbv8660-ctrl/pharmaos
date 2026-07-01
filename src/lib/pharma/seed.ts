@@ -3,13 +3,13 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
 // ============================================================
-// PRE-LOADED MEDICINE CATALOG — 950 medicines (A-Z series)
+// PRE-LOADED MEDICINE CATALOG — 1396 medicines (A + B series)
 // Only Name, Category, Manufacturer filled.
 // Price, Stock, Expiry added by store via AI (delivery scanner, price estimator)
 // ============================================================
 export const INITIAL_MEDICINES: Medicine[] = [
   {
-    id: 'med-a1', name: 'Arnil', generic_name: '', brand: '',
+    id: 'med-1', name: 'Arnil', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Brookes',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -17,7 +17,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a2', name: 'Artifen', generic_name: '', brand: '',
+    id: 'med-2', name: 'Artifen', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -25,7 +25,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a3', name: 'Advacort Ointment', generic_name: '', brand: '',
+    id: 'med-3', name: 'Advacort Ointment', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -33,7 +33,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a4', name: 'AV-Sartan 10 mg/ 160 mg', generic_name: '', brand: '',
+    id: 'med-4', name: 'AV-Sartan 10 mg/ 160 mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -41,7 +41,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a5', name: 'Aidra', generic_name: '', brand: '',
+    id: 'med-5', name: 'Aidra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -49,7 +49,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a6', name: 'Acabel', generic_name: '', brand: '',
+    id: 'med-6', name: 'Acabel', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Continental Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -57,7 +57,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a7', name: 'Atcam', generic_name: '', brand: '',
+    id: 'med-7', name: 'Atcam', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -65,7 +65,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a8', name: 'Apranax', generic_name: '', brand: '',
+    id: 'med-8', name: 'Apranax', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -73,7 +73,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a9', name: 'Aproxen DS', generic_name: '', brand: '',
+    id: 'med-9', name: 'Aproxen DS', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -81,7 +81,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a10', name: 'Axicam', generic_name: '', brand: '',
+    id: 'med-10', name: 'Axicam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -89,7 +89,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a11', name: 'Adronil', generic_name: '', brand: '',
+    id: 'med-11', name: 'Adronil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -97,7 +97,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a12', name: 'Aurora', generic_name: '', brand: '',
+    id: 'med-12', name: 'Aurora', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -105,7 +105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a13', name: 'Abriva 400mg', generic_name: '', brand: '',
+    id: 'med-13', name: 'Abriva 400mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -113,7 +113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a14', name: 'Anplag', generic_name: '', brand: '',
+    id: 'med-14', name: 'Anplag', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -121,7 +121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a15', name: 'Arixtra 2.5mg Pre filled Syringe 5ml', generic_name: '', brand: '',
+    id: 'med-15', name: 'Arixtra 2.5mg Pre filled Syringe 5ml', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -129,7 +129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a16', name: 'Anvol', generic_name: '', brand: '',
+    id: 'med-16', name: 'Anvol', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Aspin Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -137,7 +137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a17', name: 'Anvol 2.5mg', generic_name: '', brand: '',
+    id: 'med-17', name: 'Anvol 2.5mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Aspin Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -145,7 +145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a18', name: 'Awzi', generic_name: '', brand: '',
+    id: 'med-18', name: 'Awzi', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -153,7 +153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a19', name: 'Amlo-Q', generic_name: '', brand: '',
+    id: 'med-19', name: 'Amlo-Q', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -161,7 +161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a20', name: 'Adablizer', generic_name: '', brand: '',
+    id: 'med-20', name: 'Adablizer', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -169,7 +169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a21', name: 'Acnes Scar Care', generic_name: '', brand: '',
+    id: 'med-21', name: 'Acnes Scar Care', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Rohto Mentholatum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -177,7 +177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a22', name: 'Aqua D', generic_name: '', brand: '',
+    id: 'med-22', name: 'Aqua D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -185,7 +185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a23', name: 'AD Folic 600mcg', generic_name: '', brand: '',
+    id: 'med-23', name: 'AD Folic 600mcg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -193,7 +193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a24', name: 'Adapco Forte Gel 15G', generic_name: '', brand: '',
+    id: 'med-24', name: 'Adapco Forte Gel 15G', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -201,7 +201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a25', name: 'Apizyt 120 ml syrup', generic_name: '', brand: '',
+    id: 'med-25', name: 'Apizyt 120 ml syrup', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Hinucon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -209,7 +209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a26', name: 'Aquavit', generic_name: '', brand: '',
+    id: 'med-26', name: 'Aquavit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -217,7 +217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a27', name: 'Alcuflex 550mg', generic_name: '', brand: '',
+    id: 'med-27', name: 'Alcuflex 550mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -225,7 +225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a28', name: 'Amorin', generic_name: '', brand: '',
+    id: 'med-28', name: 'Amorin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -233,7 +233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a29', name: 'Actifed-DM', generic_name: '', brand: '',
+    id: 'med-29', name: 'Actifed-DM', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -241,7 +241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a30', name: 'Avsar', generic_name: '', brand: '',
+    id: 'med-30', name: 'Avsar', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -249,7 +249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a31', name: 'Ampress 10mg Tablet', generic_name: '', brand: '',
+    id: 'med-31', name: 'Ampress 10mg Tablet', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -257,7 +257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a32', name: 'Aminovel 600mg Injection', generic_name: '', brand: '',
+    id: 'med-32', name: 'Aminovel 600mg Injection', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Otsuka',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -265,7 +265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a33', name: 'Atenolol 100mg', generic_name: '', brand: '',
+    id: 'med-33', name: 'Atenolol 100mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -273,7 +273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a34', name: 'Alzilo', generic_name: '', brand: '',
+    id: 'med-34', name: 'Alzilo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -281,7 +281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a35', name: 'Amgydex Eye Drop 5ml', generic_name: '', brand: '',
+    id: 'med-35', name: 'Amgydex Eye Drop 5ml', generic_name: '', brand: '',
     category: 'Ophthalmic', sub_category: '', manufacturer: 'Kobec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -289,7 +289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a36', name: 'Actiflor', generic_name: '', brand: '',
+    id: 'med-36', name: 'Actiflor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -297,7 +297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a37', name: 'Ampiclox Drop 90mg', generic_name: '', brand: '',
+    id: 'med-37', name: 'Ampiclox Drop 90mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -305,7 +305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a38', name: 'Awardin Plus', generic_name: '', brand: '',
+    id: 'med-38', name: 'Awardin Plus', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Werick',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -313,7 +313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a39', name: 'Amgy', generic_name: '', brand: '',
+    id: 'med-39', name: 'Amgy', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Kobec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -321,7 +321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a40', name: 'Amlocard 10', generic_name: '', brand: '',
+    id: 'med-40', name: 'Amlocard 10', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -329,7 +329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a41', name: 'A2A', generic_name: '', brand: '',
+    id: 'med-41', name: 'A2A', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -337,7 +337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a42', name: 'Amlocard 5', generic_name: '', brand: '',
+    id: 'med-42', name: 'Amlocard 5', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -345,7 +345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a43', name: 'Amclav', generic_name: '', brand: '',
+    id: 'med-43', name: 'Amclav', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -353,7 +353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a44', name: 'Acetra', generic_name: '', brand: '',
+    id: 'med-44', name: 'Acetra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -361,7 +361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a45', name: 'Angiwell', generic_name: '', brand: '',
+    id: 'med-45', name: 'Angiwell', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Aspin Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -369,7 +369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a46', name: 'Acicon', generic_name: '', brand: '',
+    id: 'med-46', name: 'Acicon', generic_name: '', brand: '',
     category: 'Gastro', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -377,7 +377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a47', name: 'AM-Telsan', generic_name: '', brand: '',
+    id: 'med-47', name: 'AM-Telsan', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -385,7 +385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a48', name: 'Aminophylline', generic_name: '', brand: '',
+    id: 'med-48', name: 'Aminophylline', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -393,7 +393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a49', name: 'Agolix', generic_name: '', brand: '',
+    id: 'med-49', name: 'Agolix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -401,7 +401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a50', name: 'Aireez', generic_name: '', brand: '',
+    id: 'med-50', name: 'Aireez', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -409,7 +409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a51', name: 'Amisped', generic_name: '', brand: '',
+    id: 'med-51', name: 'Amisped', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -417,7 +417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a52', name: 'Asthiven', generic_name: '', brand: '',
+    id: 'med-52', name: 'Asthiven', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Scilife',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -425,7 +425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a53', name: 'Avsar Plus', generic_name: '', brand: '',
+    id: 'med-53', name: 'Avsar Plus', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -433,7 +433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a54', name: 'Advacort 0.1% 10g', generic_name: '', brand: '',
+    id: 'med-54', name: 'Advacort 0.1% 10g', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -441,7 +441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a55', name: 'Amoxil', generic_name: '', brand: '',
+    id: 'med-55', name: 'Amoxil', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -449,7 +449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a56', name: 'Atorva', generic_name: '', brand: '',
+    id: 'med-56', name: 'Atorva', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -457,7 +457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a57', name: 'Arynoin-Plus Gel 10g', generic_name: '', brand: '',
+    id: 'med-57', name: 'Arynoin-Plus Gel 10g', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Pharma Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -465,7 +465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a58', name: 'Amico-M Sugar Free', generic_name: '', brand: '',
+    id: 'med-58', name: 'Amico-M Sugar Free', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -473,7 +473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a59', name: 'Atmos', generic_name: '', brand: '',
+    id: 'med-59', name: 'Atmos', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -481,7 +481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a60', name: 'Amity', generic_name: '', brand: '',
+    id: 'med-60', name: 'Amity', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -489,7 +489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a61', name: 'Advance', generic_name: '', brand: '',
+    id: 'med-61', name: 'Advance', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -497,7 +497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a62', name: 'Amak', generic_name: '', brand: '',
+    id: 'med-62', name: 'Amak', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hudson Pharma\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -505,7 +505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a63', name: 'Atem', generic_name: '', brand: '',
+    id: 'med-63', name: 'Atem', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Chiesi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -513,7 +513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a64', name: 'Adapco', generic_name: '', brand: '',
+    id: 'med-64', name: 'Adapco', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -521,7 +521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a65', name: 'Avodart', generic_name: '', brand: '',
+    id: 'med-65', name: 'Avodart', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -529,7 +529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a66', name: 'All Purpose Nipple Ointment (APNO)', generic_name: '', brand: '',
+    id: 'med-66', name: 'All Purpose Nipple Ointment (APNO)', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Nigehban',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -537,7 +537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a67', name: 'Amodip', generic_name: '', brand: '',
+    id: 'med-67', name: 'Amodip', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -545,7 +545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a68', name: 'Amoxi-Clav', generic_name: '', brand: '',
+    id: 'med-68', name: 'Amoxi-Clav', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sandoz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -553,7 +553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a69', name: 'Azocam', generic_name: '', brand: '',
+    id: 'med-69', name: 'Azocam', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Le Mendoza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -561,7 +561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a70', name: 'Am-Descol', generic_name: '', brand: '',
+    id: 'med-70', name: 'Am-Descol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -569,7 +569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a71', name: 'Amodip-V', generic_name: '', brand: '',
+    id: 'med-71', name: 'Amodip-V', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -577,7 +577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a72', name: 'Aproxen', generic_name: '', brand: '',
+    id: 'med-72', name: 'Aproxen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -585,7 +585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a73', name: 'Alfa-D', generic_name: '', brand: '',
+    id: 'med-73', name: 'Alfa-D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -593,7 +593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a74', name: 'Abri Flex Adult Pull-up - Extra Large', generic_name: '', brand: '',
+    id: 'med-74', name: 'Abri Flex Adult Pull-up - Extra Large', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Abena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -601,7 +601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a75', name: 'Amodip.', generic_name: '', brand: '',
+    id: 'med-75', name: 'Amodip.', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -609,7 +609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a76', name: 'Agnar', generic_name: '', brand: '',
+    id: 'med-76', name: 'Agnar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -617,7 +617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a77', name: 'Aquazole', generic_name: '', brand: '',
+    id: 'med-77', name: 'Aquazole', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -625,7 +625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a78', name: 'Altin-Met', generic_name: '', brand: '',
+    id: 'med-78', name: 'Altin-Met', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -633,7 +633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a79', name: 'Aripan', generic_name: '', brand: '',
+    id: 'med-79', name: 'Aripan', generic_name: '', brand: '',
     category: 'Neurology', sub_category: '', manufacturer: 'Cell Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -641,7 +641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a80', name: 'Aceclocare', generic_name: '', brand: '',
+    id: 'med-80', name: 'Aceclocare', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Titlis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -649,7 +649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a81', name: 'Acuron', generic_name: '', brand: '',
+    id: 'med-81', name: 'Acuron', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Brookes',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -657,7 +657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a82', name: 'Apitent', generic_name: '', brand: '',
+    id: 'med-82', name: 'Apitent', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sois Life Sciences',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -665,7 +665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a83', name: 'Avaam', generic_name: '', brand: '',
+    id: 'med-83', name: 'Avaam', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -673,7 +673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a84', name: 'Alkeris-SR', generic_name: '', brand: '',
+    id: 'med-84', name: 'Alkeris-SR', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -681,7 +681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a85', name: 'A-Glip', generic_name: '', brand: '',
+    id: 'med-85', name: 'A-Glip', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -689,7 +689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a86', name: 'Acukat', generic_name: '', brand: '',
+    id: 'med-86', name: 'Acukat', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -697,7 +697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a87', name: 'Azineu', generic_name: '', brand: '',
+    id: 'med-87', name: 'Azineu', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Neutro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -705,7 +705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a88', name: 'Artem Plus', generic_name: '', brand: '',
+    id: 'med-88', name: 'Artem Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -713,7 +713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a89', name: 'Adrance-M', generic_name: '', brand: '',
+    id: 'med-89', name: 'Adrance-M', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -721,7 +721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a90', name: 'Amsart', generic_name: '', brand: '',
+    id: 'med-90', name: 'Amsart', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -729,7 +729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a91', name: 'Amis', generic_name: '', brand: '',
+    id: 'med-91', name: 'Amis', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rite pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -737,7 +737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a92', name: 'Adrance', generic_name: '', brand: '',
+    id: 'med-92', name: 'Adrance', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -745,7 +745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a93', name: 'Admit', generic_name: '', brand: '',
+    id: 'med-93', name: 'Admit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shaigan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -753,7 +753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a94', name: 'Aminoleban Liquid', generic_name: '', brand: '',
+    id: 'med-94', name: 'Aminoleban Liquid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Otsuka',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -761,7 +761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a95', name: 'Atizor', generic_name: '', brand: '',
+    id: 'med-95', name: 'Atizor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -769,7 +769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a96', name: 'Alkeris', generic_name: '', brand: '',
+    id: 'med-96', name: 'Alkeris', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -777,7 +777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a97', name: 'Antial', generic_name: '', brand: '',
+    id: 'med-97', name: 'Antial', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -785,7 +785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a98', name: 'Av-Sartan', generic_name: '', brand: '',
+    id: 'med-98', name: 'Av-Sartan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -793,7 +793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a99', name: 'Actrac', generic_name: '', brand: '',
+    id: 'med-99', name: 'Actrac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Serving Health Pakistan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -801,7 +801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a100', name: 'Advit-D', generic_name: '', brand: '',
+    id: 'med-100', name: 'Advit-D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -809,7 +809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a101', name: 'Aromek', generic_name: '', brand: '',
+    id: 'med-101', name: 'Aromek', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Galaxy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -817,7 +817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a102', name: 'Afdol', generic_name: '', brand: '',
+    id: 'med-102', name: 'Afdol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -825,7 +825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a103', name: 'Algocin', generic_name: '', brand: '',
+    id: 'med-103', name: 'Algocin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -833,7 +833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a104', name: 'All-D', generic_name: '', brand: '',
+    id: 'med-104', name: 'All-D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -841,7 +841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a105', name: 'Avec', generic_name: '', brand: '',
+    id: 'med-105', name: 'Avec', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -849,7 +849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a106', name: 'Azocam-DS', generic_name: '', brand: '',
+    id: 'med-106', name: 'Azocam-DS', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Le Mendoza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -857,7 +857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a107', name: 'Amstan', generic_name: '', brand: '',
+    id: 'med-107', name: 'Amstan', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Scilife',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -865,7 +865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a108', name: 'Address', generic_name: '', brand: '',
+    id: 'med-108', name: 'Address', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Scotmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -873,7 +873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a109', name: 'Abriva Plus', generic_name: '', brand: '',
+    id: 'med-109', name: 'Abriva Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -881,7 +881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a110', name: 'ARBI', generic_name: '', brand: '',
+    id: 'med-110', name: 'ARBI', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -889,7 +889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a111', name: 'ARBI-D', generic_name: '', brand: '',
+    id: 'med-111', name: 'ARBI-D', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -897,7 +897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a112', name: 'Acefyl 60 ml (brown)', generic_name: '', brand: '',
+    id: 'med-112', name: 'Acefyl 60 ml (brown)', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -905,7 +905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a113', name: 'Azitma', generic_name: '', brand: '',
+    id: 'med-113', name: 'Azitma', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -913,7 +913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a114', name: 'Avega', generic_name: '', brand: '',
+    id: 'med-114', name: 'Avega', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'hanzala pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -921,7 +921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a115', name: 'Actrapid HM Penfill', generic_name: '', brand: '',
+    id: 'med-115', name: 'Actrapid HM Penfill', generic_name: '', brand: '',
     category: 'Diabetes', sub_category: '', manufacturer: 'Novo Nordisk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -929,7 +929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a116', name: 'Alphacoline', generic_name: '', brand: '',
+    id: 'med-116', name: 'Alphacoline', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -937,7 +937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a117', name: 'Aromasin 25 mg', generic_name: '', brand: '',
+    id: 'med-117', name: 'Aromasin 25 mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -945,7 +945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a118', name: 'Ansaid 100mg Tablet', generic_name: '', brand: '',
+    id: 'med-118', name: 'Ansaid 100mg Tablet', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -953,7 +953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a119', name: 'Actogin', generic_name: '', brand: '',
+    id: 'med-119', name: 'Actogin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -961,7 +961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a120', name: 'Arinac Forte', generic_name: '', brand: '',
+    id: 'med-120', name: 'Arinac Forte', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -969,7 +969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a121', name: 'Aripip 10mg', generic_name: '', brand: '',
+    id: 'med-121', name: 'Aripip 10mg', generic_name: '', brand: '',
     category: 'Neurology', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -977,7 +977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a122', name: 'Adalat LA', generic_name: '', brand: '',
+    id: 'med-122', name: 'Adalat LA', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -985,7 +985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a123', name: 'Arinac Tab', generic_name: '', brand: '',
+    id: 'med-123', name: 'Arinac Tab', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -993,7 +993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a124', name: 'Aripip 15mg', generic_name: '', brand: '',
+    id: 'med-124', name: 'Aripip 15mg', generic_name: '', brand: '',
     category: 'Neurology', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1001,7 +1001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a125', name: 'Arimidex 1mg', generic_name: '', brand: '',
+    id: 'med-125', name: 'Arimidex 1mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1009,7 +1009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a126', name: 'Avelox', generic_name: '', brand: '',
+    id: 'med-126', name: 'Avelox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1017,7 +1017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a127', name: 'Atarax', generic_name: '', brand: '',
+    id: 'med-127', name: 'Atarax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1025,7 +1025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a128', name: 'Ascard Plus', generic_name: '', brand: '',
+    id: 'med-128', name: 'Ascard Plus', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1033,7 +1033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a129', name: 'Alp', generic_name: '', brand: '',
+    id: 'med-129', name: 'Alp', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1041,7 +1041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a130', name: 'Amoxil 250 Mg', generic_name: '', brand: '',
+    id: 'med-130', name: 'Amoxil 250 Mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1049,7 +1049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a131', name: 'Alphagan', generic_name: '', brand: '',
+    id: 'med-131', name: 'Alphagan', generic_name: '', brand: '',
     category: 'Ophthalmic', sub_category: '', manufacturer: 'Wyeth',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1057,7 +1057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a132', name: 'Adoxa 100mg', generic_name: '', brand: '',
+    id: 'med-132', name: 'Adoxa 100mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharma Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1065,7 +1065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a133', name: 'Axcin', generic_name: '', brand: '',
+    id: 'med-133', name: 'Axcin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1073,7 +1073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a134', name: 'Alfa-D 0.5mcg', generic_name: '', brand: '',
+    id: 'med-134', name: 'Alfa-D 0.5mcg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1081,7 +1081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a135', name: 'Azomax', generic_name: '', brand: '',
+    id: 'med-135', name: 'Azomax', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1089,7 +1089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a136', name: 'Artholex Advanced', generic_name: '', brand: '',
+    id: 'med-136', name: 'Artholex Advanced', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Celven Life Sciences',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1097,7 +1097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a137', name: 'Aerokast', generic_name: '', brand: '',
+    id: 'med-137', name: 'Aerokast', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1105,7 +1105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a138', name: 'Advantan Fatty Ointment', generic_name: '', brand: '',
+    id: 'med-138', name: 'Advantan Fatty Ointment', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1113,7 +1113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a139', name: 'Advantan Ointment', generic_name: '', brand: '',
+    id: 'med-139', name: 'Advantan Ointment', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1121,7 +1121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a140', name: 'Augmentin  Infant Drops 62.5mg/ml', generic_name: '', brand: '',
+    id: 'med-140', name: 'Augmentin  Infant Drops 62.5mg/ml', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1129,7 +1129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a141', name: 'Anafortan Plus', generic_name: '', brand: '',
+    id: 'med-141', name: 'Anafortan Plus', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1137,7 +1137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a142', name: 'Ampress 5mg', generic_name: '', brand: '',
+    id: 'med-142', name: 'Ampress 5mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1145,7 +1145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a143', name: 'Acicon 20mg', generic_name: '', brand: '',
+    id: 'med-143', name: 'Acicon 20mg', generic_name: '', brand: '',
     category: 'Gastro', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1153,7 +1153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a144', name: 'Acylex 200mg', generic_name: '', brand: '',
+    id: 'med-144', name: 'Acylex 200mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1161,7 +1161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a145', name: 'Ampiclox Syrup 250mg/ 5ml', generic_name: '', brand: '',
+    id: 'med-145', name: 'Ampiclox Syrup 250mg/ 5ml', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1169,7 +1169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a146', name: 'Ampiclox 250mg', generic_name: '', brand: '',
+    id: 'med-146', name: 'Ampiclox 250mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1177,7 +1177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a147', name: 'Ampiclox 500mg', generic_name: '', brand: '',
+    id: 'med-147', name: 'Ampiclox 500mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1185,7 +1185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a148', name: 'Apsin 40mg', generic_name: '', brand: '',
+    id: 'med-148', name: 'Apsin 40mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1193,7 +1193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a149', name: 'Acylex 400mg', generic_name: '', brand: '',
+    id: 'med-149', name: 'Acylex 400mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1201,7 +1201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a150', name: 'Abocal', generic_name: '', brand: '',
+    id: 'med-150', name: 'Abocal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1209,7 +1209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a151', name: 'Acyclovir', generic_name: '', brand: '',
+    id: 'med-151', name: 'Acyclovir', generic_name: '', brand: '',
     category: 'Antiviral', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1217,7 +1217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a152', name: 'ACYLEX (Acyclovir) 200mg/5ml 60 ML SUSPENSION', generic_name: '', brand: '',
+    id: 'med-152', name: 'ACYLEX (Acyclovir) 200mg/5ml 60 ML SUSPENSION', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1225,7 +1225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a153', name: 'Advantan Cream 10g', generic_name: '', brand: '',
+    id: 'med-153', name: 'Advantan Cream 10g', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1233,7 +1233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a154', name: 'Aerokast 4mg Tab', generic_name: '', brand: '',
+    id: 'med-154', name: 'Aerokast 4mg Tab', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1241,7 +1241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a155', name: 'Augmentin', generic_name: '', brand: '',
+    id: 'med-155', name: 'Augmentin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1249,7 +1249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a156', name: 'Aerokast Powder Sachet 4mg', generic_name: '', brand: '',
+    id: 'med-156', name: 'Aerokast Powder Sachet 4mg', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1257,7 +1257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a157', name: 'AMOXIL FORTE 250mg 90 ML SYP', generic_name: '', brand: '',
+    id: 'med-157', name: 'AMOXIL FORTE 250mg 90 ML SYP', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1265,7 +1265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a158', name: 'Amplus 500mg', generic_name: '', brand: '',
+    id: 'med-158', name: 'Amplus 500mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1273,7 +1273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a159', name: 'Aerokast 5mg Tab', generic_name: '', brand: '',
+    id: 'med-159', name: 'Aerokast 5mg Tab', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1281,7 +1281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a160', name: 'Antolol', generic_name: '', brand: '',
+    id: 'med-160', name: 'Antolol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Icon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1289,7 +1289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a161', name: 'Atenorm', generic_name: '', brand: '',
+    id: 'med-161', name: 'Atenorm', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1297,7 +1297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a162', name: 'Atlin', generic_name: '', brand: '',
+    id: 'med-162', name: 'Atlin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1305,7 +1305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a163', name: 'Actim', generic_name: '', brand: '',
+    id: 'med-163', name: 'Actim', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1313,7 +1313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a164', name: 'Amaryl', generic_name: '', brand: '',
+    id: 'med-164', name: 'Amaryl', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1321,7 +1321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a165', name: 'Amaryl M S.R', generic_name: '', brand: '',
+    id: 'med-165', name: 'Amaryl M S.R', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1329,7 +1329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a166', name: 'Amaryl-M.S.R', generic_name: '', brand: '',
+    id: 'med-166', name: 'Amaryl-M.S.R', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1337,7 +1337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a167', name: 'Andrex', generic_name: '', brand: '',
+    id: 'med-167', name: 'Andrex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'OBS',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1345,7 +1345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a168', name: 'Atcomid', generic_name: '', brand: '',
+    id: 'med-168', name: 'Atcomid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1353,7 +1353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a169', name: 'Albizole', generic_name: '', brand: '',
+    id: 'med-169', name: 'Albizole', generic_name: '', brand: '',
     category: 'Antifungal', sub_category: '', manufacturer: 'Icon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1361,7 +1361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a170', name: 'Acetofen', generic_name: '', brand: '',
+    id: 'med-170', name: 'Acetofen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shaigan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1369,7 +1369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a171', name: 'Ambrogesic', generic_name: '', brand: '',
+    id: 'med-171', name: 'Ambrogesic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Icon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1377,7 +1377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a172', name: 'Agile', generic_name: '', brand: '',
+    id: 'med-172', name: 'Agile', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1385,7 +1385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a173', name: 'Analar', generic_name: '', brand: '',
+    id: 'med-173', name: 'Analar', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1393,7 +1393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a174', name: 'Angiotan H', generic_name: '', brand: '',
+    id: 'med-174', name: 'Angiotan H', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1401,7 +1401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a175', name: 'Advant', generic_name: '', brand: '',
+    id: 'med-175', name: 'Advant', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1409,7 +1409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a176', name: 'Advantec', generic_name: '', brand: '',
+    id: 'med-176', name: 'Advantec', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1417,7 +1417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a177', name: 'Aprovel', generic_name: '', brand: '',
+    id: 'med-177', name: 'Aprovel', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1425,7 +1425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a178', name: 'Adenuric', generic_name: '', brand: '',
+    id: 'med-178', name: 'Adenuric', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1433,7 +1433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a179', name: 'Atconate', generic_name: '', brand: '',
+    id: 'med-179', name: 'Atconate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1441,7 +1441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a180', name: 'Aldomet', generic_name: '', brand: '',
+    id: 'med-180', name: 'Aldomet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'OBS',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1449,7 +1449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a181', name: 'Azotek', generic_name: '', brand: '',
+    id: 'med-181', name: 'Azotek', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1457,7 +1457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a182', name: 'Azopt', generic_name: '', brand: '',
+    id: 'med-182', name: 'Azopt', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1465,7 +1465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a183', name: 'Afoxin', generic_name: '', brand: '',
+    id: 'med-183', name: 'Afoxin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1473,7 +1473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a184', name: 'Acireg', generic_name: '', brand: '',
+    id: 'med-184', name: 'Acireg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1481,7 +1481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a185', name: 'Arysa', generic_name: '', brand: '',
+    id: 'med-185', name: 'Arysa', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1489,7 +1489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a186', name: 'Axesom', generic_name: '', brand: '',
+    id: 'med-186', name: 'Axesom', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1497,7 +1497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a187', name: 'Axid Neo', generic_name: '', brand: '',
+    id: 'med-187', name: 'Axid Neo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1505,7 +1505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a188', name: 'Acnesafe', generic_name: '', brand: '',
+    id: 'med-188', name: 'Acnesafe', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1513,7 +1513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a189', name: 'Acsolve', generic_name: '', brand: '',
+    id: 'med-189', name: 'Acsolve', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1521,7 +1521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a190', name: 'Amclav Plus', generic_name: '', brand: '',
+    id: 'med-190', name: 'Amclav Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1529,7 +1529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a191', name: 'Amclav-DS', generic_name: '', brand: '',
+    id: 'med-191', name: 'Amclav-DS', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1537,7 +1537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a192', name: 'Augmentin DS 312.50mg', generic_name: '', brand: '',
+    id: 'med-192', name: 'Augmentin DS 312.50mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1545,7 +1545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a193', name: 'Augmentin BD', generic_name: '', brand: '',
+    id: 'med-193', name: 'Augmentin BD', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1553,7 +1553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a194', name: 'Augmentin BD 1000mg', generic_name: '', brand: '',
+    id: 'med-194', name: 'Augmentin BD 1000mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1561,7 +1561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a195', name: 'Amgydex', generic_name: '', brand: '',
+    id: 'med-195', name: 'Amgydex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Kobec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1569,7 +1569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a196', name: 'Aloc', generic_name: '', brand: '',
+    id: 'med-196', name: 'Aloc', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1577,7 +1577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a197', name: 'Alofex', generic_name: '', brand: '',
+    id: 'med-197', name: 'Alofex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Derma Techno',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1585,7 +1585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a198', name: 'Atiza', generic_name: '', brand: '',
+    id: 'med-198', name: 'Atiza', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1593,7 +1593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a199', name: 'Avil', generic_name: '', brand: '',
+    id: 'med-199', name: 'Avil', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1601,7 +1601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a200', name: 'Amdaquin', generic_name: '', brand: '',
+    id: 'med-200', name: 'Amdaquin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1609,7 +1609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a201', name: 'A-Fantrine', generic_name: '', brand: '',
+    id: 'med-201', name: 'A-Fantrine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1617,7 +1617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a202', name: 'Artem', generic_name: '', brand: '',
+    id: 'med-202', name: 'Artem', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1625,7 +1625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a203', name: 'Artemex', generic_name: '', brand: '',
+    id: 'med-203', name: 'Artemex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1633,7 +1633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a204', name: 'Arteza', generic_name: '', brand: '',
+    id: 'med-204', name: 'Arteza', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1641,7 +1641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a205', name: 'A-Fantrine Ds', generic_name: '', brand: '',
+    id: 'med-205', name: 'A-Fantrine Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1649,7 +1649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a206', name: 'A-Fantrine BD', generic_name: '', brand: '',
+    id: 'med-206', name: 'A-Fantrine BD', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1657,7 +1657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a207', name: 'Arceva', generic_name: '', brand: '',
+    id: 'med-207', name: 'Arceva', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1665,7 +1665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a208', name: 'Arceva Ds', generic_name: '', brand: '',
+    id: 'med-208', name: 'Arceva Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1673,7 +1673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a209', name: 'Artelum', generic_name: '', brand: '',
+    id: 'med-209', name: 'Artelum', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1681,7 +1681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a210', name: 'Artem Plus 60ml', generic_name: '', brand: '',
+    id: 'med-210', name: 'Artem Plus 60ml', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1689,7 +1689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a211', name: 'Artem DS Plus', generic_name: '', brand: '',
+    id: 'med-211', name: 'Artem DS Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1697,7 +1697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a212', name: 'Artemex L Forte', generic_name: '', brand: '',
+    id: 'med-212', name: 'Artemex L Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1705,7 +1705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a213', name: 'Artheget', generic_name: '', brand: '',
+    id: 'med-213', name: 'Artheget', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1713,7 +1713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a214', name: 'Artheget-DS', generic_name: '', brand: '',
+    id: 'med-214', name: 'Artheget-DS', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1721,7 +1721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a215', name: 'Artedoxin', generic_name: '', brand: '',
+    id: 'med-215', name: 'Artedoxin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1729,7 +1729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a216', name: 'Artesul', generic_name: '', brand: '',
+    id: 'med-216', name: 'Artesul', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1737,7 +1737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a217', name: 'Artepip', generic_name: '', brand: '',
+    id: 'med-217', name: 'Artepip', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1745,7 +1745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a218', name: 'Avanep', generic_name: '', brand: '',
+    id: 'med-218', name: 'Avanep', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1753,7 +1753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a219', name: 'Athofix', generic_name: '', brand: '',
+    id: 'med-219', name: 'Athofix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zaka Healthcare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1761,7 +1761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a220', name: 'Azibect', generic_name: '', brand: '',
+    id: 'med-220', name: 'Azibect', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bryon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1769,7 +1769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a221', name: 'Azicure', generic_name: '', brand: '',
+    id: 'med-221', name: 'Azicure', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1777,7 +1777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a222', name: 'Azilis', generic_name: '', brand: '',
+    id: 'med-222', name: 'Azilis', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Titlis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1785,7 +1785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a223', name: 'Azocin', generic_name: '', brand: '',
+    id: 'med-223', name: 'Azocin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1793,7 +1793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a224', name: 'Azogil', generic_name: '', brand: '',
+    id: 'med-224', name: 'Azogil', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Glitz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1801,7 +1801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a225', name: 'Acetin', generic_name: '', brand: '',
+    id: 'med-225', name: 'Acetin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1809,7 +1809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a226', name: 'Asset', generic_name: '', brand: '',
+    id: 'med-226', name: 'Asset', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Crystolite Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1817,7 +1817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a227', name: 'Acne-Lene', generic_name: '', brand: '',
+    id: 'med-227', name: 'Acne-Lene', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Valor',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1825,7 +1825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a228', name: 'Adapco cream', generic_name: '', brand: '',
+    id: 'med-228', name: 'Adapco cream', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1833,7 +1833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a229', name: 'Adapco Forte Gel', generic_name: '', brand: '',
+    id: 'med-229', name: 'Adapco Forte Gel', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1841,7 +1841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a230', name: 'Amikacin Inj', generic_name: '', brand: '',
+    id: 'med-230', name: 'Amikacin Inj', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1849,7 +1849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a231', name: 'Amikacin', generic_name: '', brand: '',
+    id: 'med-231', name: 'Amikacin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1857,7 +1857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a232', name: 'Amikin', generic_name: '', brand: '',
+    id: 'med-232', name: 'Amikin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1865,7 +1865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a233', name: 'Amisul', generic_name: '', brand: '',
+    id: 'med-233', name: 'Amisul', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ophth Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1873,7 +1873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a234', name: 'Amkay', generic_name: '', brand: '',
+    id: 'med-234', name: 'Amkay', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1881,7 +1881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a235', name: 'Arix', generic_name: '', brand: '',
+    id: 'med-235', name: 'Arix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Tabletros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1889,7 +1889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a236', name: 'Arynoin', generic_name: '', brand: '',
+    id: 'med-236', name: 'Arynoin', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1897,7 +1897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a237', name: 'Atractin', generic_name: '', brand: '',
+    id: 'med-237', name: 'Atractin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1905,7 +1905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a238', name: 'Asilix', generic_name: '', brand: '',
+    id: 'med-238', name: 'Asilix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1913,7 +1913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a239', name: 'Atcoflox', generic_name: '', brand: '',
+    id: 'med-239', name: 'Atcoflox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1921,7 +1921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a240', name: 'Allerwood', generic_name: '', brand: '',
+    id: 'med-240', name: 'Allerwood', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1929,7 +1929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a241', name: 'Arlufa', generic_name: '', brand: '',
+    id: 'med-241', name: 'Arlufa', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1937,7 +1937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a242', name: 'Artecxin Forte', generic_name: '', brand: '',
+    id: 'med-242', name: 'Artecxin Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1945,7 +1945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a243', name: 'Artecxin', generic_name: '', brand: '',
+    id: 'med-243', name: 'Artecxin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1953,7 +1953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a244', name: 'Artelum Forte', generic_name: '', brand: '',
+    id: 'med-244', name: 'Artelum Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1961,7 +1961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a245', name: 'Acizol', generic_name: '', brand: '',
+    id: 'med-245', name: 'Acizol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Leo-Zam Zam',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1969,7 +1969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a246', name: 'Abnil', generic_name: '', brand: '',
+    id: 'med-246', name: 'Abnil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AGP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1977,7 +1977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a247', name: 'Actrapid HM Vial', generic_name: '', brand: '',
+    id: 'med-247', name: 'Actrapid HM Vial', generic_name: '', brand: '',
     category: 'Diabetes', sub_category: '', manufacturer: 'Novo Nordisk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1985,7 +1985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a248', name: 'Apidra', generic_name: '', brand: '',
+    id: 'med-248', name: 'Apidra', generic_name: '', brand: '',
     category: 'Diabetes', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -1993,7 +1993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a249', name: 'Amper', generic_name: '', brand: '',
+    id: 'med-249', name: 'Amper', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2001,7 +2001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a250', name: 'Amygra', generic_name: '', brand: '',
+    id: 'med-250', name: 'Amygra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2009,7 +2009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a251', name: 'Aldactone', generic_name: '', brand: '',
+    id: 'med-251', name: 'Aldactone', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2017,7 +2017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a252', name: 'Aldactone-A', generic_name: '', brand: '',
+    id: 'med-252', name: 'Aldactone-A', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2025,7 +2025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a253', name: 'Acylex 5%', generic_name: '', brand: '',
+    id: 'med-253', name: 'Acylex 5%', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2033,7 +2033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a254', name: 'Angiwell - XR 500 mg', generic_name: '', brand: '',
+    id: 'med-254', name: 'Angiwell - XR 500 mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'OBS',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2041,7 +2041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a255', name: 'Acdermin Gel', generic_name: '', brand: '',
+    id: 'med-255', name: 'Acdermin Gel', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2049,7 +2049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a256', name: 'Aerocef', generic_name: '', brand: '',
+    id: 'med-256', name: 'Aerocef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Raazee',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2057,7 +2057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a257', name: 'Abzid', generic_name: '', brand: '',
+    id: 'med-257', name: 'Abzid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2065,7 +2065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a258', name: 'Abex', generic_name: '', brand: '',
+    id: 'med-258', name: 'Abex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2073,7 +2073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a259', name: 'Aczon', generic_name: '', brand: '',
+    id: 'med-259', name: 'Aczon', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2081,7 +2081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a260', name: 'Amizone', generic_name: '', brand: '',
+    id: 'med-260', name: 'Amizone', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2089,7 +2089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a261', name: 'Amtraxa', generic_name: '', brand: '',
+    id: 'med-261', name: 'Amtraxa', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2097,7 +2097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a262', name: 'Aventriax', generic_name: '', brand: '',
+    id: 'med-262', name: 'Aventriax', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2105,7 +2105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a263', name: 'AD Folic', generic_name: '', brand: '',
+    id: 'med-263', name: 'AD Folic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2113,7 +2113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a264', name: 'Acecol', generic_name: '', brand: '',
+    id: 'med-264', name: 'Acecol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2121,7 +2121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a265', name: 'Acelish', generic_name: '', brand: '',
+    id: 'med-265', name: 'Acelish', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2129,7 +2129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a266', name: 'Acelo', generic_name: '', brand: '',
+    id: 'med-266', name: 'Acelo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Maple',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2137,7 +2137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a267', name: 'Acemed', generic_name: '', brand: '',
+    id: 'med-267', name: 'Acemed', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2145,7 +2145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a268', name: 'Acenac', generic_name: '', brand: '',
+    id: 'med-268', name: 'Acenac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2153,7 +2153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a269', name: 'Airtal', generic_name: '', brand: '',
+    id: 'med-269', name: 'Airtal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2161,7 +2161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a270', name: 'Airtal ER', generic_name: '', brand: '',
+    id: 'med-270', name: 'Airtal ER', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2169,7 +2169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a271', name: 'Antiflam', generic_name: '', brand: '',
+    id: 'med-271', name: 'Antiflam', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2177,7 +2177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a272', name: 'Artimov-K', generic_name: '', brand: '',
+    id: 'med-272', name: 'Artimov-K', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2185,7 +2185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a273', name: 'Aaram', generic_name: '', brand: '',
+    id: 'med-273', name: 'Aaram', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2193,7 +2193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a274', name: 'Arsofin', generic_name: '', brand: '',
+    id: 'med-274', name: 'Arsofin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2201,7 +2201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a275', name: 'Artho', generic_name: '', brand: '',
+    id: 'med-275', name: 'Artho', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Shaigan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2209,7 +2209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a276', name: 'Annuva', generic_name: '', brand: '',
+    id: 'med-276', name: 'Annuva', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2217,7 +2217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a277', name: 'Acefyl Cough', generic_name: '', brand: '',
+    id: 'med-277', name: 'Acefyl Cough', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2225,7 +2225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a278', name: 'Ascard', generic_name: '', brand: '',
+    id: 'med-278', name: 'Ascard', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2233,7 +2233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a279', name: 'Atarax 10mg', generic_name: '', brand: '',
+    id: 'med-279', name: 'Atarax 10mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2241,7 +2241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a280', name: 'Arinac', generic_name: '', brand: '',
+    id: 'med-280', name: 'Arinac', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2249,7 +2249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a281', name: 'Arrange Product', generic_name: '', brand: '',
+    id: 'med-281', name: 'Arrange Product', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Dawaai',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2257,7 +2257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a282', name: 'Amoxil Drops', generic_name: '', brand: '',
+    id: 'med-282', name: 'Amoxil Drops', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2265,7 +2265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a283', name: 'Acefyl wet Cough 60 ml -125', generic_name: '', brand: '',
+    id: 'med-283', name: 'Acefyl wet Cough 60 ml -125', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2273,7 +2273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a284', name: 'Algaphan', generic_name: '', brand: '',
+    id: 'med-284', name: 'Algaphan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2281,7 +2281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a285', name: 'Alkacitron', generic_name: '', brand: '',
+    id: 'med-285', name: 'Alkacitron', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2289,7 +2289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a286', name: 'Artedoxin-P', generic_name: '', brand: '',
+    id: 'med-286', name: 'Artedoxin-P', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2297,7 +2297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a287', name: 'Aria', generic_name: '', brand: '',
+    id: 'med-287', name: 'Aria', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2305,7 +2305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a288', name: 'Asfen', generic_name: '', brand: '',
+    id: 'med-288', name: 'Asfen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2313,7 +2313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a289', name: 'Asperfin', generic_name: '', brand: '',
+    id: 'med-289', name: 'Asperfin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Davis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2321,7 +2321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a290', name: 'Asthotifen', generic_name: '', brand: '',
+    id: 'med-290', name: 'Asthotifen', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2329,7 +2329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a291', name: 'Acetopril', generic_name: '', brand: '',
+    id: 'med-291', name: 'Acetopril', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2337,7 +2337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a292', name: 'Aldactazide', generic_name: '', brand: '',
+    id: 'med-292', name: 'Aldactazide', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2345,7 +2345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a293', name: 'Anamol', generic_name: '', brand: '',
+    id: 'med-293', name: 'Anamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2353,7 +2353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a294', name: 'Avorek', generic_name: '', brand: '',
+    id: 'med-294', name: 'Avorek', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2361,7 +2361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a295', name: 'Artilide', generic_name: '', brand: '',
+    id: 'med-295', name: 'Artilide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2369,7 +2369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a296', name: 'Anapaz', generic_name: '', brand: '',
+    id: 'med-296', name: 'Anapaz', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2377,7 +2377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a297', name: 'Aslow-81', generic_name: '', brand: '',
+    id: 'med-297', name: 'Aslow-81', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2385,7 +2385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a298', name: 'Angised', generic_name: '', brand: '',
+    id: 'med-298', name: 'Angised', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2393,7 +2393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a299', name: 'Acefyl (Wet Cough)', generic_name: '', brand: '',
+    id: 'med-299', name: 'Acefyl (Wet Cough)', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2401,7 +2401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a300', name: 'Amplus', generic_name: '', brand: '',
+    id: 'med-300', name: 'Amplus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2409,7 +2409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a301', name: 'Ardfenac', generic_name: '', brand: '',
+    id: 'med-301', name: 'Ardfenac', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2417,7 +2417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a302', name: 'Ardi', generic_name: '', brand: '',
+    id: 'med-302', name: 'Ardi', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2425,7 +2425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a303', name: 'Arthonil', generic_name: '', brand: '',
+    id: 'med-303', name: 'Arthonil', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2433,7 +2433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a304', name: 'Axflam', generic_name: '', brand: '',
+    id: 'med-304', name: 'Axflam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2441,7 +2441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a305', name: 'Axifen', generic_name: '', brand: '',
+    id: 'med-305', name: 'Axifen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Axis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2449,7 +2449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a306', name: 'Arcox', generic_name: '', brand: '',
+    id: 'med-306', name: 'Arcox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'MAQ',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2457,7 +2457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a307', name: 'Atcopram 10mg', generic_name: '', brand: '',
+    id: 'med-307', name: 'Atcopram 10mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2465,7 +2465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a308', name: 'Adaxit', generic_name: '', brand: '',
+    id: 'med-308', name: 'Adaxit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2473,7 +2473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a309', name: 'Acti-joint', generic_name: '', brand: '',
+    id: 'med-309', name: 'Acti-joint', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Acti-Med Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2481,7 +2481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a310', name: 'Arthicare', generic_name: '', brand: '',
+    id: 'med-310', name: 'Arthicare', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2489,7 +2489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a311', name: 'Arthroflex Max', generic_name: '', brand: '',
+    id: 'med-311', name: 'Arthroflex Max', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2497,7 +2497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a312', name: 'Aksofen', generic_name: '', brand: '',
+    id: 'med-312', name: 'Aksofen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2505,7 +2505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a313', name: 'Ambrofen', generic_name: '', brand: '',
+    id: 'med-313', name: 'Ambrofen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2513,7 +2513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a314', name: 'Artijesic', generic_name: '', brand: '',
+    id: 'med-314', name: 'Artijesic', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Medisearch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2521,7 +2521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a315', name: 'Arufen', generic_name: '', brand: '',
+    id: 'med-315', name: 'Arufen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2529,7 +2529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a316', name: 'Azofin', generic_name: '', brand: '',
+    id: 'med-316', name: 'Azofin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Al Kemy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2537,7 +2537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a317', name: 'Ariva', generic_name: '', brand: '',
+    id: 'med-317', name: 'Ariva', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2545,7 +2545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a318', name: 'Aponip', generic_name: '', brand: '',
+    id: 'med-318', name: 'Aponip', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Inno Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2553,7 +2553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a319', name: 'Artex', generic_name: '', brand: '',
+    id: 'med-319', name: 'Artex', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Pharmadic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2561,7 +2561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a320', name: 'Articam', generic_name: '', brand: '',
+    id: 'med-320', name: 'Articam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2569,7 +2569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a321', name: 'Al-Napro', generic_name: '', brand: '',
+    id: 'med-321', name: 'Al-Napro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2577,7 +2577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a322', name: 'Alidase', generic_name: '', brand: '',
+    id: 'med-322', name: 'Alidase', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2585,7 +2585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a323', name: 'Anaprox', generic_name: '', brand: '',
+    id: 'med-323', name: 'Anaprox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Jinnah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2593,7 +2593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a324', name: 'Aprogesic', generic_name: '', brand: '',
+    id: 'med-324', name: 'Aprogesic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2601,7 +2601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a325', name: 'Aprolex', generic_name: '', brand: '',
+    id: 'med-325', name: 'Aprolex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2609,7 +2609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a326', name: 'Arthrox', generic_name: '', brand: '',
+    id: 'med-326', name: 'Arthrox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'swiss pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2617,7 +2617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a327', name: 'Artic', generic_name: '', brand: '',
+    id: 'med-327', name: 'Artic', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2625,7 +2625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a328', name: 'Athroxen', generic_name: '', brand: '',
+    id: 'med-328', name: 'Athroxen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Don Valley',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2633,7 +2633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a329', name: 'Amsolide', generic_name: '', brand: '',
+    id: 'med-329', name: 'Amsolide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2641,7 +2641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a330', name: 'Analid', generic_name: '', brand: '',
+    id: 'med-330', name: 'Analid', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'PPP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2649,7 +2649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a331', name: 'Aksocam', generic_name: '', brand: '',
+    id: 'med-331', name: 'Aksocam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2657,7 +2657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a332', name: 'Anarom', generic_name: '', brand: '',
+    id: 'med-332', name: 'Anarom', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2665,7 +2665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a333', name: 'Arcam', generic_name: '', brand: '',
+    id: 'med-333', name: 'Arcam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2673,7 +2673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a334', name: 'Albocam', generic_name: '', brand: '',
+    id: 'med-334', name: 'Albocam', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2681,7 +2681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a335', name: 'Antixin', generic_name: '', brand: '',
+    id: 'med-335', name: 'Antixin', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2689,7 +2689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a336', name: 'Afloxan', generic_name: '', brand: '',
+    id: 'med-336', name: 'Afloxan', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2697,7 +2697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a337', name: 'ACT-HIB', generic_name: '', brand: '',
+    id: 'med-337', name: 'ACT-HIB', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2705,7 +2705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a338', name: 'Agrippal S1', generic_name: '', brand: '',
+    id: 'med-338', name: 'Agrippal S1', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2713,7 +2713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a339', name: 'Amvax-B', generic_name: '', brand: '',
+    id: 'med-339', name: 'Amvax-B', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Chiron Biocine-Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2721,7 +2721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a340', name: 'Avaxim', generic_name: '', brand: '',
+    id: 'med-340', name: 'Avaxim', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2729,7 +2729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a341', name: 'Azafrine 50 mg', generic_name: '', brand: '',
+    id: 'med-341', name: 'Azafrine 50 mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Al Habib',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2737,7 +2737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a342', name: 'Amtas', generic_name: '', brand: '',
+    id: 'med-342', name: 'Amtas', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2745,7 +2745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a343', name: 'Albumin Human 100ml', generic_name: '', brand: '',
+    id: 'med-343', name: 'Albumin Human 100ml', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2753,7 +2753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a344', name: 'Albumin Human 50ml', generic_name: '', brand: '',
+    id: 'med-344', name: 'Albumin Human 50ml', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2761,7 +2761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a345', name: 'Airflo', generic_name: '', brand: '',
+    id: 'med-345', name: 'Airflo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2769,7 +2769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a346', name: 'Axal', generic_name: '', brand: '',
+    id: 'med-346', name: 'Axal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2777,7 +2777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a347', name: 'Avor', generic_name: '', brand: '',
+    id: 'med-347', name: 'Avor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2785,7 +2785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a348', name: 'Accutane', generic_name: '', brand: '',
+    id: 'med-348', name: 'Accutane', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Aims Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2793,7 +2793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a349', name: 'Acnewin', generic_name: '', brand: '',
+    id: 'med-349', name: 'Acnewin', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2801,7 +2801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a350', name: 'Arbev', generic_name: '', brand: '',
+    id: 'med-350', name: 'Arbev', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2809,7 +2809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a351', name: 'Alogel Soft Gel capsules', generic_name: '', brand: '',
+    id: 'med-351', name: 'Alogel Soft Gel capsules', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2817,7 +2817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a352', name: 'Ambac 0.75mg', generic_name: '', brand: '',
+    id: 'med-352', name: 'Ambac 0.75mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2825,7 +2825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a353', name: 'Ambac 1.5 gm', generic_name: '', brand: '',
+    id: 'med-353', name: 'Ambac 1.5 gm', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2833,7 +2833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a354', name: 'Actifed-P Cold', generic_name: '', brand: '',
+    id: 'med-354', name: 'Actifed-P Cold', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2841,7 +2841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a355', name: 'Analphene', generic_name: '', brand: '',
+    id: 'med-355', name: 'Analphene', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2849,7 +2849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a356', name: 'Analin', generic_name: '', brand: '',
+    id: 'med-356', name: 'Analin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2857,7 +2857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a357', name: 'Ashtec', generic_name: '', brand: '',
+    id: 'med-357', name: 'Ashtec', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'E-Lite',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2865,7 +2865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a358', name: 'Astadol', generic_name: '', brand: '',
+    id: 'med-358', name: 'Astadol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Asta RL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2873,7 +2873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a359', name: 'Atopalm Moisturizing Body Wash 300ml', generic_name: '', brand: '',
+    id: 'med-359', name: 'Atopalm Moisturizing Body Wash 300ml', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Others',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2881,7 +2881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a360', name: 'Angiocard SR', generic_name: '', brand: '',
+    id: 'med-360', name: 'Angiocard SR', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Biogenics',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2889,7 +2889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a361', name: 'Amparcet', generic_name: '', brand: '',
+    id: 'med-361', name: 'Amparcet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aims Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2897,7 +2897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a362', name: 'Axamol', generic_name: '', brand: '',
+    id: 'med-362', name: 'Axamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Axis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2905,7 +2905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a363', name: 'Amole Plus', generic_name: '', brand: '',
+    id: 'med-363', name: 'Amole Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Libra',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2913,7 +2913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a364', name: 'Apecirin', generic_name: '', brand: '',
+    id: 'med-364', name: 'Apecirin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alfalah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2921,7 +2921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a365', name: 'Ascamol', generic_name: '', brand: '',
+    id: 'med-365', name: 'Ascamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2929,7 +2929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a366', name: 'Aspirin', generic_name: '', brand: '',
+    id: 'med-366', name: 'Aspirin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2937,7 +2937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a367', name: 'Amphiline', generic_name: '', brand: '',
+    id: 'med-367', name: 'Amphiline', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'E-Lite',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2945,7 +2945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a368', name: 'Asmolin', generic_name: '', brand: '',
+    id: 'med-368', name: 'Asmolin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2953,7 +2953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a369', name: 'Aeromax', generic_name: '', brand: '',
+    id: 'med-369', name: 'Aeromax', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2961,7 +2961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a370', name: 'Airex', generic_name: '', brand: '',
+    id: 'med-370', name: 'Airex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Biorex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2969,7 +2969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a371', name: 'Airvent', generic_name: '', brand: '',
+    id: 'med-371', name: 'Airvent', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2977,7 +2977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a372', name: 'Albokast', generic_name: '', brand: '',
+    id: 'med-372', name: 'Albokast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2985,7 +2985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a373', name: 'Alerkast', generic_name: '', brand: '',
+    id: 'med-373', name: 'Alerkast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medifine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -2993,7 +2993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a374', name: 'Allerkast', generic_name: '', brand: '',
+    id: 'med-374', name: 'Allerkast', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Benson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3001,7 +3001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a375', name: 'Alukast', generic_name: '', brand: '',
+    id: 'med-375', name: 'Alukast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3009,7 +3009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a376', name: 'Amacure', generic_name: '', brand: '',
+    id: 'med-376', name: 'Amacure', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3017,7 +3017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a377', name: 'Asfree', generic_name: '', brand: '',
+    id: 'med-377', name: 'Asfree', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medisure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3025,7 +3025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a378', name: 'Asmakast', generic_name: '', brand: '',
+    id: 'med-378', name: 'Asmakast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3033,7 +3033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a379', name: 'Asmax', generic_name: '', brand: '',
+    id: 'med-379', name: 'Asmax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Epharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3041,7 +3041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a380', name: 'Astel', generic_name: '', brand: '',
+    id: 'med-380', name: 'Astel', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3049,7 +3049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a381', name: 'Awakast', generic_name: '', brand: '',
+    id: 'med-381', name: 'Awakast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3057,7 +3057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a382', name: 'Aerolin', generic_name: '', brand: '',
+    id: 'med-382', name: 'Aerolin', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3065,7 +3065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a383', name: 'Astamol', generic_name: '', brand: '',
+    id: 'med-383', name: 'Astamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3073,7 +3073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a384', name: 'Asthamol', generic_name: '', brand: '',
+    id: 'med-384', name: 'Asthamol', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3081,7 +3081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a385', name: 'Asmanyl', generic_name: '', brand: '',
+    id: 'med-385', name: 'Asmanyl', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3089,7 +3089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a386', name: 'Asthalin', generic_name: '', brand: '',
+    id: 'med-386', name: 'Asthalin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3097,7 +3097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a387', name: 'Adipen', generic_name: '', brand: '',
+    id: 'med-387', name: 'Adipen', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3105,7 +3105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a388', name: 'Anifed Tab Retard', generic_name: '', brand: '',
+    id: 'med-388', name: 'Anifed Tab Retard', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Tread Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3113,7 +3113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a389', name: 'Adalat CC Tab', generic_name: '', brand: '',
+    id: 'med-389', name: 'Adalat CC Tab', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3121,7 +3121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a390', name: 'Alevia', generic_name: '', brand: '',
+    id: 'med-390', name: 'Alevia', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3129,7 +3129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a391', name: 'Adora Tablet', generic_name: '', brand: '',
+    id: 'med-391', name: 'Adora Tablet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Dyson R L',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3137,7 +3137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a392', name: 'Alprazolam 0.5mg', generic_name: '', brand: '',
+    id: 'med-392', name: 'Alprazolam 0.5mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pacific Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3145,7 +3145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a393', name: 'Asunra', generic_name: '', brand: '',
+    id: 'med-393', name: 'Asunra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3153,7 +3153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a394', name: 'Always Diamond Ultra Thin', generic_name: '', brand: '',
+    id: 'med-394', name: 'Always Diamond Ultra Thin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Always',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3161,7 +3161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a395', name: 'Actemra', generic_name: '', brand: '',
+    id: 'med-395', name: 'Actemra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Roche',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3169,7 +3169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a396', name: 'Astaxan', generic_name: '', brand: '',
+    id: 'med-396', name: 'Astaxan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'reign',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3177,7 +3177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a397', name: 'AfterBiotic', generic_name: '', brand: '',
+    id: 'med-397', name: 'AfterBiotic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3185,7 +3185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a398', name: 'Acnot', generic_name: '', brand: '',
+    id: 'med-398', name: 'Acnot', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3193,7 +3193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a399', name: 'Adriblastina', generic_name: '', brand: '',
+    id: 'med-399', name: 'Adriblastina', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3201,7 +3201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a400', name: 'Artelac Nighttime', generic_name: '', brand: '',
+    id: 'med-400', name: 'Artelac Nighttime', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bausch + Lomb',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3209,7 +3209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a401', name: 'Artelac Advanced', generic_name: '', brand: '',
+    id: 'med-401', name: 'Artelac Advanced', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bausch + Lomb',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3217,7 +3217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a402', name: 'Antine', generic_name: '', brand: '',
+    id: 'med-402', name: 'Antine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3225,7 +3225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a403', name: 'Avastin', generic_name: '', brand: '',
+    id: 'med-403', name: 'Avastin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Roche',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3233,7 +3233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a404', name: 'AZM', generic_name: '', brand: '',
+    id: 'med-404', name: 'AZM', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ethical Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3241,7 +3241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a405', name: 'Adalat Retard', generic_name: '', brand: '',
+    id: 'med-405', name: 'Adalat Retard', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3249,7 +3249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a406', name: 'Alcaine', generic_name: '', brand: '',
+    id: 'med-406', name: 'Alcaine', generic_name: '', brand: '',
     category: 'Ophthalmic', sub_category: '', manufacturer: 'Alcon Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3257,7 +3257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a407', name: 'Ativan', generic_name: '', brand: '',
+    id: 'med-407', name: 'Ativan', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Wyeth',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3265,7 +3265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a408', name: 'Azolam 0.5mg', generic_name: '', brand: '',
+    id: 'med-408', name: 'Azolam 0.5mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Martin Dow Marker',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3273,7 +3273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a409', name: 'AD3 Supreme Vitamin D3', generic_name: '', brand: '',
+    id: 'med-409', name: 'AD3 Supreme Vitamin D3', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sunplus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3281,7 +3281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a410', name: 'Arthrotec', generic_name: '', brand: '',
+    id: 'med-410', name: 'Arthrotec', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3289,7 +3289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a411', name: 'Amax Oral', generic_name: '', brand: '',
+    id: 'med-411', name: 'Amax Oral', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3297,7 +3297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a412', name: 'Avamys', generic_name: '', brand: '',
+    id: 'med-412', name: 'Avamys', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3305,7 +3305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a413', name: 'Atopalm Moisturizing Body Lotion', generic_name: '', brand: '',
+    id: 'med-413', name: 'Atopalm Moisturizing Body Lotion', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Atopalm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3313,7 +3313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a414', name: 'Avsar 80mg/5mg', generic_name: '', brand: '',
+    id: 'med-414', name: 'Avsar 80mg/5mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pharm Evo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3321,7 +3321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a415', name: 'Amoxi- Clav', generic_name: '', brand: '',
+    id: 'med-415', name: 'Amoxi- Clav', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3329,7 +3329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a416', name: 'AMOXIL Forte 250 MG/5ML', generic_name: '', brand: '',
+    id: 'med-416', name: 'AMOXIL Forte 250 MG/5ML', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3337,7 +3337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a417', name: 'Ativan 2mg', generic_name: '', brand: '',
+    id: 'med-417', name: 'Ativan 2mg', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Wyeth',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3345,7 +3345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a418', name: 'Analgesic', generic_name: '', brand: '',
+    id: 'med-418', name: 'Analgesic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3353,7 +3353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a419', name: 'Arcalion', generic_name: '', brand: '',
+    id: 'med-419', name: 'Arcalion', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Servier',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3361,7 +3361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a420', name: 'Aksopressor', generic_name: '', brand: '',
+    id: 'med-420', name: 'Aksopressor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3369,7 +3369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a421', name: 'Atelor', generic_name: '', brand: '',
+    id: 'med-421', name: 'Atelor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3377,7 +3377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a422', name: 'ATN', generic_name: '', brand: '',
+    id: 'med-422', name: 'ATN', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3385,7 +3385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a423', name: 'Atril', generic_name: '', brand: '',
+    id: 'med-423', name: 'Atril', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Star',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3393,7 +3393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a424', name: 'Amarit', generic_name: '', brand: '',
+    id: 'med-424', name: 'Amarit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Reko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3401,7 +3401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a425', name: 'Amarit Plus', generic_name: '', brand: '',
+    id: 'med-425', name: 'Amarit Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Reko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3409,7 +3409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a426', name: 'Aknal', generic_name: '', brand: '',
+    id: 'med-426', name: 'Aknal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akhai',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3417,7 +3417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a427', name: 'Acugesic', generic_name: '', brand: '',
+    id: 'med-427', name: 'Acugesic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'AL-Hameed',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3425,7 +3425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a428', name: 'Adolan Sr', generic_name: '', brand: '',
+    id: 'med-428', name: 'Adolan Sr', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3433,7 +3433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a429', name: 'Adolan', generic_name: '', brand: '',
+    id: 'med-429', name: 'Adolan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3441,7 +3441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a430', name: 'Abocain', generic_name: '', brand: '',
+    id: 'med-430', name: 'Abocain', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3449,7 +3449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a431', name: 'Anacaine', generic_name: '', brand: '',
+    id: 'med-431', name: 'Anacaine', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3457,7 +3457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a432', name: 'Abaglin', generic_name: '', brand: '',
+    id: 'med-432', name: 'Abaglin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3465,7 +3465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a433', name: 'Abapen', generic_name: '', brand: '',
+    id: 'med-433', name: 'Abapen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3473,7 +3473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a434', name: 'Aropen', generic_name: '', brand: '',
+    id: 'med-434', name: 'Aropen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hygeia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3481,7 +3481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a435', name: 'Albotram', generic_name: '', brand: '',
+    id: 'med-435', name: 'Albotram', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3489,7 +3489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a436', name: 'Abalin', generic_name: '', brand: '',
+    id: 'med-436', name: 'Abalin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3497,7 +3497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a437', name: 'Amtec', generic_name: '', brand: '',
+    id: 'med-437', name: 'Amtec', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3505,7 +3505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a438', name: 'Apimate', generic_name: '', brand: '',
+    id: 'med-438', name: 'Apimate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'TG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3513,7 +3513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a439', name: 'Awapram', generic_name: '', brand: '',
+    id: 'med-439', name: 'Awapram', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3521,7 +3521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a440', name: 'Acneklin', generic_name: '', brand: '',
+    id: 'med-440', name: 'Acneklin', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Ipharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3529,7 +3529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a441', name: 'Acnemycin', generic_name: '', brand: '',
+    id: 'med-441', name: 'Acnemycin', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3537,7 +3537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a442', name: 'Atramed', generic_name: '', brand: '',
+    id: 'med-442', name: 'Atramed', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3545,7 +3545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a443', name: 'Atrelax', generic_name: '', brand: '',
+    id: 'med-443', name: 'Atrelax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3553,7 +3553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a444', name: 'Acetor', generic_name: '', brand: '',
+    id: 'med-444', name: 'Acetor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3561,7 +3561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a445', name: 'Angesic', generic_name: '', brand: '',
+    id: 'med-445', name: 'Angesic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3569,7 +3569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a446', name: 'Arcozid', generic_name: '', brand: '',
+    id: 'med-446', name: 'Arcozid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PPP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3577,7 +3577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a447', name: 'Arilax', generic_name: '', brand: '',
+    id: 'med-447', name: 'Arilax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'E-Lite',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3585,7 +3585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a448', name: 'Angiotan', generic_name: '', brand: '',
+    id: 'med-448', name: 'Angiotan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3593,7 +3593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a449', name: 'Amlortan', generic_name: '', brand: '',
+    id: 'med-449', name: 'Amlortan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3601,7 +3601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a450', name: 'Atasart', generic_name: '', brand: '',
+    id: 'med-450', name: 'Atasart', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Hansel',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3609,7 +3609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a451', name: 'AHT', generic_name: '', brand: '',
+    id: 'med-451', name: 'AHT', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ethical Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3617,7 +3617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a452', name: 'AHT DIU', generic_name: '', brand: '',
+    id: 'med-452', name: 'AHT DIU', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ethical Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3625,7 +3625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a453', name: 'Aceartin', generic_name: '', brand: '',
+    id: 'med-453', name: 'Aceartin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3633,7 +3633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a454', name: 'Angilock', generic_name: '', brand: '',
+    id: 'med-454', name: 'Angilock', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Venus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3641,7 +3641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a455', name: 'Anhibit', generic_name: '', brand: '',
+    id: 'med-455', name: 'Anhibit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3649,7 +3649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a456', name: 'Anhibit Plus', generic_name: '', brand: '',
+    id: 'med-456', name: 'Anhibit Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3657,7 +3657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a457', name: 'Artazide', generic_name: '', brand: '',
+    id: 'med-457', name: 'Artazide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3665,7 +3665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a458', name: 'Adronate', generic_name: '', brand: '',
+    id: 'med-458', name: 'Adronate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3673,7 +3673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a459', name: 'Albonate', generic_name: '', brand: '',
+    id: 'med-459', name: 'Albonate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3681,7 +3681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a460', name: 'Alendrate', generic_name: '', brand: '',
+    id: 'med-460', name: 'Alendrate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3689,7 +3689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a461', name: 'Alendroflex', generic_name: '', brand: '',
+    id: 'med-461', name: 'Alendroflex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3697,7 +3697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a462', name: 'Alendroflex D', generic_name: '', brand: '',
+    id: 'med-462', name: 'Alendroflex D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3705,7 +3705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a463', name: 'Aminomux', generic_name: '', brand: '',
+    id: 'med-463', name: 'Aminomux', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Segionior',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3713,7 +3713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a464', name: 'Aredia', generic_name: '', brand: '',
+    id: 'med-464', name: 'Aredia', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3721,7 +3721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a465', name: 'Actonel', generic_name: '', brand: '',
+    id: 'med-465', name: 'Actonel', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3729,7 +3729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a466', name: 'Azebone', generic_name: '', brand: '',
+    id: 'med-466', name: 'Azebone', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3737,7 +3737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a467', name: 'Aclasta', generic_name: '', brand: '',
+    id: 'med-467', name: 'Aclasta', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3745,7 +3745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a468', name: 'Asterotide', generic_name: '', brand: '',
+    id: 'med-468', name: 'Asterotide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aster',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3753,7 +3753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a469', name: 'Aldopa', generic_name: '', brand: '',
+    id: 'med-469', name: 'Aldopa', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3761,7 +3761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a470', name: 'Azopik', generic_name: '', brand: '',
+    id: 'med-470', name: 'Azopik', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3769,7 +3769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a471', name: 'Azores', generic_name: '', brand: '',
+    id: 'med-471', name: 'Azores', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3777,7 +3777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a472', name: 'Azorox', generic_name: '', brand: '',
+    id: 'med-472', name: 'Azorox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3785,7 +3785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a473', name: 'Azotag', generic_name: '', brand: '',
+    id: 'med-473', name: 'Azotag', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Biorex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3793,7 +3793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a474', name: 'Azotine', generic_name: '', brand: '',
+    id: 'med-474', name: 'Azotine', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3801,7 +3801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a475', name: 'Azour', generic_name: '', brand: '',
+    id: 'med-475', name: 'Azour', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mercy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3809,7 +3809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a476', name: 'Azowin', generic_name: '', brand: '',
+    id: 'med-476', name: 'Azowin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3817,7 +3817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a477', name: 'Azoxin', generic_name: '', brand: '',
+    id: 'med-477', name: 'Azoxin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Flow Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3825,7 +3825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a478', name: 'Azrocin', generic_name: '', brand: '',
+    id: 'med-478', name: 'Azrocin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Obasons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3833,7 +3833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a479', name: 'Azrowin', generic_name: '', brand: '',
+    id: 'med-479', name: 'Azrowin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3841,7 +3841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a480', name: 'Aztrix', generic_name: '', brand: '',
+    id: 'med-480', name: 'Aztrix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medisure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3849,7 +3849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a481', name: 'Azure', generic_name: '', brand: '',
+    id: 'med-481', name: 'Azure', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3857,7 +3857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a482', name: 'Azza', generic_name: '', brand: '',
+    id: 'med-482', name: 'Azza', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3865,7 +3865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a483', name: 'Alercid', generic_name: '', brand: '',
+    id: 'med-483', name: 'Alercid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3873,7 +3873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a484', name: 'Amiclar', generic_name: '', brand: '',
+    id: 'med-484', name: 'Amiclar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3881,7 +3881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a485', name: 'Apro', generic_name: '', brand: '',
+    id: 'med-485', name: 'Apro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3889,7 +3889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a486', name: 'Apticlar', generic_name: '', brand: '',
+    id: 'med-486', name: 'Apticlar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3897,7 +3897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a487', name: 'Arithro', generic_name: '', brand: '',
+    id: 'med-487', name: 'Arithro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3905,7 +3905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a488', name: 'Arket', generic_name: '', brand: '',
+    id: 'med-488', name: 'Arket', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Inno Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3913,7 +3913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a489', name: 'Awaclor', generic_name: '', brand: '',
+    id: 'med-489', name: 'Awaclor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3921,7 +3921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a490', name: 'Anthracin', generic_name: '', brand: '',
+    id: 'med-490', name: 'Anthracin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3929,7 +3929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a491', name: 'Aropotin', generic_name: '', brand: '',
+    id: 'med-491', name: 'Aropotin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Gene-Tech',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3937,7 +3937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a492', name: 'Acifre', generic_name: '', brand: '',
+    id: 'med-492', name: 'Acifre', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3945,7 +3945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a493', name: 'Aciloc', generic_name: '', brand: '',
+    id: 'med-493', name: 'Aciloc', generic_name: '', brand: '',
     category: 'Gastro', sub_category: '', manufacturer: 'Medipak',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3953,7 +3953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a494', name: 'Actif', generic_name: '', brand: '',
+    id: 'med-494', name: 'Actif', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Webros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3961,7 +3961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a495', name: 'Albomep', generic_name: '', brand: '',
+    id: 'med-495', name: 'Albomep', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3969,7 +3969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a496', name: 'Anvil Off', generic_name: '', brand: '',
+    id: 'med-496', name: 'Anvil Off', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Inno Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3977,7 +3977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a497', name: 'Artek', generic_name: '', brand: '',
+    id: 'med-497', name: 'Artek', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3985,7 +3985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a498', name: 'Avinza', generic_name: '', brand: '',
+    id: 'med-498', name: 'Avinza', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -3993,7 +3993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a499', name: 'Awa-Block', generic_name: '', brand: '',
+    id: 'med-499', name: 'Awa-Block', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4001,7 +4001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a500', name: 'Aksotran Ds', generic_name: '', brand: '',
+    id: 'med-500', name: 'Aksotran Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4009,7 +4009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a501', name: 'Albrotran', generic_name: '', brand: '',
+    id: 'med-501', name: 'Albrotran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4017,7 +4017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a502', name: 'Amtril', generic_name: '', brand: '',
+    id: 'med-502', name: 'Amtril', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4025,7 +4025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a503', name: 'Amtril Ds', generic_name: '', brand: '',
+    id: 'med-503', name: 'Amtril Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4033,7 +4033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a504', name: 'Atroxylate', generic_name: '', brand: '',
+    id: 'med-504', name: 'Atroxylate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4041,7 +4041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a505', name: 'Act-On', generic_name: '', brand: '',
+    id: 'med-505', name: 'Act-On', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4049,7 +4049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a506', name: 'Al-Pridone', generic_name: '', brand: '',
+    id: 'med-506', name: 'Al-Pridone', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4057,7 +4057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a507', name: 'Almedon', generic_name: '', brand: '',
+    id: 'med-507', name: 'Almedon', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4065,7 +4065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a508', name: 'Ambrilium', generic_name: '', brand: '',
+    id: 'med-508', name: 'Ambrilium', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4073,7 +4073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a509', name: 'Appdom', generic_name: '', brand: '',
+    id: 'med-509', name: 'Appdom', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4081,7 +4081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a510', name: 'Ardilium', generic_name: '', brand: '',
+    id: 'med-510', name: 'Ardilium', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4089,7 +4089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a511', name: 'Acneclin', generic_name: '', brand: '',
+    id: 'med-511', name: 'Acneclin', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Medisearch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4097,7 +4097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a512', name: 'Austaclin-T', generic_name: '', brand: '',
+    id: 'med-512', name: 'Austaclin-T', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4105,7 +4105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a513', name: 'Amo-Clav', generic_name: '', brand: '',
+    id: 'med-513', name: 'Amo-Clav', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4113,7 +4113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a514', name: 'Amtran', generic_name: '', brand: '',
+    id: 'med-514', name: 'Amtran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Gaba',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4121,7 +4121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a515', name: 'Atrotil', generic_name: '', brand: '',
+    id: 'med-515', name: 'Atrotil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4129,7 +4129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a516', name: 'Avifix', generic_name: '', brand: '',
+    id: 'med-516', name: 'Avifix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Radium',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4137,7 +4137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a517', name: 'Amoxilite Plus', generic_name: '', brand: '',
+    id: 'med-517', name: 'Amoxilite Plus', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'E-Lite',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4145,7 +4145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a518', name: 'Augmiclave', generic_name: '', brand: '',
+    id: 'med-518', name: 'Augmiclave', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4153,7 +4153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a519', name: 'Aloret', generic_name: '', brand: '',
+    id: 'med-519', name: 'Aloret', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4161,7 +4161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a520', name: 'Aerius', generic_name: '', brand: '',
+    id: 'med-520', name: 'Aerius', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Dermagen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4169,7 +4169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a521', name: 'Adine', generic_name: '', brand: '',
+    id: 'med-521', name: 'Adine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4177,7 +4177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a522', name: 'Afex', generic_name: '', brand: '',
+    id: 'med-522', name: 'Afex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4185,7 +4185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a523', name: 'Alerfex', generic_name: '', brand: '',
+    id: 'med-523', name: 'Alerfex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4193,7 +4193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a524', name: 'Allerfedin', generic_name: '', brand: '',
+    id: 'med-524', name: 'Allerfedin', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Healthtek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4201,7 +4201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a525', name: 'Allergia', generic_name: '', brand: '',
+    id: 'med-525', name: 'Allergia', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4209,7 +4209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a526', name: 'Allergofex', generic_name: '', brand: '',
+    id: 'med-526', name: 'Allergofex', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Leads Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4217,7 +4217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a527', name: 'Alofast', generic_name: '', brand: '',
+    id: 'med-527', name: 'Alofast', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4225,7 +4225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a528', name: 'Alzera', generic_name: '', brand: '',
+    id: 'med-528', name: 'Alzera', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4233,7 +4233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a529', name: 'Aspen', generic_name: '', brand: '',
+    id: 'med-529', name: 'Aspen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zephyr Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4241,7 +4241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a530', name: 'Axodine', generic_name: '', brand: '',
+    id: 'med-530', name: 'Axodine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4249,7 +4249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a531', name: 'Atoxan', generic_name: '', brand: '',
+    id: 'med-531', name: 'Atoxan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'swiss pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4257,7 +4257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a532', name: 'Afrovil', generic_name: '', brand: '',
+    id: 'med-532', name: 'Afrovil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4265,7 +4265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a533', name: 'Alergifen', generic_name: '', brand: '',
+    id: 'med-533', name: 'Alergifen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Neutro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4273,7 +4273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a534', name: 'Amrovil', generic_name: '', brand: '',
+    id: 'med-534', name: 'Amrovil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4281,7 +4281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a535', name: 'Ann-Vil', generic_name: '', brand: '',
+    id: 'med-535', name: 'Ann-Vil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Venus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4289,7 +4289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a536', name: 'Avedex', generic_name: '', brand: '',
+    id: 'med-536', name: 'Avedex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Murfy Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4297,7 +4297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a537', name: 'Avilon', generic_name: '', brand: '',
+    id: 'med-537', name: 'Avilon', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4305,7 +4305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a538', name: 'Amoquine', generic_name: '', brand: '',
+    id: 'med-538', name: 'Amoquine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4313,7 +4313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a539', name: 'Antimal', generic_name: '', brand: '',
+    id: 'med-539', name: 'Antimal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4321,7 +4321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a540', name: 'Armizol', generic_name: '', brand: '',
+    id: 'med-540', name: 'Armizol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4329,7 +4329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a541', name: 'Arteblax', generic_name: '', brand: '',
+    id: 'med-541', name: 'Arteblax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4337,7 +4337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a542', name: 'Arteg', generic_name: '', brand: '',
+    id: 'med-542', name: 'Arteg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4345,7 +4345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a543', name: 'Artemax', generic_name: '', brand: '',
+    id: 'med-543', name: 'Artemax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Star',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4353,7 +4353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a544', name: 'Artimet', generic_name: '', brand: '',
+    id: 'med-544', name: 'Artimet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4361,7 +4361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a545', name: 'Artinex', generic_name: '', brand: '',
+    id: 'med-545', name: 'Artinex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4369,7 +4369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a546', name: 'Artiwin', generic_name: '', brand: '',
+    id: 'med-546', name: 'Artiwin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4377,7 +4377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a547', name: 'A-Mal', generic_name: '', brand: '',
+    id: 'med-547', name: 'A-Mal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4385,7 +4385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a548', name: 'Akilum', generic_name: '', brand: '',
+    id: 'med-548', name: 'Akilum', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Glitz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4393,7 +4393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a549', name: 'Alar', generic_name: '', brand: '',
+    id: 'med-549', name: 'Alar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4401,7 +4401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a550', name: 'Altamal', generic_name: '', brand: '',
+    id: 'med-550', name: 'Altamal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hisun',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4409,7 +4409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a551', name: 'Alumax', generic_name: '', brand: '',
+    id: 'med-551', name: 'Alumax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Axis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4417,7 +4417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a552', name: 'Amalar', generic_name: '', brand: '',
+    id: 'med-552', name: 'Amalar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4425,7 +4425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a553', name: 'Antamol', generic_name: '', brand: '',
+    id: 'med-553', name: 'Antamol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4433,7 +4433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a554', name: 'Antimal Plus', generic_name: '', brand: '',
+    id: 'med-554', name: 'Antimal Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4441,7 +4441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a555', name: 'Armizol Ds', generic_name: '', brand: '',
+    id: 'med-555', name: 'Armizol Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4449,7 +4449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a556', name: 'Arteblax L', generic_name: '', brand: '',
+    id: 'med-556', name: 'Arteblax L', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4457,7 +4457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a557', name: 'Artecap', generic_name: '', brand: '',
+    id: 'med-557', name: 'Artecap', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ottoman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4465,7 +4465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a558', name: 'Artedan Ds', generic_name: '', brand: '',
+    id: 'med-558', name: 'Artedan Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Danas',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4473,7 +4473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a559', name: 'Artefrost', generic_name: '', brand: '',
+    id: 'med-559', name: 'Artefrost', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hamaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4481,7 +4481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a560', name: 'Artemax Ds', generic_name: '', brand: '',
+    id: 'med-560', name: 'Artemax Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Star',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4489,7 +4489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a561', name: 'Artemax Plus', generic_name: '', brand: '',
+    id: 'med-561', name: 'Artemax Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Star',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4497,7 +4497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a562', name: 'Artemef', generic_name: '', brand: '',
+    id: 'med-562', name: 'Artemef', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4505,7 +4505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a563', name: 'Artemef Ds', generic_name: '', brand: '',
+    id: 'med-563', name: 'Artemef Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4513,7 +4513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a564', name: 'Artemet', generic_name: '', brand: '',
+    id: 'med-564', name: 'Artemet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4521,7 +4521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a565', name: 'Artemex L Ds', generic_name: '', brand: '',
+    id: 'med-565', name: 'Artemex L Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4529,7 +4529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a566', name: 'Artemose Extra', generic_name: '', brand: '',
+    id: 'med-566', name: 'Artemose Extra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Friends',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4537,7 +4537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a567', name: 'Artemose Forte', generic_name: '', brand: '',
+    id: 'med-567', name: 'Artemose Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Friends',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4545,7 +4545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a568', name: 'Artemose', generic_name: '', brand: '',
+    id: 'med-568', name: 'Artemose', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Friends',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4553,7 +4553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a569', name: 'Artepearl', generic_name: '', brand: '',
+    id: 'med-569', name: 'Artepearl', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4561,7 +4561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a570', name: 'Arther Forte', generic_name: '', brand: '',
+    id: 'med-570', name: 'Arther Forte', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Focus & Rulz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4569,7 +4569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a571', name: 'Arther', generic_name: '', brand: '',
+    id: 'med-571', name: 'Arther', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Focus & Rulz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4577,7 +4577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a572', name: 'Arther Ds', generic_name: '', brand: '',
+    id: 'med-572', name: 'Arther Ds', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Focus & Rulz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4585,7 +4585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a573', name: 'Arti', generic_name: '', brand: '',
+    id: 'med-573', name: 'Arti', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4593,7 +4593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a574', name: 'Arti Ds', generic_name: '', brand: '',
+    id: 'med-574', name: 'Arti Ds', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4601,7 +4601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a575', name: 'Arti Forte', generic_name: '', brand: '',
+    id: 'med-575', name: 'Arti Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4609,7 +4609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a576', name: 'Artequine', generic_name: '', brand: '',
+    id: 'med-576', name: 'Artequine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4617,7 +4617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a577', name: 'Acasia', generic_name: '', brand: '',
+    id: 'med-577', name: 'Acasia', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nexpharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4625,7 +4625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a578', name: 'Acim', generic_name: '', brand: '',
+    id: 'med-578', name: 'Acim', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4633,7 +4633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a579', name: 'Akzith', generic_name: '', brand: '',
+    id: 'med-579', name: 'Akzith', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4641,7 +4641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a580', name: 'Albocin', generic_name: '', brand: '',
+    id: 'med-580', name: 'Albocin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4649,7 +4649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a581', name: 'Alide', generic_name: '', brand: '',
+    id: 'med-581', name: 'Alide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4657,7 +4657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a582', name: 'Aptimac', generic_name: '', brand: '',
+    id: 'med-582', name: 'Aptimac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4665,7 +4665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a583', name: 'Austa-Z', generic_name: '', brand: '',
+    id: 'med-583', name: 'Austa-Z', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4673,7 +4673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a584', name: 'Axalina', generic_name: '', brand: '',
+    id: 'med-584', name: 'Axalina', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4681,7 +4681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a585', name: 'Azal', generic_name: '', brand: '',
+    id: 'med-585', name: 'Azal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jaens',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4689,7 +4689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a586', name: 'Azaltic', generic_name: '', brand: '',
+    id: 'med-586', name: 'Azaltic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4697,7 +4697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a587', name: 'Azelide', generic_name: '', brand: '',
+    id: 'med-587', name: 'Azelide', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Regent',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4705,7 +4705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a588', name: 'Azibac', generic_name: '', brand: '',
+    id: 'med-588', name: 'Azibac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mcolson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4713,7 +4713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a589', name: 'Azicap', generic_name: '', brand: '',
+    id: 'med-589', name: 'Azicap', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Cherwel',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4721,7 +4721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a590', name: 'Azidose', generic_name: '', brand: '',
+    id: 'med-590', name: 'Azidose', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4729,7 +4729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a591', name: 'Azigood', generic_name: '', brand: '',
+    id: 'med-591', name: 'Azigood', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Goodman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4737,7 +4737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a592', name: 'Azilite', generic_name: '', brand: '',
+    id: 'med-592', name: 'Azilite', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Webros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4745,7 +4745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a593', name: 'Azimik', generic_name: '', brand: '',
+    id: 'med-593', name: 'Azimik', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Biocare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4753,7 +4753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a594', name: 'Azimycin', generic_name: '', brand: '',
+    id: 'med-594', name: 'Azimycin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4761,7 +4761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a595', name: 'Aziotic', generic_name: '', brand: '',
+    id: 'med-595', name: 'Aziotic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Everest',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4769,7 +4769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a596', name: 'Azirol', generic_name: '', brand: '',
+    id: 'med-596', name: 'Azirol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Xemberg',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4777,7 +4777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a597', name: 'Azirom', generic_name: '', brand: '',
+    id: 'med-597', name: 'Azirom', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4785,7 +4785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a598', name: 'Aziromycin', generic_name: '', brand: '',
+    id: 'med-598', name: 'Aziromycin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nawab Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4793,7 +4793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a599', name: 'Azisia', generic_name: '', brand: '',
+    id: 'med-599', name: 'Azisia', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4801,7 +4801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a600', name: 'Azit', generic_name: '', brand: '',
+    id: 'med-600', name: 'Azit', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Raazee',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4809,7 +4809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a601', name: 'Azitab', generic_name: '', brand: '',
+    id: 'med-601', name: 'Azitab', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Cherwel',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4817,7 +4817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a602', name: 'Azitek', generic_name: '', brand: '',
+    id: 'med-602', name: 'Azitek', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Hygeia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4825,7 +4825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a603', name: 'Azitral', generic_name: '', brand: '',
+    id: 'med-603', name: 'Azitral', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4833,7 +4833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a604', name: 'Azixun', generic_name: '', brand: '',
+    id: 'med-604', name: 'Azixun', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hisun',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4841,7 +4841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a605', name: 'Azizen', generic_name: '', brand: '',
+    id: 'med-605', name: 'Azizen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medizan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4849,7 +4849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a606', name: 'Azizox', generic_name: '', brand: '',
+    id: 'med-606', name: 'Azizox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4857,7 +4857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a607', name: 'Azo', generic_name: '', brand: '',
+    id: 'med-607', name: 'Azo', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Ethical Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4865,7 +4865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a608', name: 'Azobit', generic_name: '', brand: '',
+    id: 'med-608', name: 'Azobit', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4873,7 +4873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a609', name: 'Azobrain', generic_name: '', brand: '',
+    id: 'med-609', name: 'Azobrain', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'ACE',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4881,7 +4881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a610', name: 'Azocure', generic_name: '', brand: '',
+    id: 'med-610', name: 'Azocure', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Orta',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4889,7 +4889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a611', name: 'Azoheim', generic_name: '', brand: '',
+    id: 'med-611', name: 'Azoheim', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4897,7 +4897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a612', name: 'Azolib', generic_name: '', brand: '',
+    id: 'med-612', name: 'Azolib', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Libra',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4905,7 +4905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a613', name: 'Azom', generic_name: '', brand: '',
+    id: 'med-613', name: 'Azom', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Bio Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4913,7 +4913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a614', name: 'Azomexin', generic_name: '', brand: '',
+    id: 'med-614', name: 'Azomexin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4921,7 +4921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a615', name: 'Azomin', generic_name: '', brand: '',
+    id: 'med-615', name: 'Azomin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4929,7 +4929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a616', name: 'Azomycin', generic_name: '', brand: '',
+    id: 'med-616', name: 'Azomycin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4937,7 +4937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a617', name: 'Acisor', generic_name: '', brand: '',
+    id: 'med-617', name: 'Acisor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4945,7 +4945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a618', name: 'Acitrelex', generic_name: '', brand: '',
+    id: 'med-618', name: 'Acitrelex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4953,7 +4953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a619', name: 'Acne Pearl Tropical', generic_name: '', brand: '',
+    id: 'med-619', name: 'Acne Pearl Tropical', generic_name: '', brand: '',
     category: 'Dermatology', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4961,7 +4961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a620', name: 'Aroleen', generic_name: '', brand: '',
+    id: 'med-620', name: 'Aroleen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hygeia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4969,7 +4969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a621', name: 'Adefo', generic_name: '', brand: '',
+    id: 'med-621', name: 'Adefo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4977,7 +4977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a622', name: 'Adeowin', generic_name: '', brand: '',
+    id: 'med-622', name: 'Adeowin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Orta',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4985,7 +4985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a623', name: 'Adgen', generic_name: '', brand: '',
+    id: 'med-623', name: 'Adgen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Gene-Tech',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -4993,7 +4993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a624', name: 'Adrowin', generic_name: '', brand: '',
+    id: 'med-624', name: 'Adrowin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5001,7 +5001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a625', name: 'Aika', generic_name: '', brand: '',
+    id: 'med-625', name: 'Aika', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5009,7 +5009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a626', name: 'Amicin', generic_name: '', brand: '',
+    id: 'med-626', name: 'Amicin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Star',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5017,7 +5017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a627', name: 'Amifate', generic_name: '', brand: '',
+    id: 'med-627', name: 'Amifate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Caraway',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5025,7 +5025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a628', name: 'Amikamed', generic_name: '', brand: '',
+    id: 'med-628', name: 'Amikamed', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'ACE',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5033,7 +5033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a629', name: 'Amikaneu', generic_name: '', brand: '',
+    id: 'med-629', name: 'Amikaneu', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Neutro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5041,7 +5041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a630', name: 'Amikarex', generic_name: '', brand: '',
+    id: 'med-630', name: 'Amikarex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5049,7 +5049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a631', name: 'Amikaye', generic_name: '', brand: '',
+    id: 'med-631', name: 'Amikaye', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5057,7 +5057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a632', name: 'Aminocin', generic_name: '', brand: '',
+    id: 'med-632', name: 'Aminocin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5065,7 +5065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a633', name: 'Amiwise', generic_name: '', brand: '',
+    id: 'med-633', name: 'Amiwise', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5073,7 +5073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a634', name: 'Amizin', generic_name: '', brand: '',
+    id: 'med-634', name: 'Amizin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5081,7 +5081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a635', name: 'Amkeen', generic_name: '', brand: '',
+    id: 'med-635', name: 'Amkeen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5089,7 +5089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a636', name: 'Anfotericina FADA', generic_name: '', brand: '',
+    id: 'med-636', name: 'Anfotericina FADA', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medinet',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5097,7 +5097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a637', name: 'Alergo', generic_name: '', brand: '',
+    id: 'med-637', name: 'Alergo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5105,7 +5105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a638', name: 'Allermine', generic_name: '', brand: '',
+    id: 'med-638', name: 'Allermine', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5113,7 +5113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a639', name: 'Augmentin Inj 1.2g 1Vial', generic_name: '', brand: '',
+    id: 'med-639', name: 'Augmentin Inj 1.2g 1Vial', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5121,7 +5121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a640', name: 'Anferon', generic_name: '', brand: '',
+    id: 'med-640', name: 'Anferon', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5129,7 +5129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a641', name: 'Accure', generic_name: '', brand: '',
+    id: 'med-641', name: 'Accure', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Dermagen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5137,7 +5137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a642', name: 'Acno', generic_name: '', brand: '',
+    id: 'med-642', name: 'Acno', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5145,7 +5145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a643', name: 'Acnoren', generic_name: '', brand: '',
+    id: 'med-643', name: 'Acnoren', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5153,7 +5153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a644', name: 'Aknefin', generic_name: '', brand: '',
+    id: 'med-644', name: 'Aknefin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5161,7 +5161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a645', name: 'Atcon', generic_name: '', brand: '',
+    id: 'med-645', name: 'Atcon', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wisdom',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5169,7 +5169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a646', name: 'Auspogen', generic_name: '', brand: '',
+    id: 'med-646', name: 'Auspogen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5177,7 +5177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a647', name: 'A-Flox', generic_name: '', brand: '',
+    id: 'med-647', name: 'A-Flox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Laderly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5185,7 +5185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a648', name: 'Alfumet', generic_name: '', brand: '',
+    id: 'med-648', name: 'Alfumet', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5193,7 +5193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a649', name: 'Anaf', generic_name: '', brand: '',
+    id: 'med-649', name: 'Anaf', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Vega',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5201,7 +5201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a650', name: 'Ansaid', generic_name: '', brand: '',
+    id: 'med-650', name: 'Ansaid', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5209,7 +5209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a651', name: 'Ambrodic', generic_name: '', brand: '',
+    id: 'med-651', name: 'Ambrodic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5217,7 +5217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a652', name: 'Amfic', generic_name: '', brand: '',
+    id: 'med-652', name: 'Amfic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5225,7 +5225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a653', name: 'Asmofen', generic_name: '', brand: '',
+    id: 'med-653', name: 'Asmofen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5233,7 +5233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a654', name: 'Aculac', generic_name: '', brand: '',
+    id: 'med-654', name: 'Aculac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5241,7 +5241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a655', name: 'Al-Culose', generic_name: '', brand: '',
+    id: 'med-655', name: 'Al-Culose', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5249,7 +5249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a656', name: 'Alogen', generic_name: '', brand: '',
+    id: 'med-656', name: 'Alogen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5257,7 +5257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a657', name: 'Accion', generic_name: '', brand: '',
+    id: 'med-657', name: 'Accion', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5265,7 +5265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a658', name: 'Aksoton', generic_name: '', brand: '',
+    id: 'med-658', name: 'Aksoton', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5273,7 +5273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a659', name: 'Alberta', generic_name: '', brand: '',
+    id: 'med-659', name: 'Alberta', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Tagma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5281,7 +5281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a660', name: 'Allest', generic_name: '', brand: '',
+    id: 'med-660', name: 'Allest', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5289,7 +5289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a661', name: 'Anso', generic_name: '', brand: '',
+    id: 'med-661', name: 'Anso', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shaigan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5297,7 +5297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a662', name: 'Anzole', generic_name: '', brand: '',
+    id: 'med-662', name: 'Anzole', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shawan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5305,7 +5305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a663', name: 'Arcozol', generic_name: '', brand: '',
+    id: 'med-663', name: 'Arcozol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PPP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5313,7 +5313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a664', name: 'Aksolox', generic_name: '', brand: '',
+    id: 'med-664', name: 'Aksolox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5321,7 +5321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a665', name: 'Alboflox', generic_name: '', brand: '',
+    id: 'med-665', name: 'Alboflox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5329,7 +5329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a666', name: 'Aligant', generic_name: '', brand: '',
+    id: 'med-666', name: 'Aligant', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5337,7 +5337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a667', name: 'Alixin', generic_name: '', brand: '',
+    id: 'med-667', name: 'Alixin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5345,7 +5345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a668', name: 'Alovic', generic_name: '', brand: '',
+    id: 'med-668', name: 'Alovic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5353,7 +5353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a669', name: 'Anlev', generic_name: '', brand: '',
+    id: 'med-669', name: 'Anlev', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Crystolite Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5361,7 +5361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a670', name: 'Anton', generic_name: '', brand: '',
+    id: 'med-670', name: 'Anton', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5369,7 +5369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a671', name: 'Awarax', generic_name: '', brand: '',
+    id: 'med-671', name: 'Awarax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5377,7 +5377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a672', name: 'Axolox', generic_name: '', brand: '',
+    id: 'med-672', name: 'Axolox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Qintar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5385,7 +5385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a673', name: 'Alfalor', generic_name: '', brand: '',
+    id: 'med-673', name: 'Alfalor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wisdom',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5393,7 +5393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a674', name: 'Allorat', generic_name: '', brand: '',
+    id: 'med-674', name: 'Allorat', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5401,7 +5401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a675', name: 'Alor', generic_name: '', brand: '',
+    id: 'med-675', name: 'Alor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alina',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5409,7 +5409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a676', name: 'Armer', generic_name: '', brand: '',
+    id: 'med-676', name: 'Armer', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Goodman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5417,7 +5417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a677', name: 'Androcur', generic_name: '', brand: '',
+    id: 'med-677', name: 'Androcur', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5425,7 +5425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a678', name: 'Abdol', generic_name: '', brand: '',
+    id: 'med-678', name: 'Abdol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sapient',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5433,7 +5433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a679', name: 'Acezole', generic_name: '', brand: '',
+    id: 'med-679', name: 'Acezole', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'TG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5441,7 +5441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a680', name: 'Alpazol', generic_name: '', brand: '',
+    id: 'med-680', name: 'Alpazol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5449,7 +5449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a681', name: 'Amop', generic_name: '', brand: '',
+    id: 'med-681', name: 'Amop', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5457,7 +5457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a682', name: 'Anmol', generic_name: '', brand: '',
+    id: 'med-682', name: 'Anmol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Roryan Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5465,7 +5465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a683', name: 'Anzatax', generic_name: '', brand: '',
+    id: 'med-683', name: 'Anzatax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5473,7 +5473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a684', name: 'Actrapid Penfill Cartridges', generic_name: '', brand: '',
+    id: 'med-684', name: 'Actrapid Penfill Cartridges', generic_name: '', brand: '',
     category: 'Diabetes', sub_category: '', manufacturer: 'Novo Nordisk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5481,7 +5481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a685', name: 'Acelar', generic_name: '', brand: '',
+    id: 'med-685', name: 'Acelar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'SiTech',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5489,7 +5489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a686', name: 'Aksopril', generic_name: '', brand: '',
+    id: 'med-686', name: 'Aksopril', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5497,7 +5497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a687', name: 'Accupril', generic_name: '', brand: '',
+    id: 'med-687', name: 'Accupril', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5505,7 +5505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a688', name: 'Adytum', generic_name: '', brand: '',
+    id: 'med-688', name: 'Adytum', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5513,7 +5513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a689', name: 'Aquasin', generic_name: '', brand: '',
+    id: 'med-689', name: 'Aquasin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5521,7 +5521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a690', name: 'Atridol', generic_name: '', brand: '',
+    id: 'med-690', name: 'Atridol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5529,7 +5529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a691', name: 'Atrolate', generic_name: '', brand: '',
+    id: 'med-691', name: 'Atrolate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5537,7 +5537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a692', name: 'Ardizol', generic_name: '', brand: '',
+    id: 'med-692', name: 'Ardizol', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5545,7 +5545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a693', name: 'Apcom', generic_name: '', brand: '',
+    id: 'med-693', name: 'Apcom', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5553,7 +5553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a694', name: 'A-Pnamic', generic_name: '', brand: '',
+    id: 'med-694', name: 'A-Pnamic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5561,7 +5561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a695', name: 'Amic', generic_name: '', brand: '',
+    id: 'med-695', name: 'Amic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Libra',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5569,7 +5569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a696', name: 'Amnic', generic_name: '', brand: '',
+    id: 'med-696', name: 'Amnic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5577,7 +5577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a697', name: 'Anapen Forte', generic_name: '', brand: '',
+    id: 'med-697', name: 'Anapen Forte', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5585,7 +5585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a698', name: 'Amadol Extra', generic_name: '', brand: '',
+    id: 'med-698', name: 'Amadol Extra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5593,7 +5593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a699', name: 'Amidol Extra', generic_name: '', brand: '',
+    id: 'med-699', name: 'Amidol Extra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5601,7 +5601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a700', name: 'Amsipol', generic_name: '', brand: '',
+    id: 'med-700', name: 'Amsipol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5609,7 +5609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a701', name: 'Aridol', generic_name: '', brand: '',
+    id: 'med-701', name: 'Aridol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5617,7 +5617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a702', name: 'Aspirin Compd', generic_name: '', brand: '',
+    id: 'med-702', name: 'Aspirin Compd', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nawab sons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5625,7 +5625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a703', name: 'Amtalidin', generic_name: '', brand: '',
+    id: 'med-703', name: 'Amtalidin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5633,7 +5633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a704', name: 'Advil', generic_name: '', brand: '',
+    id: 'med-704', name: 'Advil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5641,7 +5641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a705', name: 'Amadol', generic_name: '', brand: '',
+    id: 'med-705', name: 'Amadol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5649,7 +5649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a706', name: 'Amole', generic_name: '', brand: '',
+    id: 'med-706', name: 'Amole', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Libra',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5657,7 +5657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a707', name: 'Anapyrin', generic_name: '', brand: '',
+    id: 'med-707', name: 'Anapyrin', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Specific',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5665,7 +5665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a708', name: 'Asmacaine', generic_name: '', brand: '',
+    id: 'med-708', name: 'Asmacaine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'E-Lite',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5673,7 +5673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a709', name: 'Ab-clor', generic_name: '', brand: '',
+    id: 'med-709', name: 'Ab-clor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5681,7 +5681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a710', name: 'Acef', generic_name: '', brand: '',
+    id: 'med-710', name: 'Acef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5689,7 +5689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a711', name: 'Aclor', generic_name: '', brand: '',
+    id: 'med-711', name: 'Aclor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Miracle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5697,7 +5697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a712', name: 'Ag-clor', generic_name: '', brand: '',
+    id: 'med-712', name: 'Ag-clor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5705,7 +5705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a713', name: 'Ambiclor', generic_name: '', brand: '',
+    id: 'med-713', name: 'Ambiclor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5713,7 +5713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a714', name: 'Ambit', generic_name: '', brand: '',
+    id: 'med-714', name: 'Ambit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5721,7 +5721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a715', name: 'Aveclor', generic_name: '', brand: '',
+    id: 'med-715', name: 'Aveclor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5729,7 +5729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a716', name: 'Abidox', generic_name: '', brand: '',
+    id: 'med-716', name: 'Abidox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5737,7 +5737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a717', name: 'Actacef', generic_name: '', brand: '',
+    id: 'med-717', name: 'Actacef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5745,7 +5745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a718', name: 'Adoxil', generic_name: '', brand: '',
+    id: 'med-718', name: 'Adoxil', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mega',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5753,7 +5753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a719', name: 'Ag-drox', generic_name: '', brand: '',
+    id: 'med-719', name: 'Ag-drox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5761,7 +5761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a720', name: 'Albadrox', generic_name: '', brand: '',
+    id: 'med-720', name: 'Albadrox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5769,7 +5769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a721', name: 'avexil', generic_name: '', brand: '',
+    id: 'med-721', name: 'avexil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5777,7 +5777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a722', name: 'Afipime', generic_name: '', brand: '',
+    id: 'med-722', name: 'Afipime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Agror',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5785,7 +5785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a723', name: 'Aqpine', generic_name: '', brand: '',
+    id: 'med-723', name: 'Aqpine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Shawan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5793,7 +5793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a724', name: 'Arpim', generic_name: '', brand: '',
+    id: 'med-724', name: 'Arpim', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5801,7 +5801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a725', name: 'Avepime', generic_name: '', brand: '',
+    id: 'med-725', name: 'Avepime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5809,7 +5809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a726', name: 'Axepime', generic_name: '', brand: '',
+    id: 'med-726', name: 'Axepime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5817,7 +5817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a727', name: 'Abifix', generic_name: '', brand: '',
+    id: 'med-727', name: 'Abifix', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5825,7 +5825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a728', name: 'Afixim', generic_name: '', brand: '',
+    id: 'med-728', name: 'Afixim', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5833,7 +5833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a729', name: 'Ag-fix', generic_name: '', brand: '',
+    id: 'med-729', name: 'Ag-fix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5841,7 +5841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a730', name: 'Agrofix', generic_name: '', brand: '',
+    id: 'med-730', name: 'Agrofix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Agror',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5849,7 +5849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a731', name: 'Aksoxime', generic_name: '', brand: '',
+    id: 'med-731', name: 'Aksoxime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5857,7 +5857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a732', name: 'Akurate', generic_name: '', brand: '',
+    id: 'med-732', name: 'Akurate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5865,7 +5865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a733', name: 'Albrocef', generic_name: '', brand: '',
+    id: 'med-733', name: 'Albrocef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5873,7 +5873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a734', name: 'Amber', generic_name: '', brand: '',
+    id: 'med-734', name: 'Amber', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5881,7 +5881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a735', name: 'Arco-fix', generic_name: '', brand: '',
+    id: 'med-735', name: 'Arco-fix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'PPP',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5889,7 +5889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a736', name: 'Avecol', generic_name: '', brand: '',
+    id: 'med-736', name: 'Avecol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5897,7 +5897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a737', name: 'Aricef', generic_name: '', brand: '',
+    id: 'med-737', name: 'Aricef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5905,7 +5905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a738', name: 'Actum', generic_name: '', brand: '',
+    id: 'med-738', name: 'Actum', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5913,7 +5913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a739', name: 'Avesulzone', generic_name: '', brand: '',
+    id: 'med-739', name: 'Avesulzone', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5921,7 +5921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a740', name: 'Adwotex', generic_name: '', brand: '',
+    id: 'med-740', name: 'Adwotex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5929,7 +5929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a741', name: 'Afran', generic_name: '', brand: '',
+    id: 'med-741', name: 'Afran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Gillman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5937,7 +5937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a742', name: 'Albaxim', generic_name: '', brand: '',
+    id: 'med-742', name: 'Albaxim', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5945,7 +5945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a743', name: 'Algixim', generic_name: '', brand: '',
+    id: 'med-743', name: 'Algixim', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Epharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5953,7 +5953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a744', name: 'Avetek', generic_name: '', brand: '',
+    id: 'med-744', name: 'Avetek', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5961,7 +5961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a745', name: 'Awabrod', generic_name: '', brand: '',
+    id: 'med-745', name: 'Awabrod', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5969,7 +5969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a746', name: 'Averom', generic_name: '', brand: '',
+    id: 'med-746', name: 'Averom', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5977,7 +5977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a747', name: 'Apodox', generic_name: '', brand: '',
+    id: 'med-747', name: 'Apodox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5985,7 +5985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a748', name: 'Avedoxime', generic_name: '', brand: '',
+    id: 'med-748', name: 'Avedoxime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -5993,7 +5993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a749', name: 'Avetaz', generic_name: '', brand: '',
+    id: 'med-749', name: 'Avetaz', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6001,7 +6001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a750', name: 'Agrocef', generic_name: '', brand: '',
+    id: 'med-750', name: 'Agrocef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Agror',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6009,7 +6009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a751', name: 'Albaxon', generic_name: '', brand: '',
+    id: 'med-751', name: 'Albaxon', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6017,7 +6017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a752', name: 'Alexon', generic_name: '', brand: '',
+    id: 'med-752', name: 'Alexon', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Biorex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6025,7 +6025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a753', name: 'Antrix', generic_name: '', brand: '',
+    id: 'med-753', name: 'Antrix', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6033,7 +6033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a754', name: 'Arizon', generic_name: '', brand: '',
+    id: 'med-754', name: 'Arizon', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6041,7 +6041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a755', name: 'Armasure', generic_name: '', brand: '',
+    id: 'med-755', name: 'Armasure', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Medisure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6049,7 +6049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a756', name: 'Arophin', generic_name: '', brand: '',
+    id: 'med-756', name: 'Arophin', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6057,7 +6057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a757', name: 'Avetron', generic_name: '', brand: '',
+    id: 'med-757', name: 'Avetron', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6065,7 +6065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a758', name: 'Awatrox', generic_name: '', brand: '',
+    id: 'med-758', name: 'Awatrox', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6073,7 +6073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a759', name: 'Al-Oxime', generic_name: '', brand: '',
+    id: 'med-759', name: 'Al-Oxime', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6081,7 +6081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a760', name: 'Apotex', generic_name: '', brand: '',
+    id: 'med-760', name: 'Apotex', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6089,7 +6089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a761', name: 'Avefro', generic_name: '', brand: '',
+    id: 'med-761', name: 'Avefro', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6097,7 +6097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a762', name: 'Abirex', generic_name: '', brand: '',
+    id: 'med-762', name: 'Abirex', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6105,7 +6105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a763', name: 'Ag-Cin', generic_name: '', brand: '',
+    id: 'med-763', name: 'Ag-Cin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6113,7 +6113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a764', name: 'Al-Zolin', generic_name: '', brand: '',
+    id: 'med-764', name: 'Al-Zolin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6121,7 +6121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a765', name: 'Abidine', generic_name: '', brand: '',
+    id: 'med-765', name: 'Abidine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6129,7 +6129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a766', name: 'Ada Cef', generic_name: '', brand: '',
+    id: 'med-766', name: 'Ada Cef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6137,7 +6137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a767', name: 'Aficef', generic_name: '', brand: '',
+    id: 'med-767', name: 'Aficef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sayyed',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6145,7 +6145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a768', name: 'Ag-Ceph', generic_name: '', brand: '',
+    id: 'med-768', name: 'Ag-Ceph', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6153,7 +6153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a769', name: 'Aksosef', generic_name: '', brand: '',
+    id: 'med-769', name: 'Aksosef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6161,7 +6161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a770', name: 'Alosef', generic_name: '', brand: '',
+    id: 'med-770', name: 'Alosef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Aventek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6169,7 +6169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a771', name: 'Anasef', generic_name: '', brand: '',
+    id: 'med-771', name: 'Anasef', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6177,7 +6177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a772', name: 'Antimic', generic_name: '', brand: '',
+    id: 'med-772', name: 'Antimic', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Danas',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6185,7 +6185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a773', name: 'Avadine', generic_name: '', brand: '',
+    id: 'med-773', name: 'Avadine', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Pharmacare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6193,7 +6193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a774', name: 'Acenim', generic_name: '', brand: '',
+    id: 'med-774', name: 'Acenim', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6201,7 +6201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a775', name: 'Artiflex', generic_name: '', brand: '',
+    id: 'med-775', name: 'Artiflex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6209,7 +6209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a776', name: 'Artrodar', generic_name: '', brand: '',
+    id: 'med-776', name: 'Artrodar', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6217,7 +6217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a777', name: 'Anti-Pain', generic_name: '', brand: '',
+    id: 'med-777', name: 'Anti-Pain', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6225,7 +6225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a778', name: 'Ardi-K', generic_name: '', brand: '',
+    id: 'med-778', name: 'Ardi-K', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6233,7 +6233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a779', name: 'Ariflam', generic_name: '', brand: '',
+    id: 'med-779', name: 'Ariflam', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6241,7 +6241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a780', name: 'Artinil-K', generic_name: '', brand: '',
+    id: 'med-780', name: 'Artinil-K', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6249,7 +6249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a781', name: 'A-fenac Plus', generic_name: '', brand: '',
+    id: 'med-781', name: 'A-fenac Plus', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Laderly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6257,7 +6257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a782', name: 'Articure', generic_name: '', brand: '',
+    id: 'med-782', name: 'Articure', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6265,7 +6265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a783', name: 'Aerotec', generic_name: '', brand: '',
+    id: 'med-783', name: 'Aerotec', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'PharmaFive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6273,7 +6273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a784', name: 'Artisaf', generic_name: '', brand: '',
+    id: 'med-784', name: 'Artisaf', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Friends',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6281,7 +6281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a785', name: 'Accred', generic_name: '', brand: '',
+    id: 'med-785', name: 'Accred', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6289,7 +6289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a786', name: 'Alfafenac', generic_name: '', brand: '',
+    id: 'med-786', name: 'Alfafenac', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Alfalah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6297,7 +6297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a787', name: 'Anaren', generic_name: '', brand: '',
+    id: 'med-787', name: 'Anaren', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Sharex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6305,7 +6305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a788', name: 'Angised 0.5mg', generic_name: '', brand: '',
+    id: 'med-788', name: 'Angised 0.5mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6313,7 +6313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a789', name: 'Ascard 300mg', generic_name: '', brand: '',
+    id: 'med-789', name: 'Ascard 300mg', generic_name: '', brand: '',
     category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6321,7 +6321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a790', name: 'Adicos Syrup', generic_name: '', brand: '',
+    id: 'med-790', name: 'Adicos Syrup', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6329,7 +6329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a791', name: 'Acefyl Syrup (respiratory Treatment) 125ml', generic_name: '', brand: '',
+    id: 'med-791', name: 'Acefyl Syrup (respiratory Treatment) 125ml', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6337,7 +6337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a792', name: 'Atenblock', generic_name: '', brand: '',
+    id: 'med-792', name: 'Atenblock', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Everest',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6345,7 +6345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a793', name: 'Atenolol', generic_name: '', brand: '',
+    id: 'med-793', name: 'Atenolol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6353,7 +6353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a794', name: 'Atromin', generic_name: '', brand: '',
+    id: 'med-794', name: 'Atromin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6361,7 +6361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a795', name: 'Ateno-Heart', generic_name: '', brand: '',
+    id: 'med-795', name: 'Ateno-Heart', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Friends',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6369,7 +6369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a796', name: 'Atenocard', generic_name: '', brand: '',
+    id: 'med-796', name: 'Atenocard', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mediate',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6377,7 +6377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a797', name: 'ATL', generic_name: '', brand: '',
+    id: 'med-797', name: 'ATL', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mega',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6385,7 +6385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a798', name: 'Atomin', generic_name: '', brand: '',
+    id: 'med-798', name: 'Atomin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6393,7 +6393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a799', name: 'Aptizid', generic_name: '', brand: '',
+    id: 'med-799', name: 'Aptizid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aptcure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6401,7 +6401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a800', name: 'Ardiphage', generic_name: '', brand: '',
+    id: 'med-800', name: 'Ardiphage', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6409,7 +6409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a801', name: 'Azanid', generic_name: '', brand: '',
+    id: 'med-801', name: 'Azanid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Usawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6417,7 +6417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a802', name: 'Allopure', generic_name: '', brand: '',
+    id: 'med-802', name: 'Allopure', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zeb',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6425,7 +6425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a803', name: 'Acid Citro', generic_name: '', brand: '',
+    id: 'med-803', name: 'Acid Citro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6433,7 +6433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a804', name: 'Acitra', generic_name: '', brand: '',
+    id: 'med-804', name: 'Acitra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rock PhARMA',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6441,7 +6441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a805', name: 'Albacit', generic_name: '', brand: '',
+    id: 'med-805', name: 'Albacit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6449,7 +6449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a806', name: 'Alkaseptic', generic_name: '', brand: '',
+    id: 'med-806', name: 'Alkaseptic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sharex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6457,7 +6457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a807', name: 'Amural', generic_name: '', brand: '',
+    id: 'med-807', name: 'Amural', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6465,7 +6465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a808', name: 'Anatrate', generic_name: '', brand: '',
+    id: 'med-808', name: 'Anatrate', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediate',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6473,7 +6473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a809', name: 'Aksotran', generic_name: '', brand: '',
+    id: 'med-809', name: 'Aksotran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6481,7 +6481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a810', name: 'Amibazol', generic_name: '', brand: '',
+    id: 'med-810', name: 'Amibazol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6489,7 +6489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a811', name: 'Amizole', generic_name: '', brand: '',
+    id: 'med-811', name: 'Amizole', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6497,7 +6497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a812', name: 'Amlanic', generic_name: '', brand: '',
+    id: 'med-812', name: 'Amlanic', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6505,7 +6505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a813', name: 'Amlanic Ds', generic_name: '', brand: '',
+    id: 'med-813', name: 'Amlanic Ds', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6513,7 +6513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a814', name: 'Amoxazol', generic_name: '', brand: '',
+    id: 'med-814', name: 'Amoxazol', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Amros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6521,7 +6521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a815', name: 'Ascotran', generic_name: '', brand: '',
+    id: 'med-815', name: 'Ascotran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hassan Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6529,7 +6529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a816', name: 'Anizol', generic_name: '', brand: '',
+    id: 'med-816', name: 'Anizol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6537,7 +6537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a817', name: 'Algetin', generic_name: '', brand: '',
+    id: 'med-817', name: 'Algetin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6545,7 +6545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a818', name: 'Alenor', generic_name: '', brand: '',
+    id: 'med-818', name: 'Alenor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6553,7 +6553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a819', name: 'A-GLC', generic_name: '', brand: '',
+    id: 'med-819', name: 'A-GLC', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Cherwel',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6561,7 +6561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a820', name: 'Abro', generic_name: '', brand: '',
+    id: 'med-820', name: 'Abro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medizan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6569,7 +6569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a821', name: 'Aptahist', generic_name: '', brand: '',
+    id: 'med-821', name: 'Aptahist', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6577,7 +6577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a822', name: 'Alergino', generic_name: '', brand: '',
+    id: 'med-822', name: 'Alergino', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Saydon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6585,7 +6585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a823', name: 'Alegocit', generic_name: '', brand: '',
+    id: 'med-823', name: 'Alegocit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6593,7 +6593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a824', name: 'Allerno', generic_name: '', brand: '',
+    id: 'med-824', name: 'Allerno', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Well & Well',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6601,7 +6601,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a825', name: 'Avinol', generic_name: '', brand: '',
+    id: 'med-825', name: 'Avinol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nawab sons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6609,7 +6609,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a826', name: 'Actidil', generic_name: '', brand: '',
+    id: 'med-826', name: 'Actidil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6617,7 +6617,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a827', name: 'Alufa', generic_name: '', brand: '',
+    id: 'med-827', name: 'Alufa', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6625,7 +6625,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a828', name: 'Antifocine', generic_name: '', brand: '',
+    id: 'med-828', name: 'Antifocine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nenza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6633,7 +6633,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a829', name: 'Antimala', generic_name: '', brand: '',
+    id: 'med-829', name: 'Antimala', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6641,7 +6641,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a830', name: 'Angipro', generic_name: '', brand: '',
+    id: 'med-830', name: 'Angipro', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Unimark',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6649,7 +6649,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a831', name: 'Apiscot', generic_name: '', brand: '',
+    id: 'med-831', name: 'Apiscot', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6657,7 +6657,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a832', name: 'ASA', generic_name: '', brand: '',
+    id: 'med-832', name: 'ASA', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Don Valley',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6665,7 +6665,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a833', name: 'Aspisafe', generic_name: '', brand: '',
+    id: 'med-833', name: 'Aspisafe', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6673,7 +6673,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a834', name: 'Aspiwan', generic_name: '', brand: '',
+    id: 'med-834', name: 'Aspiwan', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nawab Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6681,7 +6681,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a835', name: 'Atropine', generic_name: '', brand: '',
+    id: 'med-835', name: 'Atropine', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6689,7 +6689,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a836', name: 'Artropisole', generic_name: '', brand: '',
+    id: 'med-836', name: 'Artropisole', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6697,7 +6697,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a837', name: 'Az-Ko', generic_name: '', brand: '',
+    id: 'med-837', name: 'Az-Ko', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rasco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6705,7 +6705,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a838', name: 'Azinic', generic_name: '', brand: '',
+    id: 'med-838', name: 'Azinic', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Laderly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6713,7 +6713,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a839', name: 'Azwin', generic_name: '', brand: '',
+    id: 'med-839', name: 'Azwin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6721,7 +6721,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a840', name: 'Alba', generic_name: '', brand: '',
+    id: 'med-840', name: 'Alba', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6729,7 +6729,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a841', name: 'Albagen', generic_name: '', brand: '',
+    id: 'med-841', name: 'Albagen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6737,7 +6737,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a842', name: 'Alben', generic_name: '', brand: '',
+    id: 'med-842', name: 'Alben', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Bryon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6745,7 +6745,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a843', name: 'Albendazole Tablet', generic_name: '', brand: '',
+    id: 'med-843', name: 'Albendazole Tablet', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6753,7 +6753,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a844', name: 'Albendix', generic_name: '', brand: '',
+    id: 'med-844', name: 'Albendix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6761,7 +6761,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a845', name: 'Albendo', generic_name: '', brand: '',
+    id: 'med-845', name: 'Albendo', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Davis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6769,7 +6769,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a846', name: 'Albendol', generic_name: '', brand: '',
+    id: 'med-846', name: 'Albendol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6777,7 +6777,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a847', name: 'Albenza', generic_name: '', brand: '',
+    id: 'med-847', name: 'Albenza', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6785,7 +6785,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a848', name: 'Alfoz', generic_name: '', brand: '',
+    id: 'med-848', name: 'Alfoz', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fozan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6793,7 +6793,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a849', name: 'Aliz', generic_name: '', brand: '',
+    id: 'med-849', name: 'Aliz', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Glitz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6801,7 +6801,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a850', name: 'Almed', generic_name: '', brand: '',
+    id: 'med-850', name: 'Almed', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6809,7 +6809,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a851', name: 'Alovac', generic_name: '', brand: '',
+    id: 'med-851', name: 'Alovac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6817,7 +6817,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a852', name: 'Agout', generic_name: '', brand: '',
+    id: 'med-852', name: 'Agout', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mega',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6825,7 +6825,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a853', name: 'Amikaran', generic_name: '', brand: '',
+    id: 'med-853', name: 'Amikaran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Orta',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6833,7 +6833,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a854', name: 'Aksozine', generic_name: '', brand: '',
+    id: 'med-854', name: 'Aksozine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6841,7 +6841,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a855', name: 'Alce', generic_name: '', brand: '',
+    id: 'med-855', name: 'Alce', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Derma Techno',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6849,7 +6849,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a856', name: 'Alcit', generic_name: '', brand: '',
+    id: 'med-856', name: 'Alcit', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hizat',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6857,7 +6857,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a857', name: 'Alegra', generic_name: '', brand: '',
+    id: 'med-857', name: 'Alegra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Tagma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6865,7 +6865,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a858', name: 'Alerid', generic_name: '', brand: '',
+    id: 'med-858', name: 'Alerid', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Pharmatec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6873,7 +6873,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a859', name: 'Alerwise', generic_name: '', brand: '',
+    id: 'med-859', name: 'Alerwise', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6881,7 +6881,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a860', name: 'Algezen', generic_name: '', brand: '',
+    id: 'med-860', name: 'Algezen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6889,7 +6889,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a861', name: 'Allergid', generic_name: '', brand: '',
+    id: 'med-861', name: 'Allergid', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Hygeia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6897,7 +6897,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a862', name: 'Allerzin', generic_name: '', brand: '',
+    id: 'med-862', name: 'Allerzin', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Synchro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6905,7 +6905,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a863', name: 'Allos', generic_name: '', brand: '',
+    id: 'med-863', name: 'Allos', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6913,7 +6913,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a864', name: 'Amzine', generic_name: '', brand: '',
+    id: 'med-864', name: 'Amzine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6921,7 +6921,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a865', name: 'Arex', generic_name: '', brand: '',
+    id: 'med-865', name: 'Arex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Danas',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6929,7 +6929,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a866', name: 'Arozine', generic_name: '', brand: '',
+    id: 'med-866', name: 'Arozine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6937,7 +6937,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a867', name: 'Askogix', generic_name: '', brand: '',
+    id: 'med-867', name: 'Askogix', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6945,7 +6945,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a868', name: 'Astemine', generic_name: '', brand: '',
+    id: 'med-868', name: 'Astemine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6953,7 +6953,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a869', name: 'Allergex', generic_name: '', brand: '',
+    id: 'med-869', name: 'Allergex', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6961,7 +6961,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a870', name: 'Allergon', generic_name: '', brand: '',
+    id: 'med-870', name: 'Allergon', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6969,7 +6969,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a871', name: 'Allergycare', generic_name: '', brand: '',
+    id: 'med-871', name: 'Allergycare', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'CareForHealth',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6977,7 +6977,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a872', name: 'Allerphene', generic_name: '', brand: '',
+    id: 'med-872', name: 'Allerphene', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6985,7 +6985,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a873', name: 'Apiton', generic_name: '', brand: '',
+    id: 'med-873', name: 'Apiton', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Euro Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -6993,7 +6993,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a874', name: 'Aminogent', generic_name: '', brand: '',
+    id: 'med-874', name: 'Aminogent', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Valor',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7001,7 +7001,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a875', name: 'Abdopain', generic_name: '', brand: '',
+    id: 'med-875', name: 'Abdopain', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zeb',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7009,7 +7009,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a876', name: 'Acnotin', generic_name: '', brand: '',
+    id: 'med-876', name: 'Acnotin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7017,7 +7017,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a877', name: 'Anorcid', generic_name: '', brand: '',
+    id: 'med-877', name: 'Anorcid', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7025,7 +7025,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a878', name: 'Askosaid', generic_name: '', brand: '',
+    id: 'med-878', name: 'Askosaid', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7033,7 +7033,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a879', name: 'Aktofen', generic_name: '', brand: '',
+    id: 'med-879', name: 'Aktofen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7041,7 +7041,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a880', name: 'Antifen', generic_name: '', brand: '',
+    id: 'med-880', name: 'Antifen', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7049,7 +7049,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a881', name: 'Asmarax', generic_name: '', brand: '',
+    id: 'med-881', name: 'Asmarax', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7057,7 +7057,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a882', name: 'Asthacure', generic_name: '', brand: '',
+    id: 'med-882', name: 'Asthacure', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7065,7 +7065,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a883', name: 'Asthanil', generic_name: '', brand: '',
+    id: 'med-883', name: 'Asthanil', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7073,7 +7073,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a884', name: 'Abrotin', generic_name: '', brand: '',
+    id: 'med-884', name: 'Abrotin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7081,7 +7081,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a885', name: 'Adin', generic_name: '', brand: '',
+    id: 'med-885', name: 'Adin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7089,7 +7089,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a886', name: 'Alerd', generic_name: '', brand: '',
+    id: 'med-886', name: 'Alerd', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zeb',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7097,7 +7097,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a887', name: 'Alerfree', generic_name: '', brand: '',
+    id: 'med-887', name: 'Alerfree', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Benson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7105,7 +7105,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a888', name: 'Alersap', generic_name: '', brand: '',
+    id: 'med-888', name: 'Alersap', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sapient',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7113,7 +7113,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a889', name: 'Algac', generic_name: '', brand: '',
+    id: 'med-889', name: 'Algac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hygeia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7121,7 +7121,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a890', name: 'Algecare', generic_name: '', brand: '',
+    id: 'med-890', name: 'Algecare', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7129,7 +7129,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a891', name: 'Aloran', generic_name: '', brand: '',
+    id: 'med-891', name: 'Aloran', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7137,7 +7137,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a892', name: 'Alten', generic_name: '', brand: '',
+    id: 'med-892', name: 'Alten', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medipak',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7145,7 +7145,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a893', name: 'Ambozial', generic_name: '', brand: '',
+    id: 'med-893', name: 'Ambozial', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7153,7 +7153,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a894', name: 'Axalor', generic_name: '', brand: '',
+    id: 'med-894', name: 'Axalor', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Axis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7161,7 +7161,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a895', name: 'Atamal', generic_name: '', brand: '',
+    id: 'med-895', name: 'Atamal', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hisun',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7169,7 +7169,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a896', name: 'Artiblax L', generic_name: '', brand: '',
+    id: 'med-896', name: 'Artiblax L', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7177,7 +7177,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a897', name: 'Anthex', generic_name: '', brand: '',
+    id: 'med-897', name: 'Anthex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Fozan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7185,7 +7185,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a898', name: 'Apaurin', generic_name: '', brand: '',
+    id: 'med-898', name: 'Apaurin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7193,7 +7193,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a899', name: 'Apolex', generic_name: '', brand: '',
+    id: 'med-899', name: 'Apolex', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7201,7 +7201,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a900', name: 'Aptil', generic_name: '', brand: '',
+    id: 'med-900', name: 'Aptil', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7209,7 +7209,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a901', name: 'Amotac', generic_name: '', brand: '',
+    id: 'med-901', name: 'Amotac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7217,7 +7217,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a902', name: 'Arutox', generic_name: '', brand: '',
+    id: 'med-902', name: 'Arutox', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7225,7 +7225,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a903', name: 'Akso-D', generic_name: '', brand: '',
+    id: 'med-903', name: 'Akso-D', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7233,7 +7233,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a904', name: 'Arosal-F', generic_name: '', brand: '',
+    id: 'med-904', name: 'Arosal-F', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7241,7 +7241,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a905', name: 'Acepol', generic_name: '', brand: '',
+    id: 'med-905', name: 'Acepol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Hassan Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7249,7 +7249,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a906', name: 'Acetofin', generic_name: '', brand: '',
+    id: 'med-906', name: 'Acetofin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7257,7 +7257,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a907', name: 'Alfur', generic_name: '', brand: '',
+    id: 'med-907', name: 'Alfur', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7265,7 +7265,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a908', name: 'Azene 20mg', generic_name: '', brand: '',
+    id: 'med-908', name: 'Azene 20mg', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Raazee',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7273,7 +7273,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a909', name: 'Arzolin', generic_name: '', brand: '',
+    id: 'med-909', name: 'Arzolin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7281,7 +7281,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a910', name: 'Araxin', generic_name: '', brand: '',
+    id: 'med-910', name: 'Araxin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7289,7 +7289,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a911', name: 'Acefen', generic_name: '', brand: '',
+    id: 'med-911', name: 'Acefen', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7297,7 +7297,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a912', name: 'Aclofen', generic_name: '', brand: '',
+    id: 'med-912', name: 'Aclofen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7305,7 +7305,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a913', name: 'Afenac', generic_name: '', brand: '',
+    id: 'med-913', name: 'Afenac', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Danas',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7313,7 +7313,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a914', name: 'Alwel', generic_name: '', brand: '',
+    id: 'med-914', name: 'Alwel', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7321,7 +7321,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a915', name: 'Artocel', generic_name: '', brand: '',
+    id: 'med-915', name: 'Artocel', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Honig',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7329,7 +7329,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a916', name: 'Aclonac', generic_name: '', brand: '',
+    id: 'med-916', name: 'Aclonac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Synchro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7337,7 +7337,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a917', name: 'Alfakalium', generic_name: '', brand: '',
+    id: 'med-917', name: 'Alfakalium', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Alfalah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7345,7 +7345,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a918', name: 'Anaran-K', generic_name: '', brand: '',
+    id: 'med-918', name: 'Anaran-K', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Sharex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7353,7 +7353,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a919', name: 'Andic-K', generic_name: '', brand: '',
+    id: 'med-919', name: 'Andic-K', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7361,7 +7361,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a920', name: 'Arthopot', generic_name: '', brand: '',
+    id: 'med-920', name: 'Arthopot', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7369,7 +7369,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a921', name: 'Artecid Plus', generic_name: '', brand: '',
+    id: 'med-921', name: 'Artecid Plus', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7377,7 +7377,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a922', name: 'Aksofenac', generic_name: '', brand: '',
+    id: 'med-922', name: 'Aksofenac', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7385,7 +7385,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a923', name: 'Aleve', generic_name: '', brand: '',
+    id: 'med-923', name: 'Aleve', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7393,7 +7393,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a924', name: 'Amdik', generic_name: '', brand: '',
+    id: 'med-924', name: 'Amdik', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Amros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7401,7 +7401,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a925', name: 'Ame-Fenac', generic_name: '', brand: '',
+    id: 'med-925', name: 'Ame-Fenac', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ameer Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7409,7 +7409,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a926', name: 'Amfac', generic_name: '', brand: '',
+    id: 'med-926', name: 'Amfac', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Ambrosia',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7417,7 +7417,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a927', name: 'Anac', generic_name: '', brand: '',
+    id: 'med-927', name: 'Anac', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Rasco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7425,7 +7425,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a928', name: 'Araam', generic_name: '', brand: '',
+    id: 'med-928', name: 'Araam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7433,7 +7433,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a929', name: 'Artecid', generic_name: '', brand: '',
+    id: 'med-929', name: 'Artecid', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7441,7 +7441,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a930', name: 'Arthosure', generic_name: '', brand: '',
+    id: 'med-930', name: 'Arthosure', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Medisure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7449,7 +7449,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a931', name: 'Arthron', generic_name: '', brand: '',
+    id: 'med-931', name: 'Arthron', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Icon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7457,7 +7457,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a932', name: 'Artonec', generic_name: '', brand: '',
+    id: 'med-932', name: 'Artonec', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Biogenics',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7465,7 +7465,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a933', name: 'Atcora', generic_name: '', brand: '',
+    id: 'med-933', name: 'Atcora', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7473,7 +7473,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a934', name: 'Arth', generic_name: '', brand: '',
+    id: 'med-934', name: 'Arth', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7481,7 +7481,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a935', name: 'Amofen', generic_name: '', brand: '',
+    id: 'med-935', name: 'Amofen', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Ameer Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7489,7 +7489,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a936', name: 'Abidacam', generic_name: '', brand: '',
+    id: 'med-936', name: 'Abidacam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Z-jans',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7497,7 +7497,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a937', name: 'Armex', generic_name: '', brand: '',
+    id: 'med-937', name: 'Armex', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Qintar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7505,7 +7505,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a938', name: 'Abxicam', generic_name: '', brand: '',
+    id: 'med-938', name: 'Abxicam', generic_name: '', brand: '',
     category: 'Painkiller', sub_category: '', manufacturer: 'Innvotek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7513,7 +7513,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a939', name: 'Amdoxine', generic_name: '', brand: '',
+    id: 'med-939', name: 'Amdoxine', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7521,7 +7521,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a940', name: 'Actifed P', generic_name: '', brand: '',
+    id: 'med-940', name: 'Actifed P', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GSK Consumer Healthcare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7529,7 +7529,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a941', name: 'Angilingual', generic_name: '', brand: '',
+    id: 'med-941', name: 'Angilingual', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7537,7 +7537,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a942', name: 'Anginil', generic_name: '', brand: '',
+    id: 'med-942', name: 'Anginil', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Noa Hemis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7545,7 +7545,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a943', name: 'Acetamol', generic_name: '', brand: '',
+    id: 'med-943', name: 'Acetamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Legacy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7553,7 +7553,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a944', name: 'Axamol extra', generic_name: '', brand: '',
+    id: 'med-944', name: 'Axamol extra', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Axis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7561,7 +7561,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a945', name: 'Amphyll', generic_name: '', brand: '',
+    id: 'med-945', name: 'Amphyll', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7569,7 +7569,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a946', name: 'Airin', generic_name: '', brand: '',
+    id: 'med-946', name: 'Airin', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Legacy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7577,7 +7577,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a947', name: 'Asalkar', generic_name: '', brand: '',
+    id: 'med-947', name: 'Asalkar', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Davis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7585,7 +7585,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a948', name: 'Asthasim', generic_name: '', brand: '',
+    id: 'med-948', name: 'Asthasim', generic_name: '', brand: '',
     category: 'Respiratory', sub_category: '', manufacturer: 'Simz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7593,7 +7593,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a949', name: 'Acefyl', generic_name: '', brand: '',
+    id: 'med-949', name: 'Acefyl', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
@@ -7601,8 +7601,3576 @@ export const INITIAL_MEDICINES: Medicine[] = [
     total_stock: 0, nearest_expiry: '', status: 'active'
   },
   {
-    id: 'med-a950', name: 'Avomine', generic_name: '', brand: '',
+    id: 'med-950', name: 'Avomine', generic_name: '', brand: '',
     category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-951', name: 'Becefol', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-952', name: 'Biflor', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-953', name: 'Boncal Plus', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Sigma Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-954', name: 'Betnovate N Ointment', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-955', name: 'Bevidox', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-956', name: 'Betnovate N 60ml', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-957', name: 'Bosmon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-958', name: 'Bon-One', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-959', name: 'Blephamide Sop Opthalmic Ointment', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-960', name: 'Betnesol', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-961', name: 'Blephamide Liquid', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-962', name: 'Bonnisan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-963', name: 'Blink Fresh', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-964', name: 'Busron 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G.',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-965', name: 'Betasalic Lotion', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-966', name: 'Betnelan 0.5mg', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-967', name: 'Betnovate Lotion 60ml', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-968', name: 'Blokium', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-969', name: 'Blokium DIU', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-970', name: 'Byscard', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-971', name: 'Baycuten N', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-972', name: 'Britanyl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-973', name: 'Barilol 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-974', name: 'BEASY 10mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-975', name: 'Beasy 4MG', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-976', name: 'Beasy 5MG', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-977', name: 'Biscot', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-978', name: 'Betaloc Zok', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-979', name: 'Bapen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-980', name: 'breglin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-981', name: 'Baxamin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-982', name: 'Bepsar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-983', name: 'Bepsar Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-984', name: 'Blaze Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-985', name: 'Baritec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-986', name: 'Bionic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-987', name: 'Bonviva', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Roche',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-988', name: 'Bactizith', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-989', name: 'Blephamide Oint', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-990', name: 'Blephapred Oint', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-991', name: 'Blephamide Drop', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-992', name: 'Benclin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-993', name: 'Beltapro', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-994', name: 'Bracin-D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-995', name: 'Bromycin-D', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Innvotek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-996', name: 'Bestec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-997', name: 'Basoquin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-998', name: 'Barinep', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-999', name: 'Bakacin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1000', name: 'Baydal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1001', name: 'Buscopan Plus', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Merck',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1002', name: 'B-Lact', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1003', name: 'Bexus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1004', name: 'Brodin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1005', name: 'Brotin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1006', name: 'Basagine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1007', name: 'Butrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1008', name: 'Bismol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1009', name: 'Baxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1010', name: 'Bestrix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1011', name: 'Bestrix I.V', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1012', name: 'Bacticlor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1013', name: 'Betamet', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1014', name: 'Betoptic-S Eye Drop 0.25% 5 ml', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Alcon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1015', name: 'Berica', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1016', name: 'Bludol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1017', name: 'Brufen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1018', name: 'Betadex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1019', name: 'Boshcam-B', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1020', name: 'Brexin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Chiesi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1021', name: 'Benprost 20mcg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1022', name: 'Bepra 10mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1023', name: 'Buzon 4mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1024', name: 'Bynevol 2.5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1025', name: 'Bifomyk', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1026', name: 'Betaderm-NM 10gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1027', name: 'Bactamox 1.5gm', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1028', name: 'Bactamox 3gm Plus inj', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1029', name: 'Bactamox 0.75mg Plus inj', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1030', name: 'Btrol 250mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1031', name: 'Btrol 500mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1032', name: 'Bronochol syrup 120ml', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1033', name: 'Bekson Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1034', name: 'Biocobal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1035', name: 'Bambec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1036', name: 'Blotim 0.5%', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1037', name: 'Bisleri', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1038', name: 'B.Braun Cannula With Stopper 22G', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'B.Braun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1039', name: 'Bofalgan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1040', name: 'Bozpah', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1041', name: 'Bactocan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1042', name: 'Bamtel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1043', name: 'Btno', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1044', name: 'Bamifix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Chiesi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1045', name: 'Bronkeez', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1046', name: 'Brethin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1047', name: 'Bremax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1048', name: 'Bynevol 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1049', name: 'Bezel 500 mcg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1050', name: 'Bisleri 60ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1051', name: 'Bispa', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1052', name: 'Betanorm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1053', name: 'Barilol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1054', name: 'Brimson', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hudson Pharma\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1055', name: 'Brimson Plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hudson Pharma\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1056', name: 'Betabar Ophthalmic Solution', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1057', name: 'Bold', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1058', name: 'BTig', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1059', name: 'Brivera', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1060', name: 'Basil Plus Multivitamin & Mineral Supplements Tablets 3 x 10\'s Pack', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Perfect Pharma Pvt Ltd',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1061', name: 'Bilagol - L', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1062', name: 'Briax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1063', name: 'Beeko Sterile Neubilizer', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hudson Pharma\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1064', name: 'Baritec-A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1065', name: 'Benzodep', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zaka Healthcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1066', name: 'Barlev', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1067', name: 'Bonjigar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Herbion',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1068', name: 'Betaderm N Cream 15gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1069', name: 'Betaderm Ointment 15gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1070', name: 'Betaderm N Ointment 15gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1071', name: 'Betaderm Cream 15gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1072', name: 'Betagenic Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1073', name: 'Betnesol Eye Ointment 5gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1074', name: 'Britanyl Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1075', name: 'Bronkal Syrup 2mg / 60ml', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1076', name: 'Bronkal Respiratory Sol 5mg/ Ml', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1077', name: 'Betnovate Ointment 20 gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1078', name: 'Betnovate -N Cream 20 gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1079', name: 'Biguanil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Popular',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1080', name: 'Blephapred Drop', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1081', name: 'Betadrop-N', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1082', name: 'Betnesol-N', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1083', name: 'Belair', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1084', name: 'Bronchilate Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1085', name: 'Beflam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1086', name: 'Bludol Ds', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1087', name: 'Brufen 120ml', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1088', name: 'Brufen DS 200mg 90ml', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1089', name: 'Betasalic Oint 15gm', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1090', name: 'Betnovate', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1091', name: 'Betagenic Ointment 0.05/0.1%', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1092', name: 'Barilol Tab 2.5mg 14\'s', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1093', name: 'Babynol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1094', name: 'Blisscal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bliss',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1095', name: 'Bronex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1096', name: 'Blotnil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Belle Vie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1097', name: 'Bronchilate 120ml Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1098', name: 'Bepanthol Body Lotion 200ml', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1099', name: 'Biolan Gel', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1100', name: 'Bepanthen Protective Baby Ointment', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1101', name: 'Biovit-M', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1102', name: 'Boostaid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Better Health Company',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1103', name: 'B-Complex 50', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'The Vitamin Company',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1104', name: 'Bonedol 0.5mcg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1105', name: 'Bambec 20mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1106', name: 'Bekson 50MCG Inhaler', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1107', name: 'Bepanthen Plus 30g Cream', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1108', name: 'Betaderm Lotion', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1109', name: 'Brevoxyl 40g', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1110', name: 'BROMALEX', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1111', name: 'Bessfam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1112', name: 'Beta Block', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'PPP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1113', name: 'Betanol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1114', name: 'Blockonol', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1115', name: 'Byetta', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1116', name: 'Bamaryl', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Orta',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1117', name: 'Bnor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1118', name: 'Buper', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1119', name: 'Bupicain', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1120', name: 'Betagan', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1121', name: 'Batin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1122', name: 'Biogaba', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1123', name: 'Branon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Caraway',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1124', name: 'Blin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Linta',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1125', name: 'Brainamax', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Friends',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1126', name: 'Butacon', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1127', name: 'Brumixol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Angelini',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1128', name: 'Begesic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1129', name: 'Baclin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'MAQ',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1130', name: 'Baclorax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1131', name: 'Baflex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1132', name: 'Blopress', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1133', name: 'Blaze', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1134', name: 'Bismax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Delux',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1135', name: 'Bonafide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisure',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1136', name: 'Bonate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1137', name: 'Bonemed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1138', name: 'Bonfit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1139', name: 'Bongard', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1140', name: 'Bonpart', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1141', name: 'Bostrong', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1142', name: 'Bondronat', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Roche',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1143', name: 'Bonvir', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1144', name: 'Bone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1145', name: 'Butyn', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Figs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1146', name: 'Biozit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Leama Chemi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1147', name: 'Biozith', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1148', name: 'Bericin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1149', name: 'Bioclar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1150', name: 'BV-Clar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'swiss pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1151', name: 'Bioyetin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medinet',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1152', name: 'Benprol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1153', name: 'Bioprazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1154', name: 'Bacty-Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1155', name: 'Bezclin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mazton Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1156', name: 'Bradex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Azron phaema',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1157', name: 'Bacitran', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1158', name: 'Biotran Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1159', name: 'Biotran', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1160', name: 'Biprim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1161', name: 'Biprim Ds', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1162', name: 'Bio-Lumefar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1163', name: 'Bitether', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1164', name: 'Binaquine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1165', name: 'Bendole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1166', name: 'Bikil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Siza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1167', name: 'Buscopharm', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Epharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1168', name: 'Buscomed', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Mediate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1169', name: 'Bioferon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Segionior',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1170', name: 'Betaferon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1171', name: 'Benprofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1172', name: 'Bertolac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ambrosia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1173', name: 'Bilagol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1174', name: 'Bestolens', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Elko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1175', name: 'Benalox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1176', name: 'Bestolev', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Elko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1177', name: 'Bedzol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1178', name: 'Bendamox', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1179', name: 'Bone-Care', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1180', name: 'Bromicon', generic_name: '', brand: '',
+    category: 'Antifungal', sub_category: '', manufacturer: 'Helicon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1181', name: 'Butarex + INH', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1182', name: 'Beprazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1183', name: 'Burnasil', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1184', name: 'Basalin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'EastWest pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1185', name: 'Bentoril', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1186', name: 'BPMED', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1187', name: 'B.P.A.C.E', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1188', name: 'Basix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Xenon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1189', name: 'Befenac', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1190', name: 'Bamol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1191', name: 'Bencitamol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1192', name: 'Bivaclor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1193', name: 'BD-cef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1194', name: 'BD-rox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1195', name: 'Bendrox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1196', name: 'Bestoxil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1197', name: 'Bio-oxil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1198', name: 'Biodroxil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1199', name: 'Benpime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1200', name: 'Bio Nex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1201', name: 'Biopime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1202', name: 'Bioprim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1203', name: 'Blupine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1204', name: 'Bactirid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1205', name: 'Benifix', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1206', name: 'Bestar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Beste Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1207', name: 'Bexacim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1208', name: 'Biozil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1209', name: 'Blevo', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Matrix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1210', name: 'Bs-cef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Leads Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1211', name: 'Bactimed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1212', name: 'Bactizone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1213', name: 'Benzone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1214', name: 'Bactecef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Synchro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1215', name: 'Bacticef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Beste Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1216', name: 'Bezone', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisave',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1217', name: 'Biped', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1218', name: 'Bacxime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'swiss pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1219', name: 'Biolog', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rakahposhi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1220', name: 'Biotaxime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1221', name: 'Bioxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1222', name: 'Boscef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lowitt',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1223', name: 'Breetex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1224', name: 'Bendoxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1225', name: 'Breen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1226', name: 'Buticef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1227', name: 'Bactazime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hamaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1228', name: 'BioMed', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ACE',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1229', name: 'Biozid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1230', name: 'Blotaz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1231', name: 'Breefort', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1232', name: 'Blisson', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1233', name: 'Blucef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Kings Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1234', name: 'Breezon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1235', name: 'Brilgen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Envoy',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1236', name: 'Burgundy', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Danas',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1237', name: 'Benroxim', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1238', name: 'Biroxime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1239', name: 'Bloxime', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1240', name: 'Bactex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Roryan Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1241', name: 'Blocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1242', name: 'Bioglobin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bioglobin',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1243', name: 'Bactil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Convell',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1244', name: 'Bactocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'swiss pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1245', name: 'Bectocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Nimrall',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1246', name: 'Benicef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Benson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1247', name: 'Biocef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1248', name: 'Biodine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1249', name: 'Bloxib', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1250', name: 'Brutek', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1251', name: 'Bravo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mcolson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1252', name: 'Balax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1253', name: 'Biprotec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Jafson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1254', name: 'Brufoz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Fozan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1255', name: 'Brufen plus', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1256', name: 'Baprofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1257', name: 'Bravofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1258', name: 'Brosun', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hisun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1259', name: 'Brufedin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1260', name: 'Brugesic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Umersons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1261', name: 'Budex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1262', name: 'Bio-Prox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1263', name: 'Bloxen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1264', name: 'BCD-20', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1265', name: 'Beladex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sapient',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1266', name: 'Beta-Lib', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Liberty',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1267', name: 'Betabest', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'ACE',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1268', name: 'Betane', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1269', name: 'Biocam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1270', name: 'Biodextrin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1271', name: 'Bruxicam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1272', name: 'B-Rex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1273', name: 'Beta-1', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wns Field',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1274', name: 'Beta-20', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Cherwel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1275', name: 'Betacare', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'CSH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1276', name: 'Betoxi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1277', name: 'Bewel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Cherwel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1278', name: 'Bexagen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genesis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1279', name: 'Bless', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1280', name: 'Brecam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1281', name: 'Brexicam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1282', name: 'Brexidol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1283', name: 'Brixton', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zephyr Pharmatec',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1284', name: 'BCG Vaccine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Berna-Hakimsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1285', name: 'Biseko', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1286', name: 'Baby Bliss Cream 75gm', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1287', name: 'Brimonidine Tartrate', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1288', name: 'Bisleri Chewable Tablets', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1289', name: 'Blinkol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1290', name: 'B-nor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1291', name: 'Bubrifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1292', name: 'Buepron', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1293', name: 'Bunorfin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1294', name: 'Bupregesic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'PCW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1295', name: 'Bambuscot', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1296', name: 'Bambuzaf', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1297', name: 'Basthma', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1298', name: 'Buterol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1299', name: 'Butral', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1300', name: 'Brancol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lotus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1301', name: 'Breath', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Grays',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1302', name: 'Bronast', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1303', name: 'Bronchokast', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Linear Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1304', name: 'Bronokast', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1305', name: 'Bronsecur', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1306', name: 'Bronchilate', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Ray Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1307', name: 'Butamol', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Ideal',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1308', name: 'Bisleri Capsules', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1309', name: 'Bonejia', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1310', name: 'Biofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Dawaai',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1311', name: 'Breeky', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1312', name: 'Butrin XL', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1313', name: 'Basic Flood Relief Package', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Flood Relief 2022',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1314', name: 'Bonjela Gel (10gm)', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Reckitt',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1315', name: 'Bonedol 0.25mcg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1316', name: 'Bactroban Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1317', name: 'Brufen Cream 30gm', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1318', name: 'Bejectal 10ML', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1319', name: 'B-loc', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nova Med',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1320', name: 'Bekolol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hygeia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1321', name: 'Blocker', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Dosaco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1322', name: 'Bison', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Siza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1323', name: 'Bispirol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Kurative',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1324', name: 'Bemide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1325', name: 'Benclamide', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1326', name: 'Benil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1327', name: 'Bifin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Meezab',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1328', name: 'Buphain', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1329', name: 'Bucan', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1330', name: 'Bupine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1331', name: 'Blissalkali', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bliss',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1332', name: 'Bacitizith', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1333', name: 'Biomycin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1334', name: 'Biprim Forte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1335', name: 'Biovate', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wisdom',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1336', name: 'Betarex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1337', name: 'Betatek', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Innvotek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1338', name: 'Betarex-N', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1339', name: 'Biopred', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1340', name: 'Blepharite', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Optx Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1341', name: 'Batelo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisure',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1342', name: 'Betatek-N', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Innvotek',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1343', name: 'Bastin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Beste Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1344', name: 'Besta', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1345', name: 'Bestin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Ferroza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1346', name: 'Bestmox', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1347', name: 'Bianchi', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Noa Hemis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1348', name: 'Benda', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmadic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1349', name: 'Bendazol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Stanely',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1350', name: 'Bentil', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1351', name: 'Blokasin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1352', name: 'Bytec', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1353', name: 'Bariton', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1354', name: 'Bro-Z', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1355', name: 'Bronk', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1356', name: 'Baclor', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1357', name: 'Benzopine', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Danas',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1358', name: 'Bepril', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'U nison',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1359', name: 'Baplow', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Tagma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1360', name: 'Benol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1361', name: 'Babilyte', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medipak',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1362', name: 'Babisalt', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1363', name: 'Baby-S', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1364', name: 'Bestsol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Metro',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1365', name: 'Bixo', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Vega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1366', name: 'Biodic P', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1367', name: 'Biodic', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Biorex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1368', name: 'Bepofen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Lotus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1369', name: 'Blufen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1370', name: 'Brufen 90ml', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1371', name: 'Budex DS Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Nexus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1372', name: 'Belcam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1373', name: 'Blunid', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1374', name: 'Brozicam', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1375', name: 'Bastigon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Safe Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1376', name: 'Betacin-N 15gm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1377', name: 'Benzibiotic (Pencilin - G Benzathine)', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1378', name: 'Betaderm N', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1379', name: 'Buta', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'English Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1380', name: 'Baxterol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Baxter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1381', name: 'Benamol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Global Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1382', name: 'Broncophyline', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1383', name: 'Bronkonorm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1384', name: 'Brophyl', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Stanely',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1385', name: 'Blissbroncal', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bliss',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1386', name: 'Brankosol', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1387', name: 'Bretheez', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1388', name: 'Broncolin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1389', name: 'Broncorex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Rex',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1390', name: 'Bronkal Oral', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1391', name: 'Broven', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Le Mendoza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1392', name: 'Brovolin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1393', name: 'Butamin', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1394', name: 'Dawaai', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1395', name: 'Covid19', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-1396', name: 'Delivery', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
