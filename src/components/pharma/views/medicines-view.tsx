@@ -32,6 +32,8 @@ export function MedicinesView() {
   const [formData, setFormData] = useState<Omit<Medicine, 'id'>>(emptyMed);
   const [estimating, setEstimating] = useState(false);
   const [priceModal, setPriceModal] = useState<any[] | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 50;
 
   useEffect(() => {
     setMedicines(getMedicines());
@@ -82,6 +84,15 @@ export function MedicinesView() {
         (m.manufacturer || '').toLowerCase().includes(q);
     });
   }, [medicines, searchQuery, categoryFilter, stockFilter]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, categoryFilter, stockFilter]);
+
+  // Pagination — only render current page items
+  const totalPages = Math.ceil(filteredMeds.length / PAGE_SIZE);
+  const paginatedMeds = filteredMeds.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const stats = useMemo(() => ({
     total: medicines.length,
@@ -241,7 +252,7 @@ export function MedicinesView() {
               </tr>
             </thead>
             <tbody>
-              {filteredMeds.length === 0 ? (
+              {paginatedMeds.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-12 text-slate-500">
                     <Pill className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -249,7 +260,7 @@ export function MedicinesView() {
                   </td>
                 </tr>
               ) : (
-                filteredMeds.map(med => (
+                paginatedMeds.map(med => (
                   <tr key={med.id} className="border-b border-slate-800/30 hover:bg-slate-900/30 transition-colors">
                     <td className="p-3">
                       <p className="font-semibold text-slate-200">{med.name}</p>
@@ -288,6 +299,34 @@ export function MedicinesView() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-800/50 text-xs">
+            <span className="text-slate-400">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredMeds.length)} of {filteredMeds.length}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-slate-300 rounded disabled:opacity-30 cursor-pointer hover:bg-slate-800 disabled:cursor-not-allowed"
+              >
+                ← Prev
+              </button>
+              <span className="px-3 py-1.5 text-slate-400 font-mono">
+                {currentPage} / {totalPages}
+              </span>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-slate-300 rounded disabled:opacity-30 cursor-pointer hover:bg-slate-800 disabled:cursor-not-allowed"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add/Edit Modal */}
