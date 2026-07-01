@@ -171,16 +171,16 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const navItems = [
     ...(currentRole !== 'seller' ? [{ route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard }] : []),
     { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
-    ...(currentRole !== 'seller' ? [{ route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package }] : []),
+    { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
     ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag }] : []),
-    { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
+    ...(currentRole !== 'seller' ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
+    { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+    { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
     ...(currentRole !== 'seller' ? [
       { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
-      { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
-      { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
@@ -388,7 +388,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 />
               )}
 
-              {currentRoute === 'medicines' && currentRole !== 'seller' && (
+              {currentRoute === 'medicines' && (
                 <MedicinesView />
               )}
 
@@ -404,7 +404,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 <StockReceivingView />
               )}
 
-              {currentRoute === 'returns' && currentRole !== 'seller' && (
+              {currentRoute === 'returns' && (
                 <ReturnsView />
               )}
 
@@ -412,7 +412,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 <SupplierPaymentsView />
               )}
 
-              {currentRoute === 'expiry-alerts' && currentRole !== 'seller' && (
+              {currentRoute === 'expiry-alerts' && (
                 <ExpiryAlertsView />
               )}
 
