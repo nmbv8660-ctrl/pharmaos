@@ -2,7 +2,7 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
-// PRE-LOADED MEDICINE CATALOG — 3077 medicines (A+B+C+D)
+// PRE-LOADED MEDICINE CATALOG — 3270 medicines (A+B+C+D+E)
 // Only Name, Category, Manufacturer filled. Price/Stock/Expiry blank.
 export const INITIAL_MEDICINES: Medicine[] = [
   {
@@ -24616,6 +24616,1550 @@ export const INITIAL_MEDICINES: Medicine[] = [
   {
     id: 'med-3077', name: 'Dectamol', generic_name: '', brand: '',
     category: 'Other', sub_category: '', manufacturer: 'Delux',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3078', name: 'Erythrocin 500mg', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3079', name: 'Evion', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3080', name: 'Ebixa', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Lundbeck',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3081', name: 'Evokalm 100mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3082', name: 'Exelon', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3083', name: 'Enterogermina Oral Suspension 20ampx5ml', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3084', name: 'Entocid', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Herbion',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3085', name: 'Eventone-c Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Pharma Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3086', name: 'Easair 80mcg', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3087', name: 'Envepe', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3088', name: 'Exforge HCT  5/160/25mg', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3089', name: 'Etipro 20mg', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3090', name: 'Enflor Sachet', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3091', name: 'Emadine Eye Drops 0.05%', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Alcon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3092', name: 'Erythrocin 200mg/5ml', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3093', name: 'Ecotec Probiotic Sachet', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3094', name: 'Effidex Cream', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Pharma Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3095', name: 'Effigenta', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3096', name: 'Enziclor  Dental Gel', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3097', name: 'Eplazyme', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3098', name: 'Ezita', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3099', name: 'Effidex Lotion 60ml', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3100', name: 'Estar', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3101', name: 'Estar 10 mg', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3102', name: 'Euglucon', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3103', name: 'Evopride', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3104', name: 'Evopride Plus', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3105', name: 'Epival CR', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3106', name: 'Epival', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3107', name: 'Epival Syrup', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3108', name: 'Epicetam', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3109', name: 'Eplipsa', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Helix Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3110', name: 'Epitoin', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3111', name: 'Ecogab', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3112', name: 'Exforge', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3113', name: 'Extor', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3114', name: 'Exforge HCT', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3115', name: 'Eziday', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3116', name: 'Edonax IV', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'S.J. & G. Fazul Ellahie',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3117', name: 'Ezonex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3118', name: 'E-Clar', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Tabroos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3119', name: 'E-Clar DS', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Tabroos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3120', name: 'Eziklar', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Davis Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3121', name: 'Emidone', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Pharmix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3122', name: 'Emiset', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3123', name: 'Epo', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3124', name: 'Epokine', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'RG Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3125', name: 'Eritrogen', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3126', name: 'E-Cap', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3127', name: 'Eger', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Glitz',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3128', name: 'Emess', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3129', name: 'Es-Loprot', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3130', name: 'Esante', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3131', name: 'Esgerd', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Biogenics',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3132', name: 'Eskem', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3133', name: 'Esocool', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Sante',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3134', name: 'Esofil', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Saffron',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3135', name: 'Esomap', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3136', name: 'Esomax', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3137', name: 'Esomega', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3138', name: 'Esonext', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Nexpharm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3139', name: 'Esopase', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Cirin',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3140', name: 'Esopep', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3141', name: 'Esophag', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Bryon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3142', name: 'Esoprazol', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3143', name: 'Esorid', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3144', name: 'Esoscot', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Scotman',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3145', name: 'Espra', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3146', name: 'Esso', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3147', name: 'Esso IV', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3148', name: 'Esvin', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3149', name: 'Ezium', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3150', name: 'Ezomol', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3151', name: 'Eyemox-D', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Vega',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3152', name: 'Ebective', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3153', name: 'Evastel', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3154', name: 'Elergifen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3155', name: 'Epilene', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Crystolite Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3156', name: 'Exazole', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3157', name: 'Effiflox', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3158', name: 'Effiquin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3159', name: 'Efloxin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Herbion',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3160', name: 'Eplalev', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Epla',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3161', name: 'Exocin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3162', name: 'Epler', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3163', name: 'Estezene', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3164', name: 'Exlor', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3165', name: 'Efroxil', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3166', name: 'Evacef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3167', name: 'Efix', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3168', name: 'Evofix', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3169', name: 'Eleva', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3170', name: 'Exef', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3171', name: 'Evodoxim', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'SiTech',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3172', name: 'Enier 8 mg', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3173', name: 'Erwin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3174', name: 'Etoxib', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3175', name: 'Eyelub Eye Drops', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Shaigan',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3176', name: 'Ebixa 20 mg', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Lundbeck',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3177', name: 'ENFYS', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Cure 9 Pharmaceutical',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3178', name: 'Ezilax', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3179', name: 'Espidone 2mg', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Surge',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3180', name: 'Ecos', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'CosDerm',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3181', name: 'Exval-A', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3182', name: 'Encid', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilson\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3183', name: 'Es-Pramcit 5mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3184', name: 'Enervit', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3185', name: 'EseGrow', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3186', name: 'Epuram', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3187', name: 'Emglif', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3188', name: 'Eno Fruit Salt Lemon Sachet', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3189', name: 'Epitize Plus', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3190', name: 'Exnal', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3191', name: 'Exnant', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3192', name: 'Esair', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3193', name: 'Eyebradex Ophthalmic Drops 5ml', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3194', name: 'ES-Pramcit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3195', name: 'Elezo', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3196', name: 'Elezo Syrup 120 ml', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3197', name: 'Epliron', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3198', name: 'Enflor Capsule', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3199', name: 'Entpro', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Matrix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3200', name: 'Enterogermina Anti-Diarrheal', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3201', name: 'Easehale', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Hudson Pharma\'s',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3202', name: 'Enterogermina 4B', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3203', name: 'Evokalm XR', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3204', name: 'Evokalm', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3205', name: 'Epitize', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Himont',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3206', name: 'Erli Plus XR', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3207', name: 'Erbitux', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3208', name: 'Ebedoce', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3209', name: 'Esegrow-D', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3210', name: 'ENZ 10', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Mass Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3211', name: 'Entox-P', generic_name: '', brand: '',
+    category: 'Antifungal', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3212', name: 'Empaa', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Horizon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3213', name: 'Effidex', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Pharma Health',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3214', name: 'Ebaget-D', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3215', name: 'Empozin', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3216', name: 'Enier', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3217', name: 'Exinofin', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Brookes',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3218', name: 'Exapro', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'CCL',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3219', name: 'Emsyn', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3220', name: 'Espercil', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3221', name: 'Empaphage', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Martin Dow',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3222', name: 'Eyebradex Sterile', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Barrett',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3223', name: 'Empoli', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3224', name: 'Esi-Dep', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3225', name: 'Exotan', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'AGP',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3226', name: 'ES - Pramcit', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3227', name: 'Empaa-M XR', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Horizon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3228', name: 'Empaa-L', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Horizon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3229', name: 'Empaa-M', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Horizon Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3230', name: 'Erli', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3231', name: 'Erli plus', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3232', name: 'Empoli plus', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3233', name: 'Erlina Plus XR 10/5/1000MG 2 X 7s Tablets', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Pharm Evo',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3234', name: 'Eno Fruit Salt Orange', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3235', name: 'Etipro', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3236', name: 'Eno Fruit Salt Lemon', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3237', name: 'Emergency Pills', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3238', name: 'Epicar', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3239', name: 'Epilex', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Bryon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3240', name: 'Etrizine-L', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Derma Techno',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3241', name: 'Exigentin', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Martin Dow Marker',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3242', name: 'Erizole', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Efroze',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3243', name: 'Enpril', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Bryon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3244', name: 'Eurofenac', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Ophth Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3245', name: 'Exifin', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Genix',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3246', name: 'Entamizole 90ml', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3247', name: 'Elantan Long', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3248', name: 'Efexor XR 75mg', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Wyeth',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3249', name: 'Epivite', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3250', name: 'Ecotec', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Searle',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3251', name: 'Exelon Patch 5', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3252', name: 'En-Vepe', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'RG Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3253', name: 'Enziclor Mouth Wash 200 ml Bottle', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3254', name: 'Exelon Patch 10', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3255', name: 'Erythrocin 250mg', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Indus Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3256', name: 'ENCEPHABOL 120ML SYP', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Merck',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3257', name: 'Enoxabid', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3258', name: 'Eroflex', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3259', name: 'Ethrane', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3260', name: 'Etomidate Lipuro', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'B.Braun',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3261', name: 'Epocain', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Epoch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3262', name: 'Epilepsin', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3263', name: 'Epitab XR', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3264', name: 'Epizep', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Zafa',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3265', name: 'Epilim', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Sanofi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3266', name: 'Epimed', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Mediate',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3267', name: 'Elko Gape', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Elko',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3268', name: 'Engaba', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Sahf',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3269', name: 'Entin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Medisure',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-3270', name: 'Eppra', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
