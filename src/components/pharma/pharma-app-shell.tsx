@@ -19,6 +19,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { BulkImportView } from './views/bulk-import-view';
+import { StockReceivingView } from './views/stock-receiving-view';
 
 export function PharmaAppShell() {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
@@ -156,6 +157,7 @@ export function PharmaAppShell() {
     ...(currentRole !== 'seller' ? [{ route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard }] : []),
     { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
     ...(currentRole !== 'seller' ? [{ route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package }] : []),
+    ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
     { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
     ...(currentRole !== 'seller' ? [
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
@@ -358,6 +360,10 @@ export function PharmaAppShell() {
 
               {currentRoute === 'bulk-import' && currentRole !== 'seller' && (
                 <BulkImportView />
+              )}
+
+              {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
+                <StockReceivingView />
               )}
 
               {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && currentRole !== 'seller' && (

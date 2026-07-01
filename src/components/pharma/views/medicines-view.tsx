@@ -3,9 +3,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search, Plus, Edit, Trash2, Package, Filter, X,
-  AlertTriangle, CheckCircle, Pill, DollarSign, Boxes
+  AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
+  Sparkles, Loader2
 } from 'lucide-react';
-import { getMedicines, saveMedicines } from '@/lib/pharma/store';
+import { getMedicines, saveMedicines, updateMedicinePrices } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
@@ -29,11 +30,44 @@ export function MedicinesView() {
   const [showForm, setShowForm] = useState(false);
   const [editingMed, setEditingMed] = useState<Medicine | null>(null);
   const [formData, setFormData] = useState<Omit<Medicine, 'id'>>(emptyMed);
+  const [estimating, setEstimating] = useState(false);
+  const [priceModal, setPriceModal] = useState<any[] | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMedicines(getMedicines());
   }, []);
+
+  // AI Price Estimator — for medicines with blank/zero prices
+  const handleEstimatePrices = async () => {
+    const blankPriceMeds = medicines.filter(m => m.sale_price === 0 || m.mrp === 0);
+    if (blankPriceMeds.length === 0) {
+      alert('✅ Sab medicines ki prices already set hain!');
+      return;
+    }
+    setEstimating(true);
+    try {
+      const res = await fetch('/api/pharma/price-estimator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ medicines: blankPriceMeds }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      setPriceModal(json.estimates);
+    } catch (err: any) {
+      alert('AI error: ' + err.message);
+    } finally {
+      setEstimating(false);
+    }
+  };
+
+  const handleAcceptPrices = () => {
+    if (!priceModal) return;
+    updateMedicinePrices(priceModal);
+    setMedicines([...getMedicines()]);
+    setPriceModal(null);
+    alert(`✅ ${priceModal.length} medicines ki prices AI se update ho gayi!`);
+  };
 
   const filteredMeds = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -173,6 +207,15 @@ export function MedicinesView() {
             <option value="low">Low Stock</option>
             <option value="out">Out of Stock</option>
           </select>
+          <button
+            onClick={handleEstimatePrices}
+            disabled={estimating}
+            className="bg-brand/10 border border-brand/30 text-brand hover:bg-brand/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all disabled:opacity-50"
+            title="AI se medicines ki khaali prices automatically bharein"
+          >
+            {estimating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {estimating ? 'AI...' : 'AI Estimate Prices'}
+          </button>
           <button
             onClick={handleOpenAdd}
             className="glow-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
@@ -354,6 +397,73 @@ export function MedicinesView() {
           border-color: #02c39a;
         }
       `}</style>
+
+      {/* AI Price Estimate Modal */}
+      {priceModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-brand/30 rounded-xl p-6 max-w-2xl w-full my-8">
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-brand" /> AI Price Suggestions
+                </h3>
+                <p className="text-xs text-slate-400">{priceModal.length} medicines ke liye AI ne prices estimate ki hain</p>
+              </div>
+              <button onClick={() => setPriceModal(null)} className="text-slate-500 hover:text-slate-300 cursor-pointer">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-[50vh] overflow-y-auto mb-4">
+              {priceModal.map((est: any, i: number) => {
+                const med = medicines.find(m => m.id === est.id);
+                return (
+                  <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-200">{med?.name || 'Unknown'}</p>
+                      <p className="text-[9px] text-slate-500">{med?.category} • {med?.manufacturer}</p>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs">
+                      <div className="text-center">
+                        <p className="text-[8px] text-slate-500 font-mono uppercase">Buy</p>
+                        <p className="font-mono font-bold text-slate-300">PKR {est.purchase_price}</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-[8px] text-slate-500 font-mono uppercase">Sell</p>
+                        <p className="font-mono font-bold text-brand">PKR {est.sale_price}</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-[8px] text-slate-500 font-mono uppercase">MRP</p>
+                        <p className="font-mono font-bold text-slate-200">PKR {est.mrp}</p>
+                      </div>
+                      <span className={`text-[8px] px-1.5 py-0.5 rounded border font-bold ${
+                        est.confidence === 'high' ? 'bg-brand/10 text-brand border-brand/20' :
+                        est.confidence === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                        'bg-red-500/10 text-red-400 border-red-500/20'
+                      }`}>{est.confidence}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 mb-4">
+              <p className="text-[10px] text-amber-400">
+                ⚠ AI ne yeh prices Pakistani market rates ke base par estimate ki hain. Jab actual supplier se maloom ho to override karein.
+              </p>
+            </div>
+
+            <div className="flex gap-2">
+              <button onClick={handleAcceptPrices} className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                <CheckCircle className="h-4 w-4" /> Accept All Prices
+              </button>
+              <button onClick={() => setPriceModal(null)} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

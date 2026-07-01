@@ -247,6 +247,7 @@ export type AppRoute =
   | 'expenses'
   | 'reports'
   | 'settings'
-  | 'bulk-import';
+  | 'bulk-import'
+  | 'stock-receiving';
 
 export type UserRole = 'admin' | 'owner' | 'seller';
