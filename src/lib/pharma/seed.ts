@@ -2,7 +2,7 @@ import type { Medicine, Supplier, Seller, Patient, Prescription, Inventory, Expe
 
 export const generateId = () => Math.random().toString(36).substr(2, 9) + Date.now().toString(36).substr(-4);
 
-// PRE-LOADED MEDICINE CATALOG — 14751 medicines (A-P)
+// PRE-LOADED MEDICINE CATALOG — 14866 medicines (A-Q)
 // Only Name, Category, Manufacturer filled. Price/Stock/Expiry blank.
 export const INITIAL_MEDICINES: Medicine[] = [
   {
@@ -79,7 +79,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10', name: 'Aproxen DS', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -127,7 +127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-16', name: 'Arixtra 2.5mg Pre filled Syringe 5ml', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Aspin Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Aspin Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -255,7 +255,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-32', name: 'Ampress 10mg Tablet', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -695,7 +695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-87', name: 'Aproxen', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -1471,7 +1471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-184', name: 'Ampress 5mg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -1887,7 +1887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-236', name: 'Aprovel', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -1895,7 +1895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-237', name: 'Aprovel', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -2255,7 +2255,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-282', name: 'Amdaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3303,7 +3303,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-413', name: 'Arrange Product', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Dawaai',
+    category: 'Other', sub_category: '', manufacturer: 'Dawaai',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3399,7 +3399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-425', name: 'Amdaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3951,7 +3951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-494', name: 'Al-Napro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macquins',
+    category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3959,7 +3959,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-495', name: 'Al-Napro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macquins',
+    category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3983,7 +3983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-498', name: 'Aprogesic', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Aries',
+    category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3991,7 +3991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-499', name: 'Aprolex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Alliance',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -3999,7 +3999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-500', name: 'Aprolex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Alliance',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -4007,7 +4007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-501', name: 'Aproxen', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -4367,7 +4367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-546', name: 'Analphene', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -5127,7 +5127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-641', name: 'AD3 Supreme Vitamin D3', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sunplus',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Sunplus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -5223,7 +5223,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-653', name: 'Aksopressor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Akson',
+    category: 'Other', sub_category: '', manufacturer: 'Akson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -5463,7 +5463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-683', name: 'Apimate', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'TG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'TG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -5471,7 +5471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-684', name: 'Apimate', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'TG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'TG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -6151,7 +6151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-769', name: 'Apro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Panacea',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -6159,7 +6159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-770', name: 'Apro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Panacea',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -6871,7 +6871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-859', name: 'Amdaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Zafa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -6879,7 +6879,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-860', name: 'Amoquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Progressive',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -7447,7 +7447,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-931', name: 'Artequine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -7455,7 +7455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-932', name: 'Artequine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Platinum',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -9271,7 +9271,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1159', name: 'Anapyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Specific',
+    category: 'Other', sub_category: '', manufacturer: 'Specific',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -10103,7 +10103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1263', name: 'Apodox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Alliance',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -10111,7 +10111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1264', name: 'Apodox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Alliance',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -11671,7 +11671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1459', name: 'Amoquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Progressive',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -11767,7 +11767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1471', name: 'Angipro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Unimark',
+    category: 'Other', sub_category: '', manufacturer: 'Unimark',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -12999,7 +12999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1625', name: 'Anapyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Specific',
+    category: 'Other', sub_category: '', manufacturer: 'Specific',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -14743,7 +14743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1843', name: 'Blephapred Oint', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -14767,7 +14767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1846', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -14799,7 +14799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1850', name: 'Basoquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15007,7 +15007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1876', name: 'Benprost 20mcg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15615,7 +15615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1952', name: 'Blephapred Drop', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15623,7 +15623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1953', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -15631,7 +15631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-1954', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16191,7 +16191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2024', name: 'Blopress', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Hilton',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16199,7 +16199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2025', name: 'Blopress', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Hilton',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16495,7 +16495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2062', name: 'Benprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Benson',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16503,7 +16503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2063', name: 'Benprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Benson',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16583,7 +16583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2073', name: 'Biprim', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Ankaz',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16591,7 +16591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2074', name: 'Biprim Ds', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Ankaz',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16631,7 +16631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2079', name: 'Binaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16639,7 +16639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2080', name: 'Binaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16647,7 +16647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2081', name: 'Binaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -16719,7 +16719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2090', name: 'Benprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Benson',
+    category: 'Other', sub_category: '', manufacturer: 'Benson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -17191,7 +17191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2149', name: 'Bioprim', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Bio Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -17199,7 +17199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2150', name: 'Bioprim', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Bio Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18063,7 +18063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2258', name: 'Biprotec', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Jafson',
+    category: 'Other', sub_category: '', manufacturer: 'Jafson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18087,7 +18087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2261', name: 'Baprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Batala Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18095,7 +18095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2262', name: 'Baprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Batala Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18175,7 +18175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2272', name: 'Bio-Prox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bio Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18183,7 +18183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2273', name: 'Bio-Prox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bio Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Bio Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18439,7 +18439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2305', name: 'Buepron', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -18463,7 +18463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2308', name: 'Bupregesic', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'PCW',
+    category: 'Other', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19015,7 +19015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2377', name: 'Biprim Forte', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Ankaz',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19023,7 +19023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2378', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19087,7 +19087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2386', name: 'Biopred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19119,7 +19119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2390', name: 'Biprim', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Ankaz',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19127,7 +19127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2391', name: 'Biprim', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Ankaz',
+    category: 'Other', sub_category: '', manufacturer: 'Ankaz',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19143,7 +19143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2393', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19151,7 +19151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2394', name: 'Beltapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -19223,7 +19223,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2403', name: 'Binaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'KPL',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -20063,7 +20063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2508', name: 'Buepron', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21007,7 +21007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2626', name: 'Cutipro 50g', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Derma Techno',
+    category: 'Other', sub_category: '', manufacturer: 'Derma Techno',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21255,7 +21255,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2657', name: 'Cidpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21367,7 +21367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2671', name: 'Cidpro 40mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21551,7 +21551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2694', name: 'Caripeptic (Sugar Free)', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Himont',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -21879,7 +21879,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2735', name: 'Costa - Pro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Hirani\'s Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Hirani\'s Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22087,7 +22087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2761', name: 'Cidpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22207,7 +22207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2776', name: 'Co-Aprovel', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22279,7 +22279,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2785', name: 'Cerophene', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Hilton',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -22695,7 +22695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2837', name: 'Collapep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Bionta Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Bionta Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23063,7 +23063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2883', name: 'CO-Aprovel', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23071,7 +23071,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2884', name: 'CO-Aprovel', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23735,7 +23735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2967', name: 'Cinquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pacific Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -23743,7 +23743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-2968', name: 'Cinquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pacific Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -25735,7 +25735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3217', name: 'Cepolib', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Liberty',
+    category: 'Other', sub_category: '', manufacturer: 'Liberty',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -27527,7 +27527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3441', name: 'Cayprof', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Caylex',
+    category: 'Other', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -27535,7 +27535,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3442', name: 'Cayprof', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Caylex',
+    category: 'Other', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -27735,7 +27735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3467', name: 'Cidpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -27911,7 +27911,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3489', name: 'Cidpro Sachet', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -28087,7 +28087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3511', name: 'Cran Max Pro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Hilton',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -29167,7 +29167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3646', name: 'Chlorophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Pliva',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30527,7 +30527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3816', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Dosaco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30535,7 +30535,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3817', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Elixir Lab',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Elixir Lab',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30543,7 +30543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3818', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30551,7 +30551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3819', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30559,7 +30559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3820', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30567,7 +30567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3821', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'PDH',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30575,7 +30575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3822', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pliva',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30583,7 +30583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3823', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30591,7 +30591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3824', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Shifa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shifa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30599,7 +30599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3825', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Venus',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Venus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30607,7 +30607,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3826', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Ardin',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30615,7 +30615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3827', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30623,7 +30623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3828', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Albro',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30631,7 +30631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3829', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Ardin',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30639,7 +30639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3830', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Dosaco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30647,7 +30647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3831', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Ethical Laboratories',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ethical Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30655,7 +30655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3832', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Gaba',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Gaba',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30663,7 +30663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3833', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30671,7 +30671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3834', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30679,7 +30679,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3835', name: 'Chloroquine Phosphate Tab', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Harmann',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30687,7 +30687,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3836', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30695,7 +30695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3837', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Ideal',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30703,7 +30703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3838', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30711,7 +30711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3839', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30719,7 +30719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3840', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30727,7 +30727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3841', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30735,7 +30735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3842', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Jawa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30743,7 +30743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3843', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'LCPW',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30751,7 +30751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3844', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30759,7 +30759,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3845', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Lisko',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30767,7 +30767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3846', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Munawar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30775,7 +30775,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3847', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pharmacare',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharmacare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30783,7 +30783,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3848', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pharmacare',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharmacare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30791,7 +30791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3849', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pharmacare',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharmacare',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30799,7 +30799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3850', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pliva',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pliva',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30807,7 +30807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3851', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30815,7 +30815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3852', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30823,7 +30823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3853', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Shifa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shifa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30831,7 +30831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3854', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Shifa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shifa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30839,7 +30839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3855', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30847,7 +30847,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3856', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30855,7 +30855,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3857', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30863,7 +30863,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3858', name: 'Cilaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Harmann',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -30871,7 +30871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-3859', name: 'Cilaquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Harmann',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Harmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34511,7 +34511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4314', name: 'Cayprof', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Caylex',
+    category: 'Other', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -34519,7 +34519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4315', name: 'Cayprof', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Caylex',
+    category: 'Other', sub_category: '', manufacturer: 'Caylex',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -35047,7 +35047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4381', name: 'Chloropropamide', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -35599,7 +35599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4450', name: 'Chlorophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Pliva',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36383,7 +36383,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4548', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36391,7 +36391,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4549', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Prime',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Prime',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36399,7 +36399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4550', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Venus',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Venus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36407,7 +36407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4551', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36415,7 +36415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4552', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Irza',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36423,7 +36423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4553', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Jawa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36431,7 +36431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4554', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Jawa',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36439,7 +36439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4555', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Nawab sons',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Nawab sons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36447,7 +36447,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4556', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36455,7 +36455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4557', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Generic',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36463,7 +36463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4558', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36471,7 +36471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4559', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Mediate',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Mediate',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36479,7 +36479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4560', name: 'Chloroquine Phosphate', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Unexo',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -36487,7 +36487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4561', name: 'Cloquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -37567,7 +37567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4696', name: 'Deprel', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -37575,7 +37575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4697', name: 'Deprel', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -37695,7 +37695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4712', name: 'DYNAQUIN 500 MG INJ', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -37839,7 +37839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4730', name: 'Dipodium', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38151,7 +38151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4769', name: 'Dynaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38159,7 +38159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4770', name: 'Dynaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38511,7 +38511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4814', name: 'Dipros', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Helix Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38519,7 +38519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4815', name: 'Dipros', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Helix Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38759,7 +38759,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4845', name: 'Duprex 30mg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -38847,7 +38847,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4856', name: 'Dermoquin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -39647,7 +39647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-4956', name: 'Dermoquin Cream 2%', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40143,7 +40143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5018', name: 'Depio Provera', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40399,7 +40399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5050', name: 'Draphene', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40423,7 +40423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5053', name: 'Dipodium', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40431,7 +40431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5054', name: 'Dipodium', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40439,7 +40439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5055', name: 'Dipodium', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40527,7 +40527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5066', name: 'Dinoprose E-2', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Himont',
+    category: 'Other', sub_category: '', manufacturer: 'Himont',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40719,7 +40719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5090', name: 'Decapeptyl', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40727,7 +40727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5091', name: 'Decapeptyl', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -40775,7 +40775,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5097', name: 'Dompro Maleate', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'U nison',
+    category: 'Other', sub_category: '', manufacturer: 'U nison',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41159,7 +41159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5145', name: 'Deloquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41167,7 +41167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5146', name: 'Deloquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41175,7 +41175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5147', name: 'Deloquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41183,7 +41183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5148', name: 'Dosaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Dosaco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41191,7 +41191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5149', name: 'Dosaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Dosaco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41399,7 +41399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5175', name: 'Dulpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41439,7 +41439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5180', name: 'Deepro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Delux',
+    category: 'Other', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -41743,7 +41743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5218', name: 'Disprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Reckitt',
+    category: 'Other', sub_category: '', manufacturer: 'Reckitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -42551,7 +42551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5319', name: 'D-Prostol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'GT Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'GT Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -42967,7 +42967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5371', name: 'Daypro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -43023,7 +43023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5378', name: 'Dolopro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Crystolite Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Crystolite Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -43135,7 +43135,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5392', name: 'Desmopressin 0.2', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -43215,7 +43215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5402', name: 'Draphene', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -43239,7 +43239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5405', name: 'Deprogesic-p', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'PCW',
+    category: 'Other', sub_category: '', manufacturer: 'PCW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -43479,7 +43479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5435', name: 'Diprocort-G 0.005%', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Maxitech Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44151,7 +44151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5519', name: 'Dompyrax', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44247,7 +44247,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5531', name: 'Diprotop-MD', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Synchro',
+    category: 'Other', sub_category: '', manufacturer: 'Synchro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44463,7 +44463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5558', name: 'Dompro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'U nison',
+    category: 'Other', sub_category: '', manufacturer: 'U nison',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44479,7 +44479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5560', name: 'Dompyrax', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44487,7 +44487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5561', name: 'Dompyrax', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44695,7 +44695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5587', name: 'Deloquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44703,7 +44703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5588', name: 'Devoquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Don Valley',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Don Valley',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -44711,7 +44711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5589', name: 'Devoquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Don Valley',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Don Valley',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -45127,7 +45127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5641', name: 'Disprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Reckitt',
+    category: 'Other', sub_category: '', manufacturer: 'Reckitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -45135,7 +45135,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5642', name: 'Disprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Reckitt',
+    category: 'Other', sub_category: '', manufacturer: 'Reckitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -46551,7 +46551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5819', name: 'Delprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Rehman Medicine',
+    category: 'Other', sub_category: '', manufacturer: 'Rehman Medicine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -46623,7 +46623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5828', name: 'Disprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Reckitt',
+    category: 'Other', sub_category: '', manufacturer: 'Reckitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -46799,7 +46799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5850', name: 'Dipodium', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -46927,7 +46927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5866', name: 'Etipro 20mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -46967,7 +46967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5871', name: 'Ecotec Probiotic Sachet', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Searle',
+    category: 'Other', sub_category: '', manufacturer: 'Searle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47503,7 +47503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5938', name: 'Es-Loprot', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47511,7 +47511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5939', name: 'Es-Loprot', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47655,7 +47655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5957', name: 'Esopep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47663,7 +47663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5958', name: 'Esopep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47919,7 +47919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5990', name: 'Effiquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -47927,7 +47927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-5991', name: 'Effiquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Wood Wards',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Wood Wards',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48415,7 +48415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6052', name: 'Entpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Matrix',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48687,7 +48687,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6086', name: 'Exapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48695,7 +48695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6087', name: 'Exapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48703,7 +48703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6088', name: 'Exapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48783,7 +48783,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6098', name: 'Empoli', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48903,7 +48903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6113', name: 'ES-Loprot', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48911,7 +48911,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6114', name: 'Empoli', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48919,7 +48919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6115', name: 'Empoli plus', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48927,7 +48927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6116', name: 'Empoli plus', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48935,7 +48935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6117', name: 'Empoli plus', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -48983,7 +48983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6123', name: 'Etipro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    category: 'Other', sub_category: '', manufacturer: 'ICI Pakistan Limited',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49423,7 +49423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6178', name: 'Epimax', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Envoy',
+    category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49431,7 +49431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6179', name: 'Epimax', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Envoy',
+    category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49639,7 +49639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6205', name: 'Epophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49647,7 +49647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6206', name: 'Epophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49855,7 +49855,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6232', name: 'Eprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Janssen',
+    category: 'Other', sub_category: '', manufacturer: 'Janssen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49863,7 +49863,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6233', name: 'Eprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Janssen',
+    category: 'Other', sub_category: '', manufacturer: 'Janssen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -49871,7 +49871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6234', name: 'Eprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Janssen',
+    category: 'Other', sub_category: '', manufacturer: 'Janssen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50175,7 +50175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6272', name: 'Es-Loprot', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50199,7 +50199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6275', name: 'Esaprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bloom Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50207,7 +50207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6276', name: 'Esaprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bloom Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50567,7 +50567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6321', name: 'Esopep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50583,7 +50583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6323', name: 'Esoprime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50591,7 +50591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6324', name: 'Esoprime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50831,7 +50831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6354', name: 'Esprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Surge',
+    category: 'Other', sub_category: '', manufacturer: 'Surge',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50983,7 +50983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6373', name: 'Ezipep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Batala Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -50991,7 +50991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6374', name: 'Ezipep', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Batala Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Batala Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51063,7 +51063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6383', name: 'Eroprim Sulpha Ds', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51111,7 +51111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6389', name: 'Eroprim Sulpha', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51231,7 +51231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6404', name: 'Epodin', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51239,7 +51239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6405', name: 'Epodin', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51287,7 +51287,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6411', name: 'Efroquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51295,7 +51295,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6412', name: 'Efroquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Efroze',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -51655,7 +51655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6457', name: 'Eropyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52167,7 +52167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6521', name: 'Expodox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52175,7 +52175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6522', name: 'Expodox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52487,7 +52487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6561', name: 'Ecloprost', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Medisave',
+    category: 'Other', sub_category: '', manufacturer: 'Medisave',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52567,7 +52567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6571', name: 'Eprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52575,7 +52575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6572', name: 'Eprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52663,7 +52663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6583', name: 'Everprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Everest',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -52895,7 +52895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6612', name: 'Eropyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53103,7 +53103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6638', name: 'Empoli', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53111,7 +53111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6639', name: 'Exapro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Hilton',
+    category: 'Other', sub_category: '', manufacturer: 'Hilton',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53143,7 +53143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6643', name: 'Empoli', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53351,7 +53351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6669', name: 'Epophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53359,7 +53359,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6670', name: 'Epophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53367,7 +53367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6671', name: 'Erophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53439,7 +53439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6680', name: 'Esprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Surge',
+    category: 'Other', sub_category: '', manufacturer: 'Surge',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53463,7 +53463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6683', name: 'Eroprim Sulpha', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53503,7 +53503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6688', name: 'Eroprim Sulpha', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53703,7 +53703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6713', name: 'Epodin', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53791,7 +53791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6724', name: 'Eplaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Epla',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Epla',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53815,7 +53815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6727', name: 'Eprocid', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -53823,7 +53823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6728', name: 'Eprocid', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -54647,7 +54647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6831', name: 'Eprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -54743,7 +54743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-6843', name: 'Eupyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Unexo',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -56575,7 +56575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7072', name: 'Fortipred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -57511,7 +57511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7189', name: 'Fexoprime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -57519,7 +57519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7190', name: 'Fexoprime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -57575,7 +57575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7197', name: 'Faroquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Flow Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -57583,7 +57583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7198', name: 'Fooquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Alfalah Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Alfalah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -60663,7 +60663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7583', name: 'Fexoprime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -63503,7 +63503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-7938', name: 'Gla Prelox', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Galaxy',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -64991,7 +64991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8124', name: 'Geniquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -64999,7 +64999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8125', name: 'Geniquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -65215,7 +65215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8152', name: 'Getquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Tagma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Tagma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -65975,7 +65975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8247', name: 'Genprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Envoy',
+    category: 'Other', sub_category: '', manufacturer: 'Envoy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67079,7 +67079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8385', name: 'Geniquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Genera',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67087,7 +67087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8386', name: 'Geoquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67095,7 +67095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8387', name: 'Geoquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Geofman',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Geofman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67815,7 +67815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8477', name: 'Hyderquin Plus', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Atco',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67967,7 +67967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8496', name: 'Humalog Lispro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Eli Lilly',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67975,7 +67975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8497', name: 'Humalog Lispro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Eli Lilly',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -67983,7 +67983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8498', name: 'Humalog Lispro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Eli Lilly',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68215,7 +68215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8527', name: 'Hipro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Helix Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68263,7 +68263,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8533', name: 'Hi-Paradent 75g', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68575,7 +68575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8572', name: 'Herbo Natural Premet Powder 150g', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Herbo Natural',
+    category: 'Other', sub_category: '', manufacturer: 'Herbo Natural',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68719,7 +68719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8590', name: 'Hydroquinone 2 ounce', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Fazaldin & sons',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Fazaldin & sons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -68751,7 +68751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8594', name: 'Hyprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Munawar Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69343,7 +69343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8668', name: 'Heproxil', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Healthtek',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69351,7 +69351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8669', name: 'Heproxil', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Healthtek',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69647,7 +69647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8706', name: 'Hyquine', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69839,7 +69839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8730', name: 'Heprovac-B', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69847,7 +69847,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8731', name: 'Heprovac-B', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -69999,7 +69999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8750', name: 'Hi-Paradent (Permethol) 40g Toothpaste', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Platinum',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -70119,7 +70119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8765', name: 'Helipred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Helix Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -70519,7 +70519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8815', name: 'Heproxil', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Healthtek',
+    category: 'Other', sub_category: '', manufacturer: 'Healthtek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -71423,7 +71423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-8928', name: 'Inoquin 500mg', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Barrett',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -72175,7 +72175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9022', name: 'Irzaphenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Irza',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -72751,7 +72751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9094', name: 'Ib-Proof', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Jinnah Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Jinnah Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73159,7 +73159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9145', name: 'Iprome', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ipharm',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73167,7 +73167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9146', name: 'Iprome', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ipharm',
+    category: 'Other', sub_category: '', manufacturer: 'Ipharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73359,7 +73359,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9170', name: 'Ibu-profen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Unipharm',
+    category: 'Other', sub_category: '', manufacturer: 'Unipharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73751,7 +73751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9219', name: 'Imovax Polio', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73863,7 +73863,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9233', name: 'Iodopyrin', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Ideal',
+    category: 'Other', sub_category: '', manufacturer: 'Ideal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -73959,7 +73959,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9245', name: 'Irzaphenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Irza',
+    category: 'Other', sub_category: '', manufacturer: 'Irza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -75487,7 +75487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9436', name: 'Juvapyrine', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -75831,7 +75831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9479', name: 'Kempro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Adamjee Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -77631,7 +77631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9704', name: 'Keprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Kings Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Kings Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -77639,7 +77639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9705', name: 'Keprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Kings Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Kings Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -78023,7 +78023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9753', name: 'Ketoprofenid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mediate',
+    category: 'Other', sub_category: '', manufacturer: 'Mediate',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -78615,7 +78615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9827', name: 'Keprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Kings Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Kings Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -79327,7 +79327,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9916', name: 'Lotepred Forte', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -79823,7 +79823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-9978', name: 'Lotepred-T', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -81703,7 +81703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10213', name: 'Lamprene', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -81711,7 +81711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10214', name: 'Lamprene', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -81719,7 +81719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10215', name: 'Lamprene', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82047,7 +82047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10256', name: 'Lotepred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82391,7 +82391,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10299', name: 'Lanprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Reko',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82639,7 +82639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10330', name: 'Laprole', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Jawa',
+    category: 'Other', sub_category: '', manufacturer: 'Jawa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82647,7 +82647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10331', name: 'Laprosyd', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sayyed',
+    category: 'Other', sub_category: '', manufacturer: 'Sayyed',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82655,7 +82655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10332', name: 'Laproz', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bloom Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -82663,7 +82663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10333', name: 'Laproz', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bloom Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Bloom Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -83735,7 +83735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10467', name: 'Levoprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Everest',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -83743,7 +83743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10468', name: 'Levoprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Everest',
+    category: 'Other', sub_category: '', manufacturer: 'Everest',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -84935,7 +84935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10617', name: 'Loprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -84943,7 +84943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10618', name: 'Loprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -84951,7 +84951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10619', name: 'Loprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -85287,7 +85287,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10661', name: 'Lampro 0.5 mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -85295,7 +85295,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10662', name: 'Lampro 0.25 mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -86335,7 +86335,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-10792', name: 'Lopritol', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Unipharm',
+    category: 'Other', sub_category: '', manufacturer: 'Unipharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -88135,7 +88135,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11017', name: 'Macprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -88895,7 +88895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11112', name: 'Meprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'La Kurative',
+    category: 'Other', sub_category: '', manufacturer: 'La Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89103,7 +89103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11138', name: 'Mildopred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89423,7 +89423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11178', name: 'Manuka Health Manuka Honey Premium Blend 500gm', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Manuka Health',
+    category: 'Other', sub_category: '', manufacturer: 'Manuka Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89479,7 +89479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11185', name: 'Mepresor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89503,7 +89503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11188', name: 'Mepresor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89511,7 +89511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11189', name: 'Mepresor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Novartis',
+    category: 'Other', sub_category: '', manufacturer: 'Novartis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -89519,7 +89519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11190', name: 'Meprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Obasons',
+    category: 'Other', sub_category: '', manufacturer: 'Obasons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -90231,7 +90231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11279', name: 'Maxpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'EG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -90239,7 +90239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11280', name: 'Maxpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'EG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -90743,7 +90743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11343', name: 'Manpro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macquins',
+    category: 'Other', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92407,7 +92407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11551', name: 'Macprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92415,7 +92415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11552', name: 'Macprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92615,7 +92615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11577', name: 'Maprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Miracle',
+    category: 'Other', sub_category: '', manufacturer: 'Miracle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92623,7 +92623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11578', name: 'Maprol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Miracle',
+    category: 'Other', sub_category: '', manufacturer: 'Miracle',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92631,7 +92631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11579', name: 'Maprolex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Alliance',
+    category: 'Other', sub_category: '', manufacturer: 'Alliance',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92671,7 +92671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11584', name: 'M-Quin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Macquins',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -92679,7 +92679,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11585', name: 'M-Quin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Macquins',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Macquins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -93887,7 +93887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11736', name: 'Meprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Aptcure',
+    category: 'Other', sub_category: '', manufacturer: 'Aptcure',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -93903,7 +93903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11738', name: 'Meprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'L A Kurative',
+    category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94287,7 +94287,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11786', name: 'Myoprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Paramount',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94295,7 +94295,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11787', name: 'Myoprex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Paramount',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94487,7 +94487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11811', name: 'Minipress', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94495,7 +94495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11812', name: 'Minipress', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94503,7 +94503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11813', name: 'M-Phenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Munawar Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Munawar Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -94647,7 +94647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11831', name: 'Metapred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Jaens',
+    category: 'Other', sub_category: '', manufacturer: 'Jaens',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -95015,7 +95015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11877', name: 'Miprozine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -95023,7 +95023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11878', name: 'Miprozine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -95031,7 +95031,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11879', name: 'Miprozine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -95039,7 +95039,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-11880', name: 'Miprozine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -96071,7 +96071,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12009', name: 'Macprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -97511,7 +97511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12189', name: 'Nepanac', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Kobec',
+    category: 'Other', sub_category: '', manufacturer: 'Kobec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -97935,7 +97935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12242', name: 'Neoprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -97943,7 +97943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12243', name: 'Neoprox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -98575,7 +98575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12322', name: 'Naprosyn', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -98743,7 +98743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12343', name: 'Neopres', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Biogenics',
+    category: 'Other', sub_category: '', manufacturer: 'Biogenics',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -98799,7 +98799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12350', name: 'Nivaquine-P', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -99727,7 +99727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12466', name: 'Niaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -99735,7 +99735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12467', name: 'Niaquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100631,7 +100631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12579', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100639,7 +100639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12580', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100751,7 +100751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12594', name: 'Napreben', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pacific Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100759,7 +100759,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12595', name: 'Napreben', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pacific Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Pacific Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100799,7 +100799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12600', name: 'Naprobid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100807,7 +100807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12601', name: 'Naprocil', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100815,7 +100815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12602', name: 'Naprofast', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100823,7 +100823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12603', name: 'Naprofast', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100831,7 +100831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12604', name: 'Naprosyn', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100847,7 +100847,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12606', name: 'Naprozen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Davis Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Davis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -100855,7 +100855,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12607', name: 'Naprozen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Davis Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Davis Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -101799,7 +101799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12725', name: 'Nivaquine P Syrup', generic_name: '', brand: '',
-    category: 'Respiratory', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -102111,7 +102111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12764', name: 'Neo-Phenicol Oral', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'PDH',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -102119,7 +102119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12765', name: 'Novophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -102127,7 +102127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12766', name: 'Novophenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Isis',
+    category: 'Other', sub_category: '', manufacturer: 'Isis',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -102183,7 +102183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12773', name: 'Neo-Phenicol HC', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'PDH',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103071,7 +103071,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12884', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103079,7 +103079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12885', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103087,7 +103087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12886', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103095,7 +103095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12887', name: 'Neoprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neo Medix',
+    category: 'Other', sub_category: '', manufacturer: 'Neo Medix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103103,7 +103103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12888', name: 'Neuprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Neutro',
+    category: 'Other', sub_category: '', manufacturer: 'Neutro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103151,7 +103151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12894', name: 'Napro Heim', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103159,7 +103159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12895', name: 'Naprodin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103167,7 +103167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12896', name: 'Naprodin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -103175,7 +103175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-12897', name: 'Naprozone', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Flow Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -104031,7 +104031,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13004', name: 'Oflopred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -104975,7 +104975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13122', name: 'Oliprox-S Liquid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Crystolite Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Crystolite Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -105055,7 +105055,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13132', name: 'Ophthpred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Ophth Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Ophth Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -105063,7 +105063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13133', name: 'Optopred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sante',
+    category: 'Other', sub_category: '', manufacturer: 'Sante',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -105087,7 +105087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13136', name: 'Ophth-S-Pred', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Ophth Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Ophth Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -105519,7 +105519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13190', name: 'Orphenalax', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Eros',
+    category: 'Other', sub_category: '', manufacturer: 'Eros',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107095,7 +107095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13387', name: 'Oxipro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Shrooq',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107591,7 +107591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13449', name: 'Ocupred Forte', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107599,7 +107599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13450', name: 'Ocupred Forte', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107607,7 +107607,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13451', name: 'Ocupred Mild', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107615,7 +107615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13452', name: 'Ocupred Mild', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107663,7 +107663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13458', name: 'Ocupred-Chlor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107791,7 +107791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13474', name: 'Ocupentolate', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Farmigea',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Farmigea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107815,7 +107815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13477', name: 'Ortiprofen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'PDH',
+    category: 'Other', sub_category: '', manufacturer: 'PDH',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -107895,7 +107895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13487', name: 'Optiquin', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Azron phaema',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Azron phaema',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108047,7 +108047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13506', name: 'Ophen', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Stand Pharm',
+    category: 'Other', sub_category: '', manufacturer: 'Stand Pharm',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108367,7 +108367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13546', name: 'Protium 40mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Abbott Laboratories',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108423,7 +108423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13553', name: 'Prozac', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Eli Lilly',
+    category: 'Other', sub_category: '', manufacturer: 'Eli Lilly',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108455,7 +108455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13557', name: 'Pro-statin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108463,7 +108463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13558', name: 'Pentasa', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108487,7 +108487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13561', name: 'Prevent 500mg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108495,7 +108495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13562', name: 'Prevent 1gm', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108511,7 +108511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13564', name: 'Pepcidine 40mg', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'OBS',
+    category: 'Other', sub_category: '', manufacturer: 'OBS',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108543,7 +108543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13568', name: 'Pepzym', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Shaigan',
+    category: 'Other', sub_category: '', manufacturer: 'Shaigan',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108591,7 +108591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13574', name: 'Progyluton', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bayer',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108599,7 +108599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13575', name: 'Provate-G', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108631,7 +108631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13579', name: 'Paraxyl', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108639,7 +108639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13580', name: 'Polymalt', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'High-Q',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108647,7 +108647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13581', name: 'PROTONIX 40MG INJ', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wilshire',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108655,7 +108655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13582', name: 'Probase', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108663,7 +108663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13583', name: 'Probase', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108903,7 +108903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13613', name: 'Prefor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Foray',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108911,7 +108911,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13614', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108919,7 +108919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13615', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108927,7 +108927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13616', name: 'Prelin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108935,7 +108935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13617', name: 'Prelin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108943,7 +108943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13618', name: 'Prelin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108951,7 +108951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13619', name: 'Prelin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108959,7 +108959,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13620', name: 'Prelin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108967,7 +108967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13621', name: 'Preglan E-2', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -108975,7 +108975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13622', name: 'Prosartan DU', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Helix Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Helix Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109047,7 +109047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13631', name: 'Pred Forte', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109079,7 +109079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13635', name: 'Proasma', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109087,7 +109087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13636', name: 'Prostilet', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109111,7 +109111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13639', name: 'Protektin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109119,7 +109119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13640', name: 'Protektin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109191,7 +109191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13649', name: 'Preterax', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Servier',
+    category: 'Other', sub_category: '', manufacturer: 'Servier',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109199,7 +109199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13650', name: 'Polygynax Cap', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109231,7 +109231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13654', name: 'Ponstan', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109239,7 +109239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13655', name: 'Ponstan Forte', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109247,7 +109247,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13656', name: 'Provas IV', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109255,7 +109255,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13657', name: 'Provas', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109279,7 +109279,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13660', name: 'Prelox', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Bosch',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109287,7 +109287,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13661', name: 'Prelox', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Bosch',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109303,7 +109303,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13663', name: 'Prolexa', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109311,7 +109311,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13664', name: 'Prolexa', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109383,7 +109383,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13673', name: 'Paraxyl CR Tab 25mg 30\'s', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109399,7 +109399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13675', name: 'Polymalt-F', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'High-Q',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109423,7 +109423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13678', name: 'Plaquin-H', generic_name: '', brand: '',
-    category: 'Other', sub_category: '', manufacturer: 'Macter',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109431,7 +109431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13679', name: 'Proxen', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109439,7 +109439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13680', name: 'Proxen', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109519,7 +109519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13690', name: 'Pentoxol-M', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109527,7 +109527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13691', name: 'Prevenar 13', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109559,7 +109559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13695', name: 'Paraxyl CR 12.5mg', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109567,7 +109567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13696', name: 'Promto 10mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Scilife',
+    category: 'Other', sub_category: '', manufacturer: 'Scilife',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109591,7 +109591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13699', name: 'Prexa 10mg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109623,7 +109623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13703', name: 'Peptiloc 20mg', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Bosch',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109631,7 +109631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13704', name: 'Peptiloc 40mg', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Bosch',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109639,7 +109639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13705', name: 'Polypep 20mg', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109647,7 +109647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13706', name: 'Peptiban 20mg', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Werick',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109671,7 +109671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13709', name: 'Prostreat 0.4mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Asian Continental',
+    category: 'Other', sub_category: '', manufacturer: 'Asian Continental',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109703,7 +109703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13713', name: 'Polymalt', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'High-Q',
+    category: 'Other', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109711,7 +109711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13714', name: 'Polyfer', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109719,7 +109719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13715', name: 'Polyfer FA', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109727,7 +109727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13716', name: 'Polyfer', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109743,7 +109743,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13718', name: 'Provate', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109751,7 +109751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13719', name: 'Promto', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Scilife',
+    category: 'Other', sub_category: '', manufacturer: 'Scilife',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109783,7 +109783,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13723', name: 'Pantra', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Getz Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109791,7 +109791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13724', name: 'Pantra Plus', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Getz Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109799,7 +109799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13725', name: 'Panaram', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Efroze',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109823,7 +109823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13728', name: 'Polyfax', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109831,7 +109831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13729', name: 'Polyfax Plus', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109839,7 +109839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13730', name: 'Polypep', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109887,7 +109887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13736', name: 'Profylline', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109935,7 +109935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13742', name: 'Prepro-Gg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Matrix',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109943,7 +109943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13743', name: 'Prepro-Z', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Matrix',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109967,7 +109967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13746', name: 'Prescot', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109975,7 +109975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13747', name: 'Prescot', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109983,7 +109983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13748', name: 'Prescot', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -109991,7 +109991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13749', name: 'Provas-N Forte', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110015,7 +110015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13752', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110023,7 +110023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13753', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110095,7 +110095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13762', name: 'Provas-N', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110111,7 +110111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13764', name: 'Paraxyl CR', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110119,7 +110119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13765', name: 'Prolifen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Chiesi',
+    category: 'Other', sub_category: '', manufacturer: 'Chiesi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110143,7 +110143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13768', name: 'Polybion Z', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110159,7 +110159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13770', name: 'Prevent', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110167,7 +110167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13771', name: 'Panaram', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Efroze',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110175,7 +110175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13772', name: 'Prescot', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Scotmann',
+    category: 'Other', sub_category: '', manufacturer: 'Scotmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110183,7 +110183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13773', name: 'Prolexa', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110199,7 +110199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13775', name: 'Pentoxol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Scotmann',
+    category: 'Other', sub_category: '', manufacturer: 'Scotmann',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110207,7 +110207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13776', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110215,7 +110215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13777', name: 'Predheal', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110223,7 +110223,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13778', name: 'Predheal', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110231,7 +110231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13779', name: 'Polyfer FA', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110247,7 +110247,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13781', name: 'Preneu', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Nabi Qasim',
+    category: 'Other', sub_category: '', manufacturer: 'Nabi Qasim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110271,7 +110271,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13784', name: 'Prostryl', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Novins',
+    category: 'Other', sub_category: '', manufacturer: 'Novins',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110343,7 +110343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13793', name: 'PREFRIN A 10 ML DROP', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110391,7 +110391,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13799', name: 'Pred +', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110399,7 +110399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13800', name: 'Prens', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Vega',
+    category: 'Other', sub_category: '', manufacturer: 'Vega',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110407,7 +110407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13801', name: 'Prednisynth', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110415,7 +110415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13802', name: 'Primox Ds', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110423,7 +110423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13803', name: 'Probeta-N', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110431,7 +110431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13804', name: 'Phenergan Elixir', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110487,7 +110487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13811', name: 'Para 6+', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110543,7 +110543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13818', name: 'Polybion Forte', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Martin Dow',
+    category: 'Other', sub_category: '', manufacturer: 'Martin Dow',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110567,7 +110567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13821', name: 'Provate', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110591,7 +110591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13824', name: 'Provate-G', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Saffron',
+    category: 'Other', sub_category: '', manufacturer: 'Saffron',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110607,7 +110607,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13826', name: 'Proscar', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'OBS',
+    category: 'Other', sub_category: '', manufacturer: 'OBS',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110615,7 +110615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13827', name: 'Primolut-N', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Bayer',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110631,7 +110631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13829', name: 'Pro-statin 10mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'CCL',
+    category: 'Other', sub_category: '', manufacturer: 'CCL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110639,7 +110639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13830', name: 'Plendil', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110663,7 +110663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13833', name: 'Plendil 10mg', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Barrett',
+    category: 'Other', sub_category: '', manufacturer: 'Barrett',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110687,7 +110687,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13836', name: 'Protonix 40mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wilshire',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110695,7 +110695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13837', name: 'Proviva', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Better Health Company',
+    category: 'Other', sub_category: '', manufacturer: 'Better Health Company',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110711,7 +110711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13839', name: 'Prelox Galaxy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Galaxy',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110719,7 +110719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13840', name: 'PROFENID ( ketoprofen ) 100 MG TABLET', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110727,7 +110727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13841', name: 'Prothiaden 75 mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Abbott Laboratories',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110735,7 +110735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13842', name: 'Proxeed Plus', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'RG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'RG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110759,7 +110759,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13845', name: 'Pentaglobin', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Biotest Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Biotest Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110767,7 +110767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13846', name: 'Probase', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Mass-PH Health',
+    category: 'Other', sub_category: '', manufacturer: 'Mass-PH Health',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110775,7 +110775,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13847', name: 'Propranolol Tab', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Dawaai',
+    category: 'Other', sub_category: '', manufacturer: 'Dawaai',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110783,7 +110783,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13848', name: 'Propranolol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Siza',
+    category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110935,7 +110935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13867', name: 'Prenor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Amson',
+    category: 'Other', sub_category: '', manufacturer: 'Amson',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110943,7 +110943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13868', name: 'Pentafen', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Tread Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Tread Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110951,7 +110951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13869', name: 'Pentagesic', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'LCPW',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110959,7 +110959,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13870', name: 'Pentagon', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -110967,7 +110967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13871', name: 'Pentanor', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Global Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Global Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111015,7 +111015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13877', name: 'Propofol inf', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Zafa',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111023,7 +111023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13878', name: 'Propofol inf', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Zafa',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111031,7 +111031,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13879', name: 'Propofol Lipuro', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'B.Braun',
+    category: 'Other', sub_category: '', manufacturer: 'B.Braun',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111095,7 +111095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13887', name: 'Prefor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Foray',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111103,7 +111103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13888', name: 'Prefor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Foray',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111111,7 +111111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13889', name: 'Prefor', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Foray',
+    category: 'Other', sub_category: '', manufacturer: 'Foray',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111119,7 +111119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13890', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111127,7 +111127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13891', name: 'Pregy', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111135,7 +111135,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13892', name: 'Prostin F-2 Alpha', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111143,7 +111143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13893', name: 'Propess', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Galaxy',
+    category: 'Other', sub_category: '', manufacturer: 'Galaxy',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111151,7 +111151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13894', name: 'Prostin E-2', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111175,7 +111175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13897', name: 'Pressurex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111183,7 +111183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13898', name: 'Pressurex', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Pfizer',
+    category: 'Other', sub_category: '', manufacturer: 'Pfizer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111223,7 +111223,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13903', name: 'Pyridine', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Valor',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111295,7 +111295,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13912', name: 'Prokin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111327,7 +111327,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13916', name: 'Peptimax-V', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Aries',
+    category: 'Other', sub_category: '', manufacturer: 'Aries',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111447,7 +111447,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13931', name: 'Phenerzine', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111455,7 +111455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13932', name: 'Prozoquin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111463,7 +111463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13933', name: 'Paraquin', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Genome Pharma',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111471,7 +111471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13934', name: 'Peprohyd', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Metro',
+    category: 'Other', sub_category: '', manufacturer: 'Metro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111479,7 +111479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13935', name: 'Peproxin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'ACE',
+    category: 'Other', sub_category: '', manufacturer: 'ACE',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111487,7 +111487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13936', name: 'Polytar', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    category: 'Other', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111503,7 +111503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13938', name: 'Paracin Plus', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Shifa',
+    category: 'Other', sub_category: '', manufacturer: 'Shifa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111527,7 +111527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13941', name: 'Prolfer', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Zafa',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111535,7 +111535,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13942', name: 'Pep-Eez', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Karachi Chemical',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111543,7 +111543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13943', name: 'Pepkap', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Medisearch',
+    category: 'Other', sub_category: '', manufacturer: 'Medisearch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111551,7 +111551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13944', name: 'Pepkap', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Medisearch',
+    category: 'Other', sub_category: '', manufacturer: 'Medisearch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111559,7 +111559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13945', name: 'Pepnor', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Shaheen',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111567,7 +111567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13946', name: 'Pepnor', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Shaheen',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111575,7 +111575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13947', name: 'Pepso', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Astra RL',
+    category: 'Other', sub_category: '', manufacturer: 'Astra RL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111615,7 +111615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13952', name: 'ProCapsule', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Gillman',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111623,7 +111623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13953', name: 'ProCapsule', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Gillman',
+    category: 'Other', sub_category: '', manufacturer: 'Gillman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111631,7 +111631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13954', name: 'Protohib', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'LCPW',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111639,7 +111639,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13955', name: 'Protohib', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'LCPW',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111647,7 +111647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13956', name: 'Protx', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Allmed Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Allmed Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111655,7 +111655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13957', name: 'Protx', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Allmed Labs',
+    category: 'Other', sub_category: '', manufacturer: 'Allmed Labs',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111703,7 +111703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13963', name: 'Pro-F', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Opal',
+    category: 'Other', sub_category: '', manufacturer: 'Opal',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111711,7 +111711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13964', name: 'Proben', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'L A Kurative',
+    category: 'Other', sub_category: '', manufacturer: 'L A Kurative',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111735,7 +111735,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13967', name: 'Prevacid', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Drugs Inn',
+    category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111831,7 +111831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13979', name: 'Prothiaden', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Abbott Laboratories',
+    category: 'Other', sub_category: '', manufacturer: 'Abbott Laboratories',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111871,7 +111871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13984', name: 'Pyragen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Genera',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111879,7 +111879,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13985', name: 'Pyrazid', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111887,7 +111887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13986', name: 'Prepace', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Medicaids',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111983,7 +111983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13998', name: 'Panamic', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111991,7 +111991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-13999', name: 'Panamic', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -111999,7 +111999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14000', name: 'Panamic Forte', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112047,7 +112047,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14006', name: 'Preston', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Shaheen',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112055,7 +112055,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14007', name: 'Preston Forte', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Shaheen',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112063,7 +112063,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14008', name: 'Protan', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112079,7 +112079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14010', name: 'Paragray Extra', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Grays',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112087,7 +112087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14011', name: 'Paraheim+', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112095,7 +112095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14012', name: 'Paraheim+', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112111,7 +112111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14014', name: 'Pyrol Extra', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112119,7 +112119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14015', name: 'Pregesic', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Cirin',
+    category: 'Other', sub_category: '', manufacturer: 'Cirin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112423,7 +112423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14053', name: 'Paraheim', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112431,7 +112431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14054', name: 'Parapol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112439,7 +112439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14055', name: 'Parapol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112495,7 +112495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14062', name: 'Pyrol', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112503,7 +112503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14063', name: 'Pyrol', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112599,7 +112599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14075', name: 'Pefipime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112607,7 +112607,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14076', name: 'Pefipime', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112615,7 +112615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14077', name: 'Pefmad', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Medicaids',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112623,7 +112623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14078', name: 'Pefmad', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Medicaids',
+    category: 'Other', sub_category: '', manufacturer: 'Medicaids',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112655,7 +112655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14082', name: 'Pimalba', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Albro',
+    category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112663,7 +112663,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14083', name: 'Pimalba', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Albro',
+    category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112807,7 +112807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14101', name: 'Prontokef', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Chiesi',
+    category: 'Other', sub_category: '', manufacturer: 'Chiesi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112815,7 +112815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14102', name: 'Prontokef', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Chiesi',
+    category: 'Other', sub_category: '', manufacturer: 'Chiesi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112823,7 +112823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14103', name: 'Paratam', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Al-Habib',
+    category: 'Other', sub_category: '', manufacturer: 'Al-Habib',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112831,7 +112831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14104', name: 'Paratam', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Al-Habib',
+    category: 'Other', sub_category: '', manufacturer: 'Al-Habib',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112839,7 +112839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14105', name: 'Paratam', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Al-Habib',
+    category: 'Other', sub_category: '', manufacturer: 'Al-Habib',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112919,7 +112919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14115', name: 'Polytax', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112927,7 +112927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14116', name: 'Polytax', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112983,7 +112983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14123', name: 'Podox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'EG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -112991,7 +112991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14124', name: 'Podox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'EG Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'EG Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113079,7 +113079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14135', name: 'Prezone', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Drugs Inn',
+    category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113087,7 +113087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14136', name: 'Prezone', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Drugs Inn',
+    category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113095,7 +113095,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14137', name: 'Prezone', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Drugs Inn',
+    category: 'Other', sub_category: '', manufacturer: 'Drugs Inn',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113103,7 +113103,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14138', name: 'Primesef', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Karachi Chemical',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113111,7 +113111,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14139', name: 'Primesef', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Karachi Chemical',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113119,7 +113119,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14140', name: 'Prontox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Master',
+    category: 'Other', sub_category: '', manufacturer: 'Master',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113127,7 +113127,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14141', name: 'Prontox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Master',
+    category: 'Other', sub_category: '', manufacturer: 'Master',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113151,7 +113151,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14144', name: 'Protex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wns Field',
+    category: 'Other', sub_category: '', manufacturer: 'Wns Field',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113159,7 +113159,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14145', name: 'Prolexa', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Genetics Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113183,7 +113183,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14148', name: 'Pepkol', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'KPL',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113191,7 +113191,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14149', name: 'Poly Tears', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Optimus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Optimus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113199,7 +113199,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14150', name: 'Prodex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113207,7 +113207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14151', name: 'Prodex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113231,7 +113231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14154', name: 'Pregnacre Original', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Vitabiotics',
+    category: 'Other', sub_category: '', manufacturer: 'Vitabiotics',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113359,7 +113359,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14170', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113367,7 +113367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14171', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113375,7 +113375,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14172', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113383,7 +113383,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14173', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113391,7 +113391,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14174', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113399,7 +113399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14175', name: 'Promin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113407,7 +113407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14176', name: 'Propen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113415,7 +113415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14177', name: 'Prosta', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113447,7 +113447,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14181', name: 'Pyrofen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113455,7 +113455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14182', name: 'Pyrofen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113463,7 +113463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14183', name: 'Prefen', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Fynk',
+    category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113471,7 +113471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14184', name: 'Prefen', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Fynk',
+    category: 'Other', sub_category: '', manufacturer: 'Fynk',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113479,7 +113479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14185', name: 'Profenid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113487,7 +113487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14186', name: 'Profenid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113495,7 +113495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14187', name: 'Profenid', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113503,7 +113503,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14188', name: 'Proketo', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Shrooq',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113511,7 +113511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14189', name: 'Protifen EC', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Grays',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113519,7 +113519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14190', name: 'Panarodin', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Grays',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113527,7 +113527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14191', name: 'Promig', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113535,7 +113535,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14192', name: 'Pronap', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Goodman',
+    category: 'Other', sub_category: '', manufacturer: 'Goodman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113543,7 +113543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14193', name: 'Propex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Avant',
+    category: 'Other', sub_category: '', manufacturer: 'Avant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113551,7 +113551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14194', name: 'Prosyn', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113559,7 +113559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14195', name: 'Provin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharmix',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113567,7 +113567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14196', name: 'Provin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pharmix',
+    category: 'Other', sub_category: '', manufacturer: 'Pharmix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113807,7 +113807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14226', name: 'Pyroxi', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lotus',
+    category: 'Other', sub_category: '', manufacturer: 'Lotus',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113823,7 +113823,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14228', name: 'Pentaxim', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113831,7 +113831,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14229', name: 'Pneumo 23', generic_name: '', brand: '',
-    category: 'Respiratory', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113871,7 +113871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14234', name: 'Pentaglobin', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Biotest Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Biotest Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113903,7 +113903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14238', name: 'Presage 5000IU', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Genome Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113927,7 +113927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14241', name: 'Peptiban', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Werick',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113935,7 +113935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14242', name: 'Prodent Mouth Wash 200ml', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113943,7 +113943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14243', name: 'Polypep', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113951,7 +113951,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14244', name: 'Progynova 2mg', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Bayer',
+    category: 'Other', sub_category: '', manufacturer: 'Bayer',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113967,7 +113967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14246', name: 'Prozem', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Valor',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -113983,7 +113983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14248', name: 'Paracod', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114007,7 +114007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14251', name: 'Pentacin', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    category: 'Other', sub_category: '', manufacturer: 'Global-Vision',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114015,7 +114015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14252', name: 'Pentafen', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Tread Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Tread Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114023,7 +114023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14253', name: 'Pentagesic', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'LCPW',
+    category: 'Other', sub_category: '', manufacturer: 'LCPW',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114031,7 +114031,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14254', name: 'Pentagon', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
+    category: 'Other', sub_category: '', manufacturer: 'Schazoo Pharmaceuticals',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114039,7 +114039,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14255', name: 'Pentazogon', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Indus Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Indus Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114079,7 +114079,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14260', name: 'Panamic', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114087,7 +114087,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14261', name: 'Panamic', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114135,7 +114135,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14267', name: 'Preston', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Shaheen',
+    category: 'Other', sub_category: '', manufacturer: 'Shaheen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114143,7 +114143,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14268', name: 'Protan', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114167,7 +114167,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14271', name: 'Panafin', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Medipak',
+    category: 'Other', sub_category: '', manufacturer: 'Medipak',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114543,7 +114543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14318', name: 'Parapol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114551,7 +114551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14319', name: 'Parasup', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Matrix',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114559,7 +114559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14320', name: 'Paratol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114583,7 +114583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14323', name: 'Para + Plus', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Unexo',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114591,7 +114591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14324', name: 'Pregesic', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Cirin',
+    category: 'Other', sub_category: '', manufacturer: 'Cirin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114599,7 +114599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14325', name: 'Prenate', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114671,7 +114671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14334', name: 'Provair', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'ACE',
+    category: 'Other', sub_category: '', manufacturer: 'ACE',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114679,7 +114679,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14335', name: 'Provair', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'ACE',
+    category: 'Other', sub_category: '', manufacturer: 'ACE',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114767,7 +114767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14346', name: 'Procarol', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Olive Health Care',
+    category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114791,7 +114791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14349', name: 'Proflor', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Matrix',
+    category: 'Other', sub_category: '', manufacturer: 'Matrix',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114799,7 +114799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14350', name: 'Prescot', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114807,7 +114807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14351', name: 'Pentoxol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Scotman',
+    category: 'Other', sub_category: '', manufacturer: 'Scotman',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114815,7 +114815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14352', name: 'Panataxel', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Ferozsons',
+    category: 'Other', sub_category: '', manufacturer: 'Ferozsons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114839,7 +114839,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14355', name: 'Propofol Lipuro 1% IV Injection 5 Ampules x 20 ml Pack', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'B.Braun',
+    category: 'Other', sub_category: '', manufacturer: 'B.Braun',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114863,7 +114863,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14358', name: 'Prograf', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Organ Care and Cure Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Organ Care and Cure Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114871,7 +114871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14359', name: 'Prograf', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Organ Care and Cure Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Organ Care and Cure Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114927,7 +114927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14366', name: 'Polyfax Eye Ointment', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    category: 'Dermatology', sub_category: '', manufacturer: 'GlaxoSmithKline',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114935,7 +114935,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14367', name: 'Polybion Syrup', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Merck',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Merck',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114943,7 +114943,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14368', name: 'Prodent Toothpaste 40g', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114967,7 +114967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14371', name: 'Propanol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Umersons',
+    category: 'Other', sub_category: '', manufacturer: 'Umersons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114975,7 +114975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14372', name: 'Propanol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Umersons',
+    category: 'Other', sub_category: '', manufacturer: 'Umersons',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -114983,7 +114983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14373', name: 'Propranolol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Siza',
+    category: 'Other', sub_category: '', manufacturer: 'Siza',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115007,7 +115007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14376', name: 'Protect', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115175,7 +115175,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14397', name: 'Pantonil', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Tabroos',
+    category: 'Other', sub_category: '', manufacturer: 'Tabroos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115207,7 +115207,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14401', name: 'Pronat-D', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Amarant',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115215,7 +115215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14402', name: 'Pyridine', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Valor',
+    category: 'Other', sub_category: '', manufacturer: 'Valor',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115239,7 +115239,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14405', name: 'Prosalkali', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115247,7 +115247,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14406', name: 'Phenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115255,7 +115255,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14407', name: 'Phenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Pharma Wise',
+    category: 'Other', sub_category: '', manufacturer: 'Pharma Wise',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115263,7 +115263,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14408', name: 'Pliphenicol', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Pliva',
+    category: 'Other', sub_category: '', manufacturer: 'Pliva',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115319,7 +115319,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14415', name: 'Predmide-P', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Kobec',
+    category: 'Other', sub_category: '', manufacturer: 'Kobec',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115327,7 +115327,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14416', name: 'Primovate', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Maxitech Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115335,7 +115335,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14417', name: 'Polypred', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115343,7 +115343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14418', name: 'Polydex', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115351,7 +115351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14419', name: 'Predni-C', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Mediceena',
+    category: 'Other', sub_category: '', manufacturer: 'Mediceena',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115359,7 +115359,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14420', name: 'Prednicol', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Remington',
+    category: 'Other', sub_category: '', manufacturer: 'Remington',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115367,7 +115367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14421', name: 'Predsin', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Jaens',
+    category: 'Other', sub_category: '', manufacturer: 'Jaens',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115375,7 +115375,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14422', name: 'Polypred E', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115407,7 +115407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14426', name: 'Polytran', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115415,7 +115415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14427', name: 'Polytran', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115423,7 +115423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14428', name: 'Polytran Ds', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115431,7 +115431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14429', name: 'Primox', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115439,7 +115439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14430', name: 'Primovate', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Maxitech Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Maxitech Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115455,7 +115455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14432', name: 'Prednitek', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Innvotek',
+    category: 'Other', sub_category: '', manufacturer: 'Innvotek',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115471,7 +115471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14434', name: 'Phenermin', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115479,7 +115479,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14435', name: 'Phenermin', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115487,7 +115487,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14436', name: 'Phenermin', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115495,7 +115495,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14437', name: 'Phenermin', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115511,7 +115511,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14439', name: 'Phenergan', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Sanofi',
+    category: 'Other', sub_category: '', manufacturer: 'Sanofi',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115519,7 +115519,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14440', name: 'Phenerzine', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115527,7 +115527,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14441', name: 'Phenerzine', generic_name: '', brand: '',
-    category: 'Neurology', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115543,7 +115543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14443', name: 'Progen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115551,7 +115551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14444', name: 'Progen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115559,7 +115559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14445', name: 'Progen', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115567,7 +115567,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14446', name: 'Promazine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115575,7 +115575,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14447', name: 'Prometh', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nova Med',
+    category: 'Gastro', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115583,7 +115583,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14448', name: 'Prometh', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nova Med',
+    category: 'Gastro', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115591,7 +115591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14449', name: 'Prometh', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nova Med',
+    category: 'Gastro', sub_category: '', manufacturer: 'Nova Med',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115599,7 +115599,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14450', name: 'Prozoquin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Delux',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Delux',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115615,7 +115615,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14452', name: 'Panarin', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Flow Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Flow Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115623,7 +115623,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14453', name: 'Prosperin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115631,7 +115631,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14454', name: 'Prosperin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Epoch',
+    category: 'Other', sub_category: '', manufacturer: 'Epoch',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115647,7 +115647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14456', name: 'Polyworm', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115655,7 +115655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14457', name: 'Polyworm', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115671,7 +115671,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14459', name: 'Panazin', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Panacea',
+    category: 'Other', sub_category: '', manufacturer: 'Panacea',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115679,7 +115679,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14460', name: 'Primagent', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Prime',
+    category: 'Other', sub_category: '', manufacturer: 'Prime',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115695,7 +115695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14462', name: 'Polyzide', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115703,7 +115703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14463', name: 'Proasma', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115719,7 +115719,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14465', name: 'Penisol VK', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115727,7 +115727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14466', name: 'Penisol VK', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115751,7 +115751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14469', name: 'Pipragen', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Genera',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115759,7 +115759,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14470', name: 'Prozine', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115767,7 +115767,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14471', name: 'Pyragen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Genera',
+    category: 'Other', sub_category: '', manufacturer: 'Genera',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115871,7 +115871,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14484', name: 'Panamic', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115887,7 +115887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14486', name: 'Panafin Extra', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Medipak',
+    category: 'Other', sub_category: '', manufacturer: 'Medipak',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115895,7 +115895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14487', name: 'Para + Plus', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Unexo',
+    category: 'Other', sub_category: '', manufacturer: 'Unexo',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115903,7 +115903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14488', name: 'Paraheim+', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115911,7 +115911,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14489', name: 'Paratol Extra', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115919,7 +115919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14490', name: 'Pyrecaf Plus', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Pulse',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115927,7 +115927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14491', name: 'Pyrol Extra', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115991,7 +115991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14499', name: 'Para 4 Kids', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Zafa',
+    category: 'Other', sub_category: '', manufacturer: 'Zafa',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -115999,7 +115999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14500', name: 'Parabro', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Albro',
+    category: 'Other', sub_category: '', manufacturer: 'Albro',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116335,7 +116335,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14542', name: 'Paradin', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116343,7 +116343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14543', name: 'Paradin', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Ardin',
+    category: 'Other', sub_category: '', manufacturer: 'Ardin',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116351,7 +116351,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14544', name: 'Paragray', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Grays',
+    category: 'Other', sub_category: '', manufacturer: 'Grays',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116359,7 +116359,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14545', name: 'Paraheim', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pakheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pakheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116367,7 +116367,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14546', name: 'Paralief', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Nimrall',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116375,7 +116375,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14547', name: 'Paralief', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Nimrall',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116383,7 +116383,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14548', name: 'Paralief', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Nimrall',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116391,7 +116391,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14549', name: 'Paramac', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116399,7 +116399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14550', name: 'Paramac', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116407,7 +116407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14551', name: 'Paramac', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Macter',
+    category: 'Other', sub_category: '', manufacturer: 'Macter',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116415,7 +116415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14552', name: 'Paramed', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Medicraft',
+    category: 'Other', sub_category: '', manufacturer: 'Medicraft',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116423,7 +116423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14553', name: 'Paramol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Paramount',
+    category: 'Other', sub_category: '', manufacturer: 'Paramount',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116431,7 +116431,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14554', name: 'Parapol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116439,7 +116439,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14555', name: 'Parapol DS', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116447,7 +116447,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14556', name: 'Parasol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Z-jans',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116455,7 +116455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14557', name: 'Paratol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Highnoon',
+    category: 'Other', sub_category: '', manufacturer: 'Highnoon',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116543,7 +116543,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14568', name: 'Promol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116551,7 +116551,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14569', name: 'Pyrecaf', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Pulse',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116559,7 +116559,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14570', name: 'Pyrol', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116591,7 +116591,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14574', name: 'Polytax', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116647,7 +116647,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14581', name: 'Primesef', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Karachi Chemical',
+    category: 'Other', sub_category: '', manufacturer: 'Karachi Chemical',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116655,7 +116655,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14582', name: 'Prontox', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Master',
+    category: 'Other', sub_category: '', manufacturer: 'Master',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116695,7 +116695,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14587', name: 'Pepkol', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'KPL',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116703,7 +116703,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14588', name: 'Pepkol', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'KPL',
+    category: 'Other', sub_category: '', manufacturer: 'KPL',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116711,7 +116711,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14589', name: 'Pefree', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Efroze',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116727,7 +116727,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14591', name: 'Prodex', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116887,7 +116887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14611', name: 'Prodium', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nimrall',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116895,7 +116895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14612', name: 'Prodium', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Nimrall',
+    category: 'Other', sub_category: '', manufacturer: 'Nimrall',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116991,7 +116991,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14624', name: 'Proflam', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Polyfine',
+    category: 'Other', sub_category: '', manufacturer: 'Polyfine',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -116999,7 +116999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14625', name: 'Pyrofen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117007,7 +117007,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14626', name: 'Pyrofen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117015,7 +117015,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14627', name: 'Pyrofen', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117023,7 +117023,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14628', name: 'Prosticam', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pulse',
+    category: 'Other', sub_category: '', manufacturer: 'Pulse',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117031,7 +117031,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14629', name: 'Prosyn', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Pearl',
+    category: 'Other', sub_category: '', manufacturer: 'Pearl',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117215,7 +117215,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14652', name: 'Precam', generic_name: '', brand: '',
-    category: 'Cardiac', sub_category: '', manufacturer: 'Genome Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Genome Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117231,7 +117231,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14654', name: 'Pyrocam', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Lowitt',
+    category: 'Other', sub_category: '', manufacturer: 'Lowitt',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117247,7 +117247,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14656', name: 'Poliomyelitis Vaccine', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Generic',
+    category: 'Other', sub_category: '', manufacturer: 'Generic',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117279,7 +117279,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14660', name: 'Peptinil 150mg', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Wilson\'s',
+    category: 'Other', sub_category: '', manufacturer: 'Wilson\'s',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117319,7 +117319,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14665', name: 'Pantra', generic_name: '', brand: '',
-    category: 'Gastro', sub_category: '', manufacturer: 'Getz Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Getz Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117343,7 +117343,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14668', name: 'Prostavasin', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Atco',
+    category: 'Other', sub_category: '', manufacturer: 'Atco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117399,7 +117399,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14675', name: 'Panam', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'English Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117407,7 +117407,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14676', name: 'Panam', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'English Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117415,7 +117415,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14677', name: 'Panam', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'English Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'English Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117423,7 +117423,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14678', name: 'Panaram', generic_name: '', brand: '',
-    category: 'Vitamins', sub_category: '', manufacturer: 'Efroze',
+    category: 'Other', sub_category: '', manufacturer: 'Efroze',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117455,7 +117455,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14682', name: 'Para', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Reko',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117463,7 +117463,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14683', name: 'Para', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Reko',
+    category: 'Other', sub_category: '', manufacturer: 'Reko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117471,7 +117471,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14684', name: 'Paraceq', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Shrooq',
+    category: 'Other', sub_category: '', manufacturer: 'Shrooq',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117751,7 +117751,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14719', name: 'Paraheim', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Pkheim',
+    category: 'Other', sub_category: '', manufacturer: 'Pkheim',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117791,7 +117791,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14724', name: 'Paramol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Dosaco',
+    category: 'Other', sub_category: '', manufacturer: 'Dosaco',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117799,7 +117799,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14725', name: 'Parapol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Lisko',
+    category: 'Other', sub_category: '', manufacturer: 'Lisko',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117807,7 +117807,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14726', name: 'Parasol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Z-jans',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117815,7 +117815,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14727', name: 'Parasol', generic_name: '', brand: '',
-    category: 'Painkiller', sub_category: '', manufacturer: 'Z-jans',
+    category: 'Other', sub_category: '', manufacturer: 'Z-jans',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117887,7 +117887,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14736', name: 'Promol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117895,7 +117895,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14737', name: 'Promol', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Progressive',
+    category: 'Other', sub_category: '', manufacturer: 'Progressive',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117903,7 +117903,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14738', name: 'Provas', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Sami',
+    category: 'Other', sub_category: '', manufacturer: 'Sami',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117911,7 +117911,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14739', name: 'Prowise', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wise Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117919,7 +117919,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14740', name: 'Prowise', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Wise Pharma',
+    category: 'Other', sub_category: '', manufacturer: 'Wise Pharma',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117927,7 +117927,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14741', name: 'Pyrol', generic_name: '', brand: '',
-    category: 'Dermatology', sub_category: '', manufacturer: 'Semos',
+    category: 'Other', sub_category: '', manufacturer: 'Semos',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117959,7 +117959,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14745', name: 'Profylline', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117967,7 +117967,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14746', name: 'Proact', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117975,7 +117975,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14747', name: 'Proact', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'kaizen',
+    category: 'Other', sub_category: '', manufacturer: 'kaizen',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117983,7 +117983,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14748', name: 'Procarol', generic_name: '', brand: '',
-    category: 'Antibiotic', sub_category: '', manufacturer: 'Olive Health Care',
+    category: 'Other', sub_category: '', manufacturer: 'Olive Health Care',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -117999,7 +117999,7 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14750', name: 'Proasma', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'Platinum',
+    category: 'Other', sub_category: '', manufacturer: 'Platinum',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
@@ -118007,7 +118007,927 @@ export const INITIAL_MEDICINES: Medicine[] = [
   },
   {
     id: 'med-14751', name: 'Proscar', generic_name: '', brand: '',
-    category: 'Antiviral', sub_category: '', manufacturer: 'MSD',
+    category: 'Other', sub_category: '', manufacturer: 'MSD',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14752', name: 'Qusel', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14753', name: 'Qarshi Sharbat-e-Banafsha', generic_name: '', brand: '',
+    category: 'Respiratory', sub_category: '', manufacturer: 'Qarshi',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14754', name: 'Qusel', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14755', name: 'Qufen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14756', name: 'Q-Palgite 120ml', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14757', name: 'Q-Plex', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Wood Wards',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14758', name: 'Qsartan', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14759', name: 'Qpro', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14760', name: 'Qpro', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14761', name: 'Qpro', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14762', name: 'Qlena', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14763', name: 'Qlena', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14764', name: 'Quest', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14765', name: 'Qumic', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14766', name: 'Qumic', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14767', name: 'Qumic', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14768', name: 'Qumic', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14769', name: 'Quvoxin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14770', name: 'Quvoxin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Amarant',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14771', name: 'Q-Bact', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14772', name: 'Q-Bact', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14773', name: 'Qink', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14774', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14775', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14776', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14777', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14778', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14779', name: 'Qluz', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14780', name: 'Qsartan Plus', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14781', name: 'Quetap 100mg', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Platinum',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14782', name: 'Qbal', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14783', name: 'Qmetem-P', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14784', name: 'Qmetem 15/90mg', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14785', name: 'Qmetem 15/90mg 60ml', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14786', name: 'QCO 50mg', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14787', name: 'Qusel', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14788', name: 'Qsartan', generic_name: '', brand: '',
+    category: 'Cardiac', sub_category: '', manufacturer: 'High-Q',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14789', name: 'Quench', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14790', name: 'Qbal 500mcg IM / IV-INJ', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14791', name: 'QCO 100mg', generic_name: '', brand: '',
+    category: 'Diabetes', sub_category: '', manufacturer: 'ICI Pakistan Limited',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14792', name: 'Qazzo', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14793', name: 'Qfolic', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14794', name: 'Qusel XR', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14795', name: 'Qusel-XR', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Hilton',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14796', name: 'Qosmet', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14797', name: 'Quitin', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14798', name: 'Q-Role', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14799', name: 'Qazzo', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14800', name: 'Qentel', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14801', name: 'Qzon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14802', name: 'Quench 1% Cream 15GM', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Ferozsons',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14803', name: 'Quibron T/SR', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14804', name: 'QUPIN 25MG TAB', generic_name: '', brand: '',
+    category: 'Neurology', sub_category: '', manufacturer: 'Cellande Gene',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14805', name: 'Qilium', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14806', name: 'Quinine', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Lawrence',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14807', name: 'Quinine Bisulphate', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14808', name: 'Quinine Bisulphate', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'LCPW',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14809', name: 'Quinine Bisulphate Tab', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Venus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14810', name: 'Quinine Dihydrochloride Inj', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Venus',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14811', name: 'Qferon', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14812', name: 'Qupra', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Unimark',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14813', name: 'Qupra', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Unimark',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14814', name: 'Q-Fur', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Epoch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14815', name: 'Qezan', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wise Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14816', name: 'Qfin', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Le Mendoza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14817', name: 'Qindon', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14818', name: 'Qindon', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14819', name: 'Qindon', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Saydon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14820', name: 'Quest', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14821', name: 'Quest', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'PDH',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14822', name: 'Quezan', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wise Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14823', name: 'Quezan', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wise Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14824', name: 'Quinocil', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14825', name: 'Quinocil', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Mediceena',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14826', name: 'Quinolev', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14827', name: 'Quinolev', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Shaheen',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14828', name: 'Quotalidone', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14829', name: 'Qin-Bact', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14830', name: 'Qin-Bact', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14831', name: 'Qink', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14832', name: 'Qink', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14833', name: 'Qisdim', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14834', name: 'Q-Zyme', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Maple',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14835', name: 'Qinmax', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Shrooq',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14836', name: 'Qinex', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14837', name: 'Qitar', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Ambrosia',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14838', name: 'Quimi-Hib', generic_name: '', brand: '',
+    category: 'Antiviral', sub_category: '', manufacturer: 'Macter',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14839', name: 'Quinvaxem', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Novartis',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14840', name: 'Qraise', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Getz Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14841', name: 'Qpro', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14842', name: 'Quitin 100mg', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Werick',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14843', name: 'Q-Well', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Wellborne',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14844', name: 'Qazzo 10mg', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Wilshire',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14845', name: 'Q-Role Soft Gel Capsules', generic_name: '', brand: '',
+    category: 'Dermatology', sub_category: '', manufacturer: 'Maxitech Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14846', name: 'Qfolic', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'Highnoon',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14847', name: 'Qutalidon', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Genome Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14848', name: 'Qalsan - D -Flavors-Mixed Fruit', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'GSK Consumer Healthcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14849', name: 'Qalsan - D -Flavors-Orange', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'GSK Consumer Healthcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14850', name: 'Qalsan - D -Flavors-Mango', generic_name: '', brand: '',
+    category: 'Hormonal', sub_category: '', manufacturer: 'GSK Consumer Healthcare',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14851', name: 'Quibron-T/SR', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'GlaxoSmithKline',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14852', name: 'Queen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14853', name: 'Queen', generic_name: '', brand: '',
+    category: 'Other', sub_category: '', manufacturer: 'Hansel',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14854', name: 'Qilium', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14855', name: 'Qilium', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14856', name: 'Qilium', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Fynk',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14857', name: 'Qamtran', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Medisearch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14858', name: 'Qamtran', generic_name: '', brand: '',
+    category: 'Vitamins', sub_category: '', manufacturer: 'Medisearch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14859', name: 'Qevo', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Festel Lab',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14860', name: 'Qevo', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Festel Lab',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14861', name: 'Qfin', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'Le Mendoza',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14862', name: 'Quinoflox 0.03 % 5 ml Eye Drops', generic_name: '', brand: '',
+    category: 'Antibiotic', sub_category: '', manufacturer: 'Bosch',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14863', name: 'Qisdim', generic_name: '', brand: '',
+    category: 'Ophthalmic', sub_category: '', manufacturer: 'Qintar Pharma',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14864', name: 'Qrelif', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Global-Vision',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14865', name: 'Quikrel', generic_name: '', brand: '',
+    category: 'Gastro', sub_category: '', manufacturer: 'Z-jans',
+    dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    total_stock: 0, nearest_expiry: '', status: 'active'
+  },
+  {
+    id: 'med-14866', name: 'Qufen', generic_name: '', brand: '',
+    category: 'Painkiller', sub_category: '', manufacturer: 'High-Q',
     dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
     purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
     is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
