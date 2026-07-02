@@ -26,6 +26,7 @@ export function MedicinesView() {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
   const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
   const [showForm, setShowForm] = useState(false);
   const [editingMed, setEditingMed] = useState<Medicine | null>(null);
@@ -75,20 +76,35 @@ export function MedicinesView() {
     const q = searchQuery.toLowerCase().trim();
     return medicines.filter(m => {
       if (categoryFilter !== 'all' && m.category !== categoryFilter) return false;
+      if (groupFilter !== 'all') {
+        // groupFilter is a sub_category group; '' means "General Medicines" (no sub_category)
+        if (groupFilter === '__general__') {
+          if (m.sub_category) return false;
+        } else if (m.sub_category !== groupFilter) return false;
+      }
       if (stockFilter === 'low' && m.total_stock > m.reorder_level) return false;
       if (stockFilter === 'out' && m.total_stock !== 0) return false;
       if (!q) return true;
       return m.name.toLowerCase().includes(q) ||
         (m.generic_name || '').toLowerCase().includes(q) ||
         (m.brand || '').toLowerCase().includes(q) ||
-        (m.manufacturer || '').toLowerCase().includes(q);
+        (m.manufacturer || '').toLowerCase().includes(q) ||
+        (m.sub_category || '').toLowerCase().includes(q);
     });
-  }, [medicines, searchQuery, categoryFilter, stockFilter]);
+  }, [medicines, searchQuery, categoryFilter, groupFilter, stockFilter]);
+
+  // Build dynamic list of product groups (sub_categories) for the Group filter
+  const productGroups = useMemo(() => {
+    const set = new Set<string>();
+    medicines.forEach(m => { if (m.sub_category) set.add(m.sub_category); });
+    // Sort with main groups first, then sub-groups
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [medicines]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, categoryFilter, stockFilter]);
+  }, [searchQuery, categoryFilter, groupFilter, stockFilter]);
 
   // Pagination — only render current page items
   const totalPages = Math.ceil(filteredMeds.length / PAGE_SIZE);
@@ -203,11 +219,11 @@ export function MedicinesView() {
           </div>
           <select
             className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
-            value={categoryFilter}
-            onChange={e => setCategoryFilter(e.target.value)}
+            value={groupFilter}
+            onChange={e => setGroupFilter(e.target.value)}
           >
-            <option value="all">All Categories</option>
-            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+            <option value="all">All Groups</option>
+            {productGroups.map(g => <option key={g} value={g}>{g}</option>)}
           </select>
           <select
             className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
@@ -243,7 +259,7 @@ export function MedicinesView() {
             <thead>
               <tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
                 <th className="text-left p-3">Name</th>
-                <th className="text-left p-3 hidden md:table-cell">Category</th>
+                <th className="text-left p-3 hidden md:table-cell">Group</th>
                 <th className="text-left p-3 hidden lg:table-cell">Manufacturer</th>
                 <th className="text-right p-3">Price</th>
                 <th className="text-center p-3">Stock</th>
@@ -267,7 +283,13 @@ export function MedicinesView() {
                       <p className="text-[10px] text-slate-500">{med.generic_name} {med.strength && `• ${med.strength}`}</p>
                       {med.is_prescription_required && <span className="inline-block text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded mt-0.5 font-bold">Rx</span>}
                     </td>
-                    <td className="p-3 hidden md:table-cell text-slate-300">{med.category}</td>
+                    <td className="p-3 hidden md:table-cell text-slate-300">
+                      {med.sub_category ? (
+                        <span className="inline-block bg-brand/10 text-brand border border-brand/20 px-1.5 py-0.5 rounded text-[10px] font-semibold">{med.sub_category}</span>
+                      ) : (
+                        <span className="text-slate-500 text-[10px]">General Medicine</span>
+                      )}
+                    </td>
                     <td className="p-3 hidden lg:table-cell text-slate-400">{med.manufacturer || '-'}</td>
                     <td className="p-3 text-right">
                       <p className="font-bold text-brand font-mono">{currency} {med.sale_price}</p>

@@ -75,22 +75,31 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const categoryDistribution = useMemo(() => {
     if (medicines.length === 0) return [];
     const cats: Record<string, number> = {};
-    medicines.forEach(m => { cats[m.category] = (cats[m.category] || 0) + 1; });
+    medicines.forEach(m => {
+      const g = m.sub_category || 'General Medicines';
+      cats[g] = (cats[g] || 0) + 1;
+    });
     const colors: Record<string, string> = {
-      Antibiotic: '#02c39a',
-      Painkiller: '#34d399',
-      Cardiac: '#fbbf24',
-      Diabetes: '#f87171',
-      Vitamins: '#60a5fa',
-      Dermatology: '#a78bfa',
-      Respiratory: '#fb923c',
-      Neurology: '#22d3ee',
-      Gastro: '#facc15',
-      Other: '#64748b',
+      'General Medicines': '#02c39a',
+      'Organic': '#84cc16',
+      'Homeopathic': '#34d399',
+      'Organic Health': '#10b981',
+      'Organic & Herbal': '#22c55e',
+      'Personal Care - Skin Care': '#fbbf24',
+      'Personal Care - Hair & Nail Care': '#f59e0b',
+      'Personal Care - Oral Hygiene': '#facc15',
+      'Personal Care - Fragrances': '#fb923c',
+      'Oral Hygiene': '#eab308',
+      'Baby Care - Baby Nutrition': '#f87171',
+      'Baby Care - Baby Bath': '#fca5a5',
+      'Baby Care - Baby Essentials': '#fda4af',
+      'Lifestyle & Fitness - Daily Well-being': '#60a5fa',
+      "Lifestyle & Fitness - Men's & Women's Health": '#3b82f6',
+      'Lifestyle & Fitness - Elder Care': '#2563eb',
     };
     return Object.entries(cats)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
+      .slice(0, 8)
       .map(([name, count]) => ({ name, count, color: colors[name] || '#64748b' }));
   }, [medicines]);
 
@@ -230,16 +239,16 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
         {/* Category Distribution */}
         <div className="lg:col-span-4 immersive-card rounded-xl p-5 space-y-4">
-          <h3 className="font-semibold text-slate-100 text-sm">Medicine Categories</h3>
+          <h3 className="font-semibold text-slate-100 text-sm">Product Groups</h3>
           <div className="space-y-3">
             {categoryDistribution.map((cat, idx) => {
               const total = medicines.length;
               const pct = (cat.count / total) * 100;
               return (
                 <div key={idx} className="space-y-1.5">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-300 font-medium">{cat.name}</span>
-                    <span className="font-mono text-slate-400">{cat.count}</span>
+                  <div className="flex justify-between items-center text-xs gap-2">
+                    <span className="text-slate-300 font-medium truncate" title={cat.name}>{cat.name}</span>
+                    <span className="font-mono text-slate-400 shrink-0">{cat.count}</span>
                   </div>
                   <div className="h-2 bg-slate-950/60 rounded-full overflow-hidden">
                     <div

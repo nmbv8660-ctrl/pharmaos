@@ -73,7 +73,8 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
       m.name.toLowerCase().includes(q) ||
       (m.generic_name || '').toLowerCase().includes(q) ||
       (m.brand || '').toLowerCase().includes(q) ||
-      (m.manufacturer || '').toLowerCase().includes(q)
+      (m.manufacturer || '').toLowerCase().includes(q) ||
+      (m.sub_category || '').toLowerCase().includes(q)
     ).slice(0, 24);
   }, [medicines, searchQuery]);
 
@@ -231,6 +232,9 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
                       <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
                     </div>
                     <p className="text-[10px] text-slate-500 mb-2">{med.generic_name || med.category}</p>
+                    {med.sub_category && (
+                      <span className="inline-block bg-brand/10 text-brand border border-brand/20 px-1.5 py-0.5 rounded text-[9px] font-semibold mb-2">{med.sub_category}</span>
+                    )}
                     <div className="flex justify-between items-end">
                       <div>
                         <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>
