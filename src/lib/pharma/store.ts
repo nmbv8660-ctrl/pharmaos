@@ -170,12 +170,14 @@ export function registerStoreAccount(data: {
   accounts.push(account);
   saveStoreAccounts(accounts);
 
-  // Seed this account's data
-  seedAccountData(account);
+  // Seed this account's data (non-fatal if fails)
+  try { seedAccountData(account); } catch (e) { console.warn('[seedAccountData] failed:', e); }
 
-  // Issue trial license (14-day AMC)
-  const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
-  saveLicense(trialLicense);
+  // Issue trial license (non-fatal if fails)
+  try {
+    const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
+    saveLicense(trialLicense);
+  } catch (e) { console.warn('[createTrialLicense] failed:', e); }
 
   return { success: true, account };
 }
