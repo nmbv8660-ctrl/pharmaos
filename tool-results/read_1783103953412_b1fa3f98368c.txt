@@ -1,0 +1,540 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import React, { useState, useEffect, useMemo } from 'react';
+     4→     4→import {
+     5→     5→  Search, Plus, Edit, Trash2, Package, Filter, X,
+     6→     6→  AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
+     7→     7→  Sparkles, Loader2
+     8→     8→} from 'lucide-react';
+     9→     9→import { getMedicines, saveMedicines, updateMedicinePrices } from '@/lib/pharma/store';
+    10→    10→import { getProfile } from '@/lib/pharma/store';
+    11→    11→import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
+    12→    12→
+    13→    13→const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
+    14→    14→const DOSAGE_FORMS: DosageForm[] = ['Tablet', 'Syrup', 'Injection', 'Capsule', 'Cream', 'Drop', 'Ointment', 'Powder', 'Inhaler', 'Suppository'];
+    15→    15→const PACK_UNITS: PackUnit[] = ['Strip', 'Bottle', 'Vial', 'Tube', 'Box', 'Sachet', 'Ampoule'];
+    16→    16→
+    17→    17→const emptyMed: Omit<Medicine, 'id'> = {
+    18→    18→  name: '', generic_name: '', brand: '', category: 'Other', sub_category: '',
+    19→    19→  manufacturer: '', dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
+    20→    20→  purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
+    21→    21→  is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
+    22→    22→  total_stock: 0, nearest_expiry: '', status: 'active'
+    23→    23→};
+    24→    24→
+    25→    25→export function MedicinesView() {
+    26→    26→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+    27→    27→  const [searchQuery, setSearchQuery] = useState('');
+    28→    28→  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+    29→    29→  const [groupFilter, setGroupFilter] = useState<string>('all');
+    30→    30→  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
+    31→    31→  const [showForm, setShowForm] = useState(false);
+    32→    32→  const [editingMed, setEditingMed] = useState<Medicine | null>(null);
+    33→    33→  const [formData, setFormData] = useState<Omit<Medicine, 'id'>>(emptyMed);
+    34→    34→  const [estimating, setEstimating] = useState(false);
+    35→    35→  const [priceModal, setPriceModal] = useState<any[] | null>(null);
+    36→    36→  const [currentPage, setCurrentPage] = useState(1);
+    37→    37→  const PAGE_SIZE = 50;
+    38→    38→
+    39→    39→  useEffect(() => {
+    40→    40→    setMedicines(getMedicines());
+    41→    41→  }, []);
+    42→    42→
+    43→    43→  // AI Price Estimator — for medicines with blank/zero prices
+    44→    44→  const handleEstimatePrices = async () => {
+    45→    45→    const blankPriceMeds = medicines.filter(m => m.sale_price === 0 || m.mrp === 0);
+    46→    46→    if (blankPriceMeds.length === 0) {
+    47→    47→      alert('✅ Sab medicines ki prices already set hain!');
+    48→    48→      return;
+    49→    49→    }
+    50→    50→    setEstimating(true);
+    51→    51→    try {
+    52→    52→      const res = await fetch('/api/pharma/price-estimator', {
+    53→    53→        method: 'POST',
+    54→    54→        headers: { 'Content-Type': 'application/json' },
+    55→    55→        body: JSON.stringify({ medicines: blankPriceMeds }),
+    56→    56→      });
+    57→    57→      const json = await res.json();
+    58→    58→      if (!json.success) throw new Error(json.error);
+    59→    59→      setPriceModal(json.estimates);
+    60→    60→    } catch (err: any) {
+    61→    61→      alert('AI error: ' + err.message);
+    62→    62→    } finally {
+    63→    63→      setEstimating(false);
+    64→    64→    }
+    65→    65→  };
+    66→    66→
+    67→    67→  const handleAcceptPrices = () => {
+    68→    68→    if (!priceModal) return;
+    69→    69→    updateMedicinePrices(priceModal);
+    70→    70→    setMedicines([...getMedicines()]);
+    71→    71→    setPriceModal(null);
+    72→    72→    alert(`✅ ${priceModal.length} medicines ki prices AI se update ho gayi!`);
+    73→    73→  };
+    74→    74→
+    75→    75→  const filteredMeds = useMemo(() => {
+    76→    76→    const q = searchQuery.toLowerCase().trim();
+    77→    77→    return medicines.filter(m => {
+    78→    78→      if (categoryFilter !== 'all' && m.category !== categoryFilter) return false;
+    79→    79→      if (groupFilter !== 'all') {
+    80→    80→        // groupFilter is a sub_category group; '' means "General Medicines" (no sub_category)
+    81→    81→        if (groupFilter === '__general__') {
+    82→    82→          if (m.sub_category) return false;
+    83→    83→        } else if (m.sub_category !== groupFilter) return false;
+    84→    84→      }
+    85→    85→      if (stockFilter === 'low' && m.total_stock > m.reorder_level) return false;
+    86→    86→      if (stockFilter === 'out' && m.total_stock !== 0) return false;
+    87→    87→      if (!q) return true;
+    88→    88→      return m.name.toLowerCase().includes(q) ||
+    89→    89→        (m.generic_name || '').toLowerCase().includes(q) ||
+    90→    90→        (m.brand || '').toLowerCase().includes(q) ||
+    91→    91→        (m.manufacturer || '').toLowerCase().includes(q) ||
+    92→    92→        (m.sub_category || '').toLowerCase().includes(q);
+    93→    93→    });
+    94→    94→  }, [medicines, searchQuery, categoryFilter, groupFilter, stockFilter]);
+    95→    95→
+    96→    96→  // Build dynamic list of product groups (sub_categories) for the Group filter
+    97→    97→  const productGroups = useMemo(() => {
+    98→    98→    const set = new Set<string>();
+    99→    99→    medicines.forEach(m => { if (m.sub_category) set.add(m.sub_category); });
+   100→   100→    // Sort with main groups first, then sub-groups
+   101→   101→    return Array.from(set).sort((a, b) => a.localeCompare(b));
+   102→   102→  }, [medicines]);
+   103→   103→
+   104→   104→  // Reset to page 1 when filters change
+   105→   105→  useEffect(() => {
+   106→   106→    setCurrentPage(1);
+   107→   107→  }, [searchQuery, categoryFilter, groupFilter, stockFilter]);
+   108→   108→
+   109→   109→  // Pagination — only render current page items
+   110→   110→  const totalPages = Math.ceil(filteredMeds.length / PAGE_SIZE);
+   111→   111→  const paginatedMeds = filteredMeds.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+   112→   112→
+   113→   113→  const stats = useMemo(() => ({
+   114→   114→    total: medicines.length,
+   115→   115→    lowStock: medicines.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
+   116→   116→    outOfStock: medicines.filter(m => m.total_stock === 0).length,
+   117→   117→    totalValue: medicines.reduce((acc, m) => acc + m.total_stock * m.purchase_price, 0),
+   118→   118→  }), [medicines]);
+   119→   119→
+   120→   120→  const profile = getProfile();
+   121→   121→  const currency = profile.currency || 'PKR';
+   122→   122→
+   123→   123→  const handleOpenAdd = () => {
+   124→   124→    setEditingMed(null);
+   125→   125→    setFormData(emptyMed);
+   126→   126→    setShowForm(true);
+   127→   127→  };
+   128→   128→
+   129→   129→  const handleOpenEdit = (med: Medicine) => {
+   130→   130→    setEditingMed(med);
+   131→   131→    const { id, ...rest } = med;
+   132→   132→    setFormData(rest);
+   133→   133→    setShowForm(true);
+   134→   134→  };
+   135→   135→
+   136→   136→  const handleSave = () => {
+   137→   137→    if (!formData.name.trim()) {
+   138→   138→      alert('Medicine name is required');
+   139→   139→      return;
+   140→   140→    }
+   141→   141→    const meds = getMedicines();
+   142→   142→    if (editingMed) {
+   143→   143→      const idx = meds.findIndex(m => m.id === editingMed.id);
+   144→   144→      if (idx !== -1) {
+   145→   145→        meds[idx] = { ...formData, id: editingMed.id };
+   146→   146→      }
+   147→   147→    } else {
+   148→   148→      meds.push({ ...formData, id: `med-${Date.now().toString(36)}` });
+   149→   149→    }
+   150→   150→    saveMedicines(meds);
+   151→   151→    setMedicines([...meds]);
+   152→   152→    setShowForm(false);
+   153→   153→  };
+   154→   154→
+   155→   155→  const handleDelete = (id: string) => {
+   156→   156→    if (!confirm('Delete this medicine? This cannot be undone.')) return;
+   157→   157→    const meds = getMedicines().filter(m => m.id !== id);
+   158→   158→    saveMedicines(meds);
+   159→   159→    setMedicines([...meds]);
+   160→   160→  };
+   161→   161→
+   162→   162→  const handleStockAdjust = (id: string, delta: number) => {
+   163→   163→    const meds = getMedicines();
+   164→   164→    const idx = meds.findIndex(m => m.id === id);
+   165→   165→    if (idx !== -1) {
+   166→   166→      meds[idx].total_stock = Math.max(0, meds[idx].total_stock + delta);
+   167→   167→      saveMedicines(meds);
+   168→   168→      setMedicines([...meds]);
+   169→   169→    }
+   170→   170→  };
+   171→   171→
+   172→   172→  return (
+   173→   173→    <div className="space-y-4 animate-fade-in">
+   174→   174→
+   175→   175→      {/* Stats */}
+   176→   176→      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   177→   177→        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+   178→   178→          <div>
+   179→   179→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Medicines</span>
+   180→   180→            <span className="text-lg font-bold text-slate-100 font-mono">{stats.total}</span>
+   181→   181→          </div>
+   182→   182→          <Package className="h-5 w-5 text-brand" />
+   183→   183→        </div>
+   184→   184→        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+   185→   185→          <div>
+   186→   186→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Low Stock</span>
+   187→   187→            <span className="text-lg font-bold text-amber-400 font-mono">{stats.lowStock}</span>
+   188→   188→          </div>
+   189→   189→          <AlertTriangle className="h-5 w-5 text-amber-400" />
+   190→   190→        </div>
+   191→   191→        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+   192→   192→          <div>
+   193→   193→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Out of Stock</span>
+   194→   194→            <span className="text-lg font-bold text-red-400 font-mono">{stats.outOfStock}</span>
+   195→   195→          </div>
+   196→   196→          <X className="h-5 w-5 text-red-400" />
+   197→   197→        </div>
+   198→   198→        <div className="immersive-card p-4 rounded-xl flex items-center justify-between">
+   199→   199→          <div>
+   200→   200→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Stock Value</span>
+   201→   201→            <span className="text-lg font-bold text-brand font-mono">{currency} {stats.totalValue.toLocaleString()}</span>
+   202→   202→          </div>
+   203→   203→          <DollarSign className="h-5 w-5 text-brand" />
+   204→   204→        </div>
+   205→   205→      </div>
+   206→   206→
+   207→   207→      {/* Toolbar */}
+   208→   208→      <div className="immersive-card rounded-xl p-4">
+   209→   209→        <div className="flex flex-col md:flex-row gap-3">
+   210→   210→          <div className="relative flex-1">
+   211→   211→            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   212→   212→            <input
+   213→   213→              type="text"
+   214→   214→              placeholder="Search medicines..."
+   215→   215→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-2 rounded-lg text-sm focus:outline-none focus:border-brand"
+   216→   216→              value={searchQuery}
+   217→   217→              onChange={e => setSearchQuery(e.target.value)}
+   218→   218→            />
+   219→   219→          </div>
+   220→   220→          <select
+   221→   221→            className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
+   222→   222→            value={groupFilter}
+   223→   223→            onChange={e => setGroupFilter(e.target.value)}
+   224→   224→          >
+   225→   225→            <option value="all">All Groups</option>
+   226→   226→            {productGroups.map(g => <option key={g} value={g}>{g}</option>)}
+   227→   227→          </select>
+   228→   228→          <select
+   229→   229→            className="bg-slate-950 border border-slate-800 text-slate-100 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
+   230→   230→            value={stockFilter}
+   231→   231→            onChange={e => setStockFilter(e.target.value as any)}
+   232→   232→          >
+   233→   233→            <option value="all">All Stock</option>
+   234→   234→            <option value="low">Low Stock</option>
+   235→   235→            <option value="out">Out of Stock</option>
+   236→   236→          </select>
+   237→   237→          <button
+   238→   238→            onClick={handleEstimatePrices}
+   239→   239→            disabled={estimating}
+   240→   240→            className="bg-brand/10 border border-brand/30 text-brand hover:bg-brand/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all disabled:opacity-50"
+   241→   241→            title="AI se medicines ki khaali prices automatically bharein"
+   242→   242→          >
+   243→   243→            {estimating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+   244→   244→            {estimating ? 'AI...' : 'AI Estimate Prices'}
+   245→   245→          </button>
+   246→   246→          <button
+   247→   247→            onClick={handleOpenAdd}
+   248→   248→            className="glow-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+   249→   249→          >
+   250→   250→            <Plus className="h-4 w-4" /> Add Medicine
+   251→   251→          </button>
+   252→   252→        </div>
+   253→   253→      </div>
+   254→   254→
+   255→   255→      {/* Table */}
+   256→   256→      <div className="immersive-card rounded-xl overflow-hidden">
+   257→   257→        <div className="overflow-x-auto">
+   258→   258→          <table className="w-full text-xs">
+   259→   259→            <thead>
+   260→   260→              <tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+   261→   261→                <th className="text-left p-3">Name</th>
+   262→   262→                <th className="text-left p-3 hidden md:table-cell">Group</th>
+   263→   263→                <th className="text-left p-3 hidden lg:table-cell">Manufacturer</th>
+   264→   264→                <th className="text-right p-3">Price</th>
+   265→   265→                <th className="text-center p-3">Stock</th>
+   266→   266→                <th className="text-center p-3 hidden sm:table-cell">Expiry</th>
+   267→   267→                <th className="text-center p-3">Actions</th>
+   268→   268→              </tr>
+   269→   269→            </thead>
+   270→   270→            <tbody>
+   271→   271→              {paginatedMeds.length === 0 ? (
+   272→   272→                <tr>
+   273→   273→                  <td colSpan={7} className="text-center py-12 text-slate-500">
+   274→   274→                    <Pill className="h-8 w-8 mx-auto mb-2 opacity-50" />
+   275→   275→                    No medicines found
+   276→   276→                  </td>
+   277→   277→                </tr>
+   278→   278→              ) : (
+   279→   279→                paginatedMeds.map(med => (
+   280→   280→                  <tr key={med.id} className="border-b border-slate-800/30 hover:bg-slate-900/30 transition-colors">
+   281→   281→                    <td className="p-3">
+   282→   282→                      <p className="font-semibold text-slate-200">{med.name}</p>
+   283→   283→                      <p className="text-[10px] text-slate-500">{med.generic_name} {med.strength && `• ${med.strength}`}</p>
+   284→   284→                      {med.is_prescription_required && <span className="inline-block text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded mt-0.5 font-bold">Rx</span>}
+   285→   285→                    </td>
+   286→   286→                    <td className="p-3 hidden md:table-cell text-slate-300">
+   287→   287→                      {med.sub_category ? (
+   288→   288→                        <span className="inline-block bg-brand/10 text-brand border border-brand/20 px-1.5 py-0.5 rounded text-[10px] font-semibold">{med.sub_category}</span>
+   289→   289→                      ) : (
+   290→   290→                        <span className="text-slate-500 text-[10px]">General Medicine</span>
+   291→   291→                      )}
+   292→   292→                    </td>
+   293→   293→                    <td className="p-3 hidden lg:table-cell text-slate-400">{med.manufacturer || '-'}</td>
+   294→   294→                    <td className="p-3 text-right">
+   295→   295→                      <p className="font-bold text-brand font-mono">{currency} {med.sale_price}</p>
+   296→   296→                      <p className="text-[9px] text-slate-500">MRP: {currency} {med.mrp}</p>
+   297→   297→                    </td>
+   298→   298→                    <td className="p-3 text-center">
+   299→   299→                      <div className="flex items-center justify-center gap-1">
+   300→   300→                        <button onClick={() => handleStockAdjust(med.id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">-</button>
+   301→   301→                        <span className={`font-mono font-bold w-10 text-center ${med.total_stock === 0 ? 'text-red-400' : med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-200'}`}>
+   302→   302→                          {med.total_stock}
+   303→   303→                        </span>
+   304→   304→                        <button onClick={() => handleStockAdjust(med.id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">+</button>
+   305→   305→                      </div>
+   306→   306→                    </td>
+   307→   307→                    <td className="p-3 text-center hidden sm:table-cell text-slate-400 text-[10px]">{med.nearest_expiry || '-'}</td>
+   308→   308→                    <td className="p-3">
+   309→   309→                      <div className="flex items-center justify-center gap-1">
+   310→   310→                        <button onClick={() => handleOpenEdit(med)} className="p-1.5 bg-slate-800 hover:bg-brand/20 text-slate-300 hover:text-brand rounded cursor-pointer transition-colors">
+   311→   311→                          <Edit className="h-3.5 w-3.5" />
+   312→   312→                        </button>
+   313→   313→                        <button onClick={() => handleDelete(med.id)} className="p-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer transition-colors">
+   314→   314→                          <Trash2 className="h-3.5 w-3.5" />
+   315→   315→                        </button>
+   316→   316→                      </div>
+   317→   317→                    </td>
+   318→   318→                  </tr>
+   319→   319→                ))
+   320→   320→              )}
+   321→   321→            </tbody>
+   322→   322→          </table>
+   323→   323→        </div>
+   324→   324→
+   325→   325→        {/* Pagination Controls */}
+   326→   326→        {totalPages > 1 && (
+   327→   327→          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-800/50 text-xs">
+   328→   328→            <span className="text-slate-400">
+   329→   329→              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredMeds.length)} of {filteredMeds.length}
+   330→   330→            </span>
+   331→   331→            <div className="flex items-center gap-1">
+   332→   332→              <button
+   333→   333→                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+   334→   334→                disabled={currentPage === 1}
+   335→   335→                className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-slate-300 rounded disabled:opacity-30 cursor-pointer hover:bg-slate-800 disabled:cursor-not-allowed"
+   336→   336→              >
+   337→   337→                ← Prev
+   338→   338→              </button>
+   339→   339→              <span className="px-3 py-1.5 text-slate-400 font-mono">
+   340→   340→                {currentPage} / {totalPages}
+   341→   341→              </span>
+   342→   342→              <button
+   343→   343→                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+   344→   344→                disabled={currentPage === totalPages}
+   345→   345→                className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-slate-300 rounded disabled:opacity-30 cursor-pointer hover:bg-slate-800 disabled:cursor-not-allowed"
+   346→   346→              >
+   347→   347→                Next →
+   348→   348→              </button>
+   349→   349→            </div>
+   350→   350→          </div>
+   351→   351→        )}
+   352→   352→      </div>
+   353→   353→
+   354→   354→      {/* Add/Edit Modal */}
+   355→   355→      {showForm && (
+   356→   356→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+   357→   357→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-2xl w-full my-8">
+   358→   358→            <div className="flex justify-between items-center mb-4">
+   359→   359→              <h3 className="text-lg font-bold text-white">{editingMed ? 'Edit Medicine' : 'Add New Medicine'}</h3>
+   360→   360→              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer">
+   361→   361→                <X className="h-5 w-5" />
+   362→   362→              </button>
+   363→   363→            </div>
+   364→   364→
+   365→   365→            <div className="grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1">
+   366→   366→              <FormField label="Name *" full>
+   367→   367→                <input className="form-input" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+   368→   368→              </FormField>
+   369→   369→              <FormField label="Generic Name">
+   370→   370→                <input className="form-input" value={formData.generic_name} onChange={e => setFormData({...formData, generic_name: e.target.value})} />
+   371→   371→              </FormField>
+   372→   372→              <FormField label="Brand">
+   373→   373→                <input className="form-input" value={formData.brand} onChange={e => setFormData({...formData, brand: e.target.value})} />
+   374→   374→              </FormField>
+   375→   375→              <FormField label="Category">
+   376→   376→                <select className="form-input" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value as MedicineCategory})}>
+   377→   377→                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+   378→   378→                </select>
+   379→   379→              </FormField>
+   380→   380→              <FormField label="Dosage Form">
+   381→   381→                <select className="form-input" value={formData.dosage_form} onChange={e => setFormData({...formData, dosage_form: e.target.value as DosageForm})}>
+   382→   382→                  {DOSAGE_FORMS.map(d => <option key={d} value={d}>{d}</option>)}
+   383→   383→                </select>
+   384→   384→              </FormField>
+   385→   385→              <FormField label="Strength">
+   386→   386→                <input className="form-input" value={formData.strength} onChange={e => setFormData({...formData, strength: e.target.value})} placeholder="e.g. 500mg" />
+   387→   387→              </FormField>
+   388→   388→              <FormField label="Manufacturer">
+   389→   389→                <input className="form-input" value={formData.manufacturer} onChange={e => setFormData({...formData, manufacturer: e.target.value})} />
+   390→   390→              </FormField>
+   391→   391→              <FormField label="Pack Size">
+   392→   392→                <input type="number" className="form-input" value={formData.pack_size} onChange={e => setFormData({...formData, pack_size: Number(e.target.value)})} />
+   393→   393→              </FormField>
+   394→   394→              <FormField label="Pack Unit">
+   395→   395→                <select className="form-input" value={formData.unit} onChange={e => setFormData({...formData, unit: e.target.value as PackUnit})}>
+   396→   396→                  {PACK_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+   397→   397→                </select>
+   398→   398→              </FormField>
+   399→   399→              <FormField label={`Purchase Price (${currency})`}>
+   400→   400→                <input type="number" className="form-input" value={formData.purchase_price} onChange={e => setFormData({...formData, purchase_price: Number(e.target.value)})} />
+   401→   401→              </FormField>
+   402→   402→              <FormField label={`Sale Price (${currency})`}>
+   403→   403→                <input type="number" className="form-input" value={formData.sale_price} onChange={e => setFormData({...formData, sale_price: Number(e.target.value)})} />
+   404→   404→              </FormField>
+   405→   405→              <FormField label={`MRP (${currency})`}>
+   406→   406→                <input type="number" className="form-input" value={formData.mrp} onChange={e => setFormData({...formData, mrp: Number(e.target.value)})} />
+   407→   407→              </FormField>
+   408→   408→              <FormField label="Reorder Level">
+   409→   409→                <input type="number" className="form-input" value={formData.reorder_level} onChange={e => setFormData({...formData, reorder_level: Number(e.target.value)})} />
+   410→   410→              </FormField>
+   411→   411→              <FormField label="Current Stock">
+   412→   412→                <input type="number" className="form-input" value={formData.total_stock} onChange={e => setFormData({...formData, total_stock: Number(e.target.value)})} />
+   413→   413→              </FormField>
+   414→   414→              <FormField label="Nearest Expiry">
+   415→   415→                <input type="date" className="form-input" value={formData.nearest_expiry || ''} onChange={e => setFormData({...formData, nearest_expiry: e.target.value})} />
+   416→   416→              </FormField>
+   417→   417→              <FormField label="Storage Conditions">
+   418→   418→                <input className="form-input" value={formData.storage_conditions} onChange={e => setFormData({...formData, storage_conditions: e.target.value})} />
+   419→   419→              </FormField>
+   420→   420→
+   421→   421→              <div className="col-span-2 flex gap-4 items-center pt-2">
+   422→   422→                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+   423→   423→                  <input type="checkbox" checked={formData.is_prescription_required} onChange={e => setFormData({...formData, is_prescription_required: e.target.checked})} className="accent-brand" />
+   424→   424→                  Prescription Required
+   425→   425→                </label>
+   426→   426→                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+   427→   427→                  <input type="checkbox" checked={formData.is_controlled_substance} onChange={e => setFormData({...formData, is_controlled_substance: e.target.checked})} className="accent-brand" />
+   428→   428→                  Controlled Substance
+   429→   429→                </label>
+   430→   430→              </div>
+   431→   431→            </div>
+   432→   432→
+   433→   433→            <div className="flex gap-2 mt-5">
+   434→   434→              <button onClick={handleSave} className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+   435→   435→                {editingMed ? 'Update Medicine' : 'Add Medicine'}
+   436→   436→              </button>
+   437→   437→              <button onClick={() => setShowForm(false)} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+   438→   438→                Cancel
+   439→   439→              </button>
+   440→   440→            </div>
+   441→   441→          </div>
+   442→   442→        </div>
+   443→   443→      )}
+   444→   444→
+   445→   445→      <style jsx>{`
+   446→   446→        :global(.form-input) {
+   447→   447→          width: 100%;
+   448→   448→          background-color: #020617;
+   449→   449→          border: 1px solid #1e293b;
+   450→   450→          color: #f1f5f9;
+   451→   451→          padding: 0.5rem 0.75rem;
+   452→   452→          border-radius: 0.375rem;
+   453→   453→          font-size: 0.75rem;
+   454→   454→          outline: none;
+   455→   455→          transition: border-color 0.2s;
+   456→   456→        }
+   457→   457→        :global(.form-input:focus) {
+   458→   458→          border-color: #02c39a;
+   459→   459→        }
+   460→   460→      `}</style>
+   461→   461→
+   462→   462→      {/* AI Price Estimate Modal */}
+   463→   463→      {priceModal && (
+   464→   464→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+   465→   465→          <div className="bg-slate-900 border border-brand/30 rounded-xl p-6 max-w-2xl w-full my-8">
+   466→   466→            <div className="flex justify-between items-center mb-4">
+   467→   467→              <div>
+   468→   468→                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+   469→   469→                  <Sparkles className="h-5 w-5 text-brand" /> AI Price Suggestions
+   470→   470→                </h3>
+   471→   471→                <p className="text-xs text-slate-400">{priceModal.length} medicines ke liye AI ne prices estimate ki hain</p>
+   472→   472→              </div>
+   473→   473→              <button onClick={() => setPriceModal(null)} className="text-slate-500 hover:text-slate-300 cursor-pointer">
+   474→   474→                <X className="h-5 w-5" />
+   475→   475→              </button>
+   476→   476→            </div>
+   477→   477→
+   478→   478→            <div className="space-y-2 max-h-[50vh] overflow-y-auto mb-4">
+   479→   479→              {priceModal.map((est: any, i: number) => {
+   480→   480→                const med = medicines.find(m => m.id === est.id);
+   481→   481→                return (
+   482→   482→                  <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+   483→   483→                    <div>
+   484→   484→                      <p className="text-xs font-semibold text-slate-200">{med?.name || 'Unknown'}</p>
+   485→   485→                      <p className="text-[9px] text-slate-500">{med?.category} • {med?.manufacturer}</p>
+   486→   486→                    </div>
+   487→   487→                    <div className="flex items-center gap-4 text-xs">
+   488→   488→                      <div className="text-center">
+   489→   489→                        <p className="text-[8px] text-slate-500 font-mono uppercase">Buy</p>
+   490→   490→                        <p className="font-mono font-bold text-slate-300">PKR {est.purchase_price}</p>
+   491→   491→                      </div>
+   492→   492→                      <div className="text-center">
+   493→   493→                        <p className="text-[8px] text-slate-500 font-mono uppercase">Sell</p>
+   494→   494→                        <p className="font-mono font-bold text-brand">PKR {est.sale_price}</p>
+   495→   495→                      </div>
+   496→   496→                      <div className="text-center">
+   497→   497→                        <p className="text-[8px] text-slate-500 font-mono uppercase">MRP</p>
+   498→   498→                        <p className="font-mono font-bold text-slate-200">PKR {est.mrp}</p>
+   499→   499→                      </div>
+   500→   500→                      <span className={`text-[8px] px-1.5 py-0.5 rounded border font-bold ${
+   501→   501→                        est.confidence === 'high' ? 'bg-brand/10 text-brand border-brand/20' :
+   502→   502→                        est.confidence === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+   503→   503→                        'bg-red-500/10 text-red-400 border-red-500/20'
+   504→   504→                      }`}>{est.confidence}</span>
+   505→   505→                    </div>
+   506→   506→                  </div>
+   507→   507→                );
+   508→   508→              })}
+   509→   509→            </div>
+   510→   510→
+   511→   511→            <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 mb-4">
+   512→   512→              <p className="text-[10px] text-amber-400">
+   513→   513→                ⚠ AI ne yeh prices Pakistani market rates ke base par estimate ki hain. Jab actual supplier se maloom ho to override karein.
+   514→   514→              </p>
+   515→   515→            </div>
+   516→   516→
+   517→   517→            <div className="flex gap-2">
+   518→   518→              <button onClick={handleAcceptPrices} className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+   519→   519→                <CheckCircle className="h-4 w-4" /> Accept All Prices
+   520→   520→              </button>
+   521→   521→              <button onClick={() => setPriceModal(null)} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">
+   522→   522→                Cancel
+   523→   523→              </button>
+   524→   524→            </div>
+   525→   525→          </div>
+   526→   526→        </div>
+   527→   527→      )}
+   528→   528→    </div>
+   529→   529→  );
+   530→   530→}
+   531→   531→
+   532→   532→function FormField({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+   533→   533→  return (
+   534→   534→    <div className={full ? 'col-span-2' : ''}>
+   535→   535→      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>
+   536→   536→      {children}
+   537→   537→    </div>
+   538→   538→  );
+   539→   539→}
+   540→   540→

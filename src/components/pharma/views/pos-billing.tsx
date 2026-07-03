@@ -7,6 +7,7 @@ import {
   CheckCircle, AlertCircle, ScanLine
 } from 'lucide-react';
 import { getMedicines, processSale, getProfile } from '@/lib/pharma/store';
+import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, Sale, SaleItem } from '@/lib/pharma/types';
 
 interface POSBillingProps {
@@ -19,6 +20,7 @@ type CartItem = SaleItem;
 export function POSBilling({ currentSellerName, currentSellerId }: POSBillingProps) {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
@@ -66,17 +68,24 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
     };
   }, []);
 
+  // Debounce search query for fuzzy search
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
   const filteredMeds = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
+    const q = debouncedQuery.trim();
     if (!q) return medicines.slice(0, 24);
-    return medicines.filter(m =>
-      m.name.toLowerCase().includes(q) ||
-      (m.generic_name || '').toLowerCase().includes(q) ||
-      (m.brand || '').toLowerCase().includes(q) ||
-      (m.manufacturer || '').toLowerCase().includes(q) ||
-      (m.sub_category || '').toLowerCase().includes(q)
-    ).slice(0, 24);
-  }, [medicines, searchQuery]);
+    const results = fuzzySearch(medicines, q, [
+      { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
+      { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
+      { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
+      { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
+      { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
+    ], 24);
+    return results.map(r => r.item);
+  }, [medicines, debouncedQuery]);
 
   const addToCart = (med: Medicine) => {
     if (med.total_stock <= 0) {

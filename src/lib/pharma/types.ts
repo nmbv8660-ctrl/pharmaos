@@ -86,6 +86,13 @@ export interface Sale {
   sale_date: string;
   seller_id?: string;
   seller_name?: string;
+  // DRAP Compliance
+  buyer_cnic?: string;
+  has_controlled_items?: boolean;
+  prescription_ref?: string;
+  // FBR POS
+  fbr_pos_invoice_id?: string;
+  fbr_pos_qr_data?: string;
 }
 
 export interface Supplier {
@@ -119,6 +126,19 @@ export interface Inventory {
 
 export type SellerRole = 'seller' | 'senior_seller' | 'manager' | 'admin';
 
+export interface SellerPermissions {
+  can_approve_returns?: boolean;
+  can_edit_prices?: boolean;
+  can_view_cost_price?: boolean;
+  can_edit_stock?: boolean;
+  can_access_reports?: boolean;
+  can_manage_sellers?: boolean;
+  can_access_suppliers?: boolean;
+  can_bulk_import?: boolean;
+  can_view_audit_log?: boolean;
+  max_discount_percent?: number;
+}
+
 export interface Seller {
   id: string;
   seller_code: string;
@@ -134,6 +154,7 @@ export interface Seller {
   failed_attempts: number;
   locked_until?: string;
   last_login?: string;
+  permissions?: SellerPermissions;
 }
 
 export interface SellerSession {
@@ -159,6 +180,8 @@ export interface PharmacyProfile {
   city?: string;
   phone?: string;
   license_number?: string;
+  drug_sales_license_number?: string;
+  drug_sales_license_expiry?: string;
   invoice_prefix: string;
   tax_rate: number;
   currency: string;
@@ -323,9 +346,30 @@ export type AppRoute =
   | 'branches'
   | 'online-orders'
   | 'interaction-checker'
-  | 'seller-management';
+  | 'seller-management'
+  | 'ai-features'
+  | 'audit-log'
+  | 'license'
+  | 'store-manager';
 
 export type UserRole = 'admin' | 'owner' | 'seller';
+
+export interface StockTransfer {
+  id: string;
+  from_branch_id: string;
+  from_branch_name: string;
+  to_branch_id: string;
+  to_branch_name: string;
+  medicine_id: string;
+  medicine_name: string;
+  quantity: number;
+  status: 'pending' | 'approved' | 'rejected' | 'completed';
+  requested_by: string;
+  requested_at: string;
+  approved_by?: string;
+  approved_at?: string;
+  notes?: string;
+}
 
 // ============================================================
 // MULTI-STORE ACCOUNT SYSTEM
@@ -336,7 +380,8 @@ export interface StoreAccount {
   owner_name: string;
   owner_phone: string;
   owner_email: string;
-  password: string; // simple password (desktop app, localStorage)
+  password: string;
+  store_pin?: string;
   address?: string;
   city?: string;
   license_number?: string;

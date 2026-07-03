@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { getMedicines, saveMedicines, updateMedicinePrices } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
+import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
 const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
@@ -25,6 +26,7 @@ const emptyMed: Omit<Medicine, 'id'> = {
 export function MedicinesView() {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [groupFilter, setGroupFilter] = useState<string>('all');
   const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
@@ -39,6 +41,12 @@ export function MedicinesView() {
   useEffect(() => {
     setMedicines(getMedicines());
   }, []);
+
+  // Debounce search query for fuzzy search
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // AI Price Estimator — for medicines with blank/zero prices
   const handleEstimatePrices = async () => {
@@ -73,8 +81,8 @@ export function MedicinesView() {
   };
 
   const filteredMeds = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    return medicines.filter(m => {
+    const q = debouncedQuery.trim();
+    const preFiltered = medicines.filter(m => {
       if (categoryFilter !== 'all' && m.category !== categoryFilter) return false;
       if (groupFilter !== 'all') {
         // groupFilter is a sub_category group; '' means "General Medicines" (no sub_category)
@@ -84,14 +92,18 @@ export function MedicinesView() {
       }
       if (stockFilter === 'low' && m.total_stock > m.reorder_level) return false;
       if (stockFilter === 'out' && m.total_stock !== 0) return false;
-      if (!q) return true;
-      return m.name.toLowerCase().includes(q) ||
-        (m.generic_name || '').toLowerCase().includes(q) ||
-        (m.brand || '').toLowerCase().includes(q) ||
-        (m.manufacturer || '').toLowerCase().includes(q) ||
-        (m.sub_category || '').toLowerCase().includes(q);
+      return true;
     });
-  }, [medicines, searchQuery, categoryFilter, groupFilter, stockFilter]);
+    if (!q) return preFiltered;
+    const results = fuzzySearch(preFiltered, q, [
+      { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
+      { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
+      { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
+      { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
+      { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
+    ], preFiltered.length);
+    return results.map(r => r.item);
+  }, [medicines, debouncedQuery, categoryFilter, groupFilter, stockFilter]);
 
   // Build dynamic list of product groups (sub_categories) for the Group filter
   const productGroups = useMemo(() => {
@@ -104,7 +116,7 @@ export function MedicinesView() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, categoryFilter, groupFilter, stockFilter]);
+  }, [searchQuery, debouncedQuery, categoryFilter, groupFilter, stockFilter]);
 
   // Pagination — only render current page items
   const totalPages = Math.ceil(filteredMeds.length / PAGE_SIZE);

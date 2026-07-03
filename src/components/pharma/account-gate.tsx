@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import {
   initDB, isLoggedIn, getCurrentAccount, loginStoreAccount,
-  registerStoreAccount, logoutStoreAccount
+  registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount
 } from '@/lib/pharma/store';
 import type { StoreAccount } from '@/lib/pharma/types';
 import { PharmaAppShell } from './pharma-app-shell';
@@ -73,20 +73,25 @@ function AccountAuthScreen({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const res = loginStoreAccount(loginForm.email, loginForm.password);
-    setLoading(false);
-    if (res.success) {
-      onLoginSuccess();
-    } else {
-      setError(res.error || 'Login failed');
+    try {
+      const res = await loginStoreAccount(loginForm.email, loginForm.password);
+      setLoading(false);
+      if (res.success) {
+        onLoginSuccess();
+      } else {
+        setError(res.error || 'Login failed');
+      }
+    } catch (err: any) {
+      setLoading(false);
+      setError(err.message || 'Login failed');
     }
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (regForm.password.length < 4) {
@@ -94,19 +99,23 @@ function AccountAuthScreen({
       return;
     }
     setLoading(true);
-    const res = registerStoreAccount(regForm);
-    setLoading(false);
-    if (res.success) {
-      // Auto-login after registration
-      const loginRes = loginStoreAccount(regForm.owner_email, regForm.password);
-      if (loginRes.success) {
-        onLoginSuccess();
+    try {
+      const res = await registerStoreAccountAsync(regForm);
+      setLoading(false);
+      if (res.success) {
+        const loginRes = await loginStoreAccount(regForm.owner_email, regForm.password);
+        if (loginRes.success) {
+          onLoginSuccess();
+        } else {
+          onViewChange('login');
+          setLoginForm({ email: regForm.owner_email, password: '' });
+        }
       } else {
-        onViewChange('login');
-        setLoginForm({ email: regForm.owner_email, password: '' });
+        setError(res.error || 'Registration failed');
       }
-    } else {
-      setError(res.error || 'Registration failed');
+    } catch (err: any) {
+      setLoading(false);
+      setError(err.message || 'Registration failed');
     }
   };
 

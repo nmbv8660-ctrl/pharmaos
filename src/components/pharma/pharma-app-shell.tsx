@@ -13,6 +13,7 @@ import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
   getMedicines
 } from '@/lib/pharma/store';
+import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
 import { DashboardView } from './views/dashboard-view';
 import { POSBilling } from './views/pos-billing';
@@ -22,6 +23,10 @@ import { OperationsView } from './views/operations-view';
 import { BulkImportView } from './views/bulk-import-view';
 import { StockReceivingView } from './views/stock-receiving-view';
 import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView } from './views/additional-features';
+import { AIFeaturesView } from './views/ai-features-view';
+import { SecurityView } from './views/security-view';
+import { StoreManagerView } from './views/store-manager-view';
+import { ScrollText } from 'lucide-react';
 
 interface PharmaAppShellProps {
   onLogout?: () => void;
@@ -33,7 +38,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const [currentRole, setCurrentRole] = useState<UserRole>('admin');
+  const [currentRole, setCurrentRole] = useState<UserRole>('owner');
   const [activeSeller, setActiveSeller] = useState<Seller | null>(null);
 
   // Login modal states
@@ -42,9 +47,11 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const [sellerPin, setSellerPin] = useState('');
   const [loginError, setLoginError] = useState('');
 
-  const [showOwnerLogin, setShowOwnerLogin] = useState(false);
-  const [ownerEmail, setOwnerEmail] = useState('');
-  const [ownerPassword, setOwnerPassword] = useState('');
+  // AMC + offline state
+  const [amcActive, setAmcActive] = useState(false);
+  const [amcDays, setAmcDays] = useState(0);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
   // Current store account
   const [storeAccount, setStoreAccount] = useState<any>(null);
@@ -84,7 +91,35 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
       setCurrentRole('seller');
     }
 
+    // Load AMC status
+    setAmcActive(isAMCActive());
+    setAmcDays(getAMCDaysRemaining());
+    setPendingSyncCount(getPendingSyncCount());
+
     return () => clearInterval(timer);
+  }, []);
+
+  // Refresh AMC when store account changes
+  useEffect(() => {
+    if (storeAccount) {
+      setAmcActive(isAMCActive());
+      setAmcDays(getAMCDaysRemaining());
+    }
+  }, [storeAccount]);
+
+  // Track online/offline
+  useEffect(() => {
+    const update = () => {
+      setIsOnline(navigator.onLine);
+      setPendingSyncCount(getPendingSyncCount());
+    };
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
   }, []);
 
   const handleNavigate = (route: AppRoute) => {
@@ -98,14 +133,14 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
     }
   };
 
-  const handleSellerPINSubmit = () => {
+  const handleSellerPINSubmit = async () => {
     setLoginError('');
     if (!sellerCode.trim() || sellerPin.length < 4) {
       setLoginError('Enter complete Seller Code and 4-digit PIN');
       return;
     }
 
-    const res = loginSeller(sellerCode, sellerPin);
+    const res = await loginSeller(sellerCode, sellerPin);
     if (res.success && res.seller) {
       setActiveSeller(res.seller);
       setCurrentRole('seller');
@@ -122,25 +157,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const handleSellerLogout = () => {
     logoutSeller();
     setActiveSeller(null);
-    setCurrentRole('admin');
-    setCurrentRoute('dashboard');
-  };
-
-  const handleOwnerLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (ownerEmail === 'owner@pharmacs.com' && ownerPassword === 'owner1234') {
-      setCurrentRole('owner');
-      setShowOwnerLogin(false);
-      setOwnerEmail('');
-      setOwnerPassword('');
-      setCurrentRoute('dashboard');
-    } else {
-      setLoginError('Invalid Owner Credentials');
-    }
-  };
-
-  const handleOwnerLogout = () => {
-    setCurrentRole('admin');
+    setCurrentRole('owner');
     setCurrentRoute('dashboard');
   };
 
@@ -175,6 +192,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
     ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
+    ...(currentRole !== 'seller' ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
     { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
     { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
@@ -184,6 +202,11 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
+      { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
+      { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
+    ] : []),
+    ...(currentRole === 'owner' ? [
+      { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
     ] : []),
   ];
 
@@ -243,19 +266,38 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
 
         {/* Right side */}
         <div className="flex items-center gap-2 md:gap-3">
-          {currentRole === 'admin' && (
+          {/* AMC Badge */}
+          {amcActive ? (
+            <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+              AMC Active &bull; {amcDays}d left
+            </span>
+          ) : (
+            <span className="hidden sm:inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+              AMC Expired
+            </span>
+          )}
+
+          {/* Offline indicator */}
+          {!isOnline && (
+            <span className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              Offline
+            </span>
+          )}
+          {isOnline && pendingSyncCount > 0 && (
+            <span className="inline-flex items-center gap-1 bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+              Syncing {pendingSyncCount}...
+            </span>
+          )}
+
+          {currentRole === 'owner' && (
             <div className="flex gap-2">
               <button
                 onClick={() => { setShowSellerLogin(true); setLoginError(''); }}
                 className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-slate-700"
               >
                 Seller Login
-              </button>
-              <button
-                onClick={() => { setShowOwnerLogin(true); setLoginError(''); }}
-                className="bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200"
-              >
-                Owner Portal
               </button>
             </div>
           )}
@@ -270,22 +312,6 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 onClick={handleSellerLogout}
                 className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
                 title="Log out Shift"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          {currentRole === 'owner' && (
-            <div className="flex items-center gap-3">
-              <div className="text-right hidden sm:block">
-                <span className="text-[10px] uppercase font-mono block text-amber-400 font-bold">Owner Suite</span>
-                <span className="text-xs font-semibold text-slate-200">Pharmacy Owner</span>
-              </div>
-              <button
-                onClick={handleOwnerLogout}
-                className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
-                title="Exit Owner Suite"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -394,6 +420,22 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
 
               {currentRoute === 'ai-agents' && (
                 <AIAgentsView />
+              )}
+
+              {currentRoute === 'ai-features' && currentRole !== 'seller' && (
+                <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+              )}
+
+              {currentRoute === 'audit-log' && currentRole !== 'seller' && (
+                <SecurityView />
+              )}
+
+              {currentRoute === 'license' && currentRole !== 'seller' && (
+                <SecurityView />
+              )}
+
+              {currentRoute === 'store-manager' && currentRole === 'owner' && (
+                <StoreManagerView userRole={currentRole} />
               )}
 
               {currentRoute === 'bulk-import' && currentRole !== 'seller' && (
@@ -539,76 +581,6 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
         </div>
       )}
 
-      {/* Owner Login Modal */}
-      {showOwnerLogin && (
-        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
-          <form onSubmit={handleOwnerLoginSubmit} className="bg-slate-900 border border-amber-500/20 rounded-xl p-5 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col">
-            <div className="space-y-1">
-              <div className="inline-flex bg-amber-500/10 p-2.5 rounded-full text-amber-400 border border-amber-500/20 mb-1">
-                <Key className="h-5 w-5" />
-              </div>
-              <h3 className="text-base font-semibold text-white">Owner Portal</h3>
-              <p className="text-xs text-slate-400">Authenticate to access owner dashboard</p>
-            </div>
-
-            <div className="space-y-3 text-xs text-left">
-              <div>
-                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Owner Email</label>
-                <input
-                  type="email"
-                  placeholder="owner@pharmacs.com"
-                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500"
-                  value={ownerEmail}
-                  onChange={e => setOwnerEmail(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Password</label>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500 font-mono"
-                  value={ownerPassword}
-                  onChange={e => setOwnerPassword(e.target.value)}
-                  required
-                />
-              </div>
-
-              {loginError && (
-                <p className="text-[10px] text-red-400 font-semibold bg-red-500/10 p-1.5 rounded border border-red-500/20">
-                  {loginError}
-                </p>
-              )}
-
-              <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800 text-[10px] text-amber-400 text-center font-mono">
-                Hint: owner@pharmacs.com / owner1234
-              </div>
-
-              <button
-                type="submit"
-                className="w-full gold-glow-btn py-2.5 rounded-lg text-xs tracking-wider uppercase cursor-pointer"
-              >
-                Authenticate Owner
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowOwnerLogin(false);
-                setOwnerEmail('');
-                setOwnerPassword('');
-                setLoginError('');
-              }}
-              className="text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
-            >
-              Cancel
-            </button>
-          </form>
-        </div>
-      )}
     </div>
   );
 }
