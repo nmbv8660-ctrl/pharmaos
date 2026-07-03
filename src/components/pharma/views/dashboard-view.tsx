@@ -4,9 +4,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   TrendingUp, AlertTriangle, Calendar, Printer,
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
-  Clock, DollarSign, Activity
+  Clock, DollarSign, Activity, Download, Monitor
 } from 'lucide-react';
 import { getSales, getMedicines, getInventory, getExpenses, getProfile } from '@/lib/pharma/store';
+import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
 
 interface DashboardViewProps {
@@ -18,6 +19,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [inventory, setInventory] = useState<Inventory[]>([]);
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const { isInstalled, promptInstall } = usePWAInstall();
 
   useEffect(() => {
     setSales(getSales());
@@ -163,7 +165,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             System synchronized. <strong className="text-brand font-bold">{medicines.length} medicine formulas</strong> loaded with live batch inventory.
           </p>
         </div>
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5 flex-wrap">
           <button
             onClick={() => onNavigate('billing')}
             className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
@@ -178,6 +180,32 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             <Sparkles className="h-4 w-4" />
             AI Assistants
           </button>
+          {!isInstalled && (
+            <button
+              onClick={async () => {
+                const result = await promptInstall();
+                if (result === 'instructions') {
+                  alert(
+                    'Install PharmaOS as Desktop App\n\n' +
+                    'Chrome/Edge:\n' +
+                    '• Click the install icon (⊕) in the address bar\n' +
+                    '• Or go to Menu (⋮/⋯) → "Install PharmaOS..." / "Install this site as an app"\n\n' +
+                    'Safari (Mac):\n' +
+                    '• File menu → "Add to Dock"\n\n' +
+                    'Firefox:\n' +
+                    '• Address bar → "Install" button\n\n' +
+                    'Once installed, PharmaOS opens as a standalone desktop app without browser address bar.'
+                  );
+                } else if (result === 'installed') {
+                  alert('PharmaOS installed successfully! Check your desktop for the icon.');
+                }
+              }}
+              className="flex items-center gap-1.5 bg-brand/20 text-brand border border-brand/40 hover:bg-brand/30 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"
+            >
+              <Download className="h-4 w-4" />
+              Install to Desktop
+            </button>
+          )}
         </div>
       </div>
 
