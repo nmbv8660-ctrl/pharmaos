@@ -186,26 +186,34 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const accentBg = isOwner ? 'from-amber-500 to-yellow-500' : 'bg-brand';
 
   const navItems = [
-    ...(currentRole !== 'seller' ? [{ route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard }] : []),
+    // Dashboard — ALL roles (Seller, Manager, Owner)
+    { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
+    // POS Billing — ALL roles
     { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
+    // Medicine Formulary — ALL roles (Seller = read-only, others = read/write)
     { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
+    // Manager + Owner only
     ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
     ...(currentRole !== 'seller' ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
-    ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
+    // Interaction Checker — ALL roles
+    { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
+    // Returns — ALL roles
     { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
-    { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
-    ...(currentRole !== 'seller' ? [
-      { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
-      { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
+    // Operations Panel — ALL roles
+    { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
+    // Bulk Import — ALL roles
+    { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
+    // Manager + Owner only
+    ...(currentRole !== 'seller' ? [{ route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar }] : []),
+    ...(currentRole !== 'seller' ? [{ route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User }] : []),
+    ...(currentRole !== 'seller' ? [{ route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard }] : []),
+    // Owner only
+    ...(currentRole === 'owner' ? [
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
-      { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
-      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
-    ] : []),
-    ...(currentRole === 'owner' ? [
       { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
     ] : []),
   ];
@@ -403,7 +411,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
               transition={{ duration: 0.15 }}
               className="min-h-full"
             >
-              {currentRoute === 'dashboard' && currentRole !== 'seller' && (
+              {currentRoute === 'dashboard' && (
                 <DashboardView onNavigate={handleNavigate} />
               )}
 
@@ -438,7 +446,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 <StoreManagerView userRole={currentRole} />
               )}
 
-              {currentRoute === 'bulk-import' && currentRole !== 'seller' && (
+              {currentRoute === 'bulk-import' && (
                 <BulkImportView />
               )}
 
@@ -474,7 +482,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
                 <SellerManagementView />
               )}
 
-              {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && currentRole !== 'seller' && (
+              {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && (
                 <OperationsView
                   initialTab={currentRoute as any}
                   onDispensePrescription={handleDispenseRxToPOS}

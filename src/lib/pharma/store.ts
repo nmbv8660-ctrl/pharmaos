@@ -1173,6 +1173,19 @@ export function getAllSellerStats(): SellerStats[] {
 }
 
 // Add a seller to the current store account
+// Auto-generate a unique staff code scoped to the current store
+// Format: MGR-101 (manager), SEL-201 (seller)
+export function generateStaffCode(role: 'seller' | 'senior_seller' | 'manager' | 'admin'): string {
+  const sellers = getSellers();
+  const prefix = role === 'manager' || role === 'admin' ? 'MGR' : 'SEL';
+  const existing = sellers.filter(s => s.seller_code.startsWith(prefix));
+  const maxNum = existing.reduce((max, s) => {
+    const match = s.seller_code.match(/(\d+)$/);
+    return match ? Math.max(max, parseInt(match[1])) : max;
+  }, role === 'manager' || role === 'admin' ? 100 : 200);
+  return `${prefix}-${maxNum + 1}`;
+}
+
 export function addSeller(data: Omit<Seller, 'id' | 'failed_attempts' | 'is_locked'>): Seller {
   const sellers = getSellers();
   const newSeller: Seller = {
@@ -1183,6 +1196,18 @@ export function addSeller(data: Omit<Seller, 'id' | 'failed_attempts' | 'is_lock
   };
   sellers.push(newSeller);
   saveSellers(sellers);
+
+  logAuditEvent({
+    actor_id: getCurrentAccountId() || 'system',
+    actor_name: 'store_owner',
+    actor_role: 'owner',
+    action: 'SELLER_ADD',
+    entity_type: 'seller',
+    entity_id: newSeller.id,
+    entity_name: newSeller.full_name,
+    new_value: { seller_code: newSeller.seller_code, role: newSeller.role, shift: newSeller.shift },
+  });
+
   return newSeller;
 }
 
