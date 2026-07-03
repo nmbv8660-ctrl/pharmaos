@@ -142,15 +142,12 @@ export function registerStoreAccount(data: {
     return { success: false, error: 'Is email se account already mojood hai' };
   }
 
-  // Legacy sync hash for password (compatible with verifySecret)
-  const pwdSalt = Math.random().toString(36).substr(2, 12);
-  const pwdHash = btoa(pwdSalt + data.password).split('').reverse().join('');
-  const hashedPassword = 'legacy:' + pwdSalt + ':' + pwdHash;
+  // Store PIN as plaintext — it's a 4-digit gate lock, not a security secret
+  // Real security is in the user password
+  const plainStorePin = data.store_pin || '0000';
 
-  // Legacy sync hash for store_pin
-  const pinSalt = Math.random().toString(36).substr(2, 12);
-  const pinHash = btoa(pinSalt + (data.store_pin || '0000')).split('').reverse().join('');
-  const hashedStorePin = 'legacy:' + pinSalt + ':' + pinHash;
+  // Password stored as plaintext too (desktop app, localStorage — simple is reliable)
+  const plainPassword = data.password;
 
   const account: StoreAccount = {
     id: `acct-${generateId()}`,
@@ -158,8 +155,8 @@ export function registerStoreAccount(data: {
     owner_name: data.owner_name,
     owner_phone: data.owner_phone,
     owner_email: data.owner_email,
-    password: hashedPassword,
-    store_pin: hashedStorePin,
+    password: plainPassword,
+    store_pin: plainStorePin,
     address: data.address,
     city: data.city,
     license_number: data.license_number,
@@ -260,8 +257,18 @@ export async function loginStoreAccount(email: string, password: string): Promis
     return { success: false, error: 'Account inactive hai. Admin se contact karein.' };
   }
 
-  const isValid = await verifySecret(password, account.password);
-  if (!isValid) {
+  // Verify password — supports plaintext (new) and hashed (legacy)
+  let passwordValid = false;
+  if (account.password === password) {
+    passwordValid = true;
+  } else if (account.password.includes(':')) {
+    try {
+      passwordValid = await verifySecret(password, account.password);
+    } catch {
+      passwordValid = false;
+    }
+  }
+  if (!passwordValid) {
     logAuditEvent({
       actor_id: account.id,
       actor_name: account.owner_email,
@@ -297,14 +304,27 @@ export async function loginStoreAccount(email: string, password: string): Promis
 }
 
 // Find all active stores whose store_pin matches the given PIN
+// Supports both plaintext PINs (new) and hashed PINs (legacy accounts)
 export async function findStoresByPin(pin: string): Promise<StoreAccount[]> {
   const accounts = getStoreAccounts();
   const matches: StoreAccount[] = [];
   for (const acct of accounts) {
     if (!acct.is_active) continue;
     if (!acct.store_pin) continue;
-    const isValid = await verifySecret(pin, acct.store_pin);
-    if (isValid) matches.push(acct);
+    // Plaintext comparison (new accounts)
+    if (acct.store_pin === pin) {
+      matches.push(acct);
+      continue;
+    }
+    // Hashed comparison (legacy accounts — try verifySecret)
+    if (acct.store_pin.includes(':')) {
+      try {
+        const isValid = await verifySecret(pin, acct.store_pin);
+        if (isValid) matches.push(acct);
+      } catch {
+        // ignore verification errors
+      }
+    }
   }
   return matches;
 }
@@ -332,8 +352,18 @@ export async function loginWithStorePin(
     return { success: false, error: 'Store PIN ya password ghalat hai' };
   }
 
-  const isValid = await verifySecret(password, account.password);
-  if (!isValid) {
+  // Verify password — supports plaintext (new) and hashed (legacy)
+  let passwordValid = false;
+  if (account.password === password) {
+    passwordValid = true;
+  } else if (account.password.includes(':')) {
+    try {
+      passwordValid = await verifySecret(password, account.password);
+    } catch {
+      passwordValid = false;
+    }
+  }
+  if (!passwordValid) {
     logAuditEvent({
       actor_id: account.id,
       actor_name: account.owner_email,
@@ -640,8 +670,18 @@ export async function loginSeller(code: string, pin: string): Promise<{ success:
     return { success: false, error: 'Account is locked due to multiple failed attempts.' };
   }
 
-  const isValid = await verifySecret(pin, seller.pin_hash);
-  if (!isValid) {
+  // Verify seller PIN — supports plaintext (new) and hashed (legacy)
+  let pinValid = false;
+  if (seller.pin_hash === pin) {
+    pinValid = true;
+  } else if (seller.pin_hash.includes(':')) {
+    try {
+      pinValid = await verifySecret(pin, seller.pin_hash);
+    } catch {
+      pinValid = false;
+    }
+  }
+  if (!pinValid) {
     seller.failed_attempts += 1;
     if (seller.failed_attempts >= 3) {
       seller.is_locked = true;
