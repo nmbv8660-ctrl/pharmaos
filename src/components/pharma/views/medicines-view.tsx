@@ -6,8 +6,9 @@ import {
   AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
   Sparkles, Loader2
 } from 'lucide-react';
-import { getMedicines, saveMedicines, updateMedicinePrices } from '@/lib/pharma/store';
+import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
+import { logAuditEvent } from '@/lib/pharma/security';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
@@ -172,13 +173,80 @@ export function MedicinesView() {
   };
 
   const handleStockAdjust = (id: string, delta: number) => {
+    adjustMedicineStock(id, delta, `Manual stock adjustment via Formulary (+${delta})`);
+    setMedicines([...getMedicines()]);
+  };
+
+  // Inline price edit — directly update sale_price in the table
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [editingStockId, setEditingStockId] = useState<string | null>(null);
+  const [tempPrice, setTempPrice] = useState('');
+  const [tempStock, setTempStock] = useState('');
+
+  const handlePriceEdit = (med: Medicine) => {
+    setEditingPriceId(med.id);
+    setTempPrice(String(med.sale_price || 0));
+  };
+
+  const handlePriceSave = (id: string) => {
+    const newPrice = Number(tempPrice) || 0;
     const meds = getMedicines();
     const idx = meds.findIndex(m => m.id === id);
     if (idx !== -1) {
-      meds[idx].total_stock = Math.max(0, meds[idx].total_stock + delta);
+      const oldPrice = meds[idx].sale_price;
+      meds[idx].sale_price = newPrice;
+      if (meds[idx].mrp === 0 || meds[idx].mrp < newPrice) {
+        meds[idx].mrp = newPrice;
+      }
       saveMedicines(meds);
       setMedicines([...meds]);
+
+      // Audit log the price change
+      logAuditEvent({
+        actor_id: 'system',
+        actor_name: 'store_owner',
+        actor_role: 'owner',
+        action: 'PRICE_EDIT',
+        entity_type: 'medicine',
+        entity_id: id,
+        entity_name: meds[idx].name,
+        old_value: { sale_price: oldPrice },
+        new_value: { sale_price: newPrice },
+        notes: 'Inline price edit from Formulary table',
+      });
     }
+    setEditingPriceId(null);
+  };
+
+  const handleStockEdit = (med: Medicine) => {
+    setEditingStockId(med.id);
+    setTempStock(String(med.total_stock || 0));
+  };
+
+  const handleStockSave = (id: string) => {
+    const newStock = Math.max(0, Number(tempStock) || 0);
+    const meds = getMedicines();
+    const idx = meds.findIndex(m => m.id === id);
+    if (idx !== -1) {
+      const oldStock = meds[idx].total_stock;
+      meds[idx].total_stock = newStock;
+      saveMedicines(meds);
+      setMedicines([...meds]);
+
+      logAuditEvent({
+        actor_id: 'system',
+        actor_name: 'store_owner',
+        actor_role: 'owner',
+        action: 'STOCK_ADJUST',
+        entity_type: 'medicine',
+        entity_id: id,
+        entity_name: meds[idx].name,
+        old_value: oldStock,
+        new_value: newStock,
+        notes: 'Inline stock edit from Formulary table',
+      });
+    }
+    setEditingStockId(null);
   };
 
   return (
@@ -304,17 +372,61 @@ export function MedicinesView() {
                     </td>
                     <td className="p-3 hidden lg:table-cell text-slate-400">{med.manufacturer || '-'}</td>
                     <td className="p-3 text-right">
-                      <p className="font-bold text-brand font-mono">{currency} {med.sale_price}</p>
+                      {editingPriceId === med.id ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <input
+                            type="number"
+                            autoFocus
+                            value={tempPrice || ''}
+                            onChange={e => setTempPrice(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handlePriceSave(med.id);
+                              if (e.key === 'Escape') setEditingPriceId(null);
+                            }}
+                            onBlur={() => handlePriceSave(med.id)}
+                            className="w-20 bg-slate-950 border border-brand/40 text-brand font-mono font-bold text-right px-2 py-1 rounded text-xs focus:outline-none"
+                            placeholder="0"
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handlePriceEdit(med)}
+                          className="font-bold text-brand font-mono hover:bg-brand/10 px-2 py-1 rounded cursor-pointer transition-colors"
+                          title="Click to edit price"
+                        >
+                          {currency} {med.sale_price}
+                        </button>
+                      )}
                       <p className="text-[9px] text-slate-500">MRP: {currency} {med.mrp}</p>
                     </td>
                     <td className="p-3 text-center">
-                      <div className="flex items-center justify-center gap-1">
-                        <button onClick={() => handleStockAdjust(med.id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">-</button>
-                        <span className={`font-mono font-bold w-10 text-center ${med.total_stock === 0 ? 'text-red-400' : med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-200'}`}>
-                          {med.total_stock}
-                        </span>
-                        <button onClick={() => handleStockAdjust(med.id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">+</button>
-                      </div>
+                      {editingStockId === med.id ? (
+                        <input
+                          type="number"
+                          autoFocus
+                          value={tempStock || ''}
+                          onChange={e => setTempStock(e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') handleStockSave(med.id);
+                            if (e.key === 'Escape') setEditingStockId(null);
+                          }}
+                          onBlur={() => handleStockSave(med.id)}
+                          className="w-16 bg-slate-950 border border-brand/40 text-slate-100 font-mono font-bold text-center px-2 py-1 rounded text-xs focus:outline-none"
+                          placeholder="0"
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center gap-1">
+                          <button onClick={() => handleStockAdjust(med.id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">-</button>
+                          <button
+                            onClick={() => handleStockEdit(med)}
+                            className={`font-mono font-bold w-12 text-center px-1 py-0.5 rounded hover:bg-slate-800 cursor-pointer transition-colors ${med.total_stock === 0 ? 'text-red-400' : med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-200'}`}
+                            title="Click to edit stock"
+                          >
+                            {med.total_stock}
+                          </button>
+                          <button onClick={() => handleStockAdjust(med.id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">+</button>
+                        </div>
+                      )}
                     </td>
                     <td className="p-3 text-center hidden sm:table-cell text-slate-400 text-[10px]">{med.nearest_expiry || '-'}</td>
                     <td className="p-3">
