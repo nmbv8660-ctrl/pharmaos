@@ -78,6 +78,7 @@ function AccountAuthScreen({
   const [sellerCode, setSellerCode] = useState('');
   const [sellerPin, setSellerPin] = useState('');
   const [pinLoading, setPinLoading] = useState(false);
+  const [storeName, setStoreName] = useState('');
 
   // Registration state
   const [regForm, setRegForm] = useState({
@@ -87,31 +88,38 @@ function AccountAuthScreen({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Step 1: Verify Store PIN
+  // Step 1: Verify Store Name + PIN (both must match)
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!storeName.trim()) {
+      setError('Store name enter karein');
+      return;
+    }
     if (storePin.length < 4) {
       setError('Store PIN 4 digits ka hona chahiye');
       return;
     }
     setPinLoading(true);
     try {
+      // Find stores that match BOTH name AND PIN
       const stores = await findStoresByPin(storePin);
+      const matched = stores.filter(s =>
+        s.store_name.toLowerCase().trim() === storeName.toLowerCase().trim()
+      );
       setPinLoading(false);
-      if (stores.length === 0) {
-        setError('Is PIN se koi store nahi mila. Check karein ya register karein.');
+      if (matched.length === 0) {
+        setError('Store name ya PIN ghalat hai. Dobara check karein.');
         return;
       }
-      setMatchedStores(stores);
-      if (stores.length === 1) {
-        setSelectedStoreId(stores[0].id);
-        setUserEmail(stores[0].owner_email);
-      }
+      // Only one store should match — set it directly
+      setMatchedStores(matched);
+      setSelectedStoreId(matched[0].id);
+      setUserEmail(matched[0].owner_email);
       setLoginStep(2);
     } catch (err: any) {
       setPinLoading(false);
-      setError(err.message || 'PIN verification failed');
+      setError(err.message || 'Store verification failed');
     }
   };
 
@@ -194,6 +202,7 @@ function AccountAuthScreen({
   const resetLogin = () => {
     setLoginStep(1);
     setStorePin('');
+    setStoreName('');
     setMatchedStores([]);
     setSelectedStoreId('');
     setSelectedRole('owner');
@@ -255,10 +264,25 @@ function AccountAuthScreen({
               <form onSubmit={handlePinSubmit} className="immersive-card rounded-xl p-6 space-y-4">
                 <div className="text-center mb-2">
                   <div className="inline-flex bg-brand/10 p-3 rounded-full text-brand border border-brand/20 mb-2">
-                    <KeyRound className="h-6 w-6" />
+                    <Store className="h-6 w-6" />
                   </div>
-                  <h2 className="text-lg font-bold text-slate-100">Store Login — Step 1</h2>
-                  <p className="text-xs text-slate-400">Apne store ka 4-digit PIN enter karein</p>
+                  <h2 className="text-lg font-bold text-slate-100">Store Login</h2>
+                  <p className="text-xs text-slate-400">Apne store ka naam aur PIN enter karein</p>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store Name</label>
+                  <div className="relative">
+                    <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. MediCare Pharmacy"
+                      className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
+                      value={storeName || ''}
+                      onChange={e => setStoreName(e.target.value)}
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -283,7 +307,7 @@ function AccountAuthScreen({
 
                 <button
                   type="submit"
-                  disabled={pinLoading || storePin.length < 4}
+                  disabled={pinLoading || storePin.length < 4 || !storeName.trim()}
                   className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {pinLoading ? 'Checking...' : <><ArrowRight className="h-4 w-4" /> Continue</>}
@@ -311,25 +335,6 @@ function AccountAuthScreen({
                     <p className="text-xs text-brand font-bold flex items-center justify-center gap-1.5">
                       <Store className="h-3 w-3" /> {matchedStores[0].store_name}
                     </p>
-                  </div>
-                )}
-
-                {matchedStores.length > 1 && (
-                  <div>
-                    <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Select Store</label>
-                    <select
-                      className="w-full bg-slate-950 border border-slate-700 text-slate-100 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand cursor-pointer"
-                      value={selectedStoreId || ''}
-                      onChange={e => {
-                        setSelectedStoreId(e.target.value);
-                        const s = matchedStores.find(m => m.id === e.target.value);
-                        if (s) setUserEmail(s.owner_email);
-                      }}
-                    >
-                      {matchedStores.map(s => (
-                        <option key={s.id} value={s.id}>{s.store_name}</option>
-                      ))}
-                    </select>
                   </div>
                 )}
 
