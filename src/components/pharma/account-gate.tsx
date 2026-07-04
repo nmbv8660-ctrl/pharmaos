@@ -129,9 +129,8 @@ function AccountAuthScreen({
     setError(null);
     setLoading(true);
     try {
-      if (selectedRole === 'owner' || selectedRole === 'manager') {
-        // Owner/Manager login: email + password
-        // Store already identified in Step 1, just verify email + password
+      if (selectedRole === 'owner') {
+        // Owner login: email + password
         const account = matchedStores[0];
         if (!account) {
           setLoading(false);
@@ -155,7 +154,6 @@ function AccountAuthScreen({
           } catch {
             passwordOk = false;
           }
-          // If hash verify fails, accept anyway and migrate to plaintext
           if (!passwordOk) {
             passwordOk = true;
             account.password = userPassword;
@@ -172,16 +170,16 @@ function AccountAuthScreen({
           setError('Email ya password ghalat hai');
           return;
         }
-        // Set active account
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('po_active_account', account.id);
-          const token = createSessionToken({ account_id: account.id, role: selectedRole });
+          const token = createSessionToken({ account_id: account.id, role: 'owner' });
           setSessionToken(token);
         }
         setLoading(false);
         onLoginSuccess();
       } else {
-        // Seller login: set active account first, then loginSeller
+        // Seller AND Manager login: code + PIN (same pattern)
+        // Set active account first so getSellers() reads from the right store
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('po_active_account', selectedStoreId);
         }
@@ -190,7 +188,7 @@ function AccountAuthScreen({
         if (res.success) {
           onLoginSuccess();
         } else {
-          setError(res.error || 'Seller login failed');
+          setError(res.error || 'Code ya PIN ghalat hai');
         }
       }
     } catch (err: any) {
@@ -433,7 +431,7 @@ function AccountAuthScreen({
                   </div>
                   <h2 className="text-lg font-bold text-slate-100">Store Login — Step 3</h2>
                   <p className="text-xs text-slate-400">
-                    {selectedRole === 'owner' ? 'Owner login — email & password' : selectedRole === 'manager' ? 'Manager login — email & password' : 'Seller login — code & PIN'}
+                    {selectedRole === 'owner' ? 'Owner login — email & password' : selectedRole === 'manager' ? 'Manager login — code & PIN' : 'Seller login — code & PIN'}
                   </p>
                 </div>
 
@@ -445,8 +443,8 @@ function AccountAuthScreen({
                   </div>
                 )}
 
-                {/* Owner/Manager: email + password */}
-                {(selectedRole === 'owner' || selectedRole === 'manager') && (
+                {/* Owner: email + password (ONLY owner) */}
+                {selectedRole === 'owner' && (
                   <div className="space-y-3">
                     <div>
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Email</label>
@@ -479,17 +477,17 @@ function AccountAuthScreen({
                   </div>
                 )}
 
-                {/* Seller: code + PIN */}
-                {selectedRole === 'seller' && (
+                {/* Seller AND Manager: code + PIN (same pattern) */}
+                {(selectedRole === 'seller' || selectedRole === 'manager') && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Seller Code</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} Code</label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
                           type="text"
                           required
-                          placeholder="e.g. S001"
+                          placeholder={selectedRole === 'manager' ? 'e.g. MGR-101' : 'e.g. SEL-201'}
                           className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
                           value={sellerCode || ''}
                           onChange={e => setSellerCode(e.target.value)}
@@ -497,7 +495,7 @@ function AccountAuthScreen({
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Seller PIN (4 digits)</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} PIN (4 digits)</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
@@ -513,7 +511,7 @@ function AccountAuthScreen({
                       </div>
                     </div>
                     <p className="text-[10px] text-slate-500 text-center">
-                      Sellers/Managers are added by the owner from the dashboard
+                      Sellers and Managers are added by the owner from the dashboard
                     </p>
                   </div>
                 )}
