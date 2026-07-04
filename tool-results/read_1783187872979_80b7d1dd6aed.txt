@@ -1,0 +1,652 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useRef } from 'react';
+     4→import {
+     5→  Bot, FileText, Calendar, Sparkles, TrendingUp, AlertTriangle,
+     6→  MessageSquare, Send, RefreshCw, CheckCircle, Trash2, Printer,
+     7→  Upload, ShoppingBag, Package, Brain, Zap, Activity, Plus,
+     8→  Image as ImageIcon, FileSpreadsheet
+     9→} from 'lucide-react';
+    10→import {
+    11→  getMedicines, getInventory, getSales, getProfile,
+    12→  getSuppliers, getExpenses, saveMedicines, bulkImportMedicines
+    13→} from '@/lib/pharma/store';
+    14→import { authFetch } from '@/lib/pharma/api-client';
+    15→import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
+    16→
+    17→type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
+    18→
+    19→export function AIAgentsView() {
+    20→  const [activeTab, setActiveTab] = useState<AgentTab>('oracle');
+    21→  const [loading, setLoading] = useState(false);
+    22→  const [result, setResult] = useState<string | any[] | null>(null);
+    23→  const [error, setError] = useState<string | null>(null);
+    24→
+    25→  // Invoice parser state
+    26→  const [invoiceText, setInvoiceText] = useState('');
+    27→
+    28→  // Oracle chat state
+    29→  const [chatMessages, setChatMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([]);
+    30→  const [chatInput, setChatInput] = useState('');
+    31→  const chatEndRef = useRef<HTMLDivElement>(null);
+    32→
+    33→  // Invoice parser upload refs
+    34→  const invoiceImageInputRef = useRef<HTMLInputElement>(null);
+    35→  const invoiceCSVInputRef = useRef<HTMLInputElement>(null);
+    36→  const invoiceExcelInputRef = useRef<HTMLInputElement>(null);
+    37→  const [scanning, setScanning] = useState(false);
+    38→
+    39→  useEffect(() => {
+    40→    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    41→  }, [chatMessages]);
+    42→
+    43→  const callAI = async (agentType: AgentTab, data: any, query?: string) => {
+    44→    setLoading(true);
+    45→    setError(null);
+    46→    setResult(null);
+    47→    try {
+    48→      const res = await fetch('/api/pharma/ai', {
+    49→        method: 'POST',
+    50→        headers: { 'Content-Type': 'application/json' },
+    51→        body: JSON.stringify({ agentType, data, query }),
+    52→      });
+    53→      const json = await res.json();
+    54→      if (!json.success) throw new Error(json.error || 'AI request failed');
+    55→      return json.result;
+    56→    } catch (err: any) {
+    57→      setError(err.message || 'Failed to process request');
+    58→      return null;
+    59→    } finally {
+    60→      setLoading(false);
+    61→    }
+    62→  };
+    63→
+    64→  const handleInvoiceParse = async () => {
+    65→    if (!invoiceText.trim()) {
+    66→      setError('Please paste invoice text first');
+    67→      return;
+    68→    }
+    69→    const items = await callAI('invoice', { text: invoiceText });
+    70→    if (items) setResult(items);
+    71→  };
+    72→
+    73→  // ===== Invoice Parser Upload Handlers (Image / CSV / Excel) =====
+    74→  const handleInvoiceImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    75→    const file = e.target.files?.[0];
+    76→    if (!file) return;
+    77→    setError(null);
+    78→    setScanning(true);
+    79→    const reader = new FileReader();
+    80→    reader.onload = async () => {
+    81→      const base64 = reader.result as string;
+    82→      try {
+    83→        const res = await authFetch('/api/pharma/delivery-scan-image', {
+    84→          method: 'POST',
+    85→          body: JSON.stringify({ imageData: base64, catalog: '' }),
+    86→        });
+    87→        const json = await res.json();
+    88→        if (!json.success) throw new Error(json.error || 'Image scan failed');
+    89→        const items = json.items || [];
+    90→        if (items.length > 0) {
+    91→          const lines = items.map((item: any) =>
+    92→            `${item.medicine_name || 'Unknown'} | Qty: ${item.quantity || 0} | ${item.pack_unit || 'Strip'} | Rate: ${item.purchase_price || 0} | MRP: ${item.mrp || 0}`
+    93→          );
+    94→          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
+    95→        } else {
+    96→          setError('No items detected in image');
+    97→        }
+    98→      } catch (err: any) {
+    99→        setError(err.message || 'Image scan failed');
+   100→      } finally {
+   101→        setScanning(false);
+   102→      }
+   103→    };
+   104→    reader.onerror = () => {
+   105→      setError('Failed to read image file');
+   106→      setScanning(false);
+   107→    };
+   108→    reader.readAsDataURL(file);
+   109→    e.target.value = '';
+   110→  };
+   111→
+   112→  const handleInvoiceCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   113→    const file = e.target.files?.[0];
+   114→    if (!file) return;
+   115→    setError(null);
+   116→    const reader = new FileReader();
+   117→    reader.onload = () => {
+   118→      const text = reader.result as string;
+   119→      if (text.trim()) {
+   120→        setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + text.trim());
+   121→      } else {
+   122→        setError('CSV file is empty');
+   123→      }
+   124→    };
+   125→    reader.onerror = () => setError('Failed to read CSV file');
+   126→    reader.readAsText(file);
+   127→    e.target.value = '';
+   128→  };
+   129→
+   130→  const handleInvoiceExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   131→    const file = e.target.files?.[0];
+   132→    if (!file) return;
+   133→    setError(null);
+   134→    const reader = new FileReader();
+   135→    reader.onload = () => {
+   136→      try {
+   137→        const text = reader.result as string;
+   138→        // Excel files are binary; attempt to extract readable strings
+   139→        const matches = text.match(/[A-Za-z][A-Za-z0-9\s\-()%./,@|]{2,120}/g) || [];
+   140→        const lines = matches
+   141→          .map(m => m.trim())
+   142→          .filter(m => m.length >= 3 && /^[A-Za-z]/.test(m) && !/[<>{}|\\^]/.test(m))
+   143→          .filter((m, i, arr) => arr.indexOf(m) === i)
+   144→          .slice(0, 500);
+   145→        if (lines.length > 0) {
+   146→          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
+   147→        } else {
+   148→          alert('Excel support coming soon');
+   149→        }
+   150→      } catch {
+   151→        alert('Excel support coming soon');
+   152→      }
+   153→    };
+   154→    reader.onerror = () => alert('Excel support coming soon');
+   155→    reader.readAsText(file);
+   156→    e.target.value = '';
+   157→  };
+   158→
+   159→  const handleExpiryAnalysis = async () => {
+   160→    const inventory = getInventory();
+   161→    const expiring = inventory.filter(inv => {
+   162→      const diff = new Date(inv.expiry_date).getTime() - Date.now();
+   163→      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+   164→      return days <= 90;
+   165→    }).map(inv => ({
+   166→      medicine: inv.medicine_name,
+   167→      batch: inv.batch_number,
+   168→      expiry: inv.expiry_date,
+   169→      quantity: inv.quantity,
+   170→      value: inv.quantity * inv.purchase_price,
+   171→      supplier: inv.supplier_name,
+   172→    }));
+   173→
+   174→    if (expiring.length === 0) {
+   175→      setResult('No items expiring within 90 days. Your inventory is healthy!');
+   176→      return;
+   177→    }
+   178→    const analysis = await callAI('expiry', { inventory: expiring });
+   179→    if (analysis) setResult(analysis);
+   180→  };
+   181→
+   182→  const handleStockAnalysis = async () => {
+   183→    const meds = getMedicines().filter(m => m.total_stock <= m.reorder_level);
+   184→    const suppliers = getSuppliers();
+   185→    if (meds.length === 0) {
+   186→      setResult('All medicines are well-stocked. No reorders needed right now!');
+   187→      return;
+   188→    }
+   189→    const analysis = await callAI('stock', {
+   190→      medicines: meds.map(m => ({
+   191→        name: m.name,
+   192→        current_stock: m.total_stock,
+   193→        reorder_level: m.reorder_level,
+   194→        daily_usage: Math.ceil(m.total_stock / 30),
+   195→        purchase_price: m.purchase_price,
+   196→        supplier: m.manufacturer,
+   197→      })),
+   198→      suppliers,
+   199→    });
+   200→    if (analysis) setResult(analysis);
+   201→  };
+   202→
+   203→  const handleAuditAnalysis = async () => {
+   204→    const meds = getMedicines();
+   205→    const inventory = getInventory();
+   206→    const sales = getSales();
+   207→    const expenses = getExpenses();
+   208→
+   209→    const auditData = {
+   210→      summary: {
+   211→        total_medicines: meds.length,
+   212→        total_stock_value: inventory.reduce((a, i) => a + i.quantity * i.purchase_price, 0),
+   213→        total_sales: sales.length,
+   214→        total_revenue: sales.reduce((a, s) => a + s.total_amount, 0),
+   215→        total_expenses: expenses.reduce((a, e) => a + e.amount, 0),
+   216→        out_of_stock: meds.filter(m => m.total_stock === 0).length,
+   217→        low_stock: meds.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
+   218→      },
+   219→      discrepancies: meds.slice(0, 20).map(m => ({
+   220→        medicine: m.name,
+   221→        system_stock: m.total_stock,
+   222→        batch_count: inventory.filter(i => i.medicine_id === m.id).length,
+   223→        status: m.total_stock === 0 ? 'OUT_OF_STOCK' : m.total_stock <= m.reorder_level ? 'LOW' : 'OK',
+   224→      })),
+   225→      recent_sales: sales.slice(0, 10).map(s => ({
+   226→        invoice: s.invoice_number,
+   227→        total: s.total_amount,
+   228→        items: s.items.length,
+   229→        date: s.sale_date,
+   230→      })),
+   231→    };
+   232→
+   233→    const analysis = await callAI('audit', { audit: auditData });
+   234→    if (analysis) setResult(analysis);
+   235→  };
+   236→
+   237→  const handleOracleChat = async () => {
+   238→    if (!chatInput.trim()) return;
+   239→    const userMsg = chatInput;
+   240→    setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+   241→    setChatInput('');
+   242→
+   243→    const res = await callAI('oracle', { query: userMsg });
+   244→    if (res) {
+   245→      setChatMessages(prev => [...prev, { role: 'assistant', content: res }]);
+   246→    } else {
+   247→      setChatMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' }]);
+   248→    }
+   249→  };
+   250→
+   251→  const handleImportParsed = () => {
+   252→    if (!Array.isArray(result)) return;
+   253→    const records = result.map((item: any) => ({
+   254→      name: item.name || 'Unknown',
+   255→      generic_name: item.generic_name || '',
+   256→      brand: item.brand || '',
+   257→      category: item.category || 'Other',
+   258→      manufacturer: item.manufacturer || '',
+   259→      dosage_form: item.dosage_form || 'Tablet',
+   260→      strength: item.strength || '',
+   261→      pack_size: Number(item.pack_size) || 10,
+   262→      unit: item.pack_unit || 'Strip',
+   263→      purchase_price: Math.round(Number(item.sale_price) * 0.85) || 0,
+   264→      sale_price: Number(item.sale_price) || 0,
+   265→      mrp: Number(item.mrp) || Number(item.sale_price) || 0,
+   266→      tax_percentage: 0,
+   267→      reorder_level: 10,
+   268→      is_prescription_required: false,
+   269→      is_controlled_substance: false,
+   270→      storage_conditions: '',
+   271→      nearest_expiry: '',
+   272→    }));
+   273→    const res = bulkImportMedicines(records as any);
+   274→    alert(`Successfully imported ${res.count} medicines!`);
+   275→    setResult(null);
+   276→    setInvoiceText('');
+   277→  };
+   278→
+   279→  const tabs = [
+   280→    { id: 'oracle' as AgentTab, label: 'Oracle Assistant', icon: Brain, desc: 'Ask anything' },
+   281→    { id: 'invoice' as AgentTab, label: 'Invoice Parser', icon: FileText, desc: 'Extract meds from text' },
+   282→    { id: 'expiry' as AgentTab, label: 'Expiry Analysis', icon: Calendar, desc: 'Expiring inventory alerts' },
+   283→    { id: 'stock' as AgentTab, label: 'Stock Advisor', icon: TrendingUp, desc: 'Reorder recommendations' },
+   284→    { id: 'audit' as AgentTab, label: 'Audit Analysis', icon: Activity, desc: 'Inventory audit insights' },
+   285→  ];
+   286→
+   287→  return (
+   288→    <div className="space-y-4 animate-fade-in">
+   289→
+   290→      {/* Header */}
+   291→      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+   292→        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow">
+   293→          <Bot className="h-6 w-6" />
+   294→        </div>
+   295→        <div>
+   296→          <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+   297→            AI Agents Hub
+   298→            <Sparkles className="h-4 w-4 text-brand animate-pulse" />
+   299→          </h2>
+   300→          <p className="text-xs text-slate-400">Automate pharmacy operations with AI-powered analysis and recommendations</p>
+   301→        </div>
+   302→      </div>
+   303→
+   304→      {/* Agent Tabs */}
+   305→      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+   306→        {tabs.map(tab => {
+   307→          const Icon = tab.icon;
+   308→          const isActive = activeTab === tab.id;
+   309→          return (
+   310→            <button
+   311→              key={tab.id}
+   312→              onClick={() => { setActiveTab(tab.id); setResult(null); setError(null); }}
+   313→              className={`p-3 rounded-xl border transition-all cursor-pointer text-left ${
+   314→                isActive
+   315→                  ? 'bg-brand/10 border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]'
+   316→                  : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-700'
+   317→              }`}
+   318→            >
+   319→              <Icon className={`h-5 w-5 mb-1.5 ${isActive ? 'text-brand' : 'text-slate-400'}`} />
+   320→              <p className={`text-xs font-bold ${isActive ? 'text-brand' : 'text-slate-200'}`}>{tab.label}</p>
+   321→              <p className="text-[9px] text-slate-500">{tab.desc}</p>
+   322→            </button>
+   323→          );
+   324→        })}
+   325→      </div>
+   326→
+   327→      {/* Agent Content */}
+   328→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   329→
+   330→        {/* Input Panel */}
+   331→        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   332→          {activeTab === 'oracle' && (
+   333→            <>
+   334→              <div className="flex items-center gap-2 mb-2">
+   335→                <Brain className="h-5 w-5 text-brand" />
+   336→                <h3 className="font-semibold text-slate-100 text-sm">PharmaOS Oracle</h3>
+   337→              </div>
+   338→              <p className="text-xs text-slate-400">Ask about business strategy, medicine interactions, compliance, pricing, or operations.</p>
+   339→              <div className="space-y-2">
+   340→                <textarea
+   341→                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-sm focus:outline-none focus:border-brand resize-none"
+   342→                  rows={4}
+   343→                  placeholder="e.g. What's the best pricing strategy for generic medicines?"
+   344→                  value={chatInput}
+   345→                  onChange={e => setChatInput(e.target.value)}
+   346→                  onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleOracleChat(); } }}
+   347→                />
+   348→                <button
+   349→                  onClick={handleOracleChat}
+   350→                  disabled={loading || !chatInput.trim()}
+   351→                  className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+   352→                >
+   353→                  <Send className="h-4 w-4" /> Ask Oracle
+   354→                </button>
+   355→              </div>
+   356→              <div className="flex flex-wrap gap-1.5 pt-2">
+   357→                {['Optimize inventory', 'Pricing strategy', 'Reduce expiry losses', 'Bestsellers analysis'].map(q => (
+   358→                  <button
+   359→                    key={q}
+   360→                    onClick={() => setChatInput(q)}
+   361→                    className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer transition-colors"
+   362→                  >
+   363→                    {q}
+   364→                  </button>
+   365→                ))}
+   366→              </div>
+   367→            </>
+   368→          )}
+   369→
+   370→          {activeTab === 'invoice' && (
+   371→            <>
+   372→              <div className="flex items-center gap-2 mb-2">
+   373→                <FileText className="h-5 w-5 text-brand" />
+   374→                <h3 className="font-semibold text-slate-100 text-sm">Invoice Parser</h3>
+   375→              </div>
+   376→              <p className="text-xs text-slate-400">Paste supplier invoice text. AI extracts medicine details automatically.</p>
+   377→
+   378→              {/* Upload Buttons (Image / CSV / Excel) */}
+   379→              <div className="flex flex-wrap items-center gap-2">
+   380→                <input
+   381→                  type="file"
+   382→                  ref={invoiceImageInputRef}
+   383→                  accept="image/*"
+   384→                  className="hidden"
+   385→                  onChange={handleInvoiceImageUpload}
+   386→                />
+   387→                <input
+   388→                  type="file"
+   389→                  ref={invoiceCSVInputRef}
+   390→                  accept=".csv"
+   391→                  className="hidden"
+   392→                  onChange={handleInvoiceCSVUpload}
+   393→                />
+   394→                <input
+   395→                  type="file"
+   396→                  ref={invoiceExcelInputRef}
+   397→                  accept=".xlsx,.xls"
+   398→                  className="hidden"
+   399→                  onChange={handleInvoiceExcelUpload}
+   400→                />
+   401→                <button
+   402→                  type="button"
+   403→                  onClick={() => invoiceImageInputRef.current?.click()}
+   404→                  disabled={loading || scanning}
+   405→                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   406→                >
+   407→                  <ImageIcon className="h-3.5 w-3.5" /> Image Upload
+   408→                </button>
+   409→                <button
+   410→                  type="button"
+   411→                  onClick={() => invoiceCSVInputRef.current?.click()}
+   412→                  disabled={loading || scanning}
+   413→                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   414→                >
+   415→                  <FileText className="h-3.5 w-3.5" /> CSV Upload
+   416→                </button>
+   417→                <button
+   418→                  type="button"
+   419→                  onClick={() => invoiceExcelInputRef.current?.click()}
+   420→                  disabled={loading || scanning}
+   421→                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   422→                >
+   423→                  <FileSpreadsheet className="h-3.5 w-3.5" /> Excel Upload
+   424→                </button>
+   425→                {scanning && (
+   426→                  <span className="flex items-center gap-1 text-[10px] text-brand">
+   427→                    <RefreshCw className="h-3 w-3 animate-spin" /> Scanning image...
+   428→                  </span>
+   429→                )}
+   430→              </div>
+   431→
+   432→              <textarea
+   433→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"
+   434→                rows={10}
+   435→                placeholder="Paste invoice text here..."
+   436→                value={invoiceText}
+   437→                onChange={e => setInvoiceText(e.target.value)}
+   438→              />
+   439→              <button
+   440→                onClick={handleInvoiceParse}
+   441→                disabled={loading || !invoiceText.trim()}
+   442→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   443→              >
+   444→                <Zap className="h-4 w-4" /> Parse with AI
+   445→              </button>
+   446→              <p className="text-[10px] text-slate-500">Tip: Paste raw text from supplier emails, PDFs, or order sheets.</p>
+   447→            </>
+   448→          )}
+   449→
+   450→          {activeTab === 'expiry' && (
+   451→            <>
+   452→              <div className="flex items-center gap-2 mb-2">
+   453→                <Calendar className="h-5 w-5 text-brand" />
+   454→                <h3 className="font-semibold text-slate-100 text-sm">Expiry Analysis</h3>
+   455→              </div>
+   456→              <p className="text-xs text-slate-400">AI analyzes all inventory expiring within 90 days and recommends actions.</p>
+   457→              <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1">
+   458→                <p className="text-xs text-slate-400">Quick Stats:</p>
+   459→                {(() => {
+   460→                  const inv = getInventory();
+   461→                  const expiring90 = inv.filter(i => { const d = (new Date(i.expiry_date).getTime() - Date.now()) / 86400000; return d <= 90 && d > 0; });
+   462→                  const expiring30 = inv.filter(i => { const d = (new Date(i.expiry_date).getTime() - Date.now()) / 86400000; return d <= 30 && d > 0; });
+   463→                  return (
+   464→                    <>
+   465→                      <p className="text-xs text-amber-400">Expiring in 90 days: <span className="font-bold">{expiring90.length}</span> batches</p>
+   466→                      <p className="text-xs text-red-400">Expiring in 30 days: <span className="font-bold">{expiring30.length}</span> batches</p>
+   467→                    </>
+   468→                  );
+   469→                })()}
+   470→              </div>
+   471→              <button
+   472→                onClick={handleExpiryAnalysis}
+   473→                disabled={loading}
+   474→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   475→              >
+   476→                <Sparkles className="h-4 w-4" /> Run Expiry Analysis
+   477→              </button>
+   478→            </>
+   479→          )}
+   480→
+   481→          {activeTab === 'stock' && (
+   482→            <>
+   483→              <div className="flex items-center gap-2 mb-2">
+   484→                <TrendingUp className="h-5 w-5 text-brand" />
+   485→                <h3 className="font-semibold text-slate-100 text-sm">Stock Advisor</h3>
+   486→              </div>
+   487→              <p className="text-xs text-slate-400">AI recommends optimal reorder quantities and supplier contacts for low-stock items.</p>
+   488→              <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1">
+   489→                {(() => {
+   490→                  const meds = getMedicines();
+   491→                  const low = meds.filter(m => m.total_stock <= m.reorder_level);
+   492→                  return <p className="text-xs text-amber-400">Low stock items: <span className="font-bold">{low.length}</span> medicines need attention</p>;
+   493→                })()}
+   494→              </div>
+   495→              <button
+   496→                onClick={handleStockAnalysis}
+   497→                disabled={loading}
+   498→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   499→              >
+   500→                <TrendingUp className="h-4 w-4" /> Get Reorder Plan
+   501→              </button>
+   502→            </>
+   503→          )}
+   504→
+   505→          {activeTab === 'audit' && (
+   506→            <>
+   507→              <div className="flex items-center gap-2 mb-2">
+   508→                <Activity className="h-5 w-5 text-brand" />
+   509→                <h3 className="font-semibold text-slate-100 text-sm">Audit Analysis</h3>
+   510→              </div>
+   511→              <p className="text-xs text-slate-400">AI reviews your entire inventory, sales, and expenses to identify discrepancies and opportunities.</p>
+   512→              <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1 text-xs">
+   513→                {(() => {
+   514→                  const meds = getMedicines();
+   515→                  const inv = getInventory();
+   516→                  const sales = getSales();
+   517→                  const expenses = getExpenses();
+   518→                  return (
+   519→                    <>
+   520→                      <p className="text-slate-400">Medicines: <span className="text-slate-200 font-bold">{meds.length}</span></p>
+   521→                      <p className="text-slate-400">Inventory batches: <span className="text-slate-200 font-bold">{inv.length}</span></p>
+   522→                      <p className="text-slate-400">Total sales: <span className="text-slate-200 font-bold">{sales.length}</span></p>
+   523→                      <p className="text-slate-400">Total expenses: <span className="text-slate-200 font-bold">{expenses.length}</span></p>
+   524→                    </>
+   525→                  );
+   526→                })()}
+   527→              </div>
+   528→              <button
+   529→                onClick={handleAuditAnalysis}
+   530→                disabled={loading}
+   531→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   532→              >
+   533→                <Activity className="h-4 w-4" /> Run Full Audit
+   534→              </button>
+   535→            </>
+   536→          )}
+   537→        </div>
+   538→
+   539→        {/* Results Panel */}
+   540→        <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px] flex flex-col">
+   541→          {/* Oracle Chat View */}
+   542→          {activeTab === 'oracle' ? (
+   543→            <div className="flex flex-col h-full">
+   544→              <div className="flex items-center justify-between mb-3">
+   545→                <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
+   546→                  <MessageSquare className="h-4 w-4 text-brand" /> Conversation
+   547→                </h3>
+   548→                {chatMessages.length > 0 && (
+   549→                  <button onClick={() => setChatMessages([])} className="text-[10px] text-slate-500 hover:text-red-400 cursor-pointer">Clear</button>
+   550→                )}
+   551→              </div>
+   552→              <div className="flex-1 overflow-y-auto space-y-3 max-h-[500px]">
+   553→                {chatMessages.length === 0 ? (
+   554→                  <div className="text-center py-12 text-slate-500 text-xs">
+   555→                    <Brain className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   556→                    Start a conversation with PharmaOS Oracle
+   557→                  </div>
+   558→                ) : (
+   559→                  chatMessages.map((msg, i) => (
+   560→                    <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+   561→                      <div className={`max-w-[85%] rounded-lg p-3 text-xs ${
+   562→                        msg.role === 'user'
+   563→                          ? 'bg-brand text-[#050a15] font-medium'
+   564→                          : 'bg-slate-950/60 border border-slate-800/50 text-slate-200'
+   565→                      }`}>
+   566→                        {msg.role === 'assistant' ? (
+   567→                          <div className="prose prose-sm prose-invert max-w-none whitespace-pre-wrap">{msg.content}</div>
+   568→                        ) : (
+   569→                          msg.content
+   570→                        )}
+   571→                      </div>
+   572→                    </div>
+   573→                  ))
+   574→                )}
+   575→                {loading && (
+   576→                  <div className="flex justify-start">
+   577→                    <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex items-center gap-2">
+   578→                      <RefreshCw className="h-3 w-3 animate-spin text-brand" /> Oracle is thinking...
+   579→                    </div>
+   580→                  </div>
+   581→                )}
+   582→                <div ref={chatEndRef} />
+   583→              </div>
+   584→            </div>
+   585→          ) : (
+   586→            <div className="flex-1">
+   587→              <div className="flex items-center justify-between mb-3">
+   588→                <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
+   589→                  <Sparkles className="h-4 w-4 text-brand" /> AI Output
+   590→                </h3>
+   591→                {result && (
+   592→                  <div className="flex gap-2">
+   593→                    {activeTab === 'invoice' && Array.isArray(result) && (
+   594→                      <button onClick={handleImportParsed} className="text-[10px] glow-btn px-3 py-1 rounded font-bold flex items-center gap-1 cursor-pointer">
+   595→                        <Plus className="h-3 w-3" /> Import {result.length} Items
+   596→                      </button>
+   597→                    )}
+   598→                    {typeof result === 'string' && (
+   599→                      <button onClick={() => window.print()} className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded font-semibold flex items-center gap-1 cursor-pointer">
+   600→                        <Printer className="h-3 w-3" /> Print
+   601→                      </button>
+   602→                    )}
+   603→                  </div>
+   604→                )}
+   605→              </div>
+   606→
+   607→              {loading ? (
+   608→                <div className="flex flex-col items-center justify-center py-20 space-y-3">
+   609→                  <RefreshCw className="h-8 w-8 animate-spin text-brand" />
+   610→                  <p className="text-xs text-slate-400 font-mono">AI_AGENT_PROCESSING...</p>
+   611→                </div>
+   612→              ) : error ? (
+   613→                <div className="text-center py-12">
+   614→                  <AlertTriangle className="h-8 w-8 mx-auto mb-2 text-red-400" />
+   615→                  <p className="text-xs text-red-400 font-semibold">{error}</p>
+   616→                </div>
+   617→              ) : !result ? (
+   618→                <div className="text-center py-12 text-slate-500 text-xs">
+   619→                  <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   620→                  Run an analysis to see AI-powered insights here
+   621→                </div>
+   622→              ) : Array.isArray(result) ? (
+   623→                <div className="space-y-2 max-h-[500px] overflow-y-auto">
+   624→                  <p className="text-xs text-brand font-semibold mb-2">Found {result.length} medicines:</p>
+   625→                  {result.map((item: any, i: number) => (
+   626→                    <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 text-xs">
+   627→                      <div className="flex justify-between items-start mb-1">
+   628→                        <p className="font-semibold text-slate-200">{item.name || 'Unknown'}</p>
+   629→                        <span className="text-brand font-mono font-bold">{item.sale_price || 0}</span>
+   630→                      </div>
+   631→                      <div className="grid grid-cols-2 gap-1 text-[10px] text-slate-400">
+   632→                        <span>Category: {item.category || '-'}</span>
+   633→                        <span>Form: {item.dosage_form || '-'}</span>
+   634→                        <span>Strength: {item.strength || '-'}</span>
+   635→                        <span>Mfr: {item.manufacturer || '-'}</span>
+   636→                      </div>
+   637→                    </div>
+   638→                  ))}
+   639→                </div>
+   640→              ) : (
+   641→                <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-4 text-xs text-slate-200 whitespace-pre-wrap overflow-y-auto max-h-[500px]">
+   642→                  {result}
+   643→                </div>
+   644→              )}
+   645→            </div>
+   646→          )}
+   647→        </div>
+   648→      </div>
+   649→    </div>
+   650→  );
+   651→}
+   652→

@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, Send, Lock, ShieldCheck, RefreshCw,
   User, Sparkles, FileText, Check, X, ShoppingCart,
-  TrendingUp, Package, Calendar, Info
+  TrendingUp, Package, Calendar, Info,
+  Stethoscope, FlaskConical, Pill, Briefcase
 } from 'lucide-react';
 import { authFetch } from '@/lib/pharma/api-client';
 import { isAMCActive } from '@/lib/pharma/security';
@@ -20,14 +21,94 @@ interface ChatMessage {
   purchaseOrder?: any; // attached draft PO if action was 'draft_purchase_order'
 }
 
-const QUICK_SUGGESTIONS = [
-  { label: 'Pichle mahine ki progress', icon: TrendingUp },
-  { label: 'Kitna stock hai', icon: Package },
-  { label: 'Kia expiry qareeb hai', icon: Calendar },
-  { label: 'Purchase order banao', icon: ShoppingCart },
-  { label: 'Seller report dikhao', icon: User },
-  { label: 'Aaj ki sales', icon: TrendingUp },
-];
+type ManagerRole = 'manager' | 'doctor' | 'researcher' | 'pharmacist';
+
+const ROLE_CONFIG: Record<ManagerRole, {
+  label: string;
+  icon: typeof Briefcase;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  textColor: string;
+  description: string;
+  placeholder: string;
+}> = {
+  manager: {
+    label: 'Manager',
+    icon: Briefcase,
+    color: 'amber',
+    bgColor: 'bg-amber-500/10',
+    borderColor: 'border-amber-500/30',
+    textColor: 'text-amber-400',
+    description: 'Business insights, sales, stock, procurement',
+    placeholder: "Apne store ki sales, stock, profit ya purchase order ke baare mein poochein...",
+  },
+  doctor: {
+    label: 'Doctor',
+    icon: Stethoscope,
+    color: 'red',
+    bgColor: 'bg-red-500/10',
+    borderColor: 'border-red-500/30',
+    textColor: 'text-red-400',
+    description: 'Clinical advice, drug interactions, dosage',
+    placeholder: 'Medicine interactions, dosage, contraindications, ya patient safety ke baare mein poochein...',
+  },
+  researcher: {
+    label: 'Researcher',
+    icon: FlaskConical,
+    color: 'sky',
+    bgColor: 'bg-sky-500/10',
+    borderColor: 'border-sky-500/30',
+    textColor: 'text-sky-400',
+    description: 'Pharmacoeconomics, evidence, market analysis',
+    placeholder: 'Market trends, pharmacoeconomics, regulatory ya research questions poochein...',
+  },
+  pharmacist: {
+    label: 'Pharmacist',
+    icon: Pill,
+    color: 'brand',
+    bgColor: 'bg-brand/10',
+    borderColor: 'border-brand/30',
+    textColor: 'text-brand',
+    description: 'OTC advice, patient counseling, dispensing',
+    placeholder: 'OTC recommendations, patient counseling, ya dispensing questions poochein...',
+  },
+};
+
+const QUICK_SUGGESTIONS_BY_ROLE: Record<ManagerRole, Array<{ label: string; icon: typeof TrendingUp }>> = {
+  manager: [
+    { label: 'Pichle mahine ki progress', icon: TrendingUp },
+    { label: 'Kitna stock hai', icon: Package },
+    { label: 'Kia expiry qareeb hai', icon: Calendar },
+    { label: 'Purchase order banao', icon: ShoppingCart },
+    { label: 'Seller report dikhao', icon: User },
+    { label: 'Aaj ki sales', icon: TrendingUp },
+  ],
+  doctor: [
+    { label: 'Amoxicillin + warfarin interaction?', icon: Stethoscope },
+    { label: 'Pediatric paracetamol dosing', icon: Stethoscope },
+    { label: 'Pregnancy category drugs', icon: Stethoscope },
+    { label: 'Metformin renal dosing', icon: Stethoscope },
+    { label: 'Antibiotic stewardship tips', icon: Stethoscope },
+    { label: 'Hypertension first-line therapy', icon: Stethoscope },
+  ],
+  researcher: [
+    { label: 'Generic vs brand cost analysis', icon: FlaskConical },
+    { label: 'Flu season demand forecast', icon: FlaskConical },
+    { label: 'DRAP Schedule H compliance', icon: FlaskConical },
+    { label: 'Biosimilar market trends', icon: FlaskConical },
+    { label: 'Top 10 profitable drug classes', icon: FlaskConical },
+    { label: 'Cold chain storage guidelines', icon: FlaskConical },
+  ],
+  pharmacist: [
+    { label: 'Dry cough OTC recommendation', icon: Pill },
+    { label: 'Acne treatment OTC', icon: Pill },
+    { label: 'Stomach ulcer counseling', icon: Pill },
+    { label: 'Inhaler technique guide', icon: Pill },
+    { label: 'Iron supplement advice', icon: Pill },
+    { label: 'Diabetes foot care tips', icon: Pill },
+  ],
+};
 
 const PO_KEYWORDS = [
   'purchase order', 'banao', 'reorder', 'stock order', 'po banao',
@@ -80,6 +161,7 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
   const [amcLocked, setAmcLocked] = useState(false);
   const [pendingPO, setPendingPO] = useState<any | null>(null);
   const [pendingPOResponse, setPendingPOResponse] = useState<string>('');
+  const [activeRole, setActiveRole] = useState<ManagerRole>('manager');
   const chatEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -141,8 +223,15 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
           conversationHistory,
           storeData,
           action,
+          role: activeRole,
         }),
       });
+      // Guard against HTML error pages (server crash / gateway error)
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+      }
       const json = await res.json();
       if (!json.success) {
         throw new Error(json.error || 'Store manager request failed');
@@ -244,21 +333,49 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
         )}
       </AnimatePresence>
 
-      {/* Header */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-slate-950/70 to-slate-950/40 border border-amber-500/25 rounded-xl p-5 flex items-center gap-4">
-        <div className="bg-amber-500/10 p-3 rounded-xl text-amber-400 border border-amber-500/20 animate-pulse-glow">
-          <Bot className="h-6 w-6" />
+      {/* Header with Role Selector */}
+      <div className="bg-gradient-to-r from-amber-500/10 via-slate-950/70 to-slate-950/40 border border-amber-500/25 rounded-xl p-5">
+        <div className="flex items-center gap-4 mb-4">
+          <div className="bg-amber-500/10 p-3 rounded-xl text-amber-400 border border-amber-500/20 animate-pulse-glow">
+            <Bot className="h-6 w-6" />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+              AI Store Manager
+              <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
+                OWNER SUITE
+              </span>
+            </h2>
+            <p className="text-xs text-slate-400">4 professional AI roles — select an expert and ask anything</p>
+          </div>
+          <Sparkles className="h-5 w-5 text-amber-400 animate-pulse" />
         </div>
-        <div className="flex-1">
-          <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-            AI Store Manager
-            <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
-              OWNER SUITE
-            </span>
-          </h2>
-          <p className="text-xs text-slate-400">Your AI co-pilot for pharmacy business insights & procurement</p>
+
+        {/* Role Selector Tabs */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {(Object.keys(ROLE_CONFIG) as ManagerRole[]).map(r => {
+            const cfg = ROLE_CONFIG[r];
+            const Icon = cfg.icon;
+            const isActive = activeRole === r;
+            return (
+              <button
+                key={r}
+                onClick={() => { setActiveRole(r); setMessages([]); }}
+                className={`p-3 rounded-lg border text-left cursor-pointer transition-all ${
+                  isActive
+                    ? `${cfg.bgColor} ${cfg.borderColor} ${cfg.textColor}`
+                    : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Icon className="h-4 w-4" />
+                  <span className="text-xs font-bold uppercase tracking-wide">{cfg.label}</span>
+                </div>
+                <p className="text-[9px] leading-tight opacity-80">{cfg.description}</p>
+              </button>
+            );
+          })}
         </div>
-        <Sparkles className="h-5 w-5 text-amber-400 animate-pulse" />
       </div>
 
       {/* Security Notice */}
@@ -276,9 +393,15 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 && !loading && (
             <div className="text-center py-12 text-slate-500 text-xs">
-              <Bot className="h-12 w-12 mx-auto mb-3 opacity-50 text-amber-400" />
-              <p className="text-sm font-semibold text-slate-300 mb-1">Salam, Owner!</p>
-              <p className="text-xs text-slate-400">Main aap ka AI Store Manager hoon. Business insights, sales analysis, ya purchase order drafting — kuch bhi poochein.</p>
+              {(() => {
+                const cfg = ROLE_CONFIG[activeRole];
+                const Icon = cfg.icon;
+                return <Icon className={`h-12 w-12 mx-auto mb-3 opacity-50 ${cfg.textColor}`} />;
+              })()}
+              <p className="text-sm font-semibold text-slate-300 mb-1">
+                Salam! Main aap ka AI {ROLE_CONFIG[activeRole].label} hoon
+              </p>
+              <p className="text-xs text-slate-400">{ROLE_CONFIG[activeRole].description} — kuch bhi poochein.</p>
               <div className="mt-4 inline-flex items-center gap-1.5 text-[10px] text-slate-500">
                 <Info className="h-3 w-3" />
                 Try a quick suggestion below
@@ -300,8 +423,8 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
                   : 'bg-slate-950/60 border border-slate-800/50 text-slate-200'
               }`}>
                 {msg.role === 'assistant' && (
-                  <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-amber-400 font-mono uppercase">
-                    <Bot className="h-3 w-3" /> Store Manager
+                  <div className={`flex items-center gap-1.5 mb-1.5 text-[10px] font-mono uppercase ${ROLE_CONFIG[activeRole].textColor}`}>
+                    {(() => { const RIcon = ROLE_CONFIG[activeRole].icon; return <RIcon className="h-3 w-3" />; })()} {ROLE_CONFIG[activeRole].label}
                   </div>
                 )}
                 {msg.role === 'assistant' ? (
@@ -356,8 +479,8 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
           {loading && (
             <div className="flex justify-start">
               <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex items-center gap-2">
-                <RefreshCw className="h-3 w-3 animate-spin text-amber-400" />
-                Store Manager is analyzing your data...
+                <RefreshCw className={`h-3 w-3 animate-spin ${ROLE_CONFIG[activeRole].textColor}`} />
+                AI {ROLE_CONFIG[activeRole].label} is analyzing...
               </div>
             </div>
           )}
@@ -368,7 +491,7 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
         {/* Quick suggestions */}
         {messages.length === 0 && (
           <div className="px-4 pb-2 flex flex-wrap gap-1.5">
-            {QUICK_SUGGESTIONS.map(s => {
+            {QUICK_SUGGESTIONS_BY_ROLE[activeRole].map(s => {
               const Icon = s.icon;
               return (
                 <button
@@ -394,7 +517,7 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               rows={2}
-              placeholder="Ask your AI Store Manager anything... (e.g. 'Purchase order banao for low stock items')"
+              placeholder={ROLE_CONFIG[activeRole].placeholder}
               className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs focus:outline-none focus:border-amber-500/40 resize-none"
             />
             <button

@@ -104,6 +104,12 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      // Guard against HTML error pages (server crash / gateway error)
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'AI request failed');
       return json.result;

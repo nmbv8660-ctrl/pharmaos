@@ -45,11 +45,16 @@ export function AIAgentsView() {
     setError(null);
     setResult(null);
     try {
-      const res = await fetch('/api/pharma/ai', {
+      const res = await authFetch('/api/pharma/ai', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agentType, data, query }),
       });
+      // Guard against HTML error pages (server crash / gateway error)
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'AI request failed');
       return json.result;
@@ -84,6 +89,11 @@ export function AIAgentsView() {
           method: 'POST',
           body: JSON.stringify({ imageData: base64, catalog: '' }),
         });
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          const t = await res.text();
+          throw new Error(`Server returned non-JSON response (${res.status}). ${t.substring(0, 100)}`);
+        }
         const json = await res.json();
         if (!json.success) throw new Error(json.error || 'Image scan failed');
         const items = json.items || [];
@@ -180,8 +190,12 @@ export function AIAgentsView() {
   };
 
   const handleStockAnalysis = async () => {
-    const meds = getMedicines().filter(m => m.total_stock <= m.reorder_level);
-    const suppliers = getSuppliers();
+    // Limit to top 30 most urgent low-stock items to avoid exceeding API prompt limit
+    const allLowStock = getMedicines()
+      .filter(m => m.total_stock <= m.reorder_level && m.reorder_level > 0)
+      .sort((a, b) => a.total_stock - b.total_stock);
+    const meds = allLowStock.slice(0, 30);
+    const suppliers = getSuppliers().slice(0, 20);
     if (meds.length === 0) {
       setResult('All medicines are well-stocked. No reorders needed right now!');
       return;
@@ -195,6 +209,7 @@ export function AIAgentsView() {
         purchase_price: m.purchase_price,
         supplier: m.manufacturer,
       })),
+      total_low_stock_count: allLowStock.length,
       suppliers,
     });
     if (analysis) setResult(analysis);
