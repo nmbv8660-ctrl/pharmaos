@@ -314,21 +314,51 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setPOMode(mode);
     const meds = getMedicines();
     const sales = getSales();
-    // Prioritize out-of-stock and low-stock items for PO
+    // Get ALL out-of-stock and low-stock items
     const outOfStock = meds.filter(m => m.total_stock === 0);
     const lowStock = meds.filter(m => m.total_stock > 0 && m.total_stock <= (m.reorder_level || 10));
-    // Send out-of-stock items first (top 80), then some low-stock (top 20)
-    const poMedicines = [...outOfStock.slice(0, 80), ...lowStock.slice(0, 20)];
+
+    // Send medicines with ACTUAL data: name, stock, sale_price, manufacturer, sub_category
+    // Send top 50 out-of-stock (sorted by name for consistency) + all low-stock
+    const poMedicines = [
+      ...outOfStock.slice(0, 50).map(m => ({
+        name: m.name,
+        total_stock: m.total_stock,
+        sale_price: m.sale_price,
+        purchase_price: m.purchase_price,
+        manufacturer: m.manufacturer,
+        sub_category: m.sub_category,
+        dosage_form: m.dosage_form,
+        unit: m.unit,
+      })),
+      ...lowStock.slice(0, 20).map(m => ({
+        name: m.name,
+        total_stock: m.total_stock,
+        sale_price: m.sale_price,
+        purchase_price: m.purchase_price,
+        manufacturer: m.manufacturer,
+        sub_category: m.sub_category,
+        dosage_form: m.dosage_form,
+        unit: m.unit,
+      })),
+    ];
+
+    // For recent mode, filter sales by date range
+    let recentSales = sales;
+    if (mode === 'recent' && days) {
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      recentSales = sales.filter(s => new Date(s.sale_date).getTime() > cutoff);
+    }
 
     const query = mode === 'overall'
-      ? `Mere poore catalog aur stock ko dekh kar ek comprehensive purchase order banao. ${outOfStock.length} medicines out-of-stock hain aur ${lowStock.length} low-stock hain. In mein se top priority items ke liye PO banao.`
-      : `Last ${days || 7} din ki sales progress dekh kar purchase order banao. ${outOfStock.length} medicines out-of-stock hain. Jo items zyada bika hain ya stock nahi hai unka refill karo.`;
+      ? `Poore catalog se comprehensive purchase order banao. ${outOfStock.length} medicines completely out-of-stock hain (stock = 0). ${lowStock.length} low-stock hain. Neeche di gayi medicines list mein se HAR item ke liye quantity aur cost calculate karo. Sirf 5 nahi — kam se kam 15-20 items include karo.`
+      : `Last ${days || 7} din ki sales dekh kar PO banao. ${recentSales.length} sales hui is period mein. ${outOfStock.length} medicines out-of-stock hain. Jo items bik rahe hain unka stock refill karo.`;
 
     const r = await callAPI('/api/pharma/store-manager', {
       query,
       storeData: {
         profile: getProfile(),
-        sales: sales.slice(0, 100),
+        sales: recentSales.slice(0, 100),
         medicines: poMedicines,
         expenses: getExpenses().slice(0, 50),
         sellers: getSellers(),

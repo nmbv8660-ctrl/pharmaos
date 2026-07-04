@@ -8,7 +8,7 @@ import {
   Sparkles, Store, Users, ArrowRight, ArrowLeft, KeyRound
 } from 'lucide-react';
 import {
-  initDB, isLoggedIn, getCurrentAccount, loginStoreAccount,
+  initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
   findStoresByPin, loginWithStorePin, loginSeller
 } from '@/lib/pharma/store';
@@ -23,8 +23,17 @@ export function AccountGate() {
 
   useEffect(() => {
     initDB();
+    // ISSUE A FIX: NEVER auto-login. Always show login screen on app restart.
+    // Clear any stale session data so user must re-authenticate every time.
+    if (typeof window !== 'undefined') {
+      // Clear active account + session token on every app load
+      window.localStorage.removeItem('po_active_account');
+      window.localStorage.removeItem('po_current_seller_id');
+      window.localStorage.removeItem('po_active_session_id');
+      window.localStorage.removeItem('po_session_token');
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoggedIn(isLoggedIn());
+    setLoggedIn(false);
     setReady(true);
   }, []);
 

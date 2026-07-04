@@ -267,34 +267,28 @@ ${businessContext}`;
     }
 
     // ----- Mode 2: Draft Purchase Order -----
-    const systemPrompt = `You are PharmaOS Procurement Assistant. The pharmacy owner has asked you to draft a purchase order (PO) based on the live store data and their request.
+    const systemPrompt = `You are PharmaOS Procurement Assistant. The pharmacy owner has asked you to draft a purchase order (PO).
 
-IMPORTANT: Jo medicines data mein diye gaye hain woh REAL data hai. Agar kisi medicine ka total_stock 0 hai ya low hai, to WOH ITEM PO mein include karna HAI. "No items found" ya "data not available" mat likhna — data available hai, us se PO banao.
+CRITICAL RULES:
+1. Jo medicines data mein diye gaye hain — un SAB ke liye PO items banao. Sirf 5 nahi, kam se kam 15-20 items.
+2. Har item ka quantity DIFFERENT hona chahiye — sab ko 100 mat do. Tablets ke liye 50-100, syrups ke liye 10-20, creams ke liye 20-30.
+3. estimated_cost = suggested_quantity * sale_price. Agar sale_price 0 hai to 50 rupey per unit assume karo (100 nahi).
+4. Out-of-stock items (total_stock = 0) ko priority do.
+5. "No items" ya "data not available" KABHI mat likhna — data hai, us se PO banao.
 
-Return a SINGLE JSON object with this structure:
+Return JSON:
 {
   "po_date": "YYYY-MM-DD",
-  "supplier_name": "string or null",
-  "expected_delivery_date": "YYYY-MM-DD (+7 days)",
+  "supplier_name": null,
+  "expected_delivery_date": "YYYY-MM-DD",
   "items": [
-    {
-      "medicine_name": "string",
-      "current_stock": number,
-      "suggested_quantity": number,
-      "estimated_cost": number,
-      "reason": "string (why this item)"
-    }
+    { "medicine_name": "string", "current_stock": number, "suggested_quantity": number, "estimated_cost": number, "reason": "string" }
   ],
   "estimated_grand_total": number,
   "notes": "string"
 }
 
-Rules:
-- Kam se kam 5 items PO mein include karo — especially out-of-stock wale.
-- Out-of-stock items (total_stock = 0) ko priority do.
-- Suggested quantity: 50-100 units for tablets/capsules, 10-20 for syrups/injections.
-- estimated_cost = suggested_quantity * sale_price (agar sale_price 0 hai to 100 rupey per unit assume karo).
-- Return ONLY valid JSON, no markdown.
+Return ONLY valid JSON.
 
 BUSINESS CONTEXT (live store data):
 ${businessContext}`;

@@ -186,7 +186,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const accentBg = isOwner ? 'from-amber-500 to-yellow-500' : 'bg-brand';
 
   const navItems = [
-    // === ALL ROLES: Dashboard, POS, Formulary, Interaction Checker, Returns, Operations, Bulk Import ===
+    // === ALL ROLES ===
     { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
     { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
     { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
@@ -197,7 +197,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
     { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
     { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
 
-    // === MANAGER + OWNER ONLY: AI Agents, AI Features, Expiry Alerts, Supplier Payments ===
+    // === MANAGER + OWNER ONLY ===
     ...(currentRole !== 'seller' ? [
       { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
       { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
@@ -205,10 +205,9 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
     ] : []),
 
-    // === OWNER ONLY: Sellers & Stats, Returns History, Branches, Audit Log, License, AI Store Manager ===
+    // === OWNER ONLY ===
     ...(currentRole === 'owner' ? [
       { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
-      { route: 'returns-history' as AppRoute, label: 'Returns History', icon: History },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
