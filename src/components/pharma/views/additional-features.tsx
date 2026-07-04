@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   RotateCcw, Download, Upload, AlertTriangle, CheckCircle, X,
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
