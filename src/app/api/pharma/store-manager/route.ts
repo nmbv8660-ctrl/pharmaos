@@ -194,7 +194,7 @@ export async function POST(req: NextRequest) {
   try {
     // ----- Owner-only access control -----
     const role = req.headers.get('x-session-role') || '';
-    if (role !== 'owner') {
+    if (role !== 'owner' && role !== 'admin') {
       return NextResponse.json(
         {
           success: false,

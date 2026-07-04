@@ -20,6 +20,7 @@ export function AccountGate() {
   const [ready, setReady] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginRole, setLoginRole] = useState<'owner' | 'manager' | 'seller'>('owner');
+  const [loginSellerName, setLoginSellerName] = useState<string | undefined>(undefined);
   const [view, setView] = useState<'login' | 'register'>('login');
 
   useEffect(() => {
@@ -58,14 +59,18 @@ export function AccountGate() {
   }
 
   if (loggedIn) {
-    return <PharmaAppShell onLogout={handleLogout} />;
+    return <PharmaAppShell onLogout={handleLogout} initialRole={loginRole} initialSellerName={loginSellerName} />;
   }
 
   return (
     <AccountAuthScreen
       view={view}
       onViewChange={setView}
-      onLoginSuccess={() => setLoggedIn(true)}
+      onLoginSuccess={(role, sellerName) => {
+        setLoginRole(role);
+        setLoginSellerName(sellerName);
+        setLoggedIn(true);
+      }}
     />
   );
 }
@@ -75,7 +80,7 @@ function AccountAuthScreen({
 }: {
   view: 'login' | 'register';
   onViewChange: (v: 'login' | 'register') => void;
-  onLoginSuccess: () => void;
+  onLoginSuccess: (role: 'owner' | 'manager' | 'seller', sellerName?: string) => void;
 }) {
   // Three-step login: 1=Store PIN, 2=Role Selection, 3=Credentials
   const [loginStep, setLoginStep] = useState<1 | 2 | 3>(1);
@@ -186,7 +191,7 @@ function AccountAuthScreen({
           setSessionToken(token);
         }
         setLoading(false);
-        onLoginSuccess();
+        onLoginSuccess('owner');
       } else {
         // Seller AND Manager login: code + PIN (same pattern)
         // Set active account first so getSellers() reads from the right store
@@ -195,8 +200,10 @@ function AccountAuthScreen({
         }
         const res = await loginSeller(sellerCode, sellerPin);
         setLoading(false);
-        if (res.success) {
-          onLoginSuccess();
+        if (res.success && res.seller) {
+          // Determine role from seller's role field
+          const sellerRole = res.seller.role === 'manager' || res.seller.role === 'admin' ? 'manager' : 'seller';
+          onLoginSuccess(sellerRole as 'owner' | 'manager' | 'seller', res.seller.full_name);
         } else {
           setError(res.error || 'Code ya PIN ghalat hai');
         }
@@ -231,7 +238,7 @@ function AccountAuthScreen({
           const token = createSessionToken({ account_id: res.account.id, role: 'owner' });
           setSessionToken(token);
         }
-        onLoginSuccess();
+        onLoginSuccess('owner');
       } else {
         setError(res.error || 'Registration failed');
       }

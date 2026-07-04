@@ -30,16 +30,30 @@ import { ScrollText, History } from 'lucide-react';
 
 interface PharmaAppShellProps {
   onLogout?: () => void;
+  initialRole?: UserRole;
+  initialSellerName?: string;
 }
 
-export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
+export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: PharmaAppShellProps) {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
   const [currentTime, setCurrentTime] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const [currentRole, setCurrentRole] = useState<UserRole>('owner');
-  const [activeSeller, setActiveSeller] = useState<Seller | null>(null);
+  const [currentRole, setCurrentRole] = useState<UserRole>(initialRole || 'owner');
+  const [activeSeller, setActiveSeller] = useState<Seller | null>(initialSellerName ? {
+    id: 'session',
+    seller_code: '',
+    full_name: initialSellerName,
+    pin_hash: '',
+    role: 'seller',
+    shift: 'full_day',
+    discount_limit: 0,
+    commission_rate: 0,
+    is_active: true,
+    is_locked: false,
+    failed_attempts: 0,
+  } : null);
 
   // Login modal states
   const [showSellerLogin, setShowSellerLogin] = useState(false);
@@ -59,12 +73,22 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   // Initialize DB on mount
   useEffect(() => {
     initDB();
-     
+
     setMounted(true);
 
-    // Load current store account
-    import('@/lib/pharma/store').then(({ getCurrentAccount }) => {
-      const acct = getCurrentAccount();
+    // Load current store account — try multiple methods
+    import('@/lib/pharma/store').then(({ getCurrentAccount, getStoreAccounts }) => {
+      let acct = getCurrentAccount();
+      if (!acct) {
+        // Fallback: if po_active_account was cleared, try to find it from accounts list
+        const accounts = getStoreAccounts();
+        if (accounts.length === 1) {
+          acct = accounts[0];
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem('po_active_account', acct.id);
+          }
+        }
+      }
       if (acct) setStoreAccount(acct);
     });
 
