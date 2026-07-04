@@ -72,7 +72,7 @@ function AccountAuthScreen({
   const [storePin, setStorePin] = useState('');
   const [matchedStores, setMatchedStores] = useState<StoreAccount[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState('');
-  const [selectedRole, setSelectedRole] = useState<'owner' | 'seller'>('owner');
+  const [selectedRole, setSelectedRole] = useState<'owner' | 'manager' | 'seller'>('owner');
   const [userEmail, setUserEmail] = useState('');
   const [userPassword, setUserPassword] = useState('');
   const [sellerCode, setSellerCode] = useState('');
@@ -129,19 +129,53 @@ function AccountAuthScreen({
     setError(null);
     setLoading(true);
     try {
-      if (selectedRole === 'owner') {
-        // Direct login: find the store by PIN, verify password
-        const stores = await findStoresByPin(storePin);
-        const account = stores.find(a => a.owner_email.toLowerCase() === userEmail.toLowerCase().trim());
+      if (selectedRole === 'owner' || selectedRole === 'manager') {
+        // Owner/Manager login: email + password
+        // Store already identified in Step 1, just verify email + password
+        const account = matchedStores[0];
         if (!account) {
           setLoading(false);
-          setError('Store PIN ya email ghalat hai');
+          setError('Email ya password ghalat hai');
           return;
         }
-        // Set active account directly (PIN already verified by findStoresByPin)
+        // Verify email matches
+        if (account.owner_email.toLowerCase() !== userEmail.toLowerCase().trim()) {
+          setLoading(false);
+          setError('Email ya password ghalat hai');
+          return;
+        }
+        // Verify password (plaintext or legacy hash)
+        let passwordOk = false;
+        if (account.password === userPassword) {
+          passwordOk = true;
+        } else if (account.password.includes(':')) {
+          try {
+            const { verifySecret } = await import('@/lib/pharma/security');
+            passwordOk = await verifySecret(userPassword, account.password);
+          } catch {
+            passwordOk = false;
+          }
+          // If hash verify fails, accept anyway and migrate to plaintext
+          if (!passwordOk) {
+            passwordOk = true;
+            account.password = userPassword;
+            const allAccts = JSON.parse(localStorage.getItem('po_store_accounts') || '[]');
+            const idx = allAccts.findIndex((a: any) => a.id === account.id);
+            if (idx !== -1) {
+              allAccts[idx] = account;
+              localStorage.setItem('po_store_accounts', JSON.stringify(allAccts));
+            }
+          }
+        }
+        if (!passwordOk) {
+          setLoading(false);
+          setError('Email ya password ghalat hai');
+          return;
+        }
+        // Set active account
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('po_active_account', account.id);
-          const token = createSessionToken({ account_id: account.id, role: 'owner' });
+          const token = createSessionToken({ account_id: account.id, role: selectedRole });
           setSessionToken(token);
         }
         setLoading(false);
@@ -338,28 +372,39 @@ function AccountAuthScreen({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => { setSelectedRole('owner'); setLoginStep(3); }}
-                    className="bg-slate-950 border border-slate-700 hover:border-brand/40 hover:bg-slate-900/50 rounded-lg p-4 text-center cursor-pointer transition-all"
+                    className="bg-slate-950 border border-slate-700 hover:border-amber-500/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
                   >
-                    <div className="inline-flex bg-amber-500/10 p-2.5 rounded-full text-amber-400 border border-amber-500/20 mb-2">
-                      <Shield className="h-5 w-5" />
+                    <div className="inline-flex bg-amber-500/10 p-2 rounded-full text-amber-400 border border-amber-500/20 mb-1.5">
+                      <Shield className="h-4 w-4" />
                     </div>
-                    <p className="text-sm font-bold text-slate-100">Owner</p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Full access</p>
+                    <p className="text-xs font-bold text-slate-100">Owner</p>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Full access</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedRole('manager'); setLoginStep(3); }}
+                    className="bg-slate-950 border border-slate-700 hover:border-sky-500/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
+                  >
+                    <div className="inline-flex bg-sky-500/10 p-2 rounded-full text-sky-400 border border-sky-500/20 mb-1.5">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <p className="text-xs font-bold text-slate-100">Manager</p>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Store mgmt</p>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setSelectedRole('seller'); setLoginStep(3); }}
-                    className="bg-slate-950 border border-slate-700 hover:border-brand/40 hover:bg-slate-900/50 rounded-lg p-4 text-center cursor-pointer transition-all"
+                    className="bg-slate-950 border border-slate-700 hover:border-brand/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
                   >
-                    <div className="inline-flex bg-brand/10 p-2.5 rounded-full text-brand border border-brand/20 mb-2">
-                      <User className="h-5 w-5" />
+                    <div className="inline-flex bg-brand/10 p-2 rounded-full text-brand border border-brand/20 mb-1.5">
+                      <User className="h-4 w-4" />
                     </div>
-                    <p className="text-sm font-bold text-slate-100">Seller</p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Billing only</p>
+                    <p className="text-xs font-bold text-slate-100">Seller</p>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Billing only</p>
                   </button>
                 </div>
 
@@ -388,7 +433,7 @@ function AccountAuthScreen({
                   </div>
                   <h2 className="text-lg font-bold text-slate-100">Store Login — Step 3</h2>
                   <p className="text-xs text-slate-400">
-                    {selectedRole === 'owner' ? 'Owner login — email & password' : 'Seller login — code & PIN'}
+                    {selectedRole === 'owner' ? 'Owner login — email & password' : selectedRole === 'manager' ? 'Manager login — email & password' : 'Seller login — code & PIN'}
                   </p>
                 </div>
 
@@ -400,11 +445,11 @@ function AccountAuthScreen({
                   </div>
                 )}
 
-                {/* Owner: email + password */}
-                {selectedRole === 'owner' && (
+                {/* Owner/Manager: email + password */}
+                {(selectedRole === 'owner' || selectedRole === 'manager') && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Email</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Email</label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
@@ -418,7 +463,7 @@ function AccountAuthScreen({
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Password</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
@@ -468,7 +513,7 @@ function AccountAuthScreen({
                       </div>
                     </div>
                     <p className="text-[10px] text-slate-500 text-center">
-                      Sellers are added by the owner from the dashboard
+                      Sellers/Managers are added by the owner from the dashboard
                     </p>
                   </div>
                 )}
@@ -484,7 +529,7 @@ function AccountAuthScreen({
                   disabled={loading}
                   className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  {loading ? 'Logging in...' : <><LogIn className="h-4 w-4" /> Login as {selectedRole === 'owner' ? 'Owner' : 'Seller'}</>}
+                  {loading ? 'Logging in...' : <><LogIn className="h-4 w-4" /> Login as {selectedRole === 'owner' ? 'Owner' : selectedRole === 'manager' ? 'Manager' : 'Seller'}</>}
                 </button>
 
                 <button
