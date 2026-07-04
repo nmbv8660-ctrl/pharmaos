@@ -6,7 +6,7 @@ import {
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
   Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
   ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
-  Award, AlertOctagon, Search
+  Award, AlertOctagon, Search, Users, UserCog, Sparkles
 } from 'lucide-react';
 import {
   getMedicines, getSales, getReturns, processReturn,
@@ -14,7 +14,7 @@ import {
   getSupplierOutstanding, getSuppliers,
   getBranches, saveBranches, getActiveBranch, setActiveBranchId,
   getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
-  getSellers, addSeller, deleteSeller, getAllSellerStats,
+  getSellers, addSeller, deleteSeller, getAllSellerStats, loadDemoStaff,
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
   exportAllData, importAllData, getProfile, getInventory
 } from '@/lib/pharma/store';
@@ -942,6 +942,7 @@ export function SellerManagementView() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [stats, setStats] = useState<SellerStats[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [formMode, setFormMode] = useState<'seller' | 'manager'>('seller');
   const [formData, setFormData] = useState({
     seller_code: '', full_name: '', pin_hash: '', role: 'seller' as const,
     shift: 'morning' as const, discount_limit: 5, commission_rate: 0, sales_target: 0,
@@ -955,9 +956,21 @@ export function SellerManagementView() {
     setStats(getAllSellerStats());
   }, []);
 
+  const openSellerForm = () => {
+    setFormMode('seller');
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+    setShowForm(true);
+  };
+
+  const openManagerForm = () => {
+    setFormMode('manager');
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'manager', shift: 'full_day', discount_limit: 15, commission_rate: 0, sales_target: 0 });
+    setShowForm(true);
+  };
+
   const handleAdd = () => {
     if (!formData.seller_code || !formData.full_name || !formData.pin_hash) {
-      alert('Seller code, name aur PIN required');
+      alert(`${formMode === 'manager' ? 'Manager' : 'Seller'} code, name aur PIN required`);
       return;
     }
     if (formData.pin_hash.length < 4) {
@@ -966,6 +979,7 @@ export function SellerManagementView() {
     }
     addSeller({
       ...formData,
+      role: formMode === 'manager' ? 'manager' : formData.role,
       is_active: true,
     });
     setSellers(getSellers());
@@ -975,95 +989,174 @@ export function SellerManagementView() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm('Seller delete karein? Iska data reh jayega lekin login nahi kar sakega.')) return;
+    if (!confirm('Confirm delete? Account data reh jayega lekin login nahi kar sakega.')) return;
     deleteSeller(id);
     setSellers(getSellers());
     setStats(getAllSellerStats());
   };
 
+  const handleLoadDemo = () => {
+    loadDemoStaff();
+    setSellers(getSellers());
+    setStats(getAllSellerStats());
+  };
+
+  const managers = sellers.filter(s => s.role === 'manager' || s.role === 'admin');
+  const pureSellers = sellers.filter(s => s.role !== 'manager' && s.role !== 'admin');
+
+  const roleBadge = (role: string) => {
+    if (role === 'manager' || role === 'admin') {
+      return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center gap-1"><UserCog className="h-2.5 w-2.5" /> MANAGER</span>;
+    }
+    if (role === 'senior_seller') {
+      return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">SENIOR</span>;
+    }
+    return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-brand/10 text-brand border border-brand/15 flex items-center gap-1"><User className="h-2.5 w-2.5" /> SELLER</span>;
+  };
+
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-200">Sellers & Accountability</h2>
-          <p className="text-xs text-slate-400">Har seller ka apna code — billing, returns, commission sab track hoga. Fraud prevention.</p>
+          <h2 className="text-lg font-bold text-slate-200">Staff & Accountability</h2>
+          <p className="text-xs text-slate-400">Sellers aur Managers alag se add karein. Discount limit per seller LOCKED hoti hai.</p>
         </div>
-        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-          <Plus className="h-4 w-4" /> Add Seller
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {sellers.length === 0 && (
+            <button onClick={handleLoadDemo} className="px-3 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all">
+              <Sparkles className="h-3.5 w-3.5" /> Load Demo Staff
+            </button>
+          )}
+          <button onClick={openManagerForm} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-sky-500/10 text-sky-400 border border-sky-500/30 hover:bg-sky-500/20 transition-all">
+            <UserCog className="h-4 w-4" /> Add Manager
+          </button>
+          <button onClick={openSellerForm} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <Plus className="h-4 w-4" /> Add Seller
+          </button>
+        </div>
       </div>
 
       {sellers.length === 0 ? (
         <div className="immersive-card rounded-xl p-12 text-center">
-          <User className="h-12 w-12 mx-auto mb-3 text-slate-500" />
-          <p className="text-sm text-slate-400 font-semibold">Abhi koi seller nahi hai</p>
-          <p className="text-xs text-slate-500 mt-1">1-4 sellers add karein — har seller ka apna code + PIN hoga</p>
-          <button onClick={() => setShowForm(true)} className="mt-4 glow-btn px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">Add First Seller</button>
+          <Users className="h-12 w-12 mx-auto mb-3 text-slate-500" />
+          <p className="text-sm text-slate-400 font-semibold">Abhi koi staff nahi hai</p>
+          <p className="text-xs text-slate-500 mt-1">Separately Sellers aur Managers add karein — har ek ka apna code + PIN hoga</p>
+          <div className="flex flex-wrap gap-2 justify-center mt-4">
+            <button onClick={openManagerForm} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-sky-500/10 text-sky-400 border border-sky-500/30 hover:bg-sky-500/20 transition-all">
+              <UserCog className="h-4 w-4" /> Add First Manager
+            </button>
+            <button onClick={openSellerForm} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <Plus className="h-4 w-4" /> Add First Seller
+            </button>
+            <button onClick={handleLoadDemo} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all">
+              <Sparkles className="h-4 w-4" /> Load Demo Staff
+            </button>
+          </div>
+          <div className="mt-4 text-[10px] text-slate-500 font-mono bg-slate-950/50 p-2 rounded border border-slate-800 inline-block">
+            Demo: Manager M001/4567 • Sellers S001/1234, S002/2345
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {sellers.map(seller => {
-            const stat = stats.find(st => st.seller_id === seller.id);
-            return (
-              <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3">
-                <div className="flex justify-between items-start">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/15">
-                      <User className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
-                      <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${seller.is_active ? 'bg-brand/10 text-brand' : 'bg-slate-700/20 text-slate-500'}`}>
-                      {seller.is_active ? 'ACTIVE' : 'INACTIVE'}
-                    </span>
-                    <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Stats Grid */}
-                {stat && (
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/50">
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Invoices</p>
-                      <p className="text-sm font-bold text-slate-200 font-mono">{stat.total_invoices}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Revenue</p>
-                      <p className="text-sm font-bold text-brand font-mono">{profile.currency} {stat.total_revenue.toLocaleString()}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Returns</p>
-                      <p className="text-sm font-bold text-red-400 font-mono">{stat.total_returns}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Refunds</p>
-                      <p className="text-xs font-bold text-red-400 font-mono">{profile.currency} {stat.total_refunds.toLocaleString()}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Commission</p>
-                      <p className="text-xs font-bold text-amber-400 font-mono">{profile.currency} {stat.total_commission.toLocaleString()}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[8px] text-slate-500 font-mono uppercase">Discount Given</p>
-                      <p className="text-xs font-bold text-slate-300 font-mono">{profile.currency} {stat.total_discount_given.toLocaleString()}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Settings */}
-                <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
-                  <span className="flex items-center gap-1"><Award className="h-3 w-3" /> Discount Limit: {seller.discount_limit}%</span>
-                  <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> Commission: {seller.commission_rate}%</span>
-                </div>
+        <div className="space-y-5">
+          {/* MANAGERS SECTION */}
+          {managers.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <UserCog className="h-4 w-4 text-sky-400" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">Managers ({managers.length})</h3>
+                <span className="text-[9px] text-slate-500">Full store access • Discount up to 100%</span>
               </div>
-            );
-          })}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {managers.map(seller => {
+                  const stat = stats.find(st => st.seller_id === seller.id);
+                  return (
+                    <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3 border-sky-500/15">
+                      <div className="flex justify-between items-start">
+                        <div className="flex items-center gap-3">
+                          <div className="bg-sky-500/10 p-2.5 rounded-lg text-sky-400 border border-sky-500/15">
+                            <UserCog className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
+                            <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {roleBadge(seller.role)}
+                          <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
+                        <span className="flex items-center gap-1"><Award className="h-3 w-3" /> Discount Limit: {seller.discount_limit}% (Manager override)</span>
+                        <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${seller.is_active ? 'bg-brand/10 text-brand' : 'bg-slate-700/20 text-slate-500'}`}>
+                          {seller.is_active ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* SELLERS SECTION */}
+          {pureSellers.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <User className="h-4 w-4 text-brand" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-brand">Sellers ({pureSellers.length})</h3>
+                <span className="text-[9px] text-slate-500">Billing access • Discount LOCKED per seller</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {pureSellers.map(seller => {
+                  const stat = stats.find(st => st.seller_id === seller.id);
+                  return (
+                    <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="flex items-center gap-3">
+                          <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/15">
+                            <User className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
+                            <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {roleBadge(seller.role)}
+                          <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      {stat && (
+                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/50">
+                          <div className="text-center">
+                            <p className="text-[8px] text-slate-500 font-mono uppercase">Invoices</p>
+                            <p className="text-sm font-bold text-slate-200 font-mono">{stat.total_invoices}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-[8px] text-slate-500 font-mono uppercase">Revenue</p>
+                            <p className="text-sm font-bold text-brand font-mono">{profile.currency} {stat.total_revenue.toLocaleString()}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-[8px] text-slate-500 font-mono uppercase">Returns</p>
+                            <p className="text-sm font-bold text-red-400 font-mono">{stat.total_returns}</p>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
+                        <span className="flex items-center gap-1"><Lock className="h-3 w-3 text-amber-400" /> Discount LOCKED: {seller.discount_limit}%</span>
+                        <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> Comm: {seller.commission_rate}%</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1086,19 +1179,30 @@ export function SellerManagementView() {
       </div>
 
       {showForm && (
-        <Modal title="Add Seller" onClose={() => setShowForm(false)}>
+        <Modal title={formMode === 'manager' ? 'Add Manager' : 'Add Seller'} onClose={() => setShowForm(false)}>
           <div className="space-y-3">
+            {/* Role badge — LOCKED based on which button was clicked */}
+            <div className={`rounded-lg p-2.5 text-center border ${formMode === 'manager' ? 'bg-sky-500/10 border-sky-500/20 text-sky-400' : 'bg-brand/10 border-brand/20 text-brand'}`}>
+              <p className="text-[11px] font-bold flex items-center justify-center gap-1.5">
+                {formMode === 'manager' ? <UserCog className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                Adding as: {formMode === 'manager' ? 'MANAGER' : 'SELLER'}
+                <Lock className="h-3 w-3 ml-1" />
+              </p>
+              <p className="text-[9px] text-slate-400 mt-0.5">
+                {formMode === 'manager'
+                  ? 'Manager ko poore store ka access milega (13 pages) • Discount up to 100%'
+                  : 'Seller ko billing + limited pages ka access milega • Discount LOCKED at limit'}
+              </p>
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Seller Code *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder="S001" value={formData.seller_code} onChange={e => setFormData({...formData, seller_code: e.target.value.toUpperCase()})} /></Field>
+              <Field label={`${formMode === 'manager' ? 'Manager' : 'Seller'} Code *`}><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder={formMode === 'manager' ? 'M001' : 'S001'} value={formData.seller_code} onChange={e => setFormData({...formData, seller_code: e.target.value.toUpperCase()})} /></Field>
               <Field label="4-Digit PIN *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs font-mono focus:outline-none focus:border-brand" placeholder="1234" maxLength={4} value={formData.pin_hash} onChange={e => setFormData({...formData, pin_hash: e.target.value.replace(/[^0-9]/g, '')})} /></Field>
             </div>
-            <Field label="Full Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder="Imran Qureshi" value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} /></Field>
+            <Field label="Full Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder={formMode === 'manager' ? 'Ahmed Khan' : 'Imran Qureshi'} value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Role">
-                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as any})}>
-                  <option value="seller">Seller</option>
-                  <option value="senior_seller">Senior Seller</option>
-                  <option value="manager">Manager</option>
+              <Field label="Role (Locked)">
+                <select disabled className="w-full bg-slate-950/50 border border-slate-800 text-slate-500 p-2 rounded text-xs cursor-not-allowed" value={formMode === 'manager' ? 'manager' : 'seller'}>
+                  {formMode === 'manager' ? <option value="manager">Manager</option> : <option value="seller">Seller</option>}
                 </select>
               </Field>
               <Field label="Shift">
@@ -1111,14 +1215,20 @@ export function SellerManagementView() {
               </Field>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Discount Limit %"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.discount_limit} onChange={e => setFormData({...formData, discount_limit: Number(e.target.value)})} /></Field>
+              <Field label={formMode === 'manager' ? 'Discount Limit %' : 'Discount Limit % (LOCKED)'}><input type="number" className={`w-full bg-slate-950 border text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand ${formMode === 'manager' ? 'border-slate-800' : 'border-amber-500/30'}`} value={formData.discount_limit} onChange={e => setFormData({...formData, discount_limit: Number(e.target.value)})} /></Field>
               <Field label="Commission %"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.commission_rate} onChange={e => setFormData({...formData, commission_rate: Number(e.target.value)})} /></Field>
               <Field label="Sales Target"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.sales_target} onChange={e => setFormData({...formData, sales_target: Number(e.target.value)})} /></Field>
             </div>
-            <div className="bg-brand/10 border border-brand/20 rounded-lg p-2 text-[10px] text-brand">
-              ✓ Seller login ke baad sirf POS Billing access hoga — baqi system locked
-            </div>
-            <button onClick={handleAdd} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Seller</button>
+            {formMode === 'seller' ? (
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 text-[10px] text-amber-400 flex items-center gap-1.5">
+                <Lock className="h-3 w-3" /> Yeh discount limit billing par LOCK hogi — seller is se zyada discount nahi de sakta
+              </div>
+            ) : (
+              <div className="bg-sky-500/10 border border-sky-500/20 rounded-lg p-2 text-[10px] text-sky-400">
+                Manager ko billing par full discount authority milegi (up to 100%)
+              </div>
+            )}
+            <button onClick={handleAdd} className={`w-full py-2.5 rounded-lg text-sm font-bold cursor-pointer ${formMode === 'manager' ? 'bg-sky-500 hover:bg-sky-400 text-slate-950' : 'glow-btn'}`}>Add {formMode === 'manager' ? 'Manager' : 'Seller'}</button>
           </div>
         </Modal>
       )}

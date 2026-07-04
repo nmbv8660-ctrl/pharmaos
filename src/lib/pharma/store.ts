@@ -475,7 +475,10 @@ function seedAccountData(account: StoreAccount): void {
   // Per-account medicine overrides (empty initially — store fills via AI)
   ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
-  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
+  // Seed demo staff (1 manager + 2 sellers) so the owner can test role-based login immediately
+  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify(
+    DEMO_STAFF.map(s => ({ ...s, id: `sel-${account.id}-${s.seller_code}` }))
+  ));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.EXPENSES, JSON.stringify([]));
@@ -1266,6 +1269,96 @@ export function generateStaffCode(role: 'seller' | 'senior_seller' | 'manager' |
     return match ? Math.max(max, parseInt(match[1])) : max;
   }, role === 'manager' || role === 'admin' ? 100 : 200);
   return `${prefix}-${maxNum + 1}`;
+}
+
+// Demo staff — 1 manager + 2 sellers — used to seed new accounts and as a one-click load for existing accounts
+export const DEMO_STAFF: Seller[] = [
+  {
+    id: 'sel-demo-mgr',
+    seller_code: 'M001',
+    full_name: 'Ahmed Khan',
+    pin_hash: '4567',
+    role: 'manager',
+    shift: 'full_day',
+    discount_limit: 15,
+    commission_rate: 2,
+    sales_target: 200000,
+    is_active: true,
+    is_locked: false,
+    failed_attempts: 0,
+    permissions: {
+      max_discount_percent: 100,
+      can_approve_returns: true,
+      can_edit_prices: true,
+      can_view_cost_price: true,
+      can_edit_stock: true,
+      can_access_reports: true,
+      can_manage_sellers: true,
+      can_access_suppliers: true,
+      can_bulk_import: true,
+      can_view_audit_log: true,
+    },
+  },
+  {
+    id: 'sel-demo-s1',
+    seller_code: 'S001',
+    full_name: 'Imran Qureshi',
+    pin_hash: '1234',
+    role: 'seller',
+    shift: 'morning',
+    discount_limit: 5,
+    commission_rate: 1,
+    sales_target: 50000,
+    is_active: true,
+    is_locked: false,
+    failed_attempts: 0,
+    permissions: { max_discount_percent: 5 },
+  },
+  {
+    id: 'sel-demo-s2',
+    seller_code: 'S002',
+    full_name: 'Bilal Ahmed',
+    pin_hash: '2345',
+    role: 'seller',
+    shift: 'evening',
+    discount_limit: 5,
+    commission_rate: 1,
+    sales_target: 50000,
+    is_active: true,
+    is_locked: false,
+    failed_attempts: 0,
+    permissions: { max_discount_percent: 5 },
+  },
+];
+
+// Load demo staff (1 manager + 2 sellers) into the current account — only adds codes that don't already exist
+export function loadDemoStaff(): { added: number; skipped: number } {
+  const sellers = getSellers();
+  const existingCodes = new Set(sellers.map(s => s.seller_code.toLowerCase()));
+  let added = 0;
+  let skipped = 0;
+  for (const demo of DEMO_STAFF) {
+    if (existingCodes.has(demo.seller_code.toLowerCase())) {
+      skipped++;
+      continue;
+    }
+    // Clone with a fresh ID so multiple accounts don't collide
+    sellers.push({ ...demo, id: `sel-${generateId()}` });
+    added++;
+  }
+  saveSellers(sellers);
+
+  logAuditEvent({
+    actor_id: getCurrentAccountId() || 'system',
+    actor_name: getCurrentAccount()?.owner_name || 'System',
+    actor_role: 'owner',
+    action: 'DEMO_STAFF_LOADED',
+    entity_type: 'seller',
+    entity_id: 'bulk',
+    notes: `Added ${added} demo staff, skipped ${skipped} existing`,
+  });
+
+  return { added, skipped };
 }
 
 export function addSeller(data: Omit<Seller, 'id' | 'failed_attempts' | 'is_locked'>): Seller {

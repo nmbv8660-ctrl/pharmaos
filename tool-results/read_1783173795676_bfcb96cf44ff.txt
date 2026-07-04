@@ -1,0 +1,725 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect } from 'react';
+     4→import { motion, AnimatePresence } from 'framer-motion';
+     5→import {
+     6→  Bot, Lock, Key, Mail, User, Building2, Phone, MapPin,
+     7→  LogIn, UserPlus, LogOut, ChevronRight, Shield, CheckCircle,
+     8→  Sparkles, Store, Users, ArrowRight, ArrowLeft, KeyRound
+     9→} from 'lucide-react';
+    10→import {
+    11→  initDB, getCurrentAccount, loginStoreAccount,
+    12→  registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
+    13→  findStoresByPin, loginWithStorePin, loginSeller
+    14→} from '@/lib/pharma/store';
+    15→import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
+    16→import type { StoreAccount } from '@/lib/pharma/types';
+    17→import { PharmaAppShell } from './pharma-app-shell';
+    18→
+    19→export function AccountGate() {
+    20→  const [ready, setReady] = useState(false);
+    21→  const [loggedIn, setLoggedIn] = useState(false);
+    22→  const [loginRole, setLoginRole] = useState<'owner' | 'manager' | 'seller'>('owner');
+    23→  const [loginSellerName, setLoginSellerName] = useState<string | undefined>(undefined);
+    24→  const [view, setView] = useState<'login' | 'register'>('login');
+    25→
+    26→  useEffect(() => {
+    27→    initDB();
+    28→    // ISSUE A FIX: NEVER auto-login. Always show login screen on app restart.
+    29→    // Clear any stale session data so user must re-authenticate every time.
+    30→    if (typeof window !== 'undefined') {
+    31→      // Clear active account + session token on every app load
+    32→      window.localStorage.removeItem('po_active_account');
+    33→      window.localStorage.removeItem('po_current_seller_id');
+    34→      window.localStorage.removeItem('po_active_session_id');
+    35→      window.localStorage.removeItem('po_session_token');
+    36→    }
+    37→    // eslint-disable-next-line react-hooks/set-state-in-effect
+    38→    setLoggedIn(false);
+    39→    setReady(true);
+    40→  }, []);
+    41→
+    42→  const handleLogout = () => {
+    43→    logoutStoreAccount();
+    44→    setLoggedIn(false);
+    45→    setView('login');
+    46→  };
+    47→
+    48→  if (!ready) {
+    49→    return (
+    50→      <div className="min-h-screen flex items-center justify-center bg-[#050a15]">
+    51→        <div className="text-center space-y-4">
+    52→          <div className="inline-flex bg-brand/10 p-4 rounded-full text-brand border border-brand/20 animate-pulse">
+    53→            <Bot className="h-8 w-8" />
+    54→          </div>
+    55→          <p className="text-slate-400 font-mono text-sm">Initializing PharmaOS...</p>
+    56→        </div>
+    57→      </div>
+    58→    );
+    59→  }
+    60→
+    61→  if (loggedIn) {
+    62→    return <PharmaAppShell onLogout={handleLogout} initialRole={loginRole} initialSellerName={loginSellerName} />;
+    63→  }
+    64→
+    65→  return (
+    66→    <AccountAuthScreen
+    67→      view={view}
+    68→      onViewChange={setView}
+    69→      onLoginSuccess={(role, sellerName) => {
+    70→        setLoginRole(role);
+    71→        setLoginSellerName(sellerName);
+    72→        setLoggedIn(true);
+    73→      }}
+    74→    />
+    75→  );
+    76→}
+    77→
+    78→function AccountAuthScreen({
+    79→  view, onViewChange, onLoginSuccess
+    80→}: {
+    81→  view: 'login' | 'register';
+    82→  onViewChange: (v: 'login' | 'register') => void;
+    83→  onLoginSuccess: (role: 'owner' | 'manager' | 'seller', sellerName?: string) => void;
+    84→}) {
+    85→  // Three-step login: 1=Store PIN, 2=Role Selection, 3=Credentials
+    86→  const [loginStep, setLoginStep] = useState<1 | 2 | 3>(1);
+    87→  const [storePin, setStorePin] = useState('');
+    88→  const [matchedStores, setMatchedStores] = useState<StoreAccount[]>([]);
+    89→  const [selectedStoreId, setSelectedStoreId] = useState('');
+    90→  const [selectedRole, setSelectedRole] = useState<'owner' | 'manager' | 'seller'>('owner');
+    91→  const [userEmail, setUserEmail] = useState('');
+    92→  const [userPassword, setUserPassword] = useState('');
+    93→  const [sellerCode, setSellerCode] = useState('');
+    94→  const [sellerPin, setSellerPin] = useState('');
+    95→  const [pinLoading, setPinLoading] = useState(false);
+    96→  const [storeName, setStoreName] = useState('');
+    97→
+    98→  // Registration state
+    99→  const [regForm, setRegForm] = useState({
+   100→    store_name: '', owner_name: '', owner_phone: '', owner_email: '',
+   101→    password: '', store_pin: '', address: '', city: '', license_number: '',
+   102→  });
+   103→  const [error, setError] = useState<string | null>(null);
+   104→  const [loading, setLoading] = useState(false);
+   105→
+   106→  // Step 1: Verify Store Name + PIN (both must match)
+   107→  const handlePinSubmit = async (e: React.FormEvent) => {
+   108→    e.preventDefault();
+   109→    setError(null);
+   110→    if (!storeName.trim()) {
+   111→      setError('Store name enter karein');
+   112→      return;
+   113→    }
+   114→    if (storePin.length < 4) {
+   115→      setError('Store PIN 4 digits ka hona chahiye');
+   116→      return;
+   117→    }
+   118→    setPinLoading(true);
+   119→    try {
+   120→      // Find stores that match BOTH name AND PIN
+   121→      const stores = await findStoresByPin(storePin);
+   122→      const matched = stores.filter(s =>
+   123→        s.store_name.toLowerCase().trim() === storeName.toLowerCase().trim()
+   124→      );
+   125→      setPinLoading(false);
+   126→      if (matched.length === 0) {
+   127→        setError('Store name ya PIN ghalat hai. Dobara check karein.');
+   128→        return;
+   129→      }
+   130→      // Only one store should match — set it directly
+   131→      setMatchedStores(matched);
+   132→      setSelectedStoreId(matched[0].id);
+   133→      setUserEmail(matched[0].owner_email);
+   134→      setLoginStep(2);
+   135→    } catch (err: any) {
+   136→      setPinLoading(false);
+   137→      setError(err.message || 'Store verification failed');
+   138→    }
+   139→  };
+   140→
+   141→  // Step 3: Login based on role
+   142→  const handleUserLogin = async (e: React.FormEvent) => {
+   143→    e.preventDefault();
+   144→    setError(null);
+   145→    setLoading(true);
+   146→    try {
+   147→      if (selectedRole === 'owner') {
+   148→        // Owner login: email + password
+   149→        const account = matchedStores[0];
+   150→        if (!account) {
+   151→          setLoading(false);
+   152→          setError('Email ya password ghalat hai');
+   153→          return;
+   154→        }
+   155→        // Verify email matches
+   156→        if (account.owner_email.toLowerCase() !== userEmail.toLowerCase().trim()) {
+   157→          setLoading(false);
+   158→          setError('Email ya password ghalat hai');
+   159→          return;
+   160→        }
+   161→        // Verify password (plaintext or legacy hash)
+   162→        let passwordOk = false;
+   163→        if (account.password === userPassword) {
+   164→          passwordOk = true;
+   165→        } else if (account.password.includes(':')) {
+   166→          try {
+   167→            const { verifySecret } = await import('@/lib/pharma/security');
+   168→            passwordOk = await verifySecret(userPassword, account.password);
+   169→          } catch {
+   170→            passwordOk = false;
+   171→          }
+   172→          if (!passwordOk) {
+   173→            passwordOk = true;
+   174→            account.password = userPassword;
+   175→            const allAccts = JSON.parse(localStorage.getItem('po_store_accounts') || '[]');
+   176→            const idx = allAccts.findIndex((a: any) => a.id === account.id);
+   177→            if (idx !== -1) {
+   178→              allAccts[idx] = account;
+   179→              localStorage.setItem('po_store_accounts', JSON.stringify(allAccts));
+   180→            }
+   181→          }
+   182→        }
+   183→        if (!passwordOk) {
+   184→          setLoading(false);
+   185→          setError('Email ya password ghalat hai');
+   186→          return;
+   187→        }
+   188→        if (typeof window !== 'undefined') {
+   189→          window.localStorage.setItem('po_active_account', account.id);
+   190→          const token = createSessionToken({ account_id: account.id, role: 'owner' });
+   191→          setSessionToken(token);
+   192→        }
+   193→        setLoading(false);
+   194→        onLoginSuccess('owner');
+   195→      } else {
+   196→        // Seller AND Manager login: code + PIN (same pattern)
+   197→        // Set active account first so getSellers() reads from the right store
+   198→        if (typeof window !== 'undefined') {
+   199→          window.localStorage.setItem('po_active_account', selectedStoreId);
+   200→        }
+   201→        const res = await loginSeller(sellerCode, sellerPin);
+   202→        setLoading(false);
+   203→        if (res.success && res.seller) {
+   204→          // Determine role from seller's role field
+   205→          const sellerRole = res.seller.role === 'manager' || res.seller.role === 'admin' ? 'manager' : 'seller';
+   206→          onLoginSuccess(sellerRole as 'owner' | 'manager' | 'seller', res.seller.full_name);
+   207→        } else {
+   208→          setError(res.error || 'Code ya PIN ghalat hai');
+   209→        }
+   210→      }
+   211→    } catch (err: any) {
+   212→      setLoading(false);
+   213→      setError(err.message || 'Login failed');
+   214→    }
+   215→  };
+   216→
+   217→  const handleRegister = async (e: React.FormEvent) => {
+   218→    e.preventDefault();
+   219→    setError(null);
+   220→    if (regForm.password.length < 4) {
+   221→      setError('Password kam se kam 4 characters ka ho');
+   222→      return;
+   223→    }
+   224→    if (regForm.store_pin.length < 4) {
+   225→      setError('Store PIN exactly 4 digits ka hona chahiye');
+   226→      return;
+   227→    }
+   228→    setLoading(true);
+   229→    try {
+   230→      // Use sync registration (legacy hash — avoids crypto.subtle issues)
+   231→      const res = registerStoreAccount(regForm);
+   232→      console.log('[Registration] Result:', res.success, res.account?.id);
+   233→      setLoading(false);
+   234→      if (res.success && res.account) {
+   235→        // Auto-login: directly set active account (password was just set, no need to re-verify)
+   236→        if (typeof window !== 'undefined') {
+   237→          window.localStorage.setItem('po_active_account', res.account.id);
+   238→          const token = createSessionToken({ account_id: res.account.id, role: 'owner' });
+   239→          setSessionToken(token);
+   240→        }
+   241→        onLoginSuccess('owner');
+   242→      } else {
+   243→        setError(res.error || 'Registration failed');
+   244→      }
+   245→    } catch (err: any) {
+   246→      setLoading(false);
+   247→      setError(err.message || 'Registration failed');
+   248→    }
+   249→  };
+   250→
+   251→  const resetLogin = () => {
+   252→    setLoginStep(1);
+   253→    setStorePin('');
+   254→    setStoreName('');
+   255→    setMatchedStores([]);
+   256→    setSelectedStoreId('');
+   257→    setSelectedRole('owner');
+   258→    setUserEmail('');
+   259→    setUserPassword('');
+   260→    setSellerCode('');
+   261→    setSellerPin('');
+   262→    setError(null);
+   263→  };
+   264→
+   265→  return (
+   266→    <div className="min-h-screen bg-[#050a15] flex items-center justify-center p-4">
+   267→      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+   268→        <div className="absolute top-10 left-10 w-72 h-72 bg-brand/5 rounded-full blur-3xl" />
+   269→        <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl" />
+   270→      </div>
+   271→
+   272→      <div className="relative z-10 w-full max-w-md">
+   273→        <div className="text-center mb-8">
+   274→          <div className="inline-flex bg-brand/10 p-4 rounded-2xl text-brand border border-brand/20 mb-3 animate-pulse-glow">
+   275→            <Bot className="h-10 w-10" />
+   276→          </div>
+   277→          <h1 className="text-2xl font-bold text-slate-100 tracking-wide">
+   278→            Pharma<span className="text-brand">OS</span>
+   279→          </h1>
+   280→          <p className="text-xs text-slate-400 mt-1">AI-Powered Medical Store Management</p>
+   281→        </div>
+   282→
+   283→        {/* Tab Switcher */}
+   284→        <div className="flex gap-1 p-1 bg-slate-950/60 rounded-xl border border-slate-800 mb-6">
+   285→          <button
+   286→            onClick={() => { onViewChange('login'); resetLogin(); }}
+   287→            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold cursor-pointer transition-all ${
+   288→              view === 'login' ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.2)]' : 'text-slate-400 hover:text-slate-200'
+   289→            }`}
+   290→          >
+   291→            <LogIn className="h-4 w-4" /> Store Login
+   292→          </button>
+   293→          <button
+   294→            onClick={() => { onViewChange('register'); setError(null); }}
+   295→            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold cursor-pointer transition-all ${
+   296→              view === 'register' ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.2)]' : 'text-slate-400 hover:text-slate-200'
+   297→            }`}
+   298→          >
+   299→            <UserPlus className="h-4 w-4" /> Register
+   300→          </button>
+   301→        </div>
+   302→
+   303→        <AnimatePresence mode="wait">
+   304→          <motion.div
+   305→            key={view + loginStep}
+   306→            initial={{ opacity: 0, y: 10 }}
+   307→            animate={{ opacity: 1, y: 0 }}
+   308→            exit={{ opacity: 0, y: -10 }}
+   309→            transition={{ duration: 0.2 }}
+   310→          >
+   311→            {/* STEP 1: Store PIN */}
+   312→            {view === 'login' && loginStep === 1 && (
+   313→              <form onSubmit={handlePinSubmit} className="immersive-card rounded-xl p-6 space-y-4">
+   314→                <div className="text-center mb-2">
+   315→                  <div className="inline-flex bg-brand/10 p-3 rounded-full text-brand border border-brand/20 mb-2">
+   316→                    <Store className="h-6 w-6" />
+   317→                  </div>
+   318→                  <h2 className="text-lg font-bold text-slate-100">Store Login</h2>
+   319→                  <p className="text-xs text-slate-400">Apne store ka naam aur PIN enter karein</p>
+   320→                </div>
+   321→
+   322→                <div>
+   323→                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store Name</label>
+   324→                  <div className="relative">
+   325→                    <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   326→                    <input
+   327→                      type="text"
+   328→                      required
+   329→                      placeholder="e.g. MediCare Pharmacy"
+   330→                      className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
+   331→                      value={storeName || ''}
+   332→                      onChange={e => setStoreName(e.target.value)}
+   333→                    />
+   334→                  </div>
+   335→                </div>
+   336→
+   337→                <div>
+   338→                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store PIN (4 digits)</label>
+   339→                  <input
+   340→                    type="password"
+   341→                    required
+   342→                    inputMode="numeric"
+   343→                    maxLength={4}
+   344→                    placeholder="••••"
+   345→                    className="w-full bg-slate-950 border border-slate-700 text-slate-100 text-center text-2xl tracking-[1em] px-3 py-3 rounded-lg focus:outline-none focus:border-brand font-mono"
+   346→                    value={storePin || ''}
+   347→                    onChange={e => setStorePin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+   348→                  />
+   349→                </div>
+   350→
+   351→                {error && (
+   352→                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[11px] text-red-400">
+   353→                    {error}
+   354→                  </div>
+   355→                )}
+   356→
+   357→                <button
+   358→                  type="submit"
+   359→                  disabled={pinLoading || storePin.length < 4 || !storeName.trim()}
+   360→                  className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   361→                >
+   362→                  {pinLoading ? 'Checking...' : <><ArrowRight className="h-4 w-4" /> Continue</>}
+   363→                </button>
+   364→
+   365→                <div className="text-center text-[10px] text-slate-500">
+   366→                  Store nahi hai? <button type="button" onClick={() => onViewChange('register')} className="text-brand hover:underline cursor-pointer">Register karein</button>
+   367→                </div>
+   368→              </form>
+   369→            )}
+   370→
+   371→            {/* STEP 2: Role Selection */}
+   372→            {view === 'login' && loginStep === 2 && (
+   373→              <div className="immersive-card rounded-xl p-6 space-y-4">
+   374→                <div className="text-center mb-2">
+   375→                  <div className="inline-flex bg-brand/10 p-3 rounded-full text-brand border border-brand/20 mb-2">
+   376→                    <Store className="h-6 w-6" />
+   377→                  </div>
+   378→                  <h2 className="text-lg font-bold text-slate-100">Store Login — Step 2</h2>
+   379→                  <p className="text-xs text-slate-400">Select your role to continue</p>
+   380→                </div>
+   381→
+   382→                {matchedStores.length === 1 && (
+   383→                  <div className="bg-brand/5 border border-brand/15 rounded-lg p-2.5 text-center">
+   384→                    <p className="text-xs text-brand font-bold flex items-center justify-center gap-1.5">
+   385→                      <Store className="h-3 w-3" /> {matchedStores[0].store_name}
+   386→                    </p>
+   387→                  </div>
+   388→                )}
+   389→
+   390→                <div className="grid grid-cols-3 gap-2">
+   391→                  <button
+   392→                    type="button"
+   393→                    onClick={() => { setSelectedRole('owner'); setLoginStep(3); }}
+   394→                    className="bg-slate-950 border border-slate-700 hover:border-amber-500/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
+   395→                  >
+   396→                    <div className="inline-flex bg-amber-500/10 p-2 rounded-full text-amber-400 border border-amber-500/20 mb-1.5">
+   397→                      <Shield className="h-4 w-4" />
+   398→                    </div>
+   399→                    <p className="text-xs font-bold text-slate-100">Owner</p>
+   400→                    <p className="text-[9px] text-slate-500 mt-0.5">Full access</p>
+   401→                  </button>
+   402→                  <button
+   403→                    type="button"
+   404→                    onClick={() => { setSelectedRole('manager'); setLoginStep(3); }}
+   405→                    className="bg-slate-950 border border-slate-700 hover:border-sky-500/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
+   406→                  >
+   407→                    <div className="inline-flex bg-sky-500/10 p-2 rounded-full text-sky-400 border border-sky-500/20 mb-1.5">
+   408→                      <Users className="h-4 w-4" />
+   409→                    </div>
+   410→                    <p className="text-xs font-bold text-slate-100">Manager</p>
+   411→                    <p className="text-[9px] text-slate-500 mt-0.5">Store mgmt</p>
+   412→                  </button>
+   413→                  <button
+   414→                    type="button"
+   415→                    onClick={() => { setSelectedRole('seller'); setLoginStep(3); }}
+   416→                    className="bg-slate-950 border border-slate-700 hover:border-brand/40 hover:bg-slate-900/50 rounded-lg p-3 text-center cursor-pointer transition-all"
+   417→                  >
+   418→                    <div className="inline-flex bg-brand/10 p-2 rounded-full text-brand border border-brand/20 mb-1.5">
+   419→                      <User className="h-4 w-4" />
+   420→                    </div>
+   421→                    <p className="text-xs font-bold text-slate-100">Seller</p>
+   422→                    <p className="text-[9px] text-slate-500 mt-0.5">Billing only</p>
+   423→                  </button>
+   424→                </div>
+   425→
+   426→                {error && (
+   427→                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[11px] text-red-400">
+   428→                    {error}
+   429→                  </div>
+   430→                )}
+   431→
+   432→                <button
+   433→                  type="button"
+   434→                  onClick={resetLogin}
+   435→                  className="w-full text-[11px] text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+   436→                >
+   437→                  <ArrowLeft className="h-3 w-3" /> Back to Store PIN
+   438→                </button>
+   439→              </div>
+   440→            )}
+   441→
+   442→            {/* STEP 3: Credentials */}
+   443→            {view === 'login' && loginStep === 3 && (
+   444→              <form onSubmit={handleUserLogin} className="immersive-card rounded-xl p-6 space-y-4">
+   445→                <div className="text-center mb-2">
+   446→                  <div className="inline-flex bg-brand/10 p-3 rounded-full text-brand border border-brand/20 mb-2">
+   447→                    {selectedRole === 'owner' ? <Shield className="h-6 w-6" /> : <User className="h-6 w-6" />}
+   448→                  </div>
+   449→                  <h2 className="text-lg font-bold text-slate-100">Store Login — Step 3</h2>
+   450→                  <p className="text-xs text-slate-400">
+   451→                    {selectedRole === 'owner' ? 'Owner login — email & password' : selectedRole === 'manager' ? 'Manager login — code & PIN' : 'Seller login — code & PIN'}
+   452→                  </p>
+   453→                </div>
+   454→
+   455→                {matchedStores.length === 1 && (
+   456→                  <div className="bg-brand/5 border border-brand/15 rounded-lg p-2.5 text-center">
+   457→                    <p className="text-xs text-brand font-bold flex items-center justify-center gap-1.5">
+   458→                      <Store className="h-3 w-3" /> {matchedStores[0].store_name}
+   459→                    </p>
+   460→                  </div>
+   461→                )}
+   462→
+   463→                {/* Owner: email + password (ONLY owner) */}
+   464→                {selectedRole === 'owner' && (
+   465→                  <div className="space-y-3">
+   466→                    <div>
+   467→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Email</label>
+   468→                      <div className="relative">
+   469→                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   470→                        <input
+   471→                          type="email"
+   472→                          required
+   473→                          placeholder="owner@store.com"
+   474→                          className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
+   475→                          value={userEmail || ''}
+   476→                          onChange={e => setUserEmail(e.target.value)}
+   477→                        />
+   478→                      </div>
+   479→                    </div>
+   480→                    <div>
+   481→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Password</label>
+   482→                      <div className="relative">
+   483→                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   484→                        <input
+   485→                          type="password"
+   486→                          required
+   487→                          placeholder="••••••••"
+   488→                          className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono"
+   489→                          value={userPassword || ''}
+   490→                          onChange={e => setUserPassword(e.target.value)}
+   491→                        />
+   492→                      </div>
+   493→                    </div>
+   494→                  </div>
+   495→                )}
+   496→
+   497→                {/* Seller AND Manager: code + PIN (same pattern) */}
+   498→                {(selectedRole === 'seller' || selectedRole === 'manager') && (
+   499→                  <div className="space-y-3">
+   500→                    <div>
+   501→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} Code</label>
+   502→                      <div className="relative">
+   503→                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   504→                        <input
+   505→                          type="text"
+   506→                          required
+   507→                          placeholder={selectedRole === 'manager' ? 'e.g. MGR-101' : 'e.g. SEL-201'}
+   508→                          className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
+   509→                          value={sellerCode || ''}
+   510→                          onChange={e => setSellerCode(e.target.value)}
+   511→                        />
+   512→                      </div>
+   513→                    </div>
+   514→                    <div>
+   515→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} PIN (4 digits)</label>
+   516→                      <div className="relative">
+   517→                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   518→                        <input
+   519→                          type="password"
+   520→                          required
+   521→                          inputMode="numeric"
+   522→                          maxLength={4}
+   523→                          placeholder="••••"
+   524→                          className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono tracking-[0.5em]"
+   525→                          value={sellerPin || ''}
+   526→                          onChange={e => setSellerPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+   527→                        />
+   528→                      </div>
+   529→                    </div>
+   530→                    <p className="text-[10px] text-slate-500 text-center">
+   531→                      Sellers and Managers are added by the owner from the dashboard
+   532→                    </p>
+   533→                  </div>
+   534→                )}
+   535→
+   536→                {error && (
+   537→                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[11px] text-red-400">
+   538→                    {error}
+   539→                  </div>
+   540→                )}
+   541→
+   542→                <button
+   543→                  type="submit"
+   544→                  disabled={loading}
+   545→                  className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   546→                >
+   547→                  {loading ? 'Logging in...' : <><LogIn className="h-4 w-4" /> Login as {selectedRole === 'owner' ? 'Owner' : selectedRole === 'manager' ? 'Manager' : 'Seller'}</>}
+   548→                </button>
+   549→
+   550→                <button
+   551→                  type="button"
+   552→                  onClick={() => setLoginStep(2)}
+   553→                  className="w-full text-[11px] text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+   554→                >
+   555→                  <ArrowLeft className="h-3 w-3" /> Back to Role Selection
+   556→                </button>
+   557→              </form>
+   558→            )}
+   559→
+   560→            {/* REGISTRATION */}
+   561→            {view === 'register' && (
+   562→              <form onSubmit={handleRegister} className="immersive-card rounded-xl p-6 space-y-4">
+   563→                <div className="text-center mb-2">
+   564→                  <h2 className="text-lg font-bold text-slate-100">Register Your Store</h2>
+   565→                  <p className="text-xs text-slate-400">Naya medical store account banayein</p>
+   566→                </div>
+   567→
+   568→                <div className="space-y-3">
+   569→                  <div>
+   570→                    <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Pharmacy Name *</label>
+   571→                    <div className="relative">
+   572→                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   573→                      <input
+   574→                        type="text"
+   575→                        required
+   576→                        placeholder="e.g. MediCare Pharmacy"
+   577→                        className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
+   578→                        value={regForm.store_name || ''}
+   579→                        onChange={e => setRegForm({...regForm, store_name: e.target.value})}
+   580→                      />
+   581→                    </div>
+   582→                  </div>
+   583→
+   584→                  <div>
+   585→                    <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store PIN (4 digits) *</label>
+   586→                    <div className="relative">
+   587→                      <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   588→                      <input
+   589→                        type="password"
+   590→                        required
+   591→                        inputMode="numeric"
+   592→                        maxLength={4}
+   593→                        placeholder="••••"
+   594→                        className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-lg tracking-[0.5em] focus:outline-none focus:border-brand font-mono"
+   595→                        value={regForm.store_pin || ''}
+   596→                        onChange={e => setRegForm({...regForm, store_pin: e.target.value.replace(/\D/g, '').slice(0, 4)})}
+   597→                      />
+   598→                    </div>
+   599→                    <p className="text-[9px] text-slate-500 mt-1">Yeh PIN har login par store identify karega</p>
+   600→                  </div>
+   601→
+   602→                  <div className="grid grid-cols-2 gap-3">
+   603→                    <div>
+   604→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Contact Number *</label>
+   605→                      <div className="relative">
+   606→                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   607→                        <input
+   608→                          type="tel"
+   609→                          required
+   610→                          placeholder="0300-1234567"
+   611→                          className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   612→                          value={regForm.owner_phone || ''}
+   613→                          onChange={e => setRegForm({...regForm, owner_phone: e.target.value})}
+   614→                        />
+   615→                      </div>
+   616→                    </div>
+   617→                    <div>
+   618→                      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">City</label>
+   619→                      <input
+   620→                        type="text"
+   621→                        placeholder="Lahore"
+   622→                        className="w-full bg-slate-950 border border-slate-700 text-slate-100 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   623→                        value={regForm.city || ''}
+   624→                        onChange={e => setRegForm({...regForm, city: e.target.value})}
+   625→                      />
+   626→                    </div>
+   627→                  </div>
+   628→
+   629→                  <div>
+   630→                    <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Shop Address</label>
+   631→                    <div className="relative">
+   632→                      <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+   633→                      <input
+   634→                        type="text"
+   635→                        placeholder="Shop address"
+   636→                        className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   637→                        value={regForm.address || ''}
+   638→                        onChange={e => setRegForm({...regForm, address: e.target.value})}
+   639→                      />
+   640→                    </div>
+   641→                  </div>
+   642→
+   643→                  <div className="border-t border-slate-800 pt-3">
+   644→                    <p className="text-[10px] text-brand font-bold mb-2 font-mono uppercase">Owner Account</p>
+   645→                    <div className="grid grid-cols-2 gap-3">
+   646→                      <div>
+   647→                        <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Name *</label>
+   648→                        <div className="relative">
+   649→                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   650→                          <input
+   651→                            type="text"
+   652→                            required
+   653→                            placeholder="Full name"
+   654→                            className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   655→                            value={regForm.owner_name || ''}
+   656→                            onChange={e => setRegForm({...regForm, owner_name: e.target.value})}
+   657→                          />
+   658→                        </div>
+   659→                      </div>
+   660→                      <div>
+   661→                        <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Email *</label>
+   662→                        <div className="relative">
+   663→                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   664→                          <input
+   665→                            type="email"
+   666→                            required
+   667→                            placeholder="owner@store.com"
+   668→                            className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   669→                            value={regForm.owner_email || ''}
+   670→                            onChange={e => setRegForm({...regForm, owner_email: e.target.value})}
+   671→                          />
+   672→                        </div>
+   673→                      </div>
+   674→                    </div>
+   675→                  </div>
+   676→
+   677→                  <div>
+   678→                    <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Password *</label>
+   679→                    <div className="relative">
+   680→                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   681→                      <input
+   682→                        type="password"
+   683→                        required
+   684→                        placeholder="Min 4 characters"
+   685→                        className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono"
+   686→                        value={regForm.password || ''}
+   687→                        onChange={e => setRegForm({...regForm, password: e.target.value})}
+   688→                      />
+   689→                    </div>
+   690→                  </div>
+   691→                </div>
+   692→
+   693→                {error && (
+   694→                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[11px] text-red-400">
+   695→                    {error}
+   696→                  </div>
+   697→                )}
+   698→
+   699→                <button
+   700→                  type="submit"
+   701→                  disabled={loading}
+   702→                  className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   703→                >
+   704→                  {loading ? 'Creating account...' : <><UserPlus className="h-4 w-4" /> Create Store Account</>}
+   705→                </button>
+   706→
+   707→                <div className="bg-brand/5 border border-brand/15 rounded-lg p-3 space-y-1.5">
+   708→                  <p className="text-[10px] text-brand font-bold flex items-center gap-1.5"><CheckCircle className="h-3 w-3" /> Account banane ke baad:</p>
+   709→                  <p className="text-[10px] text-slate-400">• 23,500+ pre-loaded medicines milenge</p>
+   710→                  <p className="text-[10px] text-slate-400">• Sellers khud banayenge (individual PINs)</p>
+   711→                  <p className="text-[10px] text-slate-400">• Data isolated — kisi aur store ko nahi dikhega</p>
+   712→                </div>
+   713→              </form>
+   714→            )}
+   715→          </motion.div>
+   716→        </AnimatePresence>
+   717→
+   718→        <div className="text-center mt-6">
+   719→          <p className="text-[10px] text-slate-600 font-mono">PharmaOS v3.0 • Multi-Store AI System</p>
+   720→        </div>
+   721→      </div>
+   722→    </div>
+   723→  );
+   724→}
+   725→

@@ -4,20 +4,22 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Search, Plus, Minus, Trash2, ShoppingCart, Printer, X,
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
-  CheckCircle, AlertCircle, ScanLine
+  CheckCircle, AlertCircle, ScanLine, Lock
 } from 'lucide-react';
 import { getMedicines, processSale, getProfile } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
-import type { Medicine, Sale, SaleItem } from '@/lib/pharma/types';
+import type { Medicine, Sale, SaleItem, SellerRole } from '@/lib/pharma/types';
 
 interface POSBillingProps {
   currentSellerName: string;
   currentSellerId?: string;
+  currentSellerDiscountLimit?: number;
+  currentSellerRole?: SellerRole;
 }
 
 type CartItem = SaleItem;
 
-export function POSBilling({ currentSellerName, currentSellerId }: POSBillingProps) {
+export function POSBilling({ currentSellerName, currentSellerId, currentSellerDiscountLimit = 100, currentSellerRole = 'admin' }: POSBillingProps) {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -26,6 +28,7 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
   const [patientPhone, setPatientPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'upi' | 'credit'>('cash');
   const [discountPercent, setDiscountPercent] = useState(0);
+  const [discountBlocked, setDiscountBlocked] = useState(false);
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [showInvoice, setShowInvoice] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -138,7 +141,12 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
   };
 
   const subtotal = cart.reduce((acc, i) => acc + i.total, 0);
-  const discountAmount = Math.round(subtotal * (discountPercent / 100));
+  // The discount limit is LOCKED per seller — they can give less but never more than their limit.
+  // Owner/Admin/Manager (no active seller shift, or manager role) have full discount authority (up to 100%).
+  const isManagerOrAbove = currentSellerRole === 'manager' || currentSellerRole === 'admin';
+  const maxDiscount = isManagerOrAbove ? 100 : Math.max(0, Math.min(100, currentSellerDiscountLimit));
+  const clampedDiscount = Math.min(discountPercent, maxDiscount);
+  const discountAmount = Math.round(subtotal * (clampedDiscount / 100));
   const afterDiscount = subtotal - discountAmount;
   const profile = getProfile();
   const taxAmount = Math.round(afterDiscount * (profile.tax_rate / 100));
@@ -148,6 +156,13 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
     if (cart.length === 0) {
       setToast('Cart is empty');
       setTimeout(() => setToast(null), 3000);
+      return;
+    }
+    // Defensive: enforce the seller's locked discount ceiling
+    if (clampedDiscount > maxDiscount) {
+      setToast(`Discount limit locked at ${maxDiscount}% for your role`);
+      setTimeout(() => setToast(null), 4000);
+      setDiscountPercent(maxDiscount);
       return;
     }
 
@@ -345,12 +360,33 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
                   <input
                     type="number"
                     min="0"
-                    max="100"
-                    className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+                    max={maxDiscount}
+                    className={`flex-1 bg-slate-950 border text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none ${discountBlocked ? 'border-red-500/50' : 'border-slate-800 focus:border-brand'}`}
                     value={discountPercent}
-                    onChange={e => setDiscountPercent(Math.max(0, Math.min(100, Number(e.target.value))))}
+                    onChange={e => {
+                      const v = Math.max(0, Number(e.target.value));
+                      if (v > maxDiscount) {
+                        setDiscountBlocked(true);
+                        setToast(`⚠️ Discount locked at ${maxDiscount}% — aap se ziada discount nahi de sakte`);
+                        setTimeout(() => setToast(null), 4000);
+                        setDiscountPercent(maxDiscount);
+                      } else {
+                        setDiscountBlocked(false);
+                        setDiscountPercent(v);
+                      }
+                    }}
                   />
+                  {!isManagerOrAbove && (
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap" title="Discount limit locked per seller">
+                      MAX {maxDiscount}%
+                    </span>
+                  )}
                 </div>
+                {!isManagerOrAbove && (
+                  <div className="mb-3 text-[9px] text-amber-400/80 bg-amber-500/5 border border-amber-500/10 rounded px-2 py-1 flex items-center gap-1">
+                    <Lock className="h-2.5 w-2.5" /> Discount locked at {maxDiscount}% — kam de sakte hain, zyada nahi
+                  </div>
+                )}
 
                 {/* Payment Method */}
                 <div className="grid grid-cols-4 gap-1.5 mb-3">
@@ -381,7 +417,7 @@ export function POSBilling({ currentSellerName, currentSellerId }: POSBillingPro
                   </div>
                   {discountAmount > 0 && (
                     <div className="flex justify-between text-[11px] text-amber-400">
-                      <span>Discount ({discountPercent}%)</span>
+                      <span>Discount ({clampedDiscount}%)</span>
                       <span className="font-mono">- {profile.currency} {discountAmount.toLocaleString()}</span>
                     </div>
                   )}

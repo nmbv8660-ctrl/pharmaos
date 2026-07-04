@@ -57,6 +57,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
   // Login modal states
   const [showSellerLogin, setShowSellerLogin] = useState(false);
+  const [loginMode, setLoginMode] = useState<'seller' | 'manager'>('seller');
   const [sellerCode, setSellerCode] = useState('');
   const [sellerPin, setSellerPin] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -108,11 +109,13 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     updateTime();
     const timer = setInterval(updateTime, 1000);
 
-    // Restore active seller session
+    // Restore active seller/manager session — set role based on the seller's actual role
     const seller = getActiveSeller();
     if (seller) {
       setActiveSeller(seller);
-      setCurrentRole('seller');
+      const restoredRole: UserRole =
+        seller.role === 'manager' || seller.role === 'admin' ? 'manager' : 'seller';
+      setCurrentRole(restoredRole);
     }
 
     // Load AMC status
@@ -160,19 +163,36 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const handleSellerPINSubmit = async () => {
     setLoginError('');
     if (!sellerCode.trim() || sellerPin.length < 4) {
-      setLoginError('Enter complete Seller Code and 4-digit PIN');
+      setLoginError(`Enter complete ${loginMode === 'manager' ? 'Manager' : 'Seller'} Code and 4-digit PIN`);
       return;
     }
 
     const res = await loginSeller(sellerCode, sellerPin);
     if (res.success && res.seller) {
+      const sellerRole = res.seller.role;
+      // Validate that the account matches the selected login mode
+      const isManagerAccount = sellerRole === 'manager' || sellerRole === 'admin';
+      if (loginMode === 'manager' && !isManagerAccount) {
+        setLoginError('Yeh account Manager nahi hai. Seller Login use karein.');
+        logoutSeller();
+        setSellerPin('');
+        return;
+      }
+      if (loginMode === 'seller' && isManagerAccount) {
+        setLoginError('Yeh Manager account hai. Manager Login use karein.');
+        logoutSeller();
+        setSellerPin('');
+        return;
+      }
       setPreSellerRole(currentRole);
       setActiveSeller(res.seller);
-      setCurrentRole('seller');
+      // Set the role based on the seller's actual role so the correct nav pages load
+      const newRole: UserRole = isManagerAccount ? 'manager' : 'seller';
+      setCurrentRole(newRole);
       setShowSellerLogin(false);
       setSellerPin('');
       setSellerCode('');
-      setCurrentRoute('billing');
+      setCurrentRoute(newRole === 'manager' ? 'dashboard' : 'billing');
     } else {
       setLoginError(res.error || 'Authentication Failed');
       setSellerPin('');
@@ -345,10 +365,18 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
           {(currentRole === 'owner' || currentRole === 'manager') && !activeSeller && (
             <div className="flex gap-2">
               <button
-                onClick={() => { setShowSellerLogin(true); setLoginError(''); }}
-                className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-slate-700"
+                onClick={() => { setLoginMode('seller'); setShowSellerLogin(true); setLoginError(''); }}
+                className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-brand/50 hover:text-brand flex items-center gap-1.5"
               >
+                <User className="h-3 w-3" />
                 Seller Login
+              </button>
+              <button
+                onClick={() => { setLoginMode('manager'); setShowSellerLogin(true); setLoginError(''); }}
+                className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-sky-500/50 hover:text-sky-400 flex items-center gap-1.5"
+              >
+                <Users className="h-3 w-3" />
+                Manager Login
               </button>
             </div>
           )}
@@ -356,8 +384,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
           {activeSeller && (
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <span className="text-[10px] uppercase font-mono block text-brand font-bold">Active Shift</span>
+                <span className="text-[10px] uppercase font-mono block font-bold flex items-center justify-end gap-1.5">
+                  <span className={`h-1.5 w-1.5 rounded-full ${activeSeller.role === 'manager' || activeSeller.role === 'admin' ? 'bg-sky-400' : 'bg-brand'} animate-pulse`} />
+                  <span className={activeSeller.role === 'manager' || activeSeller.role === 'admin' ? 'text-sky-400' : 'text-brand'}>
+                    {activeSeller.role === 'manager' || activeSeller.role === 'admin' ? 'MANAGER' : 'SELLER'} SHIFT
+                  </span>
+                </span>
                 <span className="text-xs font-semibold text-slate-200">{activeSeller.full_name}</span>
+                <span className="text-[9px] text-slate-500 font-mono block">{activeSeller.seller_code}</span>
+              </div>
+              <div className="flex items-center gap-1.5 sm:hidden">
+                <div className={`p-1.5 rounded-lg ${activeSeller.role === 'manager' || activeSeller.role === 'admin' ? 'bg-sky-500/10 text-sky-400' : 'bg-brand/10 text-brand'}`}>
+                  {activeSeller.role === 'manager' || activeSeller.role === 'admin' ? <Users className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                </div>
               </div>
               <button
                 onClick={handleSellerLogout}
@@ -462,6 +501,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 <POSBilling
                   currentSellerName={activeSeller ? activeSeller.full_name : 'System Administrator'}
                   currentSellerId={activeSeller ? activeSeller.id : undefined}
+                  currentSellerDiscountLimit={activeSeller ? activeSeller.discount_limit : 100}
+                  currentSellerRole={activeSeller ? activeSeller.role : 'admin'}
                 />
               )}
 
@@ -543,17 +584,17 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col">
             <div className="space-y-1">
-              <div className="inline-flex bg-teal-500/10 p-2.5 rounded-full text-teal-400 border border-teal-500/20 mb-1">
-                <Lock className="h-5 w-5" />
+              <div className={`inline-flex p-2.5 rounded-full border mb-1 ${loginMode === 'manager' ? 'bg-sky-500/10 text-sky-400 border-sky-500/20' : 'bg-teal-500/10 text-teal-400 border-teal-500/20'}`}>
+                {loginMode === 'manager' ? <Users className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
               </div>
-              <h3 className="text-base font-semibold text-white">Shift Login</h3>
-              <p className="text-xs text-slate-400">Enter your Seller Code and 4-digit PIN</p>
+              <h3 className="text-base font-semibold text-white">{loginMode === 'manager' ? 'Manager Shift Login' : 'Seller Shift Login'}</h3>
+              <p className="text-xs text-slate-400">Enter your {loginMode === 'manager' ? 'Manager' : 'Seller'} Code and 4-digit PIN</p>
             </div>
 
             <div className="space-y-3">
               <input
                 type="text"
-                placeholder="Seller Code (e.g. S001)"
+                placeholder={`${loginMode === 'manager' ? 'Manager' : 'Seller'} Code (e.g. ${loginMode === 'manager' ? 'M001' : 'S001'})`}
                 className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2 rounded text-xs text-center font-mono focus:outline-none focus:border-teal-500"
                 value={sellerCode}
                 onChange={e => setSellerCode(e.target.value)}
@@ -614,7 +655,27 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             </div>
 
             <div className="text-[10px] text-slate-500 font-mono bg-slate-950/50 p-2 rounded border border-slate-800">
-              Demo: S001 / 1234 &nbsp;|&nbsp; S002 / 2345 &nbsp;|&nbsp; M001 / 4567
+              {loginMode === 'manager'
+                ? 'Demo Manager: M001 / 4567'
+                : 'Demo Seller: S001 / 1234  |  S002 / 2345'}
+            </div>
+
+            {/* Quick switch between login modes */}
+            <div className="flex gap-1 p-1 bg-slate-950/60 rounded-lg border border-slate-800">
+              <button
+                type="button"
+                onClick={() => { setLoginMode('seller'); setLoginError(''); setSellerPin(''); }}
+                className={`flex-1 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${loginMode === 'seller' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                Seller Login
+              </button>
+              <button
+                type="button"
+                onClick={() => { setLoginMode('manager'); setLoginError(''); setSellerPin(''); }}
+                className={`flex-1 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${loginMode === 'manager' ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                Manager Login
+              </button>
             </div>
 
             <button

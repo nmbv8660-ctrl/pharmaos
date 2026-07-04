@@ -79,3 +79,39 @@ Stage Summary:
 - Total catalog: 22,500 products across 15 product groups.
 - UI fully updated: Formulary has a new Group filter + group badges; Dashboard shows real product-group distribution; POS search & cards now show groups.
 - Lint clean, dev server healthy, all interactions browser-verified.
+
+---
+Task ID: role-discount-fix-1
+Agent: main
+Task: Fix 3 issues: (1) top-right Seller+Manager login buttons with active user name/role, (2) manager access to all 13 pages, (3) separate Add Seller/Manager + locked seller discount
+
+Work Log:
+- Read pharma-app-shell.tsx, store.ts, types.ts, additional-features.tsx, pos-billing.tsx, account-gate.tsx to understand current architecture
+- Found root cause of manager pages bug: handleSellerPINSubmit always set currentRole='seller' regardless of the seller's actual role, so managers logging in via PIN got seller nav (missing AI Agents Hub, AI Features Hub, Expiry Alerts, Supplier Payments)
+- Fix 1 (pharma-app-shell.tsx): Added loginMode state ('seller'|'manager'). Top-right now shows BOTH "Seller Login" and "Manager Login" buttons when no active shift. When active, shows role badge (SELLER SHIFT / MANAGER SHIFT) + full name + seller_code. Added quick-switch tabs inside the PIN modal.
+- Fix 2 (pharma-app-shell.tsx): Updated handleSellerPINSubmit to validate the account role matches the login mode (rejects seller account on manager login and vice versa) and sets currentRole based on the seller's actual role (manager/admin -> 'manager', else 'seller'). Also fixed useEffect restore to set role correctly from getActiveSeller().
+- Fix 3 (additional-features.tsx SellerManagementView): Replaced single "Add Seller" with separate "Add Manager" (sky-blue) and "Add Seller" (teal) buttons. Form role field is LOCKED based on which button was clicked. Staff list now split into separate MANAGERS and SELLERS sections with role badges (UserCog icon for managers, User icon for sellers). Added "Load Demo Staff" button in empty state.
+- Fix 4 (pos-billing.tsx): Added currentSellerDiscountLimit and currentSellerRole props. Discount input max is capped at the seller's discount_limit. If seller tries to enter more, it's clamped to their limit + toast "Discount locked at X% — aap se ziada discount nahi de sakte". Shows "MAX X%" badge and lock message. Managers/admins get full 100% discount authority. Defensive checkout guard also enforces the cap.
+- Fix 5 (store.ts): Added DEMO_STAFF constant (1 manager M001/4567 + 2 sellers S001/1234, S002/2345). Added loadDemoStaff() exported function. seedAccountData now seeds demo staff for new accounts so owner can test role-based login immediately.
+- Ran `bun run lint` -> 0 errors
+- Verified with Agent Browser:
+  * Registered new store account -> landed on Owner dashboard with both "SELLER LOGIN" and "MANAGER LOGIN" buttons visible in top-right
+  * Clicked Manager Login -> "Manager Shift Login" modal -> entered M001/4567 -> logged in as Manager
+  * Manager sidebar shows ALL 13 pages: Dashboard, POS Cashier Billing, Medicine Formulary, Stock Receiving (AI), Online Orders, AI Agents Hub, AI Features Hub, Interaction Checker, Returns & Refunds, Operations Panel, Bulk CSV Import, Expiry Alerts, Supplier Payments
+  * Header shows "MANAGER SHIFT / Ahmed Khan / M001"
+  * Logged out manager shift -> both login buttons reappeared
+  * Navigated to Sellers & Stats -> separate "Add Manager" and "Add Seller" buttons, separate MANAGERS (1) and SELLERS (2) sections with role badges
+  * Logged in as Seller S001/1234 -> header shows "SELLER SHIFT / Imran Qureshi / S001"
+  * POS Billing: discount field shows "MAX 5%" badge + "Discount locked at 5% — kam de sakte hain, zyada nahi"
+  * Entered 10% discount -> auto-clamped to 5% + toast warning appeared
+  * Entered 3% discount -> allowed (less than limit is OK), cart showed "Discount (3%)"
+  * No console errors, no dev log errors, all GET / 200
+
+Stage Summary:
+- All 3 user issues fixed and browser-verified
+- Top-right: both Seller Login + Manager Login buttons always visible; active user's name + role + code displayed
+- Manager PIN login now correctly grants manager role with all 13 pages (was incorrectly set to seller role before)
+- Seller Management: separate Add Seller / Add Manager forms with locked role field, separate list sections with role badges
+- POS Billing: seller discount is LOCKED at their discount_limit — can give less, cannot exceed. Managers have full discount authority.
+- Demo staff (M001/4567 manager, S001/1234 + S002/2345 sellers) auto-seeded for new accounts; "Load Demo Staff" button for existing accounts
+- Lint clean (0 errors), dev server healthy, all interactions browser-verified
