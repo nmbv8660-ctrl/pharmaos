@@ -1,0 +1,585 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useRef } from 'react';
+     4→import {
+     5→  Truck, Package, Calendar, DollarSign, Loader2, Sparkles,
+     6→  CheckCircle, AlertTriangle, Clipboard, ScanLine, Plus,
+     7→  X, Edit, RefreshCw, Zap, Brain, FileText, Image as ImageIcon,
+     8→  Upload, Camera, FileImage
+     9→} from 'lucide-react';
+    10→import {
+    11→  getMedicines, getInventory, receiveStock, type ReceivedItem
+    12→} from '@/lib/pharma/store';
+    13→import type { Medicine } from '@/lib/pharma/types';
+    14→import { authFetch } from '@/lib/pharma/api-client';
+    15→
+    16→interface ScannedItem {
+    17→  matched_medicine_id: string | null;
+    18→  medicine_name: string;
+    19→  matched_catalog_name: string | null;
+    20→  batch_number: string;
+    21→  expiry_date: string;
+    22→  quantity: number;
+    23→  pack_unit: string;
+    24→  purchase_price: number;
+    25→  mrp: number;
+    26→  confidence: 'high' | 'medium' | 'low';
+    27→  notes: string;
+    28→}
+    29→
+    30→type InputMode = 'image' | 'text';
+    31→
+    32→export function StockReceivingView() {
+    33→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+    34→  const [inputMode, setInputMode] = useState<InputMode>('image');
+    35→  const [invoiceText, setInvoiceText] = useState('');
+    36→  const [scannedItems, setScannedItems] = useState<ScannedItem[]>([]);
+    37→  const [scanning, setScanning] = useState(false);
+    38→  const [receiving, setReceiving] = useState(false);
+    39→  const [received, setReceived] = useState(0);
+    40→  const [error, setError] = useState<string | null>(null);
+    41→
+    42→  // Image upload states
+    43→  const [uploadedImage, setUploadedImage] = useState<string | null>(null); // base64 data URL
+    44→  const [imagePreview, setImagePreview] = useState<string | null>(null);
+    45→  const [dragOver, setDragOver] = useState(false);
+    46→  const fileInputRef = useRef<HTMLInputElement>(null);
+    47→  const cameraInputRef = useRef<HTMLInputElement>(null);
+    48→
+    49→  // Supplier info extracted from image
+    50→  const [supplierInfo, setSupplierInfo] = useState<{ supplier_name: string; invoice_number: string; invoice_date: string } | null>(null);
+    51→
+    52→  useEffect(() => {
+    53→    setMedicines(getMedicines());
+    54→  }, []);
+    55→
+    56→  // Handle image file selection
+    57→  const handleImageFile = (file: File) => {
+    58→    setError(null);
+    59→    if (!file.type.startsWith('image/')) {
+    60→      setError('Sirf image file upload karein (JPG, PNG, etc.)');
+    61→      return;
+    62→    }
+    63→    if (file.size > 10 * 1024 * 1024) {
+    64→      setError('Image 10MB se choti honi chahiye');
+    65→      return;
+    66→    }
+    67→
+    68→    const reader = new FileReader();
+    69→    reader.onload = (e) => {
+    70→      const dataUrl = e.target?.result as string;
+    71→      setUploadedImage(dataUrl);
+    72→      setImagePreview(dataUrl);
+    73→      setScannedItems([]);
+    74→      setSupplierInfo(null);
+    75→    };
+    76→    reader.readAsDataURL(file);
+    77→  };
+    78→
+    79→  const handleDrop = (e: React.DragEvent) => {
+    80→    e.preventDefault();
+    81→    setDragOver(false);
+    82→    const file = e.dataTransfer.files[0];
+    83→    if (file) handleImageFile(file);
+    84→  };
+    85→
+    86→  const handleScanText = async () => {
+    87→    if (!invoiceText.trim()) {
+    88→      setError('Pehle supplier ki invoice text paste karein');
+    89→      return;
+    90→    }
+    91→    setError(null);
+    92→    setScanning(true);
+    93→    setScannedItems([]);
+    94→    setReceived(0);
+    95→
+    96→    try {
+    97→      const catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n');
+    98→      const res = await authFetch('/api/pharma/delivery-scan', {
+    99→        method: 'POST',
+   100→        headers: { 'Content-Type': 'application/json' },
+   101→        body: JSON.stringify({ invoiceText, catalog }),
+   102→      });
+   103→      const json = await res.json();
+   104→      if (!json.success) throw new Error(json.error || 'Scan failed');
+   105→      setScannedItems(json.items);
+   106→      setSupplierInfo(null);
+   107→    } catch (err: any) {
+   108→      setError(err.message || 'Scan failed');
+   109→    } finally {
+   110→      setScanning(false);
+   111→    }
+   112→  };
+   113→
+   114→  const handleScanImage = async () => {
+   115→    if (!uploadedImage) {
+   116→      setError('Pehle invoice ki image upload karein');
+   117→      return;
+   118→    }
+   119→    setError(null);
+   120→    setScanning(true);
+   121→    setScannedItems([]);
+   122→    setReceived(0);
+   123→
+   124→    try {
+   125→      const catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n');
+   126→      const res = await authFetch('/api/pharma/delivery-scan-image', {
+   127→        method: 'POST',
+   128→        headers: { 'Content-Type': 'application/json' },
+   129→        body: JSON.stringify({ imageData: uploadedImage, catalog }),
+   130→      });
+   131→      const json = await res.json();
+   132→      if (!json.success) throw new Error(json.error || 'Image scan failed');
+   133→
+   134→      setScannedItems(json.items);
+   135→      setSupplierInfo({
+   136→        supplier_name: json.supplier_name || '',
+   137→        invoice_number: json.invoice_number || '',
+   138→        invoice_date: json.invoice_date || '',
+   139→      });
+   140→    } catch (err: any) {
+   141→      setError(err.message || 'Image scan failed');
+   142→    } finally {
+   143→      setScanning(false);
+   144→    }
+   145→  };
+   146→
+   147→  const handleEditItem = (idx: number, field: string, value: any) => {
+   148→    setScannedItems(prev => prev.map((item, i) =>
+   149→      i === idx ? { ...item, [field]: value } : item
+   150→    ));
+   151→  };
+   152→
+   153→  const handleReceiveStock = async () => {
+   154→    setReceiving(true);
+   155→    const validItems: ReceivedItem[] = scannedItems
+   156→      .filter(item => item.matched_medicine_id && item.quantity > 0)
+   157→      .map(item => ({
+   158→        medicine_id: item.matched_medicine_id!,
+   159→        medicine_name: item.matched_catalog_name || item.medicine_name,
+   160→        batch_number: item.batch_number,
+   161→        expiry_date: item.expiry_date,
+   162→        quantity: item.quantity,
+   163→        purchase_price: item.purchase_price,
+   164→        supplier_name: supplierInfo?.supplier_name,
+   165→      }));
+   166→
+   167→    if (validItems.length === 0) {
+   168→      setError('Koi valid matched item nahi mila. Pehle catalog mein medicines add karein.');
+   169→      setReceiving(false);
+   170→      return;
+   171→    }
+   172→
+   173→    const result = receiveStock(validItems);
+   174→    setReceived(result.received);
+   175→    setScannedItems([]);
+   176→    setInvoiceText('');
+   177→    setUploadedImage(null);
+   178→    setImagePreview(null);
+   179→    setSupplierInfo(null);
+   180→    setMedicines(getMedicines());
+   181→    setReceiving(false);
+   182→  };
+   183→
+   184→  const handleRemoveItem = (idx: number) => {
+   185→    setScannedItems(prev => prev.filter((_, i) => i !== idx));
+   186→  };
+   187→
+   188→  const loadSampleInvoice = () => {
+   189→    setInputMode('text');
+   190→    setInvoiceText(SAMPLE_INVOICE);
+   191→  };
+   192→
+   193→  const matchedCount = scannedItems.filter(i => i.matched_medicine_id).length;
+   194→  const unmatchedCount = scannedItems.filter(i => !i.matched_medicine_id).length;
+   195→  const totalUnits = scannedItems.reduce((acc, i) => acc + i.quantity, 0);
+   196→  const totalValue = scannedItems.reduce((acc, i) => acc + (i.quantity * i.purchase_price), 0);
+   197→
+   198→  const confidenceColor = (c: string) => {
+   199→    if (c === 'high') return 'bg-brand/10 text-brand border-brand/20';
+   200→    if (c === 'medium') return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+   201→    return 'bg-red-500/10 text-red-400 border-red-500/20';
+   202→  };
+   203→
+   204→  return (
+   205→    <div className="space-y-4 animate-fade-in">
+   206→
+   207→      {/* Header */}
+   208→      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+   209→        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow">
+   210→          <Truck className="h-6 w-6" />
+   211→        </div>
+   212→        <div className="flex-1">
+   213→          <h2 className="text-lg font-bold text-slate-200">Stock Receiving — AI Scanner</h2>
+   214→          <p className="text-xs text-slate-400">
+   215→            Invoice ki photo upload karein ya text paste karein → AI sab khud extract karega → Ek click mein receive
+   216→          </p>
+   217→        </div>
+   218→        <div className="hidden md:flex items-center gap-2 text-[10px] font-mono text-brand bg-brand/10 px-3 py-1.5 rounded-lg border border-brand/20">
+   219→          <ScanLine className="h-3 w-3" /> NO MANUAL ENTRY
+   220→        </div>
+   221→      </div>
+   222→
+   223→      {/* Mode Switcher */}
+   224→      <div className="flex gap-2 p-1 bg-slate-950/60 rounded-xl border border-slate-800 w-fit">
+   225→        <button
+   226→          onClick={() => setInputMode('image')}
+   227→          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+   228→            inputMode === 'image' ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.2)]' : 'text-slate-400 hover:text-slate-200'
+   229→          }`}
+   230→        >
+   231→          <Camera className="h-4 w-4" /> Image Upload
+   232→        </button>
+   233→        <button
+   234→          onClick={() => setInputMode('text')}
+   235→          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+   236→            inputMode === 'text' ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.2)]' : 'text-slate-400 hover:text-slate-200'
+   237→          }`}
+   238→        >
+   239→          <Clipboard className="h-4 w-4" /> Text Paste
+   240→        </button>
+   241→      </div>
+   242→
+   243→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   244→
+   245→        {/* Input Panel */}
+   246→        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   247→          {inputMode === 'image' ? (
+   248→            <>
+   249→              <div className="flex items-center justify-between">
+   250→                <div className="flex items-center gap-2">
+   251→                  <Camera className="h-5 w-5 text-brand" />
+   252→                  <h3 className="text-sm font-semibold text-slate-200">Upload Invoice Image</h3>
+   253→                </div>
+   254→                {imagePreview && (
+   255→                  <button
+   256→                    onClick={() => { setUploadedImage(null); setImagePreview(null); setScannedItems([]); setSupplierInfo(null); }}
+   257→                    className="text-[10px] text-red-400 hover:text-red-300 cursor-pointer"
+   258→                  >
+   259→                    Remove
+   260→                  </button>
+   261→                )}
+   262→              </div>
+   263→              <p className="text-xs text-slate-400">
+   264→                Supplier ki invoice/parchi/PDF ki photo upload karein. AI image ko dekh kar sab extract karega.
+   265→              </p>
+   266→
+   267→              {!imagePreview ? (
+   268→                <div
+   269→                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+   270→                  onDragLeave={() => setDragOver(false)}
+   271→                  onDrop={handleDrop}
+   272→                  className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+   273→                    dragOver ? 'border-brand bg-brand/5' : 'border-slate-700 hover:border-slate-600'
+   274→                  }`}
+   275→                  onClick={() => fileInputRef.current?.click()}
+   276→                >
+   277→                  <div className="flex flex-col items-center gap-2">
+   278→                    <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/15">
+   279→                      <Upload className="h-8 w-8" />
+   280→                    </div>
+   281→                    <p className="text-xs text-slate-300 font-semibold">Image yahan drop karein</p>
+   282→                    <p className="text-[10px] text-slate-500">ya click karke select karein</p>
+   283→                  </div>
+   284→                  <input
+   285→                    ref={fileInputRef}
+   286→                    type="file"
+   287→                    accept="image/*"
+   288→                    className="hidden"
+   289→                    onChange={(e) => e.target.files?.[0] && handleImageFile(e.target.files[0])}
+   290→                  />
+   291→                </div>
+   292→              ) : (
+   293→                <div className="space-y-2">
+   294→                  <div className="relative rounded-lg overflow-hidden border border-slate-800">
+   295→                    <img src={imagePreview} alt="Invoice" className="w-full max-h-64 object-contain bg-slate-950" />
+   296→                    <div className="absolute top-2 right-2 bg-brand/90 text-[#050a15] px-2 py-0.5 rounded text-[10px] font-bold">
+   297→                      ✓ Loaded
+   298→                    </div>
+   299→                  </div>
+   300→                </div>
+   301→              )}
+   302→
+   303→              {/* Action Buttons */}
+   304→              <div className="flex gap-2">
+   305→                <button
+   306→                  onClick={() => cameraInputRef.current?.click()}
+   307→                  className="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+   308→                >
+   309→                  <Camera className="h-3.5 w-3.5" /> Take Photo
+   310→                </button>
+   311→                <input
+   312→                  ref={cameraInputRef}
+   313→                  type="file"
+   314→                  accept="image/*"
+   315→                  capture="environment"
+   316→                  className="hidden"
+   317→                  onChange={(e) => e.target.files?.[0] && handleImageFile(e.target.files[0])}
+   318→                />
+   319→              </div>
+   320→
+   321→              <button
+   322→                onClick={handleScanImage}
+   323→                disabled={scanning || !uploadedImage}
+   324→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   325→              >
+   326→                {scanning ? (
+   327→                  <><Loader2 className="h-4 w-4 animate-spin" /> AI Reading Image...</>
+   328→                ) : (
+   329→                  <><ScanLine className="h-4 w-4" /> Scan Image with AI</>
+   330→                )}
+   331→              </button>
+   332→            </>
+   333→          ) : (
+   334→            <>
+   335→              <div className="flex items-center justify-between">
+   336→                <div className="flex items-center gap-2">
+   337→                  <Clipboard className="h-5 w-5 text-brand" />
+   338→                  <h3 className="text-sm font-semibold text-slate-200">Paste Invoice Text</h3>
+   339→                </div>
+   340→                <button
+   341→                  onClick={loadSampleInvoice}
+   342→                  className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer"
+   343→                >
+   344→                  Load Sample
+   345→                </button>
+   346→              </div>
+   347→              <p className="text-xs text-slate-400">
+   348→                Supplier ki invoice ka text paste karein (PDF se copy, email se, ya WhatsApp se).
+   349→              </p>
+   350→
+   351→              <textarea
+   352→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"
+   353→                rows={14}
+   354→                placeholder={`Supplier invoice text yahan paste karein...`}
+   355→                value={invoiceText}
+   356→                onChange={e => setInvoiceText(e.target.value)}
+   357→                disabled={scanning}
+   358→              />
+   359→
+   360→              <button
+   361→                onClick={handleScanText}
+   362→                disabled={scanning || !invoiceText.trim()}
+   363→                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   364→              >
+   365→                {scanning ? (
+   366→                  <><Loader2 className="h-4 w-4 animate-spin" /> AI Scanning...</>
+   367→                ) : (
+   368→                  <><ScanLine className="h-4 w-4" /> Scan with AI</>
+   369→                )}
+   370→              </button>
+   371→            </>
+   372→          )}
+   373→
+   374→          {error && (
+   375→            <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[10px] text-red-400">
+   376→              {error}
+   377→            </div>
+   378→          )}
+   379→
+   380→          {/* Stats after scan */}
+   381→          {scannedItems.length > 0 && (
+   382→            <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 grid grid-cols-2 gap-2 text-[10px]">
+   383→              <div><span className="text-slate-400">Matched:</span> <span className="text-brand font-bold">{matchedCount}</span></div>
+   384→              <div><span className="text-slate-400">Unmatched:</span> <span className="text-amber-400 font-bold">{unmatchedCount}</span></div>
+   385→              <div><span className="text-slate-400">Total Units:</span> <span className="text-slate-200 font-bold">{totalUnits}</span></div>
+   386→              <div><span className="text-slate-400">Total Value:</span> <span className="text-brand font-bold">PKR {totalValue.toLocaleString()}</span></div>
+   387→            </div>
+   388→          )}
+   389→        </div>
+   390→
+   391→        {/* Results Panel */}
+   392→        <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px]">
+   393→          <div className="flex justify-between items-center mb-3">
+   394→            <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+   395→              <Package className="h-4 w-4 text-brand" /> Scanned Items
+   396→              {scannedItems.length > 0 && <span className="text-brand">({scannedItems.length})</span>}
+   397→            </h3>
+   398→            {scannedItems.length > 0 && (
+   399→              <button
+   400→                onClick={handleReceiveStock}
+   401→                disabled={receiving || matchedCount === 0}
+   402→                className="text-[10px] glow-btn px-3 py-1.5 rounded font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+   403→              >
+   404→                {receiving ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle className="h-3 w-3" />}
+   405→                Receive {matchedCount} Items
+   406→              </button>
+   407→            )}
+   408→          </div>
+   409→
+   410→          {/* Supplier info (from image) */}
+   411→          {supplierInfo && (supplierInfo.supplier_name || supplierInfo.invoice_number) && (
+   412→            <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 mb-3 grid grid-cols-3 gap-2 text-[10px]">
+   413→              {supplierInfo.supplier_name && (
+   414→                <div><span className="text-slate-500 font-mono uppercase block">Supplier</span><span className="text-slate-200 font-semibold">{supplierInfo.supplier_name}</span></div>
+   415→              )}
+   416→              {supplierInfo.invoice_number && (
+   417→                <div><span className="text-slate-500 font-mono uppercase block">Invoice #</span><span className="text-slate-200 font-semibold">{supplierInfo.invoice_number}</span></div>
+   418→              )}
+   419→              {supplierInfo.invoice_date && (
+   420→                <div><span className="text-slate-500 font-mono uppercase block">Date</span><span className="text-slate-200 font-semibold">{supplierInfo.invoice_date}</span></div>
+   421→              )}
+   422→            </div>
+   423→          )}
+   424→
+   425→          {received > 0 ? (
+   426→            <div className="text-center py-16">
+   427→              <CheckCircle className="h-14 w-14 mx-auto mb-3 text-brand" />
+   428→              <p className="text-base text-brand font-bold">{received} items received successfully!</p>
+   429→              <p className="text-xs text-slate-400 mt-1">Stock, Expiry, aur Prices update ho gaye</p>
+   430→              <button
+   431→                onClick={() => { setReceived(0); setScannedItems([]); }}
+   432→                className="mt-4 text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer"
+   433→              >
+   434→                Receive another delivery
+   435→              </button>
+   436→            </div>
+   437→          ) : scannedItems.length === 0 ? (
+   438→            <div className="text-center py-16 text-slate-500 text-xs">
+   439→              {scanning ? (
+   440→                <>
+   441→                  <Brain className="h-10 w-10 mx-auto mb-3 text-brand animate-pulse" />
+   442→                  AI is {inputMode === 'image' ? 'reading your invoice image...' : 'scanning your invoice text...'}
+   443→                  <Loader2 className="h-4 w-4 animate-spin text-brand mx-auto mt-2" />
+   444→                  <p className="text-[10px] text-slate-600 mt-2">VLM vision model image analyze kar raha hai</p>
+   445→                </>
+   446→              ) : (
+   447→                <>
+   448→                  <FileImage className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   449→                  {inputMode === 'image' ? 'Invoice image upload karke "Scan" dabayein' : 'Invoice text paste karke "Scan" dabayein'}
+   450→                  <p className="text-[10px] text-slate-600 mt-2">AI khud extract karega: medicine, qty, batch, expiry, price</p>
+   451→                </>
+   452→              )}
+   453→            </div>
+   454→          ) : (
+   455→            <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+   456→              {scannedItems.map((item, idx) => (
+   457→                <div
+   458→                  key={idx}
+   459→                  className={`bg-slate-950/40 border rounded-lg p-3 ${
+   460→                    item.matched_medicine_id ? 'border-slate-800/50' : 'border-amber-500/30'
+   461→                  }`}
+   462→                >
+   463→                  <div className="flex justify-between items-start mb-2">
+   464→                    <div className="flex-1">
+   465→                      <div className="flex items-center gap-2 flex-wrap">
+   466→                        <p className="text-xs font-semibold text-slate-200">{item.medicine_name}</p>
+   467→                        <span className={`text-[8px] px-1.5 py-0.5 rounded border font-bold ${confidenceColor(item.confidence)}`}>
+   468→                          {item.confidence}
+   469→                        </span>
+   470→                        {item.matched_medicine_id ? (
+   471→                          <span className="text-[8px] bg-brand/10 text-brand px-1.5 py-0.5 rounded">✓ Matched</span>
+   472→                        ) : (
+   473→                          <span className="text-[8px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded">⚠ No catalog match</span>
+   474→                        )}
+   475→                      </div>
+   476→                      {item.matched_catalog_name && item.matched_catalog_name !== item.medicine_name && (
+   477→                        <p className="text-[9px] text-slate-500">→ {item.matched_catalog_name}</p>
+   478→                      )}
+   479→                    </div>
+   480→                    <button
+   481→                      onClick={() => handleRemoveItem(idx)}
+   482→                      className="text-slate-500 hover:text-red-400 cursor-pointer"
+   483→                    >
+   484→                      <X className="h-3.5 w-3.5" />
+   485→                    </button>
+   486→                  </div>
+   487→
+   488→                  <div className="grid grid-cols-4 gap-2">
+   489→                    <div>
+   490→                      <label className="block text-[8px] text-slate-500 font-mono uppercase mb-0.5">Batch</label>
+   491→                      <input
+   492→                        type="text"
+   493→                        className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-1.5 py-1 rounded text-[10px] font-mono focus:outline-none focus:border-brand"
+   494→                        value={item.batch_number}
+   495→                        onChange={e => handleEditItem(idx, 'batch_number', e.target.value)}
+   496→                      />
+   497→                    </div>
+   498→                    <div>
+   499→                      <label className="block text-[8px] text-slate-500 font-mono uppercase mb-0.5">Expiry</label>
+   500→                      <input
+   501→                        type="text"
+   502→                        className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-1.5 py-1 rounded text-[10px] font-mono focus:outline-none focus:border-brand"
+   503→                        placeholder="YYYY-MM-DD"
+   504→                        value={item.expiry_date}
+   505→                        onChange={e => handleEditItem(idx, 'expiry_date', e.target.value)}
+   506→                      />
+   507→                    </div>
+   508→                    <div>
+   509→                      <label className="block text-[8px] text-slate-500 font-mono uppercase mb-0.5">Qty</label>
+   510→                      <input
+   511→                        type="number"
+   512→                        className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-1.5 py-1 rounded text-[10px] font-mono focus:outline-none focus:border-brand"
+   513→                        value={item.quantity}
+   514→                        onChange={e => handleEditItem(idx, 'quantity', Number(e.target.value))}
+   515→                      />
+   516→                    </div>
+   517→                    <div>
+   518→                      <label className="block text-[8px] text-slate-500 font-mono uppercase mb-0.5">Buy Price</label>
+   519→                      <input
+   520→                        type="number"
+   521→                        className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-1.5 py-1 rounded text-[10px] font-mono focus:outline-none focus:border-brand"
+   522→                        value={item.purchase_price}
+   523→                        onChange={e => handleEditItem(idx, 'purchase_price', Number(e.target.value))}
+   524→                      />
+   525→                    </div>
+   526→                  </div>
+   527→                </div>
+   528→              ))}
+   529→            </div>
+   530→          )}
+   531→        </div>
+   532→      </div>
+   533→
+   534→      {/* Info Banner */}
+   535→      <div className="immersive-card rounded-xl p-5">
+   536→        <div className="flex items-start gap-3">
+   537→          <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15 flex-shrink-0">
+   538→            <Zap className="h-4 w-4" />
+   539→          </div>
+   540→          <div className="text-xs text-slate-300 space-y-1.5">
+   541→            <p className="font-semibold text-slate-200">Image Upload vs Text Paste — dono tareeke:</p>
+   542→            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+   543→              <div className="space-y-1">
+   544→                <p className="text-brand font-bold">📷 Image Upload (Recommended)</p>
+   545→                <p className="text-slate-400">• Paper invoice ki photo lein (mobile camera)</p>
+   546→                <p className="text-slate-400">• Supplier ke WhatsApp bheje image ko upload karein</p>
+   547→                <p className="text-slate-400">• PDF screenshot bhi upload karein</p>
+   548→                <p className="text-slate-400">• AI VLM (vision model) image ko dekh kar read karega</p>
+   549→              </div>
+   550→              <div className="space-y-1">
+   551→                <p className="text-brand font-bold">📋 Text Paste</p>
+   552→                <p className="text-slate-400">• PDF se text copy karke paste karein</p>
+   553→                <p className="text-slate-400">• Email se invoice text copy karein</p>
+   554→                <p className="text-slate-400">• Jab image quality clear na ho</p>
+   555→                <p className="text-slate-400">• Jab text pehle se digital form mein ho</p>
+   556→              </div>
+   557→            </div>
+   558→            <p className="text-amber-400 mt-2"><strong>Pro Tip:</strong> Image upload sabse asaan hai — mobile se photo lein, upload karein, AI khud sab read kar lega. OCR + understanding dono ek saath!</p>
+   559→          </div>
+   560→        </div>
+   561→      </div>
+   562→    </div>
+   563→  );
+   564→}
+   565→
+   566→const SAMPLE_INVOICE = `DELIVERY NOTE / INVOICE
+   567→Supplier: Getz Pharma (Pvt) Ltd
+   568→Invoice No: GP-2025-00478
+   569→Date: 15 January 2025
+   570→
+   571→S.No  Medicine Name                  Batch No    Expiry      Qty         Rate (Rs)   Amount (Rs)
+   572→1     Risek 20mg Capsules            BN4521      12/2026     50 strips   175         8,750
+   573→2     Risek 40mg Capsules            BN4522      12/2026     30 strips   320         9,600
+   574→3     Symbicort Inhaler 160/4.5      BN7821      06/2027     15 packs    1,850       27,750
+   575→4     Glucophage 500mg Tablets       BN3398      08/2027     100 strips  110         11,000
+   576→5     Augmentin 625mg Tablets        BN3399      08/2027     40 strips   380         15,200
+   577→6     Brufen 400mg Tablets           BN5567      03/2026     60 strips   230         13,800
+   578→7     Panadol Extra 500mg            BN2210      01/2028     200 strips  85          17,000
+   579→8     Telfast 120mg Tablets          BN9034      10/2026     25 strips   350         8,750
+   580→
+   581→Total Items: 8
+   582→Total Amount: Rs 111,850
+   583→
+   584→Notes: Please check expiry dates on receipt. Store in cool dry place.`;
+   585→

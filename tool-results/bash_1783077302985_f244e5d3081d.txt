@@ -1,0 +1,765 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useRef } from 'react';
+     4→import { motion, AnimatePresence } from 'framer-motion';
+     5→import {
+     6→  Bot, ShoppingCart, LayoutDashboard, Package,
+     7→  DollarSign, BarChart3, Settings, Shield, ShieldAlert,
+     8→  LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users,
+     9→  Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
+    10→  ShoppingBag, Brain, Download, User, ScrollText
+    11→} from 'lucide-react';
+    12→import {
+    13→  initDB, loginSeller, logoutSeller, getActiveSeller,
+    14→  getMedicines
+    15→} from '@/lib/pharma/store';
+    16→import {
+    17→  isAMCActive,
+    18→  getAMCDaysRemaining,
+    19→  getPendingSyncCount,
+    20→  OFFLINE_QUEUE_CHANGED_EVENT,
+    21→} from '@/lib/pharma/security';
+    22→import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
+    23→import { DashboardView } from './views/dashboard-view';
+    24→import { POSBilling } from './views/pos-billing';
+    25→import { MedicinesView } from './views/medicines-view';
+    26→import { AIAgentsView } from './views/ai-agents-view';
+    27→import { AIFeaturesView } from './views/ai-features-view';
+    28→import { SecurityView } from './views/security-view';
+    29→import { OperationsView } from './views/operations-view';
+    30→import { BulkImportView } from './views/bulk-import-view';
+    31→import { StockReceivingView } from './views/stock-receiving-view';
+    32→import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView } from './views/additional-features';
+    33→
+    34→interface PharmaAppShellProps {
+    35→  onLogout?: () => void;
+    36→}
+    37→
+    38→export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
+    39→  const [currentRoute, setCurrentRoute] = useState<AppRoute>('dashboard');
+    40→  const [currentTime, setCurrentTime] = useState('');
+    41→  const [sidebarOpen, setSidebarOpen] = useState(false);
+    42→  const ounted, setMounted] = useState(false);
+    43→
+    44→  const [currentRole, setCurrentRole] = useState<UserRole>('admin');
+    45→  const [activeSeller, setActiveSeller] = useState<Seller | null>(null);
+    46→
+    47→  // Login modal states
+    48→  const [showSellerLogin, setShowSellerLogin] = useState(false);
+    49→  const [sellerCode, setSellerCode] = useState('');
+    50→  const [sellerPin, setSellerPin] = useState('');
+    51→  const [loginError, setLoginError] = useState('');
+    52→  const [loginLoading, setLoginLoading] = useState(false);
+    53→
+    54→  const [showOwnerLogin, setShowOwnerLogin] = useState(false);
+    55→  const [ownerEmail, setOwnerEmail] = useState('');
+    56→  const [ownerPassword, setOwnerPassword] = useState('');
+    57→
+    58→  // Current store account
+    59→  const [storeAccount, setStoreAccount] = useState<any>(null);
+    60→
+    61→  // Online/offline status
+    62→  const [isOnline, setIsOnline] = useState(true);
+    63→  // Pending offline-sync queue length + transient "all synced" confirmation badge
+    64→  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+    65→  const [showSyncedBadge, setShowSyncedBadge] = useState(false);
+    66→  const prevPendingRef = useRef(0);
+    67→  // AMC (Annual Maintenance Contract) status
+    68→  const [amcActive, setAmcActive] = useState(false);
+    69→  const [amcDays, setAmcDays] = useState(0);
+    70→
+    71→  // Initialize DB on mount
+    72→  useEffect(() => {
+    73→    initDB();
+    74→     
+    75→    setMounted(true);
+    76→
+    77→    // Load current store account
+    78→    import('@/lib/pharma/store').then(({ getCurrentAccount }) => {
+    79→      const acct = getCurrentAccount();
+    80→      if (acct) setStoreAccount(acct);
+    81→    });
+    82→
+    83→    const updateTime = () => {
+    84→      const now = new Date();
+    85→      setCurrentTime(now.toLocaleString('en-US', {
+    86→        timeZone: 'America/Los_Angeles',
+    87→        hour: '2-digit',
+    88→        minute: '2-digit',
+    89→        second: '2-digit',
+    90→        hour12: true,
+    91→        weekday: 'short',
+    92→        month: 'short',
+    93→        day: 'numeric'
+    94→      }));
+    95→    };
+    96→    updateTime();
+    97→    const timer = setInterval(updateTime, 1000);
+    98→
+    99→    // Restore active seller session
+   100→    const seller = getActiveSeller();
+   101→    if (seller) {
+   102→      setActiveSeller(seller);
+   103→      setCurrentRole('seller');
+   104→    }
+   105→
+   106→    // Load AMC (Annual Maintenance Contract) status
+   107→    setAmcActive(isAMCActive());
+   108→    setAmcDays(getAMCDaysRemaining());
+   109→
+   110→    return () => clearInterval(timer);
+   111→  }, []);
+   112→
+   113→  // Refresh AMC status whenever the store account changes (e.g., new login/registration)
+   114→  useEffect(() => {
+   115→    if (storeAccount) {
+   116→      setAmcActive(isAMCActive());
+   117→      setAmcDays(getAMCDaysRemaining());
+   118→    }
+   119→  }, [storeAccount]);
+   120→
+   121→  // Track browser online/offline status
+   122→  useEffect(() => {
+   123→    const updateOnline = () => setIsOnline(navigator.onLine);
+   124→    updateOnline();
+   125→    window.addEventListener('online', updateOnline);
+   126→    window.addEventListener('offline', updateOnline);
+   127→    return () => {
+   128→      window.removeEventListener('online', updateOnline);
+   129→      window.removeEventListener('offline', updateOnline);
+   130→    };
+   131→  }, []);
+   132→
+   133→  // Track the pending offline-sync queue length. The security module dispatches
+   134→  // a custom event whenever the queue is mutated; we also poll lightly as a
+   135→  // safety net for cross-tab or edge-case mutations.
+   136→  useEffect(() => {
+   137→    const refresh = () => setPendingSyncCount(getPendingSyncCount());
+   138→    refresh();
+   139→    window.addEventListener(OFFLINE_QUEUE_CHANGED_EVENT, refresh);
+   140→    const interval = window.setInterval(refresh, 4000);
+   141→    return () => {
+   142→      window.removeEventListener(OFFLINE_QUEUE_CHANGED_EVENT, refresh);
+   143→      window.clearInterval(interval);
+   144→    };
+   145→  }, []);
+   146→
+   147→  // When the pending count drops to zero (while online) after having been > 0,
+   148→  // flash a green "All synced" confirmation badge for 3 seconds, then fade out.
+   149→  useEffect(() => {
+   150→    const prev = prevPendingRef.current;
+   151→    prevPendingRef.current = pendingSyncCount;
+   152→    if (isOnline && prev > 0 && pendingSyncCount === 0) {
+   153→      setShowSyncedBadge(true);
+   154→      const timer = window.setTimeout(() => setShowSyncedBadge(false), 3000);
+   155→      return () => window.clearTimeout(timer);
+   156→    }
+   157→    return undefined;
+   158→  }, [pendingSyncCount, isOnline]);
+   159→
+   160→  const handleNavigate = (route: AppRoute) => {
+   161→    setCurrentRoute(route);
+   162→    setSidebarOpen(false);
+   163→  };
+   164→
+   165→  const handleNumPadPress = (num: string) => {
+   166→    if (sellerPin.length < 4) {
+   167→      setSellerPin(prev => prev + num);
+   168→    }
+   169→  };
+   170→
+   171→  const handleSellerPINSubmit = async () => {
+   172→    setLoginError('');
+   173→    if (!sellerCode.trim() || sellerPin.length < 4) {
+   174→      setLoginError('Enter complete Seller Code and 4-digit PIN');
+   175→      return;
+   176→    }
+   177→
+   178→    setLoginLoading(true);
+   179→    try {
+   180→      const res = await loginSeller(sellerCode, sellerPin);
+   181→      if (res.success && res.seller) {
+   182→        setActiveSeller(res.seller);
+   183→        setCurrentRole('seller');
+   184→        setShowSellerLogin(false);
+   185→        setSellerPin('');
+   186→        setSellerCode('');
+   187→        setCurrentRoute('billing');
+   188→      } else {
+   189→        setLoginError(res.error || 'Authentication Failed');
+   190→        setSellerPin('');
+   191→      }
+   192→    } catch (err: any) {
+   193→      setLoginError(err.message || 'Authentication Failed');
+   194→      setSellerPin('');
+   195→    } finally {
+   196→      setLoginLoading(false);
+   197→    }
+   198→  };
+   199→
+   200→  const handleSellerLogout = () => {
+   201→    logoutSeller();
+   202→    setActiveSeller(null);
+   203→    setCurrentRole('admin');
+   204→    setCurrentRoute('dashboard');
+   205→  };
+   206→
+   207→  const handleOwnerLoginSubmit = (e: React.FormEvent) => {
+   208→    e.preventDefault();
+   209→    if (ownerEmail === 'owner@pharmacs.com' && ownerPassword === 'owner1234') {
+   210→      setCurrentRole('owner');
+   211→      setShowOwnerLogin(false);
+   212→      setOwnerEmail('');
+   213→      setOwnerPassword('');
+   214→      setCurrentRoute('dashboard');
+   215→    } else {
+   216→      setLoginError('Invalid Owner Credentials');
+   217→    }
+   218→  };
+   219→
+   220→  const handleOwnerLogout = () => {
+   221→    setCurrentRole('admin');
+   222→    setCurrentRoute('dashboard');
+   223→  };
+   224→
+   225→  const handleDispenseRxToPOS = (rx: Prescription) => {
+   226→    setCurrentRoute('billing');
+   227→    const medList = getMedicines();
+   228→    const items = rx.medicines.map(rxMed => {
+   229→      const realMed = medList.find(m => m.name.toLowerCase().includes(rxMed.medicine_name.toLowerCase()) || (rxMed.medicine_id && m.id === rxMed.medicine_id));
+   230→      return {
+   231→        medicine_id: realMed ? realMed.id : `med-bridge-${Math.random().toString(36).substr(2, 5)}`,
+   232→        medicine_name: `${rxMed.medicine_name} (Rx)`,
+   233→        quantity: rxMed.quantity_prescribed,
+   234→        unit_price: realMed ? realMed.sale_price : 100,
+   235→        discount: 0,
+   236→        total: rxMed.quantity_prescribed * (realMed ? realMed.sale_price : 100)
+   237→      };
+   238→    });
+   239→    if (typeof window !== 'undefined') {
+   240→      localStorage.setItem('po_transient_bridge_cart', JSON.stringify(items));
+   241→      window.dispatchEvent(new Event('po-bridge-cart-updated'));
+   242→    }
+   243→  };
+   244→
+   245→  const isOwner = currentRole === 'owner';
+   246→  const accentColor = isOwner ? 'text-amber-400' : 'text-brand';
+   247→  const accentBg = isOwner ? 'from-amber-500 to-yellow-500' : 'bg-brand';
+   248→
+   249→  const navItems = [
+   250→    ...(currentRole !== 'seller' ? [{ route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard }] : []),
+   251→    { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
+   252→    { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
+   253→    ...(currentRole !== 'seller' ? [{ route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck }] : []),
+   254→    ...(currentRole !== 'seller' ? [{ route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag }] : []),
+   255→    ...(currentRole !== 'seller' ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
+   256→    ...(currentRole !== 'seller' ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
+   257→    ...(currentRole !== 'seller' ? [{ route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain }] : []),
+   258→    { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+   259→    { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
+   260→    ...(currentRole !== 'seller' ? [
+   261→      { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
+   262→      { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
+   263→      { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
+   264→      { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
+   265→      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
+   266→      { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
+   267→      { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
+   268→    ] : []),
+   269→  ];
+   270→
+   271→  if (!mounted) {
+   272→    return (
+   273→      <div className="min-h-screen flex items-center justify-center bg-[#050a15]">
+   274→        <div className="text-center space-y-4">
+   275→          <div className="inline-flex bg-brand/10 p-4 rounded-full text-brand border border-brand/20 animate-pulse">
+   276→            <Bot className="h-8 w-8" />
+   277→          </div>
+   278→          <p className="text-slate-400 font-mono text-sm">Initializing PharmaOS Workstation...</p>
+   279→        </div>
+   280→      </div>
+   281→    );
+   282→  }
+   283→
+   284→  return (
+   285→    <div className="min-h-screen flex flex-col bg-[#050a15] text-slate-100 font-sans selection:bg-brand/30 selection:text-white">
+   286→
+   287→      {/* Top Header */}
+   288→      <header className={`h-16 border-b flex items-center justify-between px-4 md:px-6 bg-[#070b19]/80 backdrop-blur-xl transition-colors duration-300 ${
+   289→        isOwner ? 'border-amber-500/20' : 'border-[#1e293b]/40'
+   290→      }`}>
+   291→        <div className="flex items-center gap-3">
+   292→          <button
+   293→            onClick={() => setSidebarOpen(true)}
+   294→            className="lg:hidden p-1.5 hover:bg-slate-800/50 rounded text-slate-300 cursor-pointer transition-colors"
+   295→            aria-label="Open menu"
+   296→          >
+   297→            <Menu className="h-5 w-5" />
+   298→          </button>
+   299→
+   300→          <div className="flex items-center gap-2.5">
+   301→            <div className={`p-2 rounded-lg transition-all duration-300 ${
+   302→              isOwner
+   303→                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
+   304→                : 'bg-brand text-[#050a15] shadow-[0_0_15px_rgba(2,195,154,0.3)]'
+   305→            }`}>
+   306→              <Bot className="h-5 w-5" />
+   307→            </div>
+   308→            <div className="hidden sm:block">
+   309→              <span className="font-bold text-sm tracking-widest text-slate-100 uppercase block leading-tight">
+   310→                Pharma<span className={accentColor}>OS</span>
+   311→              </span>
+   312→              {storeAccount && (
+   313→                <span className="text-[9px] text-slate-500 font-mono block leading-tight">{storeAccount.store_name}</span>
+   314→              )}
+   315→            </div>
+   316→          </div>
+   317→        </div>
+   318→
+   319→        {/* Center Clock */}
+   320→        <div className="hidden md:flex items-center gap-2 text-xs font-mono bg-slate-950/80 border border-slate-800/80 px-4 py-1.5 rounded-lg text-slate-300 shadow-inner">
+   321→          <Clock className={`h-3.5 w-3.5 animate-pulse ${accentColor}`} />
+   322→          <span>{currentTime}</span>
+   323→        </div>
+   324→
+   325→        {/* Right side */}
+   326→        <div className="flex items-center gap-2 md:gap-3">
+   327→          {/* AMC Status indicator */}
+   328→          {amcActive ? (
+   329→            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+   330→              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+   331→              AMC Active &bull; {amcDays}d left
+   332→            </span>
+   333→          ) : (
+   334→            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/20 whitespace-nowrap" title="AI features are locked. Renew your AMC.">
+   335→              <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+   336→              AMC Expired &mdash; AI Locked
+   337→            </span>
+   338→          )}
+   339→
+   340→          {/* Online/offline sync status indicator */}
+   341→          <AnimatePresence mode="wait" initial={false}>
+   342→            {!isOnline ? (
+   343→              <motion.span
+   344→                key="offline"
+   345→                initial={{ opacity: 0, scale: 0.9 }}
+   346→                animate={{ opacity: 1, scale: 1 }}
+   347→                exit={{ opacity: 0, scale: 0.9 }}
+   348→                transition={{ duration: 0.2 }}
+   349→                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap"
+   350→                title="You are offline. Sales are being queued locally and will sync automatically when the connection returns."
+   351→              >
+   352→                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+   353→                Offline &mdash; data will sync
+   354→              </motion.span>
+   355→            ) : pendingSyncCount > 0 ? (
+   356→              <motion.span
+   357→                key="syncing"
+   358→                initial={{ opacity: 0, scale: 0.9 }}
+   359→                animate={{ opacity: 1, scale: 1 }}
+   360→                exit={{ opacity: 0, scale: 0.9 }}
+   361→                transition={{ duration: 0.2 }}
+   362→                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 whitespace-nowrap"
+   363→                title={`${pendingSyncCount} pending sale(s) waiting to sync.`}
+   364→              >
+   365→                <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse" />
+   366→                Syncing {pendingSyncCount} item{pendingSyncCount === 1 ? '' : 's'}...
+   367→              </motion.span>
+   368→            ) : showSyncedBadge ? (
+   369→              <motion.span
+   370→                key="synced"
+   371→                initial={{ opacity: 0, scale: 0.9 }}
+   372→                animate={{ opacity: 1, scale: 1 }}
+   373→                exit={{ opacity: 0, scale: 0.9 }}
+   374→                transition={{ duration: 0.3 }}
+   375→                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap"
+   376→                title="All offline sales have been synced."
+   377→              >
+   378→                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+   379→                All synced &check;
+   380→              </motion.span>
+   381→            ) : null}
+   382→          </AnimatePresence>
+   383→
+   384→          {currentRole === 'admin' && (
+   385→            <div className="flex gap-2">
+   386→              <button
+   387→                onClick={() => { setShowSellerLogin(true); setLoginError(''); }}
+   388→                className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200 hover:border-slate-700"
+   389→              >
+   390→                Seller Login
+   391→              </button>
+   392→              <button
+   393→                onClick={() => { setShowOwnerLogin(true); setLoginError(''); }}
+   394→                className="bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all duration-200"
+   395→              >
+   396→                Owner Portal
+   397→              </button>
+   398→            </div>
+   399→          )}
+   400→
+   401→          {currentRole === 'seller' && activeSeller && (
+   402→            <div className="flex items-center gap-3">
+   403→              <div className="text-right hidden sm:block">
+   404→                <span className="text-[10px] uppercase font-mono block text-brand font-bold">Active Shift</span>
+   405→                <span className="text-xs font-semibold text-slate-200">{activeSeller.full_name}</span>
+   406→              </div>
+   407→              <button
+   408→                onClick={handleSellerLogout}
+   409→                className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
+   410→                title="Log out Shift"
+   411→              >
+   412→                <LogOut className="h-4 w-4" />
+   413→              </button>
+   414→            </div>
+   415→          )}
+   416→
+   417→          {currentRole === 'owner' && (
+   418→            <div className="flex items-center gap-3">
+   419→              <div className="text-right hidden sm:block">
+   420→                <span className="text-[10px] uppercase font-mono block text-amber-400 font-bold">Owner Suite</span>
+   421→                <span className="text-xs font-semibold text-slate-200">Pharmacy Owner</span>
+   422→              </div>
+   423→              <button
+   424→                onClick={handleOwnerLogout}
+   425→                className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
+   426→                title="Exit Owner Suite"
+   427→              >
+   428→                <LogOut className="h-4 w-4" />
+   429→              </button>
+   430→            </div>
+   431→          )}
+   432→
+   433→          {/* Store Account Logout */}
+   434→          {onLogout && (
+   435→            <button
+   436→              onClick={() => { if (confirm('Store account se logout karein?')) onLogout(); }}
+   437→              className="p-1.5 bg-slate-800/50 text-slate-400 hover:bg-red-500/20 hover:text-red-400 rounded border border-slate-700/50 cursor-pointer transition-colors"
+   438→              title="Logout Store Account"
+   439→            >
+   440→              <LogOut className="h-4 w-4" />
+   441→            </button>
+   442→          )}
+   443→        </div>
+   444→      </header>
+   445→
+   446→      {/* Main workspace */}
+   447→      <div className="flex-1 flex overflow-hidden">
+   448→
+   449→        {/* Sidebar */}
+   450→        <aside className={`fixed inset-y-0 left-0 top-16 z-40 w-64 bg-[#070b19]/95 backdrop-blur-xl border-r border-[#1e293b]/40 p-4 flex flex-col justify-between transform transition-transform duration-300 lg:translate-x-0 lg:static lg:top-0 ${
+   451→          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+   452→        }`}>
+   453→          <div className="space-y-6">
+   454→            <div className="flex justify-between items-center lg:hidden">
+   455→              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Navigation</span>
+   456→              <button onClick={() => setSidebarOpen(false)} className="p-1 hover:bg-slate-800 rounded cursor-pointer">
+   457→                <X className="h-5 w-5" />
+   458→              </button>
+   459→            </div>
+   460→
+   461→            <div className="space-y-1.5">
+   462→              <span className="text-[10px] text-slate-500 uppercase font-mono tracking-widest px-3.5 block mb-2 font-semibold">Workstation</span>
+   463→              {navItems.map((item) => {
+   464→                const Icon = item.icon;
+   465→                const isActive = currentRoute === item.route ||
+   466→                  (item.route === 'prescriptions' && ['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute));
+   467→                return (
+   468→                  <button
+   469→                    key={item.route}
+   470→                    onClick={() => handleNavigate(item.route)}
+   471→                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+   472→                      isActive
+   473→                        ? isOwner
+   474→                          ? 'bg-amber-500 text-slate-950 font-bold shadow-[0_0_15px_rgba(245,158,11,0.25)]'
+   475→                          : 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]'
+   476→                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+   477→                    }`}
+   478→                  >
+   479→                    <Icon className={`h-4 w-4 ${item.route === 'ai-agents' ? 'animate-pulse' : ''}`} />
+   480→                    {item.label}
+   481→                  </button>
+   482→                );
+   483→              })}
+   484→            </div>
+   485→          </div>
+   486→
+   487→          {/* Status Block */}
+   488→          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-brand/10 space-y-2 neon-border">
+   489→            <div className="flex items-center gap-2">
+   490→              <div className={`h-2 w-2 rounded-full ${isOwner ? 'bg-amber-400' : 'bg-brand'} animate-pulse shadow-[0_0_8px_currentColor]`} />
+   491→              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${accentColor}`}>SYS_LIVE</span>
+   492→            </div>
+   493→            <p className="text-[9px] text-slate-400 font-mono leading-relaxed">
+   494→              PharmaOS • {currentRole.toUpperCase()} Mode
+   495→            </p>
+   496→          </div>
+   497→        </aside>
+   498→
+   499→        {/* Overlay for mobile sidebar */}
+   500→        {sidebarOpen && (
+   501→          <div
+   502→            className="fixed inset-0 top-16 z-30 bg-black/50 lg:hidden"
+   503→            onClick={() => setSidebarOpen(false)}
+   504→          />
+   505→        )}
+   506→
+   507→        {/* Main Content */}
+   508→        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+   509→          <AnimatePresence mode="wait">
+   510→            <motion.div
+   511→              key={currentRoute}
+   512→              initial={{ opacity: 0, y: 6 }}
+   513→              animate={{ opacity: 1, y: 0 }}
+   514→              exit={{ opacity: 0, y: -6 }}
+   515→              transition={{ duration: 0.15 }}
+   516→              className="min-h-full"
+   517→            >
+   518→              {currentRoute === 'dashboard' && currentRole !== 'seller' && (
+   519→                <DashboardView onNavigate={handleNavigate} />
+   520→              )}
+   521→
+   522→              {currentRoute === 'billing' && (
+   523→                <POSBilling
+   524→                  currentSellerName={activeSeller ? activeSeller.full_name : 'System Administrator'}
+   525→                  currentSellerId={activeSeller ? activeSeller.id : undefined}
+   526→                />
+   527→              )}
+   528→
+   529→              {currentRoute === 'medicines' && (
+   530→                <MedicinesView />
+   531→              )}
+   532→
+   533→              {currentRoute === 'ai-agents' && (
+   534→                <AIAgentsView />
+   535→              )}
+   536→
+   537→              {currentRoute === 'bulk-import' && currentRole !== 'seller' && (
+   538→                <BulkImportView />
+   539→              )}
+   540→
+   541→              {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
+   542→                <StockReceivingView />
+   543→              )}
+   544→
+   545→              {currentRoute === 'returns' && (
+   546→                <ReturnsView />
+   547→              )}
+   548→
+   549→              {currentRoute === 'supplier-payments' && currentRole !== 'seller' && (
+   550→                <SupplierPaymentsView />
+   551→              )}
+   552→
+   553→              {currentRoute === 'expiry-alerts' && (
+   554→                <ExpiryAlertsView />
+   555→              )}
+   556→
+   557→              {currentRoute === 'branches' && currentRole !== 'seller' && (
+   558→                <BranchesView />
+   559→              )}
+   560→
+   561→              {currentRoute === 'online-orders' && currentRole !== 'seller' && (
+   562→                <OnlineOrdersView />
+   563→              )}
+   564→
+   565→              {currentRoute === 'interaction-checker' && (
+   566→                <InteractionCheckerView />
+   567→              )}
+   568→
+   569→              {currentRoute === 'seller-management' && currentRole !== 'seller' && (
+   570→                <SellerManagementView />
+   571→              )}
+   572→
+   573→              {currentRoute === 'ai-features' && currentRole !== 'seller' && (
+   574→                <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+   575→              )}
+   576→
+   577→              {currentRoute === 'audit-log' && currentRole !== 'seller' && (
+   578→                <SecurityView />
+   579→              )}
+   580→
+   581→              {currentRoute === 'license' && currentRole !== 'seller' && (
+   582→                <SecurityView />
+   583→              )}
+   584→
+   585→              {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && currentRole !== 'seller' && (
+   586→                <OperationsView
+   587→                  initialTab={currentRoute as any}
+   588→                  onDispensePrescription={handleDispenseRxToPOS}
+   589→                  onNavigate={handleNavigate}
+   590→                  currentRole={currentRole}
+   591→                />
+   592→              )}
+   593→            </motion.div>
+   594→          </AnimatePresence>
+   595→        </main>
+   596→      </div>
+   597→
+   598→      {/* Seller PIN Login Modal */}
+   599→      {showSellerLogin && (
+   600→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+   601→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col">
+   602→            <div className="space-y-1">
+   603→              <div className="inline-flex bg-teal-500/10 p-2.5 rounded-full text-teal-400 border border-teal-500/20 mb-1">
+   604→                <Lock className="h-5 w-5" />
+   605→              </div>
+   606→              <h3 className="text-base font-semibold text-white">Shift Login</h3>
+   607→              <p className="text-xs text-slate-400">Enter your Seller Code and 4-digit PIN</p>
+   608→            </div>
+   609→
+   610→            <div className="space-y-3">
+   611→              <input
+   612→                type="text"
+   613→                placeholder="Seller Code (e.g. S001)"
+   614→                className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2 rounded text-xs text-center font-mono focus:outline-none focus:border-teal-500"
+   615→                value={sellerCode}
+   616→                onChange={e => setSellerCode(e.target.value)}
+   617→              />
+   618→
+   619→              <div className="flex justify-center gap-3.5 py-1.5">
+   620→                {[0, 1, 2, 3].map(idx => (
+   621→                  <div
+   622→                    key={idx}
+   623→                    className={`h-3 w-3 rounded-full border transition-all ${
+   624→                      idx < sellerPin.length
+   625→                        ? 'bg-teal-400 border-teal-400'
+   626→                        : 'bg-transparent border-slate-700'
+   627→                    }`}
+   628→                  />
+   629→                ))}
+   630→              </div>
+   631→
+   632→              {loginError && (
+   633→                <p className="text-[10px] text-red-400 font-semibold bg-red-500/10 p-1.5 rounded border border-red-500/20">
+   634→                  {loginError}
+   635→                </p>
+   636→              )}
+   637→
+   638→              <div className="grid grid-cols-3 gap-2 max-w-[240px] mx-auto pt-1.5">
+   639→                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(num => (
+   640→                  <button
+   641→                    key={num}
+   642→                    type="button"
+   643→                    onClick={() => handleNumPadPress(num)}
+   644→                    className="py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-100 font-mono font-bold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+   645→                  >
+   646→                    {num}
+   647→                  </button>
+   648→                ))}
+   649→                <button
+   650→                  type="button"
+   651→                  onClick={() => setSellerPin('')}
+   652→                  className="py-2.5 bg-slate-950 hover:bg-slate-800 text-red-400 font-semibold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+   653→                >
+   654→                  Clear
+   655→                </button>
+   656→                <button
+   657→                  type="button"
+   658→                  onClick={() => handleNumPadPress('0')}
+   659→                  className="py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-100 font-mono font-bold rounded-lg cursor-pointer border border-slate-800 transition-colors"
+   660→                >
+   661→                  0
+   662→                </button>
+   663→                <button
+   664→                  type="button"
+   665→                  onClick={handleSellerPINSubmit}
+   666→                  className="py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold rounded-lg cursor-pointer transition-colors"
+   667→                >
+   668→                  OK
+   669→                </button>
+   670→              </div>
+   671→            </div>
+   672→
+   673→            <div className="text-[10px] text-slate-500 font-mono bg-slate-950/50 p-2 rounded border border-slate-800">
+   674→              Demo: S001 / 1234 &nbsp;|&nbsp; S002 / 2345 &nbsp;|&nbsp; M001 / 4567
+   675→            </div>
+   676→
+   677→            <button
+   678→              onClick={() => {
+   679→                setShowSellerLogin(false);
+   680→                setSellerPin('');
+   681→                setSellerCode('');
+   682→                setLoginError('');
+   683→              }}
+   684→              className="text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
+   685→            >
+   686→              Cancel
+   687→            </button>
+   688→          </div>
+   689→        </div>
+   690→      )}
+   691→
+   692→      {/* Owner Login Modal */}
+   693→      {showOwnerLogin && (
+   694→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+   695→          <form onSubmit={handleOwnerLoginSubmit} className="bg-slate-900 border border-amber-500/20 rounded-xl p-5 max-w-sm w-full space-y-4 animate-fade-in text-center flex flex-col">
+   696→            <div className="space-y-1">
+   697→              <div className="inline-flex bg-amber-500/10 p-2.5 rounded-full text-amber-400 border border-amber-500/20 mb-1">
+   698→                <Key className="h-5 w-5" />
+   699→              </div>
+   700→              <h3 className="text-base font-semibold text-white">Owner Portal</h3>
+   701→              <p className="text-xs text-slate-400">Authenticate to access owner dashboard</p>
+   702→            </div>
+   703→
+   704→            <div className="space-y-3 text-xs text-left">
+   705→              <div>
+   706→                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Owner Email</label>
+   707→                <input
+   708→                  type="email"
+   709→                  placeholder="owner@pharmacs.com"
+   710→                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500"
+   711→                  value={ownerEmail}
+   712→                  onChange={e => setOwnerEmail(e.target.value)}
+   713→                  required
+   714→                />
+   715→              </div>
+   716→
+   717→              <div>
+   718→                <label className="block text-slate-400 mb-1 font-mono text-[10px] uppercase">Password</label>
+   719→                <input
+   720→                  type="password"
+   721→                  placeholder="••••••••"
+   722→                  className="w-full bg-slate-950 border border-slate-700 text-slate-100 p-2.5 rounded-lg focus:outline-none focus:border-amber-500 font-mono"
+   723→                  value={ownerPassword}
+   724→                  onChange={e => setOwnerPassword(e.target.value)}
+   725→                  required
+   726→                />
+   727→              </div>
+   728→
+   729→              {loginError && (
+   730→                <p className="text-[10px] text-red-400 font-semibold bg-red-500/10 p-1.5 rounded border border-red-500/20">
+   731→                  {loginError}
+   732→                </p>
+   733→              )}
+   734→
+   735→              <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800 text-[10px] text-amber-400 text-center font-mono">
+   736→                Hint: owner@pharmacs.com / owner1234
+   737→              </div>
+   738→
+   739→              <button
+   740→                type="submit"
+   741→                className="w-full gold-glow-btn py-2.5 rounded-lg text-xs tracking-wider uppercase cursor-pointer"
+   742→              >
+   743→                Authenticate Owner
+   744→              </button>
+   745→            </div>
+   746→
+   747→            <button
+   748→              type="button"
+   749→              onClick={() => {
+   750→                setShowOwnerLogin(false);
+   751→                setOwnerEmail('');
+   752→                setOwnerPassword('');
+   753→                setLoginError('');
+   754→              }}
+   755→              className="text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
+   756→            >
+   757→              Cancel
+   758→            </button>
+   759→          </form>
+   760→        </div>
+   761→      )}
+   762→    </div>
+   763→  );
+   764→}
+   765→

@@ -1,0 +1,637 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+     4→import {
+     5→  Search, Plus, Minus, Trash2, ShoppingCart, Printer, X,
+     6→  CreditCard, Banknote, Smartphone, Clock, User, Phone,
+     7→  CheckCircle, AlertCircle, ScanLine, ShieldAlert, FileText, RefreshCw,
+     8→  MapPin, Store
+     9→} from 'lucide-react';
+    10→import { getMedicines, processSale, getProfile } from '@/lib/pharma/store';
+    11→import {
+    12→  addToOfflineQueue,
+    13→  getOfflineQueue,
+    14→  clearOfflineQueue,
+    15→  getPendingSyncCount,
+    16→} from '@/lib/pharma/security';
+    17→import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
+    18→import type { Medicine, Sale, SaleItem } from '@/lib/pharma/types';
+    19→
+    20→interface POSBillingProps {
+    21→  currentSellerName: string;
+    22→  currentSellerId?: string;
+    23→}
+    24→
+    25→type CartItem = SaleItem;
+    26→
+    27→export function POSBilling({ currentSellerName, currentSellerId }: POSBillingProps) {
+    28→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+    29→  const [searchQuery, setSearchQuery] = useState('');
+    30→  const [debouncedQuery, setDebouncedQuery] = useState('');
+    31→  const [cart, setCart] = useState<CartItem[]>([]);
+    32→  const [patientName, setPatientName] = useState('');
+    33→  const [patientPhone, setPatientPhone] = useState('');
+    34→  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'upi' | 'credit'>('cash');
+    35→  const [discountPercent, setDiscountPercent] = useState(0);
+    36→  const [lastSale, setLastSale] = useState<Sale | null>(null);
+    37→  const [showInvoice, setShowInvoice] = useState(false);
+    38→  const [toast, setToast] = useState<string | null>(null);
+    39→  // DRAP Compliance — Controlled substance tracking
+    40→  const [prescriptionRef, setPrescriptionRef] = useState('');
+    41→  const [buyerCnic, setBuyerCnic] = useState('');
+    42→  const [showControlledWarning, setShowControlledWarning] = useState(false);
+    43→  // Offline mode — queue sales when the connection drops, sync on reconnect
+    44→  const [isOnline, setIsOnline] = useState(true);
+    45→  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+    46→  const searchRef = useRef<HTMLInputElement>(null);
+    47→
+    48→  // Check if cart contains any controlled substances
+    49→  const cartHasControlled = useMemo(() => {
+    50→    return cart.some(item => {
+    51→      const med = medicines.find(m => m.id === item.medicine_id);
+    52→      return med?.is_controlled_substance === true;
+    53→    });
+    54→  }, [cart, medicines]);
+    55→
+    56→  // Replay any queued offline sales when connectivity returns.
+    57→  // Each queued SALE entry is fed back through processSale() and the queue
+    58→  // is cleared once everything has been processed.
+    59→  const syncOfflineQueue = useCallback(() => {
+    60→    const queue = getOfflineQueue();
+    61→    const unsynced = queue.filter(e => !e.synced && e.action === 'SALE');
+    62→    if (unsynced.length === 0) {
+    63→      setPendingSyncCount(0);
+    64→      return;
+    65→    }
+    66→    let processed = 0;
+    67→    for (const entry of unsynced) {
+    68→      try {
+    69→        processSale(entry.data);
+    70→        processed++;
+    71→      } catch (err) {
+    72→        console.error('[offline-sync] Failed to process queued sale', err);
+    73→      }
+    74→    }
+    75→    clearOfflineQueue();
+    76→    setPendingSyncCount(0);
+    77→    setMedicines(getMedicines());
+    78→    if (processed > 0) {
+    79→      setToast(`Synced ${processed} pending sales`);
+    80→      setTimeout(() => setToast(null), 3000);
+    81→    }
+    82→  }, []);
+    83→
+    84→  // Track browser online/offline status and auto-sync when reconnected
+    85→  useEffect(() => {
+    86→    const updateOnlineStatus = () => {
+    87→      const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
+    88→      setIsOnline(online);
+    89→      if (online) syncOfflineQueue();
+    90→    };
+    91→    updateOnlineStatus();
+    92→    setPendingSyncCount(getPendingSyncCount());
+    93→    window.addEventListener('online', updateOnlineStatus);
+    94→    window.addEventListener('offline', updateOnlineStatus);
+    95→    return () => {
+    96→      window.removeEventListener('online', updateOnlineStatus);
+    97→      window.removeEventListener('offline', updateOnlineStatus);
+    98→    };
+    99→  }, [syncOfflineQueue]);
+   100→
+   101→  useEffect(() => {
+   102→    setMedicines(getMedicines());
+   103→
+   104→    // Check for bridged prescription cart
+   105→    const checkBridge = () => {
+   106→      if (typeof window !== 'undefined') {
+   107→        const bridge = localStorage.getItem('po_transient_bridge_cart');
+   108→        if (bridge) {
+   109→          try {
+   110→            const items = JSON.parse(bridge);
+   111→            setCart(items);
+   112→            localStorage.removeItem('po_transient_bridge_cart');
+   113→            setToast('Prescription items loaded into cart');
+   114→            setTimeout(() => setToast(null), 3000);
+   115→          } catch { /* ignore */ }
+   116→        }
+   117→      }
+   118→    };
+   119→    checkBridge();
+   120→    window.addEventListener('po-bridge-cart-updated', checkBridge);
+   121→
+   122→    // Keyboard shortcut: focus search with /
+   123→    const handleKey = (e: KeyboardEvent) => {
+   124→      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+   125→        e.preventDefault();
+   126→        searchRef.current?.focus();
+   127→      }
+   128→    };
+   129→    window.addEventListener('keydown', handleKey);
+   130→
+   131→    return () => {
+   132→      window.removeEventListener('po-bridge-cart-updated', checkBridge);
+   133→      window.removeEventListener('keydown', handleKey);
+   134→    };
+   135→  }, []);
+   136→
+   137→  // Debounce search query for performance (300ms)
+   138→  useEffect(() => {
+   139→    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+   140→    return () => clearTimeout(timer);
+   141→  }, [searchQuery]);
+   142→
+   143→  const filteredMeds = useMemo(() => {
+   144→    const q = debouncedQuery.trim();
+   145→    if (!q) return medicines.slice(0, 24);
+   146→    // Use fuzzy search for better matching (handles typos, partial names, abbreviations)
+   147→    const results = fuzzySearch(
+   148→      medicines,
+   149→      q,
+   150→      [
+   151→        { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
+   152→        { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
+   153→        { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
+   154→        { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
+   155→        { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
+   156→      ],
+   157→      24
+   158→    );
+   159→    return results.map(r => r.item);
+   160→  }, [medicines, debouncedQuery]);
+   161→
+   162→  const addToCart = (med: Medicine) => {
+   163→    if (med.total_stock <= 0) {
+   164→      setToast(`${med.name} is out of stock`);
+   165→      setTimeout(() => setToast(null), 3000);
+   166→      return;
+   167→    }
+   168→    setCart(prev => {
+   169→      const existing = prev.find(i => i.medicine_id === med.id);
+   170→      if (existing) {
+   171→        if (existing.quantity >= med.total_stock) {
+   172→          setToast(`Only ${med.total_stock} units available`);
+   173→          setTimeout(() => setToast(null), 3000);
+   174→          return prev;
+   175→        }
+   176→        return prev.map(i =>
+   177→          i.medicine_id === med.id
+   178→            ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
+   179→            : i
+   180→        );
+   181→      }
+   182→      return [...prev, {
+   183→        medicine_id: med.id,
+   184→        medicine_name: med.name,
+   185→        quantity: 1,
+   186→        unit_price: med.sale_price,
+   187→        discount: 0,
+   188→        total: med.sale_price,
+   189→      }];
+   190→    });
+   191→  };
+   192→
+   193→  const updateQty = (id: string, delta: number) => {
+   194→    setCart(prev => prev.map(i => {
+   195→      if (i.medicine_id !== id) return i;
+   196→      const med = medicines.find(m => m.id === id);
+   197→      const newQty = i.quantity + delta;
+   198→      if (newQty <= 0) return i;
+   199→      if (med && newQty > med.total_stock) {
+   200→        setToast(`Only ${med.total_stock} units available`);
+   201→        setTimeout(() => setToast(null), 3000);
+   202→        return i;
+   203→      }
+   204→      return { ...i, quantity: newQty, total: newQty * i.unit_price };
+   205→    }).filter(i => i.quantity > 0));
+   206→  };
+   207→
+   208→  const removeFromCart = (id: string) => {
+   209→    setCart(prev => prev.filter(i => i.medicine_id !== id));
+   210→  };
+   211→
+   212→  const subtotal = cart.reduce((acc, i) => acc + i.total, 0);
+   213→  const discountAmount = Math.round(subtotal * (discountPercent / 100));
+   214→  const afterDiscount = subtotal - discountAmount;
+   215→  const profile = getProfile();
+   216→  const taxAmount = Math.round(afterDiscount * (profile.tax_rate / 100));
+   217→  const total = afterDiscount + taxAmount;
+   218→
+   219→  const handleCheckout = () => {
+   220→    if (cart.length === 0) {
+   221→      setToast('Cart is empty');
+   222→      setTimeout(() => setToast(null), 3000);
+   223→      return;
+   224→    }
+   225→
+   226→    // DRAP Compliance: Require prescription reference for controlled substances
+   227→    if (cartHasControlled && !prescriptionRef.trim()) {
+   228→      setShowControlledWarning(true);
+   229→      setToast('⚠️ Prescription reference required for controlled substances');
+   230→      setTimeout(() => setToast(null), 4000);
+   231→      return;
+   232→    }
+   233→
+   234→    const saleData = {
+   235→      patient_name: patientName || undefined,
+   236→      patient_phone: patientPhone || undefined,
+   237→      items: cart,
+   238→      subtotal,
+   239→      tax_amount: taxAmount,
+   240→      discount_amount: discountAmount,
+   241→      total_amount: total,
+   242→      payment_method: paymentMethod,
+   243→      payment_status: 'paid' as const,
+   244→      seller_id: currentSellerId,
+   245→      seller_name: currentSellerName,
+   246→      // DRAP Compliance fields
+   247→      buyer_cnic: buyerCnic.trim() || undefined,
+   248→      has_controlled_items: cartHasControlled,
+   249→      prescription_ref: prescriptionRef.trim() || undefined,
+   250→    };
+   251→
+   252→    const resetForm = () => {
+   253→      setCart([]);
+   254→      setPatientName('');
+   255→      setPatientPhone('');
+   256→      setDiscountPercent(0);
+   257→      setPrescriptionRef('');
+   258→      setBuyerCnic('');
+   259→      setShowControlledWarning(false);
+   260→    };
+   261→
+   262→    // OFFLINE: queue the sale for later sync instead of processing directly.
+   263→    // We still build a simplified invoice so the cashier can hand the customer
+   264→    // a printed receipt; the real sale record is created once we reconnect.
+   265→    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+   266→      addToOfflineQueue('SALE', saleData);
+   267→      setPendingSyncCount(prev => prev + 1);
+   268→      const ts = Date.now().toString().slice(-6);
+   269→      const offlineSale: Sale = {
+   270→        ...saleData,
+   271→        id: `offline-${Date.now()}`,
+   272→        invoice_number: `${profile.invoice_prefix || 'INV-'}${ts}-OFF`,
+   273→        sale_date: new Date().toISOString(),
+   274→      };
+   275→      setLastSale(offlineSale);
+   276→      setShowInvoice(true);
+   277→      setToast('Sale saved offline. Will sync when connection returns.');
+   278→      setTimeout(() => setToast(null), 4000);
+   279→      resetForm();
+   280→      return;
+   281→    }
+   282→
+   283→    // ONLINE: process the sale immediately
+   284→    const sale = processSale(saleData);
+   285→    setLastSale(sale);
+   286→    setShowInvoice(true);
+   287→    resetForm();
+   288→    setMedicines(getMedicines()); // refresh stock
+   289→  };
+   290→
+   291→  const paymentMethods = [
+   292→    { id: 'cash' as const, label: 'Cash', icon: Banknote },
+   293→    { id: 'card' as const, label: 'Card', icon: CreditCard },
+   294→    { id: 'upi' as const, label: 'UPI', icon: Smartphone },
+   295→    { id: 'credit' as const, label: 'Credit', icon: Clock },
+   296→  ];
+   297→
+   298→  return (
+   299→    <div className="space-y-4 animate-fade-in">
+   300→
+   301→      {/* Toast */}
+   302→      {toast && (
+   303→        <div className="fixed top-20 right-6 z-50 bg-slate-900 border border-brand/30 text-brand px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-xs font-semibold animate-fade-in">
+   304→          <AlertCircle className="h-4 w-4" />
+   305→          {toast}
+   306→        </div>
+   307→      )}
+   308→
+   309→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   310→
+   311→        {/* LEFT: Medicine Search & Grid */}
+   312→        <div className="lg:col-span-8 space-y-4">
+   313→          {/* Search Bar */}
+   314→          <div className="immersive-card rounded-xl p-4">
+   315→            <div className="relative">
+   316→              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   317→              <input
+   318→                ref={searchRef}
+   319→                type="text"
+   320→                placeholder="Search medicine by name, generic, brand... (press / to focus)"
+   321→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-3 rounded-lg text-sm focus:outline-none focus:border-brand transition-colors"
+   322→                value={searchQuery}
+   323→                onChange={e => setSearchQuery(e.target.value)}
+   324→              />
+   325→              <ScanLine className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand animate-pulse" />
+   326→            </div>
+   327→          </div>
+   328→
+   329→          {/* Medicine Grid */}
+   330→          <div className="immersive-card rounded-xl p-4">
+   331→            <div className="flex justify-between items-center mb-3">
+   332→              <h3 className="text-sm font-semibold text-slate-200">Medicine Catalog</h3>
+   333→              <span className="text-[10px] text-slate-500 font-mono">{filteredMeds.length} items shown</span>
+   334→            </div>
+   335→
+   336→            {filteredMeds.length === 0 ? (
+   337→              <div className="text-center py-12 text-slate-500 text-xs">
+   338→                <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
+   339→                No medicines found. Try a different search.
+   340→              </div>
+   341→            ) : (
+   342→              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
+   343→                {filteredMeds.map(med => (
+   344→                  <button
+   345→                    key={med.id}
+   346→                    onClick={() => addToCart(med)}
+   347→                    disabled={med.total_stock <= 0}
+   348→                    className={`text-left bg-slate-950/40 border rounded-lg p-3 transition-all cursor-pointer ${
+   349→                      med.total_stock <= 0
+   350→                        ? 'border-red-500/20 opacity-50 cursor-not-allowed'
+   351→                        : 'border-slate-800/50 hover:border-brand/40 hover:bg-slate-900/40'
+   352→                    }`}
+   353→                  >
+   354→                    <div className="flex justify-between items-start mb-1">
+   355→                      <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
+   356→                    </div>
+   357→                    <p className="text-[10px] text-slate-500 mb-2">{med.generic_name || med.category}</p>
+   358→                    {med.sub_category && (
+   359→                      <span className="inline-block bg-brand/10 text-brand border border-brand/20 px-1.5 py-0.5 rounded text-[9px] font-semibold mb-2">{med.sub_category}</span>
+   360→                    )}
+   361→                    <div className="flex justify-between items-end">
+   362→                      <div>
+   363→                        <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>
+   364→                        <p className={`text-[10px] font-mono ${med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-500'}`}>
+   365→                          Stock: {med.total_stock} {med.unit}
+   366→                        </p>
+   367→                      </div>
+   368→                      {med.is_prescription_required && (
+   369→                        <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded font-bold">Rx</span>
+   370→                      )}
+   371→                      {med.is_controlled_substance && (
+   372→                        <span className="text-[8px] bg-red-500/10 text-red-400 border border-red-500/20 px-1.5 py-0.5 rounded font-bold">CTRL</span>
+   373→                      )}
+   374→                    </div>
+   375→                  </button>
+   376→                ))}
+   377→              </div>
+   378→            )}
+   379→          </div>
+   380→        </div>
+   381→
+   382→        {/* RIGHT: Cart & Checkout */}
+   383→        <div className="lg:col-span-4">
+   384→          <div className="immersive-card rounded-xl p-4 sticky top-0">
+   385→            <div className="flex justify-between items-center mb-3 flex-wrap gap-2">
+   386→              <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2 flex-wrap">
+   387→                <ShoppingCart className="h-4 w-4 text-brand" />
+   388→                Current Cart
+   389→                {pendingSyncCount > 0 && (
+   390→                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+   391→                    <RefreshCw className="h-2.5 w-2.5" />
+   392→                    {pendingSyncCount} sale{pendingSyncCount === 1 ? '' : 's'} pending sync
+   393→                  </span>
+   394→                )}
+   395→                {!isOnline && (
+   396→                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+   397→                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+   398→                    Offline
+   399→                  </span>
+   400→                )}
+   401→              </h3>
+   402→              {cart.length > 0 && (
+   403→                <button
+   404→                  onClick={() => setCart([])}
+   405→                  className="text-[10px] text-red-400 hover:text-red-300 font-semibold cursor-pointer"
+   406→                >
+   407→                  Clear All
+   408→                </button>
+   409→              )}
+   410→            </div>
+   411→
+   412→            {/* Patient Info */}
+   413→            <div className="grid grid-cols-2 gap-2 mb-3">
+   414→              <div className="relative">
+   415→                <User className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500" />
+   416→                <input
+   417→                  type="text"
+   418→                  placeholder="Patient name"
+   419→                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-7 pr-2 py-1.5 rounded text-[11px] focus:outline-none focus:border-brand"
+   420→                  value={patientName}
+   421→                  onChange={e => setPatientName(e.target.value)}
+   422→                />
+   423→              </div>
+   424→              <div className="relative">
+   425→                <Phone className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500" />
+   426→                <input
+   427→                  type="text"
+   428→                  placeholder="Phone"
+   429→                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-7 pr-2 py-1.5 rounded text-[11px] focus:outline-none focus:border-brand"
+   430→                  value={patientPhone}
+   431→                  onChange={e => setPatientPhone(e.target.value)}
+   432→                />
+   433→              </div>
+   434→            </div>
+   435→
+   436→            {/* Cart Items */}
+   437→            <div className="space-y-2 max-h-64 overflow-y-auto mb-3 pr-1">
+   438→              {cart.length === 0 ? (
+   439→                <div className="text-center py-8 text-slate-500 text-xs">
+   440→                  <ShoppingCart className="h-8 w-8 mx-auto mb-2 opacity-50" />
+   441→                  Cart is empty. Click medicines to add.
+   442→                </div>
+   443→              ) : (
+   444→                cart.map(item => (
+   445→                  <div key={item.medicine_id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5">
+   446→                    <div className="flex justify-between items-start mb-1.5">
+   447→                      <p className="text-[11px] font-semibold text-slate-200 leading-tight flex-1 pr-1">{item.medicine_name}</p>
+   448→                      <button onClick={() => removeFromCart(item.medicine_id)} className="text-red-400 hover:text-red-300 cursor-pointer flex-shrink-0">
+   449→                        <Trash2 className="h-3 w-3" />
+   450→                      </button>
+   451→                    </div>
+   452→                    <div className="flex justify-between items-center">
+   453→                      <div className="flex items-center gap-1.5">
+   454→                        <button onClick={() => updateQty(item.medicine_id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+   455→                          <Minus className="h-3 w-3" />
+   456→                        </button>
+   457→                        <span className="text-xs font-mono font-bold text-slate-100 w-6 text-center">{item.quantity}</span>
+   458→                        <button onClick={() => updateQty(item.medicine_id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+   459→                          <Plus className="h-3 w-3" />
+   460→                        </button>
+   461→                      </div>
+   462→                      <span className="text-xs font-bold text-brand font-mono">{profile.currency} {item.total.toLocaleString()}</span>
+   463→                    </div>
+   464→                  </div>
+   465→                ))
+   466→              )}
+   467→            </div>
+   468→
+   469→            {/* Discount */}
+   470→            {cart.length > 0 && (
+   471→              <>
+   472→                <div className="flex items-center gap-2 mb-3">
+   473→                  <label className="text-[10px] text-slate-400 font-mono uppercase">Discount %</label>
+   474→                  <input
+   475→                    type="number"
+   476→                    min="0"
+   477→                    max="100"
+   478→                    className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+   479→                    value={discountPercent}
+   480→                    onChange={e => setDiscountPercent(Math.max(0, Math.min(100, Number(e.target.value))))}
+   481→                  />
+   482→                </div>
+   483→
+   484→                {/* Payment Method */}
+   485→                <div className="grid grid-cols-4 gap-1.5 mb-3">
+   486→                  {paymentMethods.map(pm => {
+   487→                    const Icon = pm.icon;
+   488→                    return (
+   489→                      <button
+   490→                        key={pm.id}
+   491→                        onClick={() => setPaymentMethod(pm.id)}
+   492→                        className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[9px] font-semibold cursor-pointer transition-all ${
+   493→                          paymentMethod === pm.id
+   494→                            ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.3)]'
+   495→                            : 'bg-slate-950 text-slate-400 border border-slate-800 hover:border-slate-700'
+   496→                        }`}
+   497→                      >
+   498→                        <Icon className="h-3.5 w-3.5" />
+   499→                        {pm.label}
+   500→                      </button>
+   501→                    );
+   502→                  })}
+   503→                </div>
+   504→
+   505→                {/* Totals */}
+   506→                <div className="bg-slate-950/60 rounded-lg p-3 space-y-1.5 mb-3 border border-slate-800/50">
+   507→                  <div className="flex justify-between text-[11px] text-slate-400">
+   508→                    <span>Subtotal</span>
+   509→                    <span className="font-mono">{profile.currency} {subtotal.toLocaleString()}</span>
+   510→                  </div>
+   511→                  {discountAmount > 0 && (
+   512→                    <div className="flex justify-between text-[11px] text-amber-400">
+   513→                      <span>Discount ({discountPercent}%)</span>
+   514→                      <span className="font-mono">- {profile.currency} {discountAmount.toLocaleString()}</span>
+   515→                    </div>
+   516→                  )}
+   517→                  {taxAmount > 0 && (
+   518→                    <div className="flex justify-between text-[11px] text-slate-400">
+   519→                      <span>Tax ({profile.tax_rate}%)</span>
+   520→                      <span className="font-mono">{profile.currency} {taxAmount.toLocaleString()}</span>
+   521→                    </div>
+   522→                  )}
+   523→                  <div className="flex justify-between text-base font-bold text-brand pt-1.5 border-t border-slate-800">
+   524→                    <span>Total</span>
+   525→                    <span className="font-mono">{profile.currency} {total.toLocaleString()}</span>
+   526→                  </div>
+   527→                </div>
+   528→
+   529→                {/* DRAP Compliance: Controlled Substance Warning + Inputs */}
+   530→                {cartHasControlled && (
+   531→                  <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+   532→                    <div className="flex items-center gap-2 text-amber-400 text-[11px] font-bold">
+   533→                      <ShieldAlert className="h-4 w-4" />
+   534→                      DRAP Controlled Substance Detected
+   535→                    </div>
+   536→                    <p className="text-[10px] text-amber-300/70">
+   537→                      Prescription reference is mandatory for this sale per DRAP regulations.
+   538→                    </p>
+   539→                    <input
+   540→                      type="text"
+   541→                      placeholder="Prescription Ref # (required)"
+   542→                      className="w-full bg-slate-950 border border-amber-500/30 text-amber-200 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-amber-500"
+   543→                      value={prescriptionRef}
+   544→                      onChange={e => setPrescriptionRef(e.target.value)}
+   545→                    />
+   546→                    <input
+   547→                      type="text"
+   548→                      placeholder="Buyer CNIC (optional, e.g. 35202-1234567-8)"
+   549→                      className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-slate-600"
+   550→                      value={buyerCnic}
+   551→                      onChange={e => setBuyerCnic(e.target.value)}
+   552→                    />
+   553→                  </div>
+   554→                )}
+   555→
+   556→                {/* Checkout Button */}
+   557→                <button
+   558→                  onClick={handleCheckout}
+   559→                  className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+   560→                >
+   561→                  <CheckCircle className="h-4 w-4" />
+   562→                  {isOnline ? 'Complete Sale' : 'Save Sale Offline'}
+   563→                </button>
+   564→              </>
+   565→            )}
+   566→          </div>
+   567→        </div>
+   568→      </div>
+   569→
+   570→      {/* Invoice Modal */}
+   571→      {showInvoice && lastSale && (
+   572→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+   573→          <div className="bg-white text-slate-900 rounded-xl p-6 max-w-sm w-full space-y-4 print-area">
+   574→            <div className="text-center border-b-2 border-slate-300 pb-4 space-y-1.5">
+   575→              <div className="flex items-center justify-center gap-2 text-brand">
+   576→                <Store className="h-5 w-5" />
+   577→                <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400">Pharmacy</span>
+   578→              </div>
+   579→              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">{profile.pharmacy_name}</h2>
+   580→              {profile.license_number && (
+   581→                <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+   582→                  Drug License: {profile.license_number}
+   583→                </p>
+   584→              )}
+   585→              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600 pt-0.5">
+   586→                <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
+   587→                <span>{profile.address}{profile.city ? `, ${profile.city}` : ''}</span>
+   588→              </div>
+   589→              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600">
+   590→                <Phone className="h-3 w-3 text-slate-400 shrink-0" />
+   591→                <span className="font-semibold">{profile.phone}</span>
+   592→              </div>
+   593→            </div>
+   594→
+   595→            <div className="text-xs space-y-1">
+   596→              <div className="flex justify-between"><span className="text-slate-500">Invoice:</span><span className="font-bold font-mono">{lastSale.invoice_number}</span></div>
+   597→              <div className="flex justify-between"><span className="text-slate-500">Date:</span><span>{new Date(lastSale.sale_date).toLocaleString()}</span></div>
+   598→              {lastSale.patient_name && <div className="flex justify-between"><span className="text-slate-500">Patient:</span><span>{lastSale.patient_name}</span></div>}
+   599→              <div className="flex justify-between"><span className="text-slate-500">Cashier:</span><span>{lastSale.seller_name}</span></div>
+   600→            </div>
+   601→
+   602→            <div className="border-t border-b border-slate-200 py-2 space-y-1">
+   603→              {lastSale.items.map((item, i) => (
+   604→                <div key={i} className="flex justify-between text-xs">
+   605→                  <span className="flex-1">{item.medicine_name} × {item.quantity}</span>
+   606→                  <span className="font-mono">{profile.currency} {item.total.toLocaleString()}</span>
+   607→                </div>
+   608→              ))}
+   609→            </div>
+   610→
+   611→            <div className="space-y-1 text-xs">
+   612→              <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span className="font-mono">{profile.currency} {lastSale.subtotal.toLocaleString()}</span></div>
+   613→              {lastSale.discount_amount > 0 && <div className="flex justify-between text-amber-600"><span>Discount</span><span className="font-mono">- {profile.currency} {lastSale.discount_amount.toLocaleString()}</span></div>}
+   614→              {lastSale.tax_amount > 0 && <div className="flex justify-between"><span className="text-slate-500">Tax</span><span className="font-mono">{profile.currency} {lastSale.tax_amount.toLocaleString()}</span></div>}
+   615→              <div className="flex justify-between text-base font-bold pt-1 border-t border-slate-200"><span>Total</span><span className="font-mono">{profile.currency} {lastSale.total_amount.toLocaleString()}</span></div>
+   616→              <div className="flex justify-between text-slate-500"><span>Payment</span><span className="capitalize">{lastSale.payment_method}</span></div>
+   617→            </div>
+   618→
+   619→            <p className="text-center text-[10px] text-slate-400 pt-2">Thank you for your purchase!</p>
+   620→
+   621→            <div className="flex gap-2 no-print">
+   622→              <button onClick={() => window.print()} className="flex-1 bg-slate-900 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+   623→                <Printer className="h-4 w-4" /> Print
+   624→              </button>
+   625→              <button onClick={() => setShowInvoice(false)} className="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+   626→                New Sale
+   627→              </button>
+   628→            </div>
+   629→          </div>
+   630→        </div>
+   631→      )}
+   632→    </div>
+   633→  );
+   634→}
+   635→
+   636→
+   637→

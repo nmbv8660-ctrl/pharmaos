@@ -1,0 +1,639 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useMemo } from 'react';
+     4→import {
+     5→  TrendingUp, AlertTriangle, Calendar, Printer,
+     6→  ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
+     7→  Clock, DollarSign, Activity, Info, ShieldAlert,
+     8→  Store, MapPin, Phone, FileText
+     9→} from 'lucide-react';
+    10→import { getSales, getMedicines, getInventory, getExpenses, getProfile } from '@/lib/pharma/store';
+    11→import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
+    12→
+    13→interface DashboardViewProps {
+    14→  onNavigate: (route: AppRoute) => void;
+    15→}
+    16→
+    17→export function DashboardView({ onNavigate }: DashboardViewProps) {
+    18→  const [sales, setSales] = useState<Sale[]>([]);
+    19→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+    20→  const [inventory, setInventory] = useState<Inventory[]>([]);
+    21→  const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+    22→
+    23→  useEffect(() => {
+    24→    setSales(getSales());
+    25→    setMedicines(getMedicines());
+    26→    setInventory(getInventory());
+    27→  }, []);
+    28→
+    29→  const stats = useMemo(() => {
+    30→    const todayStr = new Date().toISOString().split('T')[0];
+    31→    const todaySales = sales.filter(s => s.sale_date.split('T')[0] === todayStr);
+    32→    const totalSalesToday = todaySales.reduce((acc, s) => acc + s.total_amount, 0);
+    33→
+    34→    const lowStockMeds = medicines.filter(m => m.total_stock <= m.reorder_level);
+    35→    const outOfStockCount = medicines.filter(m => m.total_stock === 0).length;
+    36→
+    37→    const expiringCount = inventory.filter(inv => {
+    38→      const diff = new Date(inv.expiry_date).getTime() - Date.now();
+    39→      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    40→      return days > 0 && days <= 90;
+    41→    }).length;
+    42→
+    43→    const recentSales = sales.slice(0, 6);
+    44→    const totalRevenue = sales.reduce((acc, s) => acc + s.total_amount, 0);
+    45→    const totalInventoryValue = inventory.reduce((acc, inv) => acc + (inv.quantity * inv.purchase_price), 0);
+    46→
+    47→    return {
+    48→      todaySalesCount: todaySales.length,
+    49→      totalSalesToday,
+    50→      lowStockMeds,
+    51→      outOfStockCount,
+    52→      expiringCount,
+    53→      recentSales,
+    54→      totalRevenue,
+    55→      totalInventoryValue,
+    56→    };
+    57→  }, [sales, medicines, inventory]);
+    58→
+    59→  const { todaySalesCount, totalSalesToday, lowStockMeds, outOfStockCount, expiringCount, recentSales, totalRevenue, totalInventoryValue } = stats;
+    60→
+    61→  // 7-day sales trend
+    62→  const trendData = useMemo(() => {
+    63→    return Array.from({ length: 7 }, (_, i) => {
+    64→      const d = new Date();
+    65→      d.setDate(d.getDate() - (6 - i));
+    66→      const dateStr = d.toISOString().split('T')[0];
+    67→      const daySales = sales.filter(s => s.sale_date.split('T')[0] === dateStr);
+    68→      const revenue = daySales.reduce((acc, s) => acc + s.total_amount, 0);
+    69→      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    70→      return { label, revenue, count: daySales.length };
+    71→    });
+    72→  }, [sales]);
+    73→
+    74→  const maxRevenue = Math.max(...trendData.map(d => d.revenue), 1000);
+    75→
+    76→  const categoryDistribution = useMemo(() => {
+    77→    if (medicines.length === 0) return [];
+    78→    const cats: Record<string, number> = {};
+    79→    medicines.forEach(m => {
+    80→      const g = m.sub_category || 'General Medicines';
+    81→      cats[g] = (cats[g] || 0) + 1;
+    82→    });
+    83→    const colors: Record<string, string> = {
+    84→      'General Medicines': '#02c39a',
+    85→      'Organic': '#84cc16',
+    86→      'Homeopathic': '#34d399',
+    87→      'Organic Health': '#10b981',
+    88→      'Organic & Herbal': '#22c55e',
+    89→      'Medical Equipment': '#06b6d4',
+    90→      'Supports & Braces': '#eab308',
+    91→      'Hospital Supplies': '#ec4899',
+    92→      'Personal Care - Skin Care': '#fbbf24',
+    93→      'Personal Care - Hair & Nail Care': '#f59e0b',
+    94→      'Personal Care - Oral Hygiene': '#facc15',
+    95→      'Personal Care - Fragrances': '#fb923c',
+    96→      'Oral Hygiene': '#eab308',
+    97→      'Baby Care - Baby Nutrition': '#f87171',
+    98→      'Baby Care - Baby Bath': '#fca5a5',
+    99→      'Baby Care - Baby Essentials': '#fda4af',
+   100→      'Lifestyle & Fitness - Daily Well-being': '#60a5fa',
+   101→      "Lifestyle & Fitness - Men's & Women's Health": '#3b82f6',
+   102→      'Lifestyle & Fitness - Elder Care': '#2563eb',
+   103→      'Foods & Beverages - Beverages': '#f97316',
+   104→      'Foods & Beverages - Biscuits': '#fb923c',
+   105→      'Foods & Beverages - Cakes & Wafers': '#fdba74',
+   106→      'Foods & Beverages - Cereals': '#fcd34d',
+   107→      'Foods & Beverages - Chocolate & Confectionary': '#d97706',
+   108→      'Foods & Beverages - Honey & Oils': '#ca8a04',
+   109→      'Foods & Beverages - Protein Bars': '#92400e',
+   110→      'Foods & Beverages - Snacks': '#ea580c',
+   111→      'Foods & Beverages - Tea & Coffee': '#9a3412',
+   112→      'Baby & Mother Care - Baby Appliances': '#f472b6',
+   113→      'Baby & Mother Care - Baby Bath & Body': '#ec4899',
+   114→      'Baby & Mother Care - Baby Feeding Essentials': '#db2777',
+   115→      'Baby & Mother Care - Baby Food & Milk Formula': '#be185d',
+   116→      'Baby & Mother Care - Baby Wipes': '#f9a8d4',
+   117→      'Baby & Mother Care - Diapers': '#e11d48',
+   118→      'Baby & Mother Care - New Mommy Aids': '#9d174d',
+   119→      'Nutritions & Supplements - Better For You Bars': '#a3e635',
+   120→      'Nutritions & Supplements - Healthy Cereals': '#84cc16',
+   121→      'Nutritions & Supplements - Nutritional Drinks': '#65a30d',
+   122→      'Nutritions & Supplements - Multivitamins': '#4ade80',
+   123→      'Nutritions & Supplements - Vitamin Supplements': '#22c55e',
+   124→      'Nutritions & Supplements - Mineral Supplements': '#16a34a',
+   125→      'Nutritions & Supplements - Omega & Fish Oil': '#15803d',
+   126→      'Nutritions & Supplements - Coenzyme Q10': '#166534',
+   127→      'Nutritions & Supplements - Melatonin & Sleep Support': '#14532d',
+   128→      'Nutritions & Supplements - Hair, Skin & Nails': '#86efac',
+   129→      "Nutritions & Supplements - Men's Health": '#4d7c0f',
+   130→      "Nutritions & Supplements - Women's Health": '#3f6212',
+   131→      'Nutritions & Supplements - Herbal & Natural Supplements': '#365314',
+   132→      'Nutritions & Supplements - Weight Management': '#2dd4bf',
+   133→      'Nutritions & Supplements - Syrups, Drops & Liquids': '#14b8a6',
+   134→      'Nutritions & Supplements - Joint & Bone Health': '#0d9488',
+   135→      'Nutritions & Supplements - Eye Health': '#0f766e',
+   136→      'Nutritions & Supplements - Gummies': '#065f46',
+   137→      'Nutritions & Supplements - Specialty Supplements': '#134e4a',
+   138→      'OTC & Health Need - Acidity & Indigestion': '#c084fc',
+   139→      'OTC & Health Need - Cough & Cold': '#a855f7',
+   140→      'OTC & Health Need - Diarrhea & Vomiting': '#9333ea',
+   141→      'OTC & Health Need - First Aid': '#7e22ce',
+   142→      'OTC & Health Need - Pain & Fever': '#6b21a8',
+   143→      'Personal Care - Pregnancy & Ovulation Tests': '#fbbf24',
+   144→      'Personal Care - Sanitary Pads - Maxi Thick': '#f59e0b',
+   145→      'Personal Care - Sanitary Pads - Ultra Thin & Dry Mesh': '#d97706',
+   146→      'Personal Care - Sanitary Pads - Big Saver & Value Packs': '#b45309',
+   147→      'Personal Care - Panty Liners, Period Pants & Other Feminine Care': '#92400e',
+   148→      'Personal Care - Adult Diapers & Pull-Ups': '#78350f',
+   149→      'Personal Care - Sexual Wellness - Condoms': '#ef4444',
+   150→      'Personal Care - Sexual Wellness - Lubricants & Gels': '#dc2626',
+   151→      'Personal Care - Skin Care - Body Lotions': '#fb7185',
+   152→      'Personal Care - Skin Care - Face Washes & Cleansers': '#f43f5e',
+   153→      'Personal Care - Skin Care - Sunscreens & Sunblocks': '#e11d48',
+   154→      'Personal Care - Skin Care - Serums & Ampoules': '#be123c',
+   155→      'Personal Care - Skin Care - Lip Balms': '#fda4af',
+   156→      'Personal Care - Skin Care - Foot Care': '#fecdd3',
+   157→      'Personal Care - Skin Care - Slimming & Body Care': '#fff1f2',
+   158→      'Personal Care - Soaps & Body Washes': '#fdba74',
+   159→      'Personal Care - Shampoos & Hair Care': '#fb923c',
+   160→      'Personal Care - Oral Care - Toothpastes': '#fde047',
+   161→      'Personal Care - Oral Care - Mouthwashes': '#facc15',
+   162→      'Personal Care - Oral Care - Toothbrushes': '#eab308',
+   163→      'Personal Care - Shaving & Hair Removal': '#fca5a5',
+   164→      'Personal Care - Deodorants & Body Sprays': '#f87171',
+   165→      'Personal Care - Perfumes': '#fcd34d',
+   166→      'Personal Care - Wipes & Cotton Products': '#fbcfe8',
+   167→      'Personal Care - Anti-Lice & Anti-Dandruff': '#f9a8d4',
+   168→      'Personal Care - Prickly Heat Powders': '#fda4af',
+   169→      'Personal Care - Other': '#e5e7eb',
+   170→      'Devices & Support - Blood Glucose Monitoring': '#0ea5e9',
+   171→      'Devices & Support - Blood Pressure Monitors': '#0284c7',
+   172→      'Devices & Support - Thermometers': '#0369a1',
+   173→      'Devices & Support - Nebulizers & Respiratory Devices': '#075985',
+   174→      'Devices & Support - Diabetes Management - Insulin Delivery': '#0c4a6e',
+   175→      'Devices & Support - Support & Mobility Aids - Walkers & Chairs': '#0891b2',
+   176→      'Devices & Support - Support & Mobility Aids - Cervical Collars': '#06b6d4',
+   177→      'Devices & Support - Support & Mobility Aids - Wrist Supports': '#22d3ee',
+   178→      'Devices & Support - Support & Mobility Aids - Knee Supports': '#67e8f9',
+   179→      'Devices & Support - Support & Mobility Aids - Ankle & Foot Supports': '#a5f3fc',
+   180→      'Devices & Support - Support & Mobility Aids - Back & Abdominal Supports': '#cffafe',
+   181→      'Devices & Support - Support & Mobility Aids - Elbow & Shoulder Supports': '#ecfeff',
+   182→      'Devices & Support - Support & Mobility Aids - Other': '#155e75',
+   183→      'Devices & Support - Hearing Aids': '#0e7490',
+   184→      'Devices & Support - Weighing Scales': '#155e75',
+   185→      'Devices & Support - Pulse Oximeters': '#083344',
+   186→      'Devices & Support - Humidifiers': '#1e40af',
+   187→      'Devices & Support - Other Devices': '#1e3a8a',
+   188→    };
+   189→    return Object.entries(cats)
+   190→      .sort((a, b) => b[1] - a[1])
+   191→      .slice(0, 15)
+   192→      .map(([name, count]) => ({ name, count, color: colors[name] || '#64748b' }));
+   193→  }, [medicines]);
+   194→
+   195→  const profile = getProfile();
+   196→  const currency = profile.currency || 'PKR';
+   197→
+   198→  const kpis = [
+   199→    {
+   200→      label: "Today's Sales",
+   201→      value: `${currency} ${totalSalesToday.toLocaleString()}`,
+   202→      sub: `${todaySalesCount} invoices processed`,
+   203→      icon: TrendingUp,
+   204→      color: 'text-brand',
+   205→      bg: 'bg-brand/10',
+   206→      border: 'border-brand/15',
+   207→      glow: 'shadow-[0_0_12px_rgba(2,195,154,0.1)]',
+   208→    },
+   209→    {
+   210→      label: 'Total Revenue',
+   211→      value: `${currency} ${totalRevenue.toLocaleString()}`,
+   212→      sub: `${sales.length} total invoices`,
+   213→      icon: DollarSign,
+   214→      color: 'text-emerald-400',
+   215→      bg: 'bg-emerald-500/10',
+   216→      border: 'border-emerald-500/15',
+   217→      glow: '',
+   218→    },
+   219→    {
+   220→      label: 'Inventory Value',
+   221→      value: `${currency} ${totalInventoryValue.toLocaleString()}`,
+   222→      sub: `${medicines.length} medicine formulas`,
+   223→      icon: Package,
+   224→      color: 'text-slate-300',
+   225→      bg: 'bg-slate-700/30',
+   226→      border: 'border-slate-700',
+   227→      glow: '',
+   228→    },
+   229→    {
+   230→      label: 'Critical Alerts',
+   231→      value: `${lowStockMeds.length + expiringCount}`,
+   232→      sub: `${lowStockMeds.length} low stock, ${expiringCount} expiring`,
+   233→      icon: AlertTriangle,
+   234→      color: 'text-amber-400',
+   235→      bg: 'bg-amber-500/10',
+   236→      border: 'border-amber-500/15',
+   237→      glow: '',
+   238→    },
+   239→  ];
+   240→
+   241→  return (
+   242→    <div className="space-y-6 animate-fade-in">
+   243→
+   244→      {/* Store Identity Banner */}
+   245→      <div className="immersive-card rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 border border-brand/20 bg-gradient-to-r from-brand/10 via-brand/5 to-transparent shadow-[0_0_30px_rgba(2,195,154,0.05)]">
+   246→        <div className="bg-brand/10 border border-brand/25 rounded-xl p-3 text-brand shrink-0 shadow-[0_0_15px_rgba(2,195,154,0.15)]">
+   247→          <Store className="h-7 w-7" />
+   248→        </div>
+   249→        <div className="space-y-1.5 flex-1 min-w-0">
+   250→          <div className="flex items-center gap-2 flex-wrap">
+   251→            <h2 className="text-xl sm:text-2xl font-bold text-slate-100 tracking-tight truncate">
+   252→              {profile.pharmacy_name}
+   253→            </h2>
+   254→            <span className="text-[9px] uppercase tracking-[0.15em] text-brand font-mono font-bold bg-brand/10 border border-brand/25 px-2 py-0.5 rounded-full flex items-center gap-1">
+   255→              <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+   256→              Active Store
+   257→            </span>
+   258→          </div>
+   259→          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+   260→            <span className="flex items-center gap-1.5">
+   261→              <Phone className="h-3 w-3 text-brand" />
+   262→              <span className="font-medium text-slate-300">{profile.phone}</span>
+   263→            </span>
+   264→            <span className="text-slate-600">•</span>
+   265→            <span className="flex items-center gap-1.5">
+   266→              <MapPin className="h-3 w-3 text-brand" />
+   267→              <span>{profile.address}{profile.city ? `, ${profile.city}` : ''}</span>
+   268→            </span>
+   269→            {profile.license_number && (
+   270→              <>
+   271→                <span className="text-slate-600">•</span>
+   272→                <span className="flex items-center gap-1.5">
+   273→                  <FileText className="h-3 w-3 text-brand" />
+   274→                  <span>Lic: {profile.license_number}</span>
+   275→                </span>
+   276→              </>
+   277→            )}
+   278→          </div>
+   279→        </div>
+   280→      </div>
+   281→
+   282→      {/* Welcome Banner */}
+   283→      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-[0_0_30px_rgba(2,195,154,0.03)] backdrop-blur-md">
+   284→        <div className="space-y-1">
+   285→          <div className="flex items-center gap-2">
+   286→            <Sparkles className="h-5 w-5 text-brand animate-pulse" />
+   287→            <h2 className="text-xl font-bold text-slate-100 tracking-wide">PharmaOS Workstation</h2>
+   288→          </div>
+   289→          <p className="text-xs text-slate-400">
+   290→            System synchronized. <strong className="text-brand font-bold">{medicines.length} medicine formulas</strong> loaded with live batch inventory.
+   291→          </p>
+   292→        </div>
+   293→        <div className="flex gap-2.5">
+   294→          <button
+   295→            onClick={() => onNavigate('billing')}
+   296→            className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+   297→          >
+   298→            <Plus className="h-4 w-4" />
+   299→            New Sale
+   300→          </button>
+   301→          <button
+   302→            onClick={() => onNavigate('ai-agents')}
+   303→            className="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all hover:border-slate-700"
+   304→          >
+   305→            <Sparkles className="h-4 w-4" />
+   306→            AI Assistants
+   307→          </button>
+   308→        </div>
+   309→      </div>
+   310→
+   311→      {/* KPI Stats Grid */}
+   312→      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+   313→        {kpis.map((kpi, idx) => {
+   314→          const Icon = kpi.icon;
+   315→          return (
+   316→            <div key={idx} className="immersive-card p-5 rounded-xl flex items-center justify-between">
+   317→              <div className="space-y-1">
+   318→                <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider block">{kpi.label}</span>
+   319→                <span className={`text-xl font-mono font-bold ${kpi.color}`}>{kpi.value}</span>
+   320→                <span className="text-[10px] text-slate-500 block">{kpi.sub}</span>
+   321→              </div>
+   322→              <div className={`${kpi.bg} p-3 rounded-xl ${kpi.color} border ${kpi.border} ${kpi.glow}`}>
+   323→                <Icon className="h-5 w-5" />
+   324→              </div>
+   325→            </div>
+   326→          );
+   327→        })}
+   328→      </div>
+   329→
+   330→      {/* DRAP Drug Sales License Expiry Banner */}
+   331→      <LicenseExpiryBanner expiry={profile.drug_sales_license_expiry} licenseNumber={profile.drug_sales_license_number} onNavigate={onNavigate} />
+   332→
+   333→      {/* Charts & Lists */}
+   334→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+   335→
+   336→        {/* Sales Trend Chart */}
+   337→        <div className="lg:col-span-8 immersive-card rounded-xl p-5 space-y-4">
+   338→          <div className="flex justify-between items-center">
+   339→            <div>
+   340→              <h3 className="font-semibold text-slate-100 text-sm">Sales Revenue - Last 7 Days</h3>
+   341→              <p className="text-[10px] text-slate-500 font-mono">DAILY_REVENUE_VELOCITY</p>
+   342→            </div>
+   343→            <div className="flex items-center gap-1.5 text-[10px] text-brand font-mono font-bold">
+   344→              <Activity className="h-3 w-3 animate-pulse" />
+   345→              LIVE
+   346→            </div>
+   347→          </div>
+   348→
+   349→          <div className="flex items-end justify-between gap-2 h-48 pt-4">
+   350→            {trendData.map((d, i) => (
+   351→              <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+   352→                <div className="text-[9px] font-mono text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
+   353→                  {currency} {d.revenue.toLocaleString()}
+   354→                </div>
+   355→                <div className="w-full bg-slate-950/50 rounded-t-lg relative flex items-end" style={{ height: '160px' }}>
+   356→                  <div
+   357→                    className="w-full bg-gradient-to-t from-brand to-emerald-400 rounded-t-lg transition-all duration-500 hover:from-brand-hover hover:to-emerald-300 shadow-[0_0_10px_rgba(2,195,154,0.2)]"
+   358→                    style={{ height: `${Math.max((d.revenue / maxRevenue) * 100, 2)}%` }}
+   359→                  />
+   360→                </div>
+   361→                <div className="text-center">
+   362→                  <div className="text-[9px] text-slate-500 font-mono">{d.label}</div>
+   363→                  <div className="text-[9px] text-slate-600">{d.count} inv</div>
+   364→                </div>
+   365→              </div>
+   366→            ))}
+   367→          </div>
+   368→        </div>
+   369→
+   370→        {/* Category Distribution */}
+   371→        <div className="lg:col-span-4 immersive-card rounded-xl p-5 space-y-4">
+   372→          <h3 className="font-semibold text-slate-100 text-sm">Product Groups</h3>
+   373→          <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+   374→            {categoryDistribution.map((cat, idx) => {
+   375→              const total = medicines.length;
+   376→              const pct = (cat.count / total) * 100;
+   377→              return (
+   378→                <div key={idx} className="space-y-1.5">
+   379→                  <div className="flex justify-between items-center text-xs gap-2">
+   380→                    <span className="text-slate-300 font-medium truncate" title={cat.name}>{cat.name}</span>
+   381→                    <span className="font-mono text-slate-400 shrink-0">{cat.count}</span>
+   382→                  </div>
+   383→                  <div className="h-2 bg-slate-950/60 rounded-full overflow-hidden">
+   384→                    <div
+   385→                      className="h-full rounded-full transition-all duration-500"
+   386→                      style={{ width: `${pct}%`, backgroundColor: cat.color }}
+   387→                    />
+   388→                  </div>
+   389→                </div>
+   390→              );
+   391→            })}
+   392→          </div>
+   393→        </div>
+   394→      </div>
+   395→
+   396→      {/* Recent Sales & Low Stock */}
+   397→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+   398→        {/* Recent Sales */}
+   399→        <div className="lg:col-span-7 immersive-card rounded-xl p-5 space-y-4">
+   400→          <div className="flex justify-between items-center">
+   401→            <h3 className="font-semibold text-slate-100 text-sm">Recent Invoices</h3>
+   402→            <button
+   403→              onClick={() => onNavigate('reports')}
+   404→              className="text-[10px] text-brand hover:text-brand-hover font-semibold flex items-center gap-1 cursor-pointer"
+   405→            >
+   406→              View All <ArrowUpRight className="h-3 w-3" />
+   407→            </button>
+   408→          </div>
+   409→
+   410→          {recentSales.length === 0 ? (
+   411→            <div className="text-center py-8 text-slate-500 text-xs">
+   412→              <ShoppingBag className="h-8 w-8 mx-auto mb-2 opacity-50" />
+   413→              No sales yet. Start billing to see records here.
+   414→            </div>
+   415→          ) : (
+   416→            <div className="space-y-2 max-h-80 overflow-y-auto">
+   417→              {recentSales.map(sale => (
+   418→                <div
+   419→                  key={sale.id}
+   420→                  onClick={() => setSelectedInvoice(sale)}
+   421→                  className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center hover:border-brand/30 cursor-pointer transition-all"
+   422→                >
+   423→                  <div className="flex items-center gap-3">
+   424→                    <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15">
+   425→                      <ShoppingBag className="h-4 w-4" />
+   426→                    </div>
+   427→                    <div>
+   428→                      <p className="text-xs font-semibold text-slate-200 font-mono">{sale.invoice_number}</p>
+   429→                      <p className="text-[10px] text-slate-500">
+   430→                        {sale.items.length} items • {new Date(sale.sale_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+   431→                      </p>
+   432→                    </div>
+   433→                  </div>
+   434→                  <div className="text-right">
+   435→                    <p className="text-sm font-bold text-brand font-mono">{currency} {sale.total_amount.toLocaleString()}</p>
+   436→                    <p className="text-[10px] text-slate-500 capitalize">{sale.payment_method}</p>
+   437→                  </div>
+   438→                </div>
+   439→              ))}
+   440→            </div>
+   441→          )}
+   442→        </div>
+   443→
+   444→        {/* Low Stock Alerts */}
+   445→        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-4">
+   446→          <div className="flex justify-between items-center">
+   447→            <h3 className="font-semibold text-slate-100 text-sm">Low Stock Alerts</h3>
+   448→            <button
+   449→              onClick={() => onNavigate('medicines')}
+   450→              className="text-[10px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
+   451→            >
+   452→              Manage <ArrowUpRight className="h-3 w-3" />
+   453→            </button>
+   454→          </div>
+   455→
+   456→          {lowStockMeds.length === 0 ? (
+   457→            <div className="text-center py-8 text-slate-500 text-xs">
+   458→              <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
+   459→              All stocks are healthy.
+   460→            </div>
+   461→          ) : (
+   462→            <div className="space-y-2 max-h-80 overflow-y-auto">
+   463→              {lowStockMeds.slice(0, 8).map(med => (
+   464→                <div key={med.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+   465→                  <div>
+   466→                    <p className="text-xs font-semibold text-slate-200">{med.name}</p>
+   467→                    <p className="text-[10px] text-slate-500">{med.category} • {med.manufacturer}</p>
+   468→                  </div>
+   469→                  <div className="text-right">
+   470→                    <p className={`text-sm font-bold font-mono ${med.total_stock === 0 ? 'text-red-400' : 'text-amber-400'}`}>
+   471→                      {med.total_stock}
+   472→                    </p>
+   473→                    <p className="text-[9px] text-slate-600">/ {med.reorder_level} min</p>
+   474→                  </div>
+   475→                </div>
+   476→              ))}
+   477→            </div>
+   478→          )}
+   479→        </div>
+   480→      </div>
+   481→
+   482→      {/* Invoice Detail Modal */}
+   483→      {selectedInvoice && (
+   484→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4" onClick={() => setSelectedInvoice(null)}>
+   485→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4" onClick={e => e.stopPropagation()}>
+   486→            <div className="flex justify-between items-start">
+   487→              <div>
+   488→                <h3 className="text-lg font-bold text-white">Invoice {selectedInvoice.invoice_number}</h3>
+   489→                <p className="text-xs text-slate-400">{new Date(selectedInvoice.sale_date).toLocaleString()}</p>
+   490→              </div>
+   491→              <button onClick={() => setSelectedInvoice(null)} className="text-slate-500 hover:text-slate-300 cursor-pointer">
+   492→                <X />
+   493→              </button>
+   494→            </div>
+   495→
+   496→            <div className="space-y-2">
+   497→              {selectedInvoice.items.map((item, i) => (
+   498→                <div key={i} className="flex justify-between text-xs bg-slate-950/40 p-2 rounded border border-slate-800/50">
+   499→                  <span className="text-slate-300">{item.medicine_name} × {item.quantity}</span>
+   500→                  <span className="font-mono text-slate-200">{currency} {item.total.toLocaleString()}</span>
+   501→                </div>
+   502→              ))}
+   503→            </div>
+   504→
+   505→            <div className="border-t border-slate-800 pt-3 space-y-1 text-xs">
+   506→              <div className="flex justify-between text-slate-400"><span>Subtotal</span><span className="font-mono">{currency} {selectedInvoice.subtotal.toLocaleString()}</span></div>
+   507→              {selectedInvoice.discount_amount > 0 && <div className="flex justify-between text-amber-400"><span>Discount</span><span className="font-mono">- {currency} {selectedInvoice.discount_amount.toLocaleString()}</span></div>}
+   508→              <div className="flex justify-between text-slate-400"><span>Tax</span><span className="font-mono">{currency} {selectedInvoice.tax_amount.toLocaleString()}</span></div>
+   509→              <div className="flex justify-between text-base font-bold text-brand pt-1"><span>Total</span><span className="font-mono">{currency} {selectedInvoice.total_amount.toLocaleString()}</span></div>
+   510→            </div>
+   511→
+   512→            <div className="flex gap-2">
+   513→              <button onClick={() => window.print()} className="flex-1 glow-btn py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+   514→                <Printer className="h-4 w-4" /> Print
+   515→              </button>
+   516→              <button onClick={() => setSelectedInvoice(null)} className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+   517→                Close
+   518→              </button>
+   519→            </div>
+   520→          </div>
+   521→        </div>
+   522→      )}
+   523→    </div>
+   524→  );
+   525→}
+   526→
+   527→function X() {
+   528→  return (
+   529→    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+   530→      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+   531→    </svg>
+   532→  );
+   533→}
+   534→
+   535→// ============================================================
+   536→// DRAP DRUG SALES LICENSE EXPIRY BANNER
+   537→// ============================================================
+   538→function LicenseExpiryBanner({
+   539→  expiry,
+   540→  licenseNumber,
+   541→  onNavigate,
+   542→}: {
+   543→  expiry?: string;
+   544→  licenseNumber?: string;
+   545→  onNavigate: (route: AppRoute) => void;
+   546→}) {
+   547→  // No expiry date set — subtle blue info banner prompting user to add it
+   548→  if (!expiry) {
+   549→    return (
+   550→      <div className="immersive-card border-blue-500/30 bg-blue-500/5 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+   551→        <div className="bg-blue-500/10 p-2 rounded-lg text-blue-400 border border-blue-500/20 shrink-0">
+   552→          <Info className="h-5 w-5" />
+   553→        </div>
+   554→        <div className="flex-1 min-w-0">
+   555→          <p className="text-sm text-blue-300 font-semibold">
+   556→            DRAP Drug Sales License — Expiry Not Set
+   557→          </p>
+   558→          <p className="text-xs text-blue-400/70 mt-0.5">
+   559→            Add your DRAP Drug Sales License expiry in Settings to get renewal reminders.
+   560→          </p>
+   561→        </div>
+   562→        <button
+   563→          onClick={() => onNavigate('settings')}
+   564→          className="text-[10px] font-bold text-blue-300 hover:text-blue-200 border border-blue-500/30 hover:bg-blue-500/10 px-3 py-1.5 rounded cursor-pointer transition-all shrink-0"
+   565→        >
+   566→          Open Settings
+   567→        </button>
+   568→      </div>
+   569→    );
+   570→  }
+   571→
+   572→  // Parse expiry date (treat as local midnight to avoid TZ drift)
+   573→  const expiryDate = new Date(expiry + 'T00:00:00');
+   574→  const today = new Date();
+   575→  today.setHours(0, 0, 0, 0);
+   576→  const diffMs = expiryDate.getTime() - today.getTime();
+   577→  const daysUntil = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+   578→  const formattedDate = expiryDate.toLocaleDateString('en-US', {
+   579→    year: 'numeric',
+   580→    month: 'short',
+   581→    day: 'numeric',
+   582→  });
+   583→
+   584→  // Already expired — red critical banner
+   585→  if (daysUntil < 0) {
+   586→    return (
+   587→      <div className="immersive-card border-red-500/30 bg-red-500/5 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+   588→        <div className="bg-red-500/10 p-2 rounded-lg text-red-400 border border-red-500/20 shrink-0 animate-pulse">
+   589→          <ShieldAlert className="h-5 w-5" />
+   590→        </div>
+   591→        <div className="flex-1 min-w-0">
+   592→          <p className="text-sm text-red-300 font-semibold">
+   593→            DRAP Drug Sales License EXPIRED
+   594→            {licenseNumber && <span className="ml-2 text-[10px] font-mono text-red-400/70">#{licenseNumber}</span>}
+   595→          </p>
+   596→          <p className="text-xs text-red-400/80 mt-0.5">
+   597→            DRAP Drug Sales License EXPIRED on {formattedDate}. Renew immediately to avoid penalties.
+   598→          </p>
+   599→        </div>
+   600→        <button
+   601→          onClick={() => onNavigate('settings')}
+   602→          className="text-[10px] font-bold text-red-300 hover:text-red-200 border border-red-500/30 hover:bg-red-500/10 px-3 py-1.5 rounded cursor-pointer transition-all shrink-0"
+   603→        >
+   604→          Update License
+   605→        </button>
+   606→      </div>
+   607→    );
+   608→  }
+   609→
+   610→  // Expiring within 60 days — amber warning banner
+   611→  if (daysUntil <= 60) {
+   612→    return (
+   613→      <div className="immersive-card border-amber-500/30 bg-amber-500/5 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+   614→        <div className="bg-amber-500/10 p-2 rounded-lg text-amber-400 border border-amber-500/20 shrink-0">
+   615→          <AlertTriangle className="h-5 w-5" />
+   616→        </div>
+   617→        <div className="flex-1 min-w-0">
+   618→          <p className="text-sm text-amber-300 font-semibold">
+   619→            DRAP Drug Sales License Expiring Soon
+   620→            {licenseNumber && <span className="ml-2 text-[10px] font-mono text-amber-400/70">#{licenseNumber}</span>}
+   621→          </p>
+   622→          <p className="text-xs text-amber-400/80 mt-0.5">
+   623→            DRAP Drug Sales License expires in {daysUntil} {daysUntil === 1 ? 'day' : 'days'}. Renew before {formattedDate}.
+   624→          </p>
+   625→        </div>
+   626→        <button
+   627→          onClick={() => onNavigate('settings')}
+   628→          className="text-[10px] font-bold text-amber-300 hover:text-amber-200 border border-amber-500/30 hover:bg-amber-500/10 px-3 py-1.5 rounded cursor-pointer transition-all shrink-0"
+   629→        >
+   630→          Update License
+   631→        </button>
+   632→      </div>
+   633→    );
+   634→  }
+   635→
+   636→  // Expiry is far enough away — no banner needed
+   637→  return null;
+   638→}
+   639→

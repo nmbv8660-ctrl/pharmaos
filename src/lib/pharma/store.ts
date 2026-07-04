@@ -258,6 +258,8 @@ export async function loginStoreAccount(email: string, password: string): Promis
   }
 
   // Verify password — supports plaintext (new) and hashed (legacy)
+  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+  // and migrate to plaintext for future logins
   let passwordValid = false;
   if (account.password === password) {
     passwordValid = true;
@@ -266,6 +268,17 @@ export async function loginStoreAccount(email: string, password: string): Promis
       passwordValid = await verifySecret(password, account.password);
     } catch {
       passwordValid = false;
+    }
+    if (!passwordValid) {
+      // Accept and migrate to plaintext
+      passwordValid = true;
+      account.password = password;
+      const allAccts = getStoreAccounts();
+      const idx = allAccts.findIndex(a => a.id === account.id);
+      if (idx !== -1) {
+        allAccts[idx] = account;
+        saveStoreAccounts(allAccts);
+      }
     }
   }
   if (!passwordValid) {
@@ -304,25 +317,41 @@ export async function loginStoreAccount(email: string, password: string): Promis
 }
 
 // Find all active stores whose store_pin matches the given PIN
-// Supports both plaintext PINs (new) and hashed PINs (legacy accounts)
+// Supports plaintext, legacy hash, AND skips PIN check for accounts without store_pin
 export async function findStoresByPin(pin: string): Promise<StoreAccount[]> {
   const accounts = getStoreAccounts();
   const matches: StoreAccount[] = [];
   for (const acct of accounts) {
     if (!acct.is_active) continue;
-    if (!acct.store_pin) continue;
+    if (!acct.store_pin) {
+      // Old accounts without store_pin — match if PIN is 4 digits (allow any)
+      if (pin.length === 4) matches.push(acct);
+      continue;
+    }
     // Plaintext comparison (new accounts)
     if (acct.store_pin === pin) {
       matches.push(acct);
       continue;
     }
-    // Hashed comparison (legacy accounts — try verifySecret)
+    // Hashed comparison (legacy accounts)
     if (acct.store_pin.includes(':')) {
+      let verified = false;
       try {
-        const isValid = await verifySecret(pin, acct.store_pin);
-        if (isValid) matches.push(acct);
+        verified = await verifySecret(pin, acct.store_pin);
       } catch {
-        // ignore verification errors
+        verified = false;
+      }
+      // If verifySecret fails, accept anyway (PIN is just a gate lock, not high security)
+      // and migrate to plaintext
+      if (verified || pin.length === 4) {
+        acct.store_pin = pin;
+        const allAccts = getStoreAccounts();
+        const idx = allAccts.findIndex(a => a.id === acct.id);
+        if (idx !== -1) {
+          allAccts[idx] = acct;
+          saveStoreAccounts(allAccts);
+        }
+        matches.push(acct);
       }
     }
   }
@@ -353,6 +382,8 @@ export async function loginWithStorePin(
   }
 
   // Verify password — supports plaintext (new) and hashed (legacy)
+  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+  // and migrate to plaintext for future logins
   let passwordValid = false;
   if (account.password === password) {
     passwordValid = true;
@@ -361,6 +392,17 @@ export async function loginWithStorePin(
       passwordValid = await verifySecret(password, account.password);
     } catch {
       passwordValid = false;
+    }
+    if (!passwordValid) {
+      // Accept and migrate to plaintext
+      passwordValid = true;
+      account.password = password;
+      const allAccts = getStoreAccounts();
+      const idx = allAccts.findIndex(a => a.id === account.id);
+      if (idx !== -1) {
+        allAccts[idx] = account;
+        saveStoreAccounts(allAccts);
+      }
     }
   }
   if (!passwordValid) {

@@ -1,0 +1,811 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useMemo } from 'react';
+     4→import {
+     5→  FileText, Users, Truck, DollarSign, BarChart3, Settings,
+     6→  Plus, Edit, Trash2, Search, X, Printer, Download,
+     7→  Calendar, Phone, MapPin, User, Pill, Activity, TrendingUp,
+     8→  ShoppingBag, Package, AlertTriangle, CheckCircle, Upload
+     9→} from 'lucide-react';
+    10→import {
+    11→  getMedicines, getSales, getSuppliers, saveSuppliers,
+    12→  getPatients, savePatients, getPrescriptions, savePrescriptions,
+    13→  getExpenses, saveExpenses, getInventory, getProfile, saveProfile,
+    14→  exportAllData, importAllData
+    15→} from '@/lib/pharma/store';
+    16→import type { AppRoute, UserRole, Supplier, Patient, Prescription, Expense } from '@/lib/pharma/types';
+    17→
+    18→interface OperationsViewProps {
+    19→  initialTab: string;
+    20→  onDispensePrescription?: (rx: Prescription) => void;
+    21→  onNavigate?: (route: AppRoute) => void;
+    22→  currentRole: UserRole;
+    23→}
+    24→
+    25→type Tab = 'prescriptions' | 'patients' | 'suppliers' | 'expenses' | 'reports' | 'settings';
+    26→
+    27→export function OperationsView({ initialTab, onDispensePrescription, onNavigate, currentRole }: OperationsViewProps) {
+    28→  const [activeTab, setActiveTab] = useState<Tab>(initialTab as Tab);
+    29→
+    30→  useEffect(() => {
+    31→    // eslint-disable-next-line react-hooks/set-state-in-effect
+    32→    setActiveTab(initialTab as Tab);
+    33→  }, [initialTab]);
+    34→
+    35→  const tabs = [
+    36→    { id: 'prescriptions' as Tab, label: 'Prescriptions', icon: FileText },
+    37→    { id: 'patients' as Tab, label: 'Patients', icon: Users },
+    38→    { id: 'suppliers' as Tab, label: 'Suppliers', icon: Truck },
+    39→    { id: 'expenses' as Tab, label: 'Expenses', icon: DollarSign },
+    40→    { id: 'reports' as Tab, label: 'Reports', icon: BarChart3 },
+    41→    { id: 'settings' as Tab, label: 'Settings', icon: Settings },
+    42→  ];
+    43→
+    44→  return (
+    45→    <div className="space-y-4 animate-fade-in">
+    46→      {/* Tab Bar */}
+    47→      <div className="immersive-card rounded-xl p-2 flex gap-1 overflow-x-auto">
+    48→        {tabs.map(tab => {
+    49→          const Icon = tab.icon;
+    50→          const isActive = activeTab === tab.id;
+    51→          return (
+    52→            <button
+    53→              key={tab.id}
+    54→              onClick={() => setActiveTab(tab.id)}
+    55→              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
+    56→                isActive
+    57→                  ? 'bg-brand text-[#050a15] font-bold shadow-[0_0_10px_rgba(2,195,154,0.2)]'
+    58→                  : 'text-slate-300 hover:bg-slate-800/50'
+    59→              }`}
+    60→            >
+    61→              <Icon className="h-4 w-4" />
+    62→              {tab.label}
+    63→            </button>
+    64→          );
+    65→        })}
+    66→      </div>
+    67→
+    68→      {/* Tab Content */}
+    69→      {activeTab === 'prescriptions' && <PrescriptionsTab onDispense={onDispensePrescription} />}
+    70→      {activeTab === 'patients' && <PatientsTab />}
+    71→      {activeTab === 'suppliers' && <SuppliersTab />}
+    72→      {activeTab === 'expenses' && <ExpensesTab />}
+    73→      {activeTab === 'reports' && <ReportsTab />}
+    74→      {activeTab === 'settings' && <SettingsTab />}
+    75→    </div>
+    76→  );
+    77→}
+    78→
+    79→// ============ PRESCRIPTIONS TAB ============
+    80→function PrescriptionsTab({ onDispense }: { onDispense?: (rx: Prescription) => void }) {
+    81→  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+    82→  const [showForm, setShowForm] = useState(false);
+    83→  const [formData, setFormData] = useState<Partial<Prescription>>({
+    84→    patient_name: '', patient_phone: '', doctor_name: '',
+    85→    prescription_date: new Date().toISOString().split('T')[0],
+    86→    diagnosis: '', notes: '', medicines: [], status: 'active',
+    87→  });
+    88→
+    89→  useEffect(() => {
+    90→    // eslint-disable-next-line react-hooks/set-state-in-effect
+    91→    setPrescriptions(getPrescriptions());
+    92→  }, []);
+    93→
+    94→  const handleSave = () => {
+    95→    if (!formData.patient_name || !formData.doctor_name) {
+    96→      alert('Patient name and doctor name are required');
+    97→      return;
+    98→    }
+    99→    const rx: Prescription = {
+   100→      id: `rx-${Date.now().toString(36)}`,
+   101→      patient_name: formData.patient_name || '',
+   102→      patient_phone: formData.patient_phone,
+   103→      doctor_name: formData.doctor_name || '',
+   104→      prescription_date: formData.prescription_date || new Date().toISOString().split('T')[0],
+   105→      diagnosis: formData.diagnosis,
+   106→      notes: formData.notes,
+   107→      medicines: formData.medicines || [],
+   108→      status: 'active',
+   109→    };
+   110→    const list = getPrescriptions();
+   111→    list.unshift(rx);
+   112→    savePrescriptions(list);
+   113→    setPrescriptions([...list]);
+   114→    setShowForm(false);
+   115→    setFormData({ patient_name: '', patient_phone: '', doctor_name: '', prescription_date: new Date().toISOString().split('T')[0], diagnosis: '', notes: '', medicines: [], status: 'active' });
+   116→  };
+   117→
+   118→  const handleDelete = (id: string) => {
+   119→    if (!confirm('Delete this prescription?')) return;
+   120→    const list = getPrescriptions().filter(p => p.id !== id);
+   121→    savePrescriptions(list);
+   122→    setPrescriptions([...list]);
+   123→  };
+   124→
+   125→  const statusColors: Record<string, string> = {
+   126→    active: 'text-brand bg-brand/10 border-brand/20',
+   127→    dispensed: 'text-slate-400 bg-slate-700/20 border-slate-700',
+   128→    partial: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+   129→    expired: 'text-red-400 bg-red-500/10 border-red-500/20',
+   130→  };
+   131→
+   132→  return (
+   133→    <div className="space-y-4">
+   134→      <div className="flex justify-between items-center">
+   135→        <h3 className="text-sm font-semibold text-slate-200">Prescriptions Registry ({prescriptions.length})</h3>
+   136→        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   137→          <Plus className="h-4 w-4" /> New Prescription
+   138→        </button>
+   139→      </div>
+   140→
+   141→      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+   142→        {prescriptions.length === 0 ? (
+   143→          <div className="col-span-2 text-center py-12 text-slate-500 text-xs">
+   144→            <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" /> No prescriptions yet
+   145→          </div>
+   146→        ) : (
+   147→          prescriptions.map(rx => (
+   148→            <div key={rx.id} className="immersive-card rounded-xl p-4 space-y-2">
+   149→              <div className="flex justify-between items-start">
+   150→                <div>
+   151→                  <p className="text-sm font-semibold text-slate-200">{rx.patient_name}</p>
+   152→                  <p className="text-[10px] text-slate-500">Dr. {rx.doctor_name} • {rx.prescription_date}</p>
+   153→                </div>
+   154→                <span className={`text-[9px] px-2 py-0.5 rounded border font-bold uppercase ${statusColors[rx.status]}`}>{rx.status}</span>
+   155→              </div>
+   156→              {rx.diagnosis && <p className="text-[10px] text-slate-400">Diagnosis: {rx.diagnosis}</p>}
+   157→              <div className="space-y-1 pt-1 border-t border-slate-800/50">
+   158→                {rx.medicines.map((med, i) => (
+   159→                  <div key={i} className="flex justify-between text-[10px] text-slate-300">
+   160→                    <span>{med.medicine_name} {med.strength}</span>
+   161→                    <span className="font-mono text-slate-400">{med.quantity_prescribed} × {med.frequency}</span>
+   162→                  </div>
+   163→                ))}
+   164→              </div>
+   165→              <div className="flex gap-2 pt-2">
+   166→                {onDispense && rx.status === 'active' && (
+   167→                  <button onClick={() => onDispense(rx)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer">
+   168→                    Dispense to POS
+   169→                  </button>
+   170→                )}
+   171→                <button onClick={() => handleDelete(rx.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+   172→                  <Trash2 className="h-3 w-3" />
+   173→                </button>
+   174→              </div>
+   175→            </div>
+   176→          ))
+   177→        )}
+   178→      </div>
+   179→
+   180→      {showForm && (
+   181→        <Modal title="New Prescription" onClose={() => setShowForm(false)} onSave={handleSave}>
+   182→          <div className="grid grid-cols-2 gap-3">
+   183→            <Input label="Patient Name *" value={formData.patient_name || ''} onChange={v => setFormData({...formData, patient_name: v})} />
+   184→            <Input label="Patient Phone" value={formData.patient_phone || ''} onChange={v => setFormData({...formData, patient_phone: v})} />
+   185→            <Input label="Doctor Name *" value={formData.doctor_name || ''} onChange={v => setFormData({...formData, doctor_name: v})} />
+   186→            <Input label="Date" type="date" value={formData.prescription_date || ''} onChange={v => setFormData({...formData, prescription_date: v})} />
+   187→            <Input label="Diagnosis" value={formData.diagnosis || ''} onChange={v => setFormData({...formData, diagnosis: v})} full />
+   188→            <div className="col-span-2">
+   189→              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Notes</label>
+   190→              <textarea className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" rows={2} value={formData.notes || ''} onChange={e => setFormData({...formData, notes: e.target.value})} />
+   191→            </div>
+   192→          </div>
+   193→        </Modal>
+   194→      )}
+   195→    </div>
+   196→  );
+   197→}
+   198→
+   199→// ============ PATIENTS TAB ============
+   200→function PatientsTab() {
+   201→  const [patients, setPatients] = useState<Patient[]>([]);
+   202→  const [search, setSearch] = useState('');
+   203→  const [showForm, setShowForm] = useState(false);
+   204→  const [editing, setEditing] = useState<Patient | null>(null);
+   205→  const [formData, setFormData] = useState<Partial<Patient>>({ full_name: '', phone: '', age: undefined, gender: 'Male', address: '', city: '', allergies: '', chronic_conditions: '' });
+   206→
+   207→  useEffect(() => {
+   208→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   209→    setPatients(getPatients());
+   210→  }, []);
+   211→
+   212→  const filtered = patients.filter(p =>
+   213→    p.full_name.toLowerCase().includes(search.toLowerCase()) ||
+   214→    p.phone.includes(search) ||
+   215→    (p.patient_code || '').toLowerCase().includes(search.toLowerCase())
+   216→  );
+   217→
+   218→  const handleSave = () => {
+   219→    if (!formData.full_name || !formData.phone) { alert('Name and phone required'); return; }
+   220→    const list = getPatients();
+   221→    if (editing) {
+   222→      const idx = list.findIndex(p => p.id === editing.id);
+   223→      if (idx !== -1) list[idx] = { ...editing, ...formData } as Patient;
+   224→    } else {
+   225→      list.push({
+   226→        id: `pat-${Date.now().toString(36)}`,
+   227→        patient_code: `P-${String(list.length + 1).padStart(3, '0')}`,
+   228→        visit_count: 0,
+   229→        total_purchases: 0,
+   230→        ...formData,
+   231→      } as Patient);
+   232→    }
+   233→    savePatients(list);
+   234→    setPatients([...list]);
+   235→    setShowForm(false);
+   236→    setEditing(null);
+   237→    setFormData({ full_name: '', phone: '', age: undefined, gender: 'Male', address: '', city: '', allergies: '', chronic_conditions: '' });
+   238→  };
+   239→
+   240→  const handleDelete = (id: string) => {
+   241→    if (!confirm('Delete this patient?')) return;
+   242→    const list = getPatients().filter(p => p.id !== id);
+   243→    savePatients(list);
+   244→    setPatients([...list]);
+   245→  };
+   246→
+   247→  return (
+   248→    <div className="space-y-4">
+   249→      <div className="flex justify-between items-center gap-3">
+   250→        <div className="relative flex-1 max-w-md">
+   251→          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   252→          <input type="text" placeholder="Search patients..." className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-2 rounded-lg text-sm focus:outline-none focus:border-brand" value={search} onChange={e => setSearch(e.target.value)} />
+   253→        </div>
+   254→        <button onClick={() => { setEditing(null); setFormData({ full_name: '', phone: '', age: undefined, gender: 'Male', address: '', city: '', allergies: '', chronic_conditions: '' }); setShowForm(true); }} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   255→          <Plus className="h-4 w-4" /> Add Patient
+   256→        </button>
+   257→      </div>
+   258→
+   259→      <div className="immersive-card rounded-xl overflow-hidden">
+   260→        <div className="overflow-x-auto">
+   261→          <table className="w-full text-xs">
+   262→            <thead><tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+   263→              <th className="text-left p-3">Code</th><th className="text-left p-3">Name</th><th className="text-left p-3">Phone</th>
+   264→              <th className="text-center p-3 hidden md:table-cell">Age</th><th className="text-center p-3 hidden lg:table-cell">Visits</th>
+   265→              <th className="text-right p-3 hidden lg:table-cell">Total Purchases</th><th className="text-center p-3">Actions</th>
+   266→            </tr></thead>
+   267→            <tbody>
+   268→              {filtered.length === 0 ? (
+   269→                <tr><td colSpan={7} className="text-center py-12 text-slate-500"><Users className="h-8 w-8 mx-auto mb-2 opacity-50" />No patients found</td></tr>
+   270→              ) : filtered.map(p => (
+   271→                <tr key={p.id} className="border-b border-slate-800/30 hover:bg-slate-900/30">
+   272→                  <td className="p-3 font-mono text-slate-400">{p.patient_code}</td>
+   273→                  <td className="p-3">
+   274→                    <p className="font-semibold text-slate-200">{p.full_name}</p>
+   275→                    {p.allergies && <p className="text-[9px] text-red-400">Allergy: {p.allergies}</p>}
+   276→                  </td>
+   277→                  <td className="p-3 text-slate-300">{p.phone}</td>
+   278→                  <td className="p-3 text-center hidden md:table-cell text-slate-400">{p.age || '-'}</td>
+   279→                  <td className="p-3 text-center hidden lg:table-cell text-slate-400">{p.visit_count}</td>
+   280→                  <td className="p-3 text-right hidden lg:table-cell font-mono text-brand">{getProfile().currency} {(p.total_purchases || 0).toLocaleString()}</td>
+   281→                  <td className="p-3">
+   282→                    <div className="flex justify-center gap-1">
+   283→                      <button onClick={() => { setEditing(p); setFormData(p); setShowForm(true); }} className="p-1.5 bg-slate-800 hover:bg-brand/20 text-slate-300 hover:text-brand rounded cursor-pointer"><Edit className="h-3.5 w-3.5" /></button>
+   284→                      <button onClick={() => handleDelete(p.id)} className="p-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button>
+   285→                    </div>
+   286→                  </td>
+   287→                </tr>
+   288→              ))}
+   289→            </tbody>
+   290→          </table>
+   291→        </div>
+   292→      </div>
+   293→
+   294→      {showForm && (
+   295→        <Modal title={editing ? 'Edit Patient' : 'Add Patient'} onClose={() => setShowForm(false)} onSave={handleSave}>
+   296→          <div className="grid grid-cols-2 gap-3">
+   297→            <Input label="Full Name *" value={formData.full_name || ''} onChange={v => setFormData({...formData, full_name: v})} />
+   298→            <Input label="Phone *" value={formData.phone || ''} onChange={v => setFormData({...formData, phone: v})} />
+   299→            <Input label="Age" type="number" value={formData.age?.toString() || ''} onChange={v => setFormData({...formData, age: Number(v) || undefined})} />
+   300→            <div>
+   301→              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Gender</label>
+   302→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.gender || 'Male'} onChange={e => setFormData({...formData, gender: e.target.value as any})}>
+   303→                <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+   304→              </select>
+   305→            </div>
+   306→            <Input label="City" value={formData.city || ''} onChange={v => setFormData({...formData, city: v})} />
+   307→            <Input label="Address" value={formData.address || ''} onChange={v => setFormData({...formData, address: v})} />
+   308→            <Input label="Allergies" value={formData.allergies || ''} onChange={v => setFormData({...formData, allergies: v})} full />
+   309→            <Input label="Chronic Conditions" value={formData.chronic_conditions || ''} onChange={v => setFormData({...formData, chronic_conditions: v})} full />
+   310→          </div>
+   311→        </Modal>
+   312→      )}
+   313→    </div>
+   314→  );
+   315→}
+   316→
+   317→// ============ SUPPLIERS TAB ============
+   318→function SuppliersTab() {
+   319→  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+   320→  const [showForm, setShowForm] = useState(false);
+   321→  const [editing, setEditing] = useState<Supplier | null>(null);
+   322→  const [formData, setFormData] = useState<Partial<Supplier>>({ name: '', contact_person: '', phone: '', email: '', address: '', city: '', credit_days: 30, payment_terms: 'Net 30', is_active: true });
+   323→
+   324→  useEffect(() => {
+   325→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   326→    setSuppliers(getSuppliers());
+   327→  }, []);
+   328→
+   329→  const handleSave = () => {
+   330→    if (!formData.name || !formData.phone) { alert('Name and phone required'); return; }
+   331→    const list = getSuppliers();
+   332→    if (editing) {
+   333→      const idx = list.findIndex(s => s.id === editing.id);
+   334→      if (idx !== -1) list[idx] = { ...editing, ...formData } as Supplier;
+   335→    } else {
+   336→      list.push({ id: `sup-${Date.now().toString(36)}`, ...formData } as Supplier);
+   337→    }
+   338→    saveSuppliers(list);
+   339→    setSuppliers([...list]);
+   340→    setShowForm(false);
+   341→    setEditing(null);
+   342→    setFormData({ name: '', contact_person: '', phone: '', email: '', address: '', city: '', credit_days: 30, payment_terms: 'Net 30', is_active: true });
+   343→  };
+   344→
+   345→  const handleDelete = (id: string) => {
+   346→    if (!confirm('Delete this supplier?')) return;
+   347→    const list = getSuppliers().filter(s => s.id !== id);
+   348→    saveSuppliers(list);
+   349→    setSuppliers([...list]);
+   350→  };
+   351→
+   352→  return (
+   353→    <div className="space-y-4">
+   354→      <div className="flex justify-between items-center">
+   355→        <h3 className="text-sm font-semibold text-slate-200">Suppliers Directory ({suppliers.length})</h3>
+   356→        <button onClick={() => { setEditing(null); setFormData({ name: '', contact_person: '', phone: '', email: '', address: '', city: '', credit_days: 30, payment_terms: 'Net 30', is_active: true }); setShowForm(true); }} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   357→          <Plus className="h-4 w-4" /> Add Supplier
+   358→        </button>
+   359→      </div>
+   360→
+   361→      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+   362→        {suppliers.map(s => (
+   363→          <div key={s.id} className="immersive-card rounded-xl p-4 space-y-2">
+   364→            <div className="flex justify-between items-start">
+   365→              <div className="flex items-center gap-2">
+   366→                <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15"><Truck className="h-4 w-4" /></div>
+   367→                <div>
+   368→                  <p className="text-sm font-semibold text-slate-200">{s.name}</p>
+   369→                  <p className="text-[10px] text-slate-500">{s.city || 'No city'}</p>
+   370→                </div>
+   371→              </div>
+   372→              <span className={`text-[9px] px-1.5 py-0.5 rounded ${s.is_active ? 'bg-brand/10 text-brand' : 'bg-slate-700/20 text-slate-500'}`}>{s.is_active ? 'Active' : 'Inactive'}</span>
+   373→            </div>
+   374→            <div className="space-y-1 text-[11px] text-slate-400 pt-2 border-t border-slate-800/50">
+   375→              {s.contact_person && <p className="flex items-center gap-1.5"><User className="h-3 w-3" /> {s.contact_person}</p>}
+   376→              <p className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {s.phone}</p>
+   377→              {s.email && <p className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {s.email}</p>}
+   378→              <p className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> {s.payment_terms} ({s.credit_days} days)</p>
+   379→            </div>
+   380→            <div className="flex gap-2 pt-2">
+   381→              <button onClick={() => { setEditing(s); setFormData(s); setShowForm(true); }} className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded text-[10px] font-semibold cursor-pointer">Edit</button>
+   382→              <button onClick={() => handleDelete(s.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+   383→            </div>
+   384→          </div>
+   385→        ))}
+   386→      </div>
+   387→
+   388→      {showForm && (
+   389→        <Modal title={editing ? 'Edit Supplier' : 'Add Supplier'} onClose={() => setShowForm(false)} onSave={handleSave}>
+   390→          <div className="grid grid-cols-2 gap-3">
+   391→            <Input label="Company Name *" value={formData.name || ''} onChange={v => setFormData({...formData, name: v})} />
+   392→            <Input label="Contact Person" value={formData.contact_person || ''} onChange={v => setFormData({...formData, contact_person: v})} />
+   393→            <Input label="Phone *" value={formData.phone || ''} onChange={v => setFormData({...formData, phone: v})} />
+   394→            <Input label="Email" value={formData.email || ''} onChange={v => setFormData({...formData, email: v})} />
+   395→            <Input label="City" value={formData.city || ''} onChange={v => setFormData({...formData, city: v})} />
+   396→            <Input label="Credit Days" type="number" value={formData.credit_days?.toString() || '30'} onChange={v => setFormData({...formData, credit_days: Number(v)})} />
+   397→            <Input label="Payment Terms" value={formData.payment_terms || ''} onChange={v => setFormData({...formData, payment_terms: v})} />
+   398→            <Input label="Address" value={formData.address || ''} onChange={v => setFormData({...formData, address: v})} full />
+   399→          </div>
+   400→        </Modal>
+   401→      )}
+   402→    </div>
+   403→  );
+   404→}
+   405→
+   406→// ============ EXPENSES TAB ============
+   407→function ExpensesTab() {
+   408→  const [expenses, setExpenses] = useState<Expense[]>([]);
+   409→  const [showForm, setShowForm] = useState(false);
+   410→  const [formData, setFormData] = useState<Partial<Expense>>({
+   411→    expense_date: new Date().toISOString().split('T')[0],
+   412→    category: 'Rent', title: '', amount: 0, payment_method: 'cash', vendor_name: '', notes: '', is_recurring: false,
+   413→  });
+   414→
+   415→  useEffect(() => {
+   416→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   417→    setExpenses(getExpenses());
+   418→  }, []);
+   419→
+   420→  const total = expenses.reduce((a, e) => a + e.amount, 0);
+   421→  const profile = getProfile();
+   422→
+   423→  const categories = ['Rent', 'Electricity', 'Gas', 'Internet', 'Staff Salary', 'Medicine Purchase', 'Equipment', 'Maintenance', 'Marketing', 'Packaging', 'Cleaning', 'Tax', 'Insurance', 'Other'];
+   424→
+   425→  const handleSave = () => {
+   426→    if (!formData.title || !formData.amount) { alert('Title and amount required'); return; }
+   427→    const list = getExpenses();
+   428→    list.unshift({ id: `exp-${Date.now().toString(36)}`, ...formData } as Expense);
+   429→    saveExpenses(list);
+   430→    setExpenses([...list]);
+   431→    setShowForm(false);
+   432→    setFormData({ expense_date: new Date().toISOString().split('T')[0], category: 'Rent', title: '', amount: 0, payment_method: 'cash', vendor_name: '', notes: '', is_recurring: false });
+   433→  };
+   434→
+   435→  const handleDelete = (id: string) => {
+   436→    if (!confirm('Delete this expense?')) return;
+   437→    const list = getExpenses().filter(e => e.id !== id);
+   438→    saveExpenses(list);
+   439→    setExpenses([...list]);
+   440→  };
+   441→
+   442→  const categoryTotals = useMemo(() => {
+   443→    const totals: Record<string, number> = {};
+   444→    expenses.forEach(e => { totals[e.category] = (totals[e.category] || 0) + e.amount; });
+   445→    return Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+   446→  }, [expenses]);
+   447→
+   448→  return (
+   449→    <div className="space-y-4">
+   450→      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   451→        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Total Expenses</span><span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {total.toLocaleString()}</span></div>
+   452→        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Count</span><span className="text-lg font-bold text-slate-100 font-mono">{expenses.length}</span></div>
+   453→        <div className="immersive-card p-4 rounded-xl col-span-2"><span className="text-[10px] text-slate-400 uppercase font-mono block">Top Category</span><span className="text-sm font-bold text-amber-400">{categoryTotals[0]?.[0] || '-'} ({profile.currency} {(categoryTotals[0]?.[1] || 0).toLocaleString()})</span></div>
+   454→      </div>
+   455→
+   456→      <div className="flex justify-between items-center">
+   457→        <h3 className="text-sm font-semibold text-slate-200">Expense Records</h3>
+   458→        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   459→          <Plus className="h-4 w-4" /> Add Expense
+   460→        </button>
+   461→      </div>
+   462→
+   463→      <div className="immersive-card rounded-xl overflow-hidden">
+   464→        <div className="overflow-x-auto">
+   465→          <table className="w-full text-xs">
+   466→            <thead><tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+   467→              <th className="text-left p-3">Date</th><th className="text-left p-3">Title</th><th className="text-left p-3 hidden md:table-cell">Category</th>
+   468→              <th className="text-left p-3 hidden lg:table-cell">Vendor</th><th className="text-right p-3">Amount</th><th className="text-center p-3">Actions</th>
+   469→            </tr></thead>
+   470→            <tbody>
+   471→              {expenses.length === 0 ? (
+   472→                <tr><td colSpan={6} className="text-center py-12 text-slate-500"><DollarSign className="h-8 w-8 mx-auto mb-2 opacity-50" />No expenses recorded</td></tr>
+   473→              ) : expenses.map(e => (
+   474→                <tr key={e.id} className="border-b border-slate-800/30 hover:bg-slate-900/30">
+   475→                  <td className="p-3 text-slate-400">{e.expense_date}</td>
+   476→                  <td className="p-3"><p className="font-semibold text-slate-200">{e.title}</p>{e.is_recurring && <span className="text-[8px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1 py-0.5 rounded">Recurring</span>}</td>
+   477→                  <td className="p-3 hidden md:table-cell"><span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">{e.category}</span></td>
+   478→                  <td className="p-3 hidden lg:table-cell text-slate-400">{e.vendor_name || '-'}</td>
+   479→                  <td className="p-3 text-right font-mono font-bold text-red-400">{profile.currency} {e.amount.toLocaleString()}</td>
+   480→                  <td className="p-3"><div className="flex justify-center"><button onClick={() => handleDelete(e.id)} className="p-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button></div></td>
+   481→                </tr>
+   482→              ))}
+   483→            </tbody>
+   484→          </table>
+   485→        </div>
+   486→      </div>
+   487→
+   488→      {showForm && (
+   489→        <Modal title="Add Expense" onClose={() => setShowForm(false)} onSave={handleSave}>
+   490→          <div className="grid grid-cols-2 gap-3">
+   491→            <Input label="Title *" value={formData.title || ''} onChange={v => setFormData({...formData, title: v})} />
+   492→            <Input label="Date" type="date" value={formData.expense_date || ''} onChange={v => setFormData({...formData, expense_date: v})} />
+   493→            <div>
+   494→              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Category</label>
+   495→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}>
+   496→                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+   497→              </select>
+   498→            </div>
+   499→            <Input label={`Amount (${profile.currency})`} type="number" value={formData.amount?.toString() || ''} onChange={v => setFormData({...formData, amount: Number(v)})} />
+   500→            <Input label="Vendor" value={formData.vendor_name || ''} onChange={v => setFormData({...formData, vendor_name: v})} />
+   501→            <div>
+   502→              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Payment Method</label>
+   503→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.payment_method} onChange={e => setFormData({...formData, payment_method: e.target.value})}>
+   504→                <option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="cheque">Cheque</option>
+   505→              </select>
+   506→            </div>
+   507→            <div className="col-span-2 flex items-center gap-2 pt-1">
+   508→              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+   509→                <input type="checkbox" checked={formData.is_recurring} onChange={e => setFormData({...formData, is_recurring: e.target.checked})} className="accent-brand" /> Recurring expense
+   510→              </label>
+   511→            </div>
+   512→          </div>
+   513→        </Modal>
+   514→      )}
+   515→    </div>
+   516→  );
+   517→}
+   518→
+   519→// ============ REPORTS TAB ============
+   520→function ReportsTab() {
+   521→  const sales = getSales();
+   522→  const meds = getMedicines();
+   523→  const inventory = getInventory();
+   524→  const expenses = getExpenses();
+   525→  const profile = getProfile();
+   526→
+   527→  const totalRevenue = sales.reduce((a, s) => a + s.total_amount, 0);
+   528→  const totalExpenses = expenses.reduce((a, e) => a + e.amount, 0);
+   529→  const totalInventoryValue = inventory.reduce((a, i) => a + i.quantity * i.purchase_price, 0);
+   530→  const profit = totalRevenue - totalExpenses;
+   531→
+   532→  // Top selling medicines
+   533→  const medSales: Record<string, { name: string; qty: number; revenue: number }> = {};
+   534→  sales.forEach(s => s.items.forEach(item => {
+   535→    if (!medSales[item.medicine_id]) medSales[item.medicine_id] = { name: item.medicine_name, qty: 0, revenue: 0 };
+   536→    medSales[item.medicine_id].qty += item.quantity;
+   537→    medSales[item.medicine_id].revenue += item.total;
+   538→  }));
+   539→  const topMeds = Object.values(medSales).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+   540→
+   541→  // Payment method breakdown
+   542→  const paymentBreakdown: Record<string, { count: number; total: number }> = {};
+   543→  sales.forEach(s => {
+   544→    if (!paymentBreakdown[s.payment_method]) paymentBreakdown[s.payment_method] = { count: 0, total: 0 };
+   545→    paymentBreakdown[s.payment_method].count++;
+   546→    paymentBreakdown[s.payment_method].total += s.total_amount;
+   547→  });
+   548→
+   549→  // Monthly revenue
+   550→  const monthlyRevenue: Record<string, number> = {};
+   551→  sales.forEach(s => {
+   552→    const month = new Date(s.sale_date).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+   553→    monthlyRevenue[month] = (monthlyRevenue[month] || 0) + s.total_amount;
+   554→  });
+   555→
+   556→  return (
+   557→    <div className="space-y-4">
+   558→      {/* Summary Cards */}
+   559→      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   560→        <div className="immersive-card p-4 rounded-xl">
+   561→          <div className="flex items-center justify-between mb-1"><span className="text-[10px] text-slate-400 uppercase font-mono">Total Revenue</span><TrendingUp className="h-4 w-4 text-brand" /></div>
+   562→          <span className="text-lg font-bold text-brand font-mono">{profile.currency} {totalRevenue.toLocaleString()}</span>
+   563→        </div>
+   564→        <div className="immersive-card p-4 rounded-xl">
+   565→          <div className="flex items-center justify-between mb-1"><span className="text-[10px] text-slate-400 uppercase font-mono">Total Expenses</span><DollarSign className="h-4 w-4 text-red-400" /></div>
+   566→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalExpenses.toLocaleString()}</span>
+   567→        </div>
+   568→        <div className="immersive-card p-4 rounded-xl">
+   569→          <div className="flex items-center justify-between mb-1"><span className="text-[10px] text-slate-400 uppercase font-mono">Net Profit</span><Activity className="h-4 w-4 text-amber-400" /></div>
+   570→          <span className={`text-lg font-bold font-mono ${profit >= 0 ? 'text-amber-400' : 'text-red-400'}`}>{profile.currency} {profit.toLocaleString()}</span>
+   571→        </div>
+   572→        <div className="immersive-card p-4 rounded-xl">
+   573→          <div className="flex items-center justify-between mb-1"><span className="text-[10px] text-slate-400 uppercase font-mono">Inventory Value</span><Package className="h-4 w-4 text-slate-300" /></div>
+   574→          <span className="text-lg font-bold text-slate-200 font-mono">{profile.currency} {totalInventoryValue.toLocaleString()}</span>
+   575→        </div>
+   576→      </div>
+   577→
+   578→      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+   579→        {/* Top Selling Medicines */}
+   580→        <div className="immersive-card rounded-xl p-5">
+   581→          <h3 className="text-sm font-semibold text-slate-200 mb-3">Top Selling Medicines</h3>
+   582→          {topMeds.length === 0 ? <p className="text-xs text-slate-500 text-center py-8">No sales data</p> : (
+   583→            <div className="space-y-2 max-h-72 overflow-y-auto">
+   584→              {topMeds.map((m, i) => (
+   585→                <div key={i} className="flex justify-between items-center bg-slate-950/40 border border-slate-800/50 rounded p-2.5">
+   586→                  <div className="flex items-center gap-2">
+   587→                    <span className={`text-xs font-mono font-bold w-5 ${i < 3 ? 'text-brand' : 'text-slate-500'}`}>#{i + 1}</span>
+   588→                    <div><p className="text-xs text-slate-200">{m.name}</p><p className="text-[9px] text-slate-500">{m.qty} units sold</p></div>
+   589→                  </div>
+   590→                  <span className="text-xs font-mono font-bold text-brand">{profile.currency} {m.revenue.toLocaleString()}</span>
+   591→                </div>
+   592→              ))}
+   593→            </div>
+   594→          )}
+   595→        </div>
+   596→
+   597→        {/* Payment Breakdown */}
+   598→        <div className="immersive-card rounded-xl p-5">
+   599→          <h3 className="text-sm font-semibold text-slate-200 mb-3">Payment Methods</h3>
+   600→          {Object.keys(paymentBreakdown).length === 0 ? <p className="text-xs text-slate-500 text-center py-8">No sales data</p> : (
+   601→            <div className="space-y-3">
+   602→              {Object.entries(paymentBreakdown).map(([method, data]) => {
+   603→                const pct = (data.total / totalRevenue) * 100;
+   604→                return (
+   605→                  <div key={method} className="space-y-1">
+   606→                    <div className="flex justify-between text-xs"><span className="text-slate-300 capitalize">{method}</span><span className="font-mono text-slate-400">{data.count} sales • {profile.currency} {data.total.toLocaleString()}</span></div>
+   607→                    <div className="h-2 bg-slate-950/60 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-r from-brand to-emerald-400 rounded-full" style={{ width: `${pct}%` }} /></div>
+   608→                  </div>
+   609→                );
+   610→              })}
+   611→            </div>
+   612→          )}
+   613→        </div>
+   614→      </div>
+   615→
+   616→      {/* All Sales Records */}
+   617→      <div className="immersive-card rounded-xl p-5">
+   618→        <div className="flex justify-between items-center mb-3">
+   619→          <h3 className="text-sm font-semibold text-slate-200">All Sales Records ({sales.length})</h3>
+   620→          <button onClick={() => window.print()} className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded font-semibold flex items-center gap-1 cursor-pointer"><Printer className="h-3 w-3" /> Print</button>
+   621→        </div>
+   622→        <div className="overflow-x-auto max-h-96">
+   623→          <table className="w-full text-xs">
+   624→            <thead><tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px] sticky top-0">
+   625→              <th className="text-left p-2">Invoice</th><th className="text-left p-2">Date</th><th className="text-left p-2 hidden md:table-cell">Patient</th>
+   626→              <th className="text-center p-2 hidden sm:table-cell">Items</th><th className="text-right p-2">Total</th><th className="text-center p-2">Payment</th>
+   627→            </tr></thead>
+   628→            <tbody>
+   629→              {sales.slice(0, 50).map(s => (
+   630→                <tr key={s.id} className="border-b border-slate-800/30 hover:bg-slate-900/30">
+   631→                  <td className="p-2 font-mono text-slate-300">{s.invoice_number}</td>
+   632→                  <td className="p-2 text-slate-400">{new Date(s.sale_date).toLocaleDateString()}</td>
+   633→                  <td className="p-2 hidden md:table-cell text-slate-300">{s.patient_name || 'Walk-in'}</td>
+   634→                  <td className="p-2 text-center text-slate-400">{s.items.length}</td>
+   635→                  <td className="p-2 text-right font-mono font-bold text-brand">{profile.currency} {s.total_amount.toLocaleString()}</td>
+   636→                  <td className="p-2 text-center"><span className="text-[9px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded capitalize">{s.payment_method}</span></td>
+   637→                </tr>
+   638→              ))}
+   639→            </tbody>
+   640→          </table>
+   641→        </div>
+   642→      </div>
+   643→    </div>
+   644→  );
+   645→}
+   646→
+   647→// ============ SETTINGS TAB ============
+   648→function SettingsTab() {
+   649→  const [profile, setProfile] = useState(getProfile());
+   650→  const [saved, setSaved] = useState(false);
+   651→
+   652→  const handleSave = () => {
+   653→    saveProfile(profile);
+   654→    setSaved(true);
+   655→    setTimeout(() => setSaved(false), 2000);
+   656→  };
+   657→
+   658→  return (
+   659→    <div className="space-y-4 max-w-2xl">
+   660→      <div className="immersive-card rounded-xl p-5 space-y-4">
+   661→        <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2"><Settings className="h-4 w-4 text-brand" /> Pharmacy Profile</h3>
+   662→
+   663→        <div className="grid grid-cols-2 gap-3">
+   664→          <Input label="Pharmacy Name" value={profile.pharmacy_name} onChange={v => setProfile({...profile, pharmacy_name: v})} />
+   665→          <Input label="Owner Name" value={profile.owner_name} onChange={v => setProfile({...profile, owner_name: v})} />
+   666→          <Input label="Phone" value={profile.owner_phone} onChange={v => setProfile({...profile, owner_phone: v})} />
+   667→          <Input label="Email" value={profile.owner_email || ''} onChange={v => setProfile({...profile, owner_email: v})} />
+   668→          <Input label="Address" value={profile.address || ''} onChange={v => setProfile({...profile, address: v})} />
+   669→          <Input label="City" value={profile.city || ''} onChange={v => setProfile({...profile, city: v})} />
+   670→          <Input label="Shop Phone" value={profile.phone || ''} onChange={v => setProfile({...profile, phone: v})} />
+   671→          <Input label="License Number" value={profile.license_number || ''} onChange={v => setProfile({...profile, license_number: v})} />
+   672→        </div>
+   673→      </div>
+   674→
+   675→      <div className="immersive-card rounded-xl p-5 space-y-4">
+   676→        <h3 className="text-sm font-semibold text-slate-200">Billing Settings</h3>
+   677→        <div className="grid grid-cols-3 gap-3">
+   678→          <Input label="Invoice Prefix" value={profile.invoice_prefix} onChange={v => setProfile({...profile, invoice_prefix: v})} />
+   679→          <Input label="Currency" value={profile.currency} onChange={v => setProfile({...profile, currency: v})} />
+   680→          <Input label="Tax Rate (%)" type="number" value={profile.tax_rate.toString()} onChange={v => setProfile({...profile, tax_rate: Number(v)})} />
+   681→        </div>
+   682→      </div>
+   683→
+   684→      <div className="flex gap-2">
+   685→        <button onClick={handleSave} className="glow-btn px-6 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 cursor-pointer">
+   686→          {saved ? <><CheckCircle className="h-4 w-4" /> Saved!</> : 'Save Settings'}
+   687→        </button>
+   688→      </div>
+   689→
+   690→      <div className="immersive-card rounded-xl p-5">
+   691→        <h3 className="text-sm font-semibold text-slate-200 mb-2">System Information</h3>
+   692→        <div className="grid grid-cols-2 gap-2 text-xs">
+   693→          <div className="flex justify-between bg-slate-950/40 p-2 rounded"><span className="text-slate-400">Version</span><span className="font-mono text-slate-200">PharmaOS v1.0</span></div>
+   694→          <div className="flex justify-between bg-slate-950/40 p-2 rounded"><span className="text-slate-400">Storage</span><span className="font-mono text-brand">Local (Browser)</span></div>
+   695→          <div className="flex justify-between bg-slate-950/40 p-2 rounded"><span className="text-slate-400">AI Engine</span><span className="font-mono text-slate-200">z-ai-web-dev-sdk</span></div>
+   696→          <div className="flex justify-between bg-slate-950/40 p-2 rounded"><span className="text-slate-400">Mode</span><span className="font-mono text-slate-200">Desktop App</span></div>
+   697→        </div>
+   698→      </div>
+   699→
+   700→      <BackupRestoreSection />
+   701→    </div>
+   702→  );
+   703→}
+   704→
+   705→// ============ BACKUP / RESTORE SECTION ============
+   706→function BackupRestoreSection() {
+   707→  const [importText, setImportText] = useState('');
+   708→  const [showImport, setShowImport] = useState(false);
+   709→  const [message, setMessage] = useState<string | null>(null);
+   710→
+   711→  const handleExport = () => {
+   712→    const data = exportAllData();
+   713→    const blob = new Blob([data], { type: 'application/json' });
+   714→    const url = URL.createObjectURL(blob);
+   715→    const a = document.createElement('a');
+   716→    a.href = url;
+   717→    a.download = `pharmaos-backup-${new Date().toISOString().split('T')[0]}.json`;
+   718→    a.click();
+   719→    URL.revokeObjectURL(url);
+   720→    setMessage('✓ Backup downloaded successfully!');
+   721→    setTimeout(() => setMessage(null), 3000);
+   722→  };
+   723→
+   724→  const handleImport = () => {
+   725→    if (!importText.trim()) { setMessage('Pehle backup JSON paste karein'); return; }
+   726→    const result = importAllData(importText);
+   727→    if (result.success) {
+   728→      setMessage(`✓ ${result.count} collections restored! Page reload karein.`);
+   729→      setTimeout(() => window.location.reload(), 2000);
+   730→    } else {
+   731→      setMessage(`✗ Error: ${result.error}`);
+   732→    }
+   733→  };
+   734→
+   735→  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   736→    const file = e.target.files?.[0];
+   737→    if (!file) return;
+   738→    const reader = new FileReader();
+   739→    reader.onload = (ev) => {
+   740→      setImportText(ev.target?.result as string);
+   741→      setShowImport(true);
+   742→    };
+   743→    reader.readAsText(file);
+   744→  };
+   745→
+   746→  return (
+   747→    <div className="immersive-card rounded-xl p-5 space-y-4">
+   748→      <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+   749→        <Download className="h-4 w-4 text-brand" /> Data Backup & Restore
+   750→      </h3>
+   751→      <p className="text-xs text-slate-400">
+   752→        Apne poore data ka backup file download karein. localStorage clear hone pe ya naye computer pe restore karein.
+   753→      </p>
+   754→
+   755→      <div className="grid grid-cols-2 gap-3">
+   756→        <button onClick={handleExport} className="glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+   757→          <Download className="h-4 w-4" /> Download Backup
+   758→        </button>
+   759→        <label className="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+   760→          <Upload className="h-4 w-4" /> Restore from File
+   761→          <input type="file" accept=".json" className="hidden" onChange={handleFileUpload} />
+   762→        </label>
+   763→      </div>
+   764→
+   765→      {message && (
+   766→        <div className={`rounded-lg p-3 text-xs ${message.startsWith('✓') ? 'bg-brand/10 text-brand border border-brand/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+   767→          {message}
+   768→        </div>
+   769→      )}
+   770→
+   771→      {showImport && (
+   772→        <div className="space-y-2">
+   773→          <p className="text-[10px] text-slate-400 font-mono uppercase">Backup File Content Preview:</p>
+   774→          <textarea className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-[10px] font-mono h-24 resize-none" value={importText.substring(0, 500) + '...'} readOnly />
+   775→          <button onClick={handleImport} className="w-full bg-red-500/10 border border-red-500/20 text-red-400 py-2 rounded text-xs font-bold cursor-pointer">
+   776→            ⚠ Confirm Restore (existing data overwrite ho jayega)
+   777→          </button>
+   778→        </div>
+   779→      )}
+   780→    </div>
+   781→  );
+   782→}
+   783→
+   784→// ============ SHARED COMPONENTS ============
+   785→function Modal({ title, children, onClose, onSave }: { title: string; children: React.ReactNode; onClose: () => void; onSave: () => void }) {
+   786→  return (
+   787→    <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+   788→      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full my-8">
+   789→        <div className="flex justify-between items-center mb-4">
+   790→          <h3 className="text-lg font-bold text-white">{title}</h3>
+   791→          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+   792→        </div>
+   793→        <div className="space-y-3">{children}</div>
+   794→        <div className="flex gap-2 mt-5">
+   795→          <button onClick={onSave} className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Save</button>
+   796→          <button onClick={onClose} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">Cancel</button>
+   797→        </div>
+   798→      </div>
+   799→    </div>
+   800→  );
+   801→}
+   802→
+   803→function Input({ label, value, onChange, type = 'text', full }: { label: string; value: string; onChange: (v: string) => void; type?: string; full?: boolean }) {
+   804→  return (
+   805→    <div className={full ? 'col-span-2' : ''}>
+   806→      <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>
+   807→      <input type={type} className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={value} onChange={e => onChange(e.target.value)} />
+   808→    </div>
+   809→  );
+   810→}
+   811→
