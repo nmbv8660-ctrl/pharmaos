@@ -6,7 +6,7 @@ import {
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
   Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
   ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
-  Award, AlertOctagon
+  Award, AlertOctagon, Search
 } from 'lucide-react';
 import {
   getMedicines, getSales, getReturns, processReturn,
@@ -750,15 +750,21 @@ export function InteractionCheckerView() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Filtered + capped results (max 50 shown)
+  // Filtered + capped results (max 30 shown for speed)
   const filteredMeds = useMemo(() => {
     const q = debouncedQuery.trim().toLowerCase();
-    if (!q) return allMedicines.slice(0, 50);
-    return allMedicines.filter(m =>
-      m.name.toLowerCase().includes(q) ||
-      (m.generic_name || '').toLowerCase().includes(q) ||
-      (m.manufacturer || '').toLowerCase().includes(q)
-    ).slice(0, 50);
+    if (!q) return allMedicines.slice(0, 30);
+    // Use simple includes for speed — no fuzzy search on this page
+    const results: Medicine[] = [];
+    for (const m of allMedicines) {
+      if (results.length >= 30) break;
+      if (m.name.toLowerCase().includes(q) ||
+          (m.generic_name || '').toLowerCase().includes(q) ||
+          (m.manufacturer || '').toLowerCase().includes(q)) {
+        results.push(m);
+      }
+    }
+    return results;
   }, [allMedicines, debouncedQuery]);
 
   const handleToggle = (id: string) => {

@@ -314,18 +314,22 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setPOMode(mode);
     const meds = getMedicines();
     const sales = getSales();
-    const lowStock = meds.filter(m => m.total_stock <= (m.reorder_level || 10));
+    // Prioritize out-of-stock and low-stock items for PO
+    const outOfStock = meds.filter(m => m.total_stock === 0);
+    const lowStock = meds.filter(m => m.total_stock > 0 && m.total_stock <= (m.reorder_level || 10));
+    // Send out-of-stock items first (top 80), then some low-stock (top 20)
+    const poMedicines = [...outOfStock.slice(0, 80), ...lowStock.slice(0, 20)];
 
     const query = mode === 'overall'
-      ? 'Mere poore catalog aur stock ko dekh kar ek comprehensive purchase order banao. Low stock items specially include karo.'
-      : `Last ${days || 7} din ki sales progress dekh kar purchase order banao. Jo items zyada bika hain unka stock refill karo.`;
+      ? `Mere poore catalog aur stock ko dekh kar ek comprehensive purchase order banao. ${outOfStock.length} medicines out-of-stock hain aur ${lowStock.length} low-stock hain. In mein se top priority items ke liye PO banao.`
+      : `Last ${days || 7} din ki sales progress dekh kar purchase order banao. ${outOfStock.length} medicines out-of-stock hain. Jo items zyada bika hain ya stock nahi hai unka refill karo.`;
 
     const r = await callAPI('/api/pharma/store-manager', {
       query,
       storeData: {
         profile: getProfile(),
         sales: sales.slice(0, 100),
-        medicines: meds.filter(m => m.total_stock > 0 || lowStock.includes(m)).slice(0, 100),
+        medicines: poMedicines,
         expenses: getExpenses().slice(0, 50),
         sellers: getSellers(),
         returns: getReturns().slice(0, 20),
