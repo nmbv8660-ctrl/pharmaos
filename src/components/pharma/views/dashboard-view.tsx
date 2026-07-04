@@ -184,20 +184,23 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             <button
               onClick={async () => {
                 const result = await promptInstall();
-                if (result === 'instructions') {
+                if (result === 'installed') {
+                  alert('PharmaOS installed successfully! Check your desktop for the icon.');
+                } else if (result === 'dismissed') {
+                  // User dismissed — do nothing
+                } else if (result === 'instructions') {
+                  // Browser doesn't support in-app install — show manual steps
                   alert(
                     'Install PharmaOS as Desktop App\n\n' +
                     'Chrome/Edge:\n' +
-                    '• Click the install icon (⊕) in the address bar\n' +
-                    '• Or go to Menu (⋮/⋯) → "Install PharmaOS..." / "Install this site as an app"\n\n' +
+                    '• Address bar ke right side mein install icon (⊕) dhoondein\n' +
+                    '• Ya Menu (⋮/⋯) → "Install PharmaOS..." / "Install this site as an app"\n\n' +
                     'Safari (Mac):\n' +
                     '• File menu → "Add to Dock"\n\n' +
                     'Firefox:\n' +
                     '• Address bar → "Install" button\n\n' +
-                    'Once installed, PharmaOS opens as a standalone desktop app without browser address bar.'
+                    'Install karne ke baad PharmaOS desktop app ke tor par khulega bina URL bar ke.'
                   );
-                } else if (result === 'installed') {
-                  alert('PharmaOS installed successfully! Check your desktop for the icon.');
                 }
               }}
               className="flex items-center gap-1.5 bg-brand/20 text-brand border border-brand/40 hover:bg-brand/30 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"

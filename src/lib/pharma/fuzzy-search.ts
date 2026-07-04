@@ -56,20 +56,41 @@ export function fuzzySearch<T>(
       const val = normalize(field(item));
       if (!val) continue;
       let score = Infinity;
+      // Exact match
       if (val === qNorm) { score = 0; }
+      // Starts with query
       else if (val.startsWith(qNorm)) { score = 1; }
+      // Substring match
       else if (val.includes(qNorm)) { score = 2; }
       else {
         const words = val.split(' ');
+        // Word starts with query
         const wordMatch = words.some(w => w.startsWith(qNorm));
         if (wordMatch) { score = 3; }
-        else if (fuzzyCharMatch(qNorm, val)) {
-          const compactness = val.length / qNorm.length;
-          score = 4 + (1 / compactness);
-        } else {
-          if (qNorm.length <= 10) {
-            const dist = levenshtein(qNorm, val.slice(0, qNorm.length + 5));
-            if (dist <= Math.ceil(qNorm.length * 0.3)) { score = 5 + dist; }
+        // Word-level fuzzy: check each word for close match
+        else {
+          let bestWordScore = Infinity;
+          for (const w of words) {
+            if (w.length < 2) continue;
+            // Levenshtein against each word (not the full value)
+            if (qNorm.length <= 15) {
+              const dist = levenshtein(qNorm, w);
+              const threshold = Math.max(1, Math.ceil(qNorm.length * 0.3));
+              if (dist <= threshold) {
+                const wordScore = 5 + dist + (w.length - qNorm.length) * 0.1;
+                if (wordScore < bestWordScore) bestWordScore = wordScore;
+              }
+            }
+          }
+          if (bestWordScore < Infinity) {
+            score = bestWordScore;
+          }
+          // Fuzzy char match (abbreviation) — only for short queries
+          else if (qNorm.length <= 6 && fuzzyCharMatch(qNorm, val)) {
+            const compactness = val.length / qNorm.length;
+            if (compactness <= 4) { // Don't match if target is too long
+              score = 6 + (1 / compactness);
+            }
           }
         }
       }

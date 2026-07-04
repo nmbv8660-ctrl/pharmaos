@@ -339,6 +339,22 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setPOMode(null);
   };
 
+  const handleApprovePO = () => {
+    // Save the draft PO to localStorage
+    try {
+      const existing = JSON.parse(window.localStorage.getItem('po_draft_purchase_orders') || '[]');
+      existing.unshift({
+        id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        created_at: new Date().toISOString(),
+        status: 'approved',
+        po: result,
+      });
+      window.localStorage.setItem('po_draft_purchase_orders', JSON.stringify(existing));
+    } catch { /* ignore */ }
+    alert('Purchase Order approved aur save ho gaya!');
+    setResult(null);
+  };
+
   const handleTabChange = (tab: FeatureTab) => {
     setActiveTab(tab);
     setResult(null);
@@ -413,6 +429,88 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   );
 
   const renderObjectResult = (obj: any) => {
+    // Purchase Order shape — render as professional document
+    if (obj && typeof obj === 'object' && (obj.items || obj.po_items || obj.draft_purchase_order)) {
+      const po = obj.draft_purchase_order || obj;
+      const items = po.items || po.po_items || [];
+      const profile = getProfile();
+      const grandTotal = po.estimated_grand_total || po.grand_total || items.reduce((s: number, it: any) => s + (Number(it.estimated_cost) || Number(it.total_cost) || 0), 0);
+      const poDate = po.po_date || new Date().toISOString().split('T')[0];
+      const deliveryDate = po.expected_delivery_date || '';
+
+      return (
+        <div className="space-y-4 max-h-[500px] overflow-y-auto">
+          {/* PO Header — Store Info */}
+          <div className="bg-slate-950/60 border border-brand/20 rounded-lg p-4 text-center">
+            <h3 className="text-lg font-bold text-slate-100">{profile.pharmacy_name || 'Pharmacy'}</h3>
+            {profile.address && <p className="text-[10px] text-slate-400">{profile.address}{profile.city ? `, ${profile.city}` : ''}</p>}
+            {profile.owner_phone && <p className="text-[10px] text-slate-400">Tel: {profile.owner_phone}</p>}
+            {profile.license_number && <p className="text-[9px] text-slate-500">License: {profile.license_number}</p>}
+            <div className="mt-2 pt-2 border-t border-slate-800">
+              <p className="text-sm font-bold text-brand">PURCHASE ORDER</p>
+              <p className="text-[10px] text-slate-400">Date: {poDate}{deliveryDate ? ` | Expected Delivery: ${deliveryDate}` : ''}</p>
+            </div>
+          </div>
+
+          {/* PO Items Table */}
+          {items.length > 0 ? (
+            <div className="border border-slate-800 rounded-lg overflow-hidden">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono uppercase text-[9px]">
+                    <th className="text-left p-2">#</th>
+                    <th className="text-left p-2">Product Name</th>
+                    <th className="text-center p-2">Current Stock</th>
+                    <th className="text-center p-2">Order Qty</th>
+                    <th className="text-right p-2">Est. Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((it: any, i: number) => (
+                    <tr key={i} className="border-b border-slate-800/30">
+                      <td className="p-2 text-slate-500">{i + 1}</td>
+                      <td className="p-2">
+                        <p className="font-semibold text-slate-200">{it.medicine_name || it.name || it.product_name || 'Unknown'}</p>
+                        {it.reason && <p className="text-[9px] text-slate-500">{it.reason}</p>}
+                      </td>
+                      <td className="p-2 text-center text-slate-400">{it.current_stock ?? '-'}</td>
+                      <td className="p-2 text-center font-bold text-brand">{it.suggested_quantity || it.quantity || it.order_qty || '-'}</td>
+                      <td className="p-2 text-right font-mono text-slate-300">
+                        {it.estimated_cost || it.total_cost ? `Rs ${Number(it.estimated_cost || it.total_cost).toLocaleString()}` : '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-slate-950/80 border-t-2 border-brand/30">
+                    <td colSpan={4} className="p-2 text-right font-bold text-slate-200">GRAND TOTAL:</td>
+                    <td className="p-2 text-right font-mono font-bold text-brand text-sm">Rs {grandTotal.toLocaleString()}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          ) : (
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-xs text-amber-400 text-center">
+              AI ne koi items suggest nahi kiye. Ho sakta hai stock data mein low-stock items na hon.
+            </div>
+          )}
+
+          {/* Notes */}
+          {po.notes && <p className="text-[10px] text-slate-500 italic">{po.notes}</p>}
+          {po.explanation && <p className="text-[10px] text-slate-400">{po.explanation}</p>}
+
+          {/* Approve Button */}
+          <button
+            onClick={handleApprovePO}
+            disabled={items.length === 0}
+            className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <ShoppingCart className="h-4 w-4" /> Approve & Save Purchase Order
+          </button>
+        </div>
+      );
+    }
+
     // Voice billing shape
     if (obj && typeof obj === 'object' && 'parsed_items' in obj) {
       const vb = obj as VoiceBillingResult;
