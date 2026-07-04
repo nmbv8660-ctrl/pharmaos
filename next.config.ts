@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Note: output "standalone" is only for production builds; removed for stable dev mode
+  output: "standalone",
   typescript: {
     ignoreBuildErrors: true,
   },
