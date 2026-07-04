@@ -736,16 +736,30 @@ export function OnlineOrdersView() {
 // 6. MEDICINE INTERACTION CHECKER VIEW
 // ============================================================
 export function InteractionCheckerView() {
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [allMedicines] = useState<Medicine[]>(() => getMedicines());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [analysis, setAnalysis] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Debounce search
   useEffect(() => {
-     
-    setMedicines(getMedicines());
-  }, []);
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Filtered + capped results (max 50 shown)
+  const filteredMeds = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase();
+    if (!q) return allMedicines.slice(0, 50);
+    return allMedicines.filter(m =>
+      m.name.toLowerCase().includes(q) ||
+      (m.generic_name || '').toLowerCase().includes(q) ||
+      (m.manufacturer || '').toLowerCase().includes(q)
+    ).slice(0, 50);
+  }, [allMedicines, debouncedQuery]);
 
   const handleToggle = (id: string) => {
     setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -756,7 +770,7 @@ export function InteractionCheckerView() {
     if (selected.length < 2) { setError(' kam se kam 2 medicines select karein'); return; }
     setError(null); setLoading(true); setAnalysis(null);
     try {
-      const medsData = selected.map(id => medicines.find(m => m.id === id)).filter(Boolean);
+      const medsData = selected.map(id => allMedicines.find(m => m.id === id)).filter(Boolean);
       const res = await fetch('/api/pharma/interaction-checker', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ medicines: medsData }),
@@ -789,8 +803,23 @@ export function InteractionCheckerView() {
         <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-slate-200">Select Medicines ({selected.length})</h3>
           <p className="text-xs text-slate-400">Kam se kam 2 medicines select karein interaction check karne ke liye</p>
+
+          {/* Search input */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <input
+              type="text"
+              placeholder="Search medicines..."
+              className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
+          </div>
+
           <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
-            {medicines.map(m => (
+            {filteredMeds.length === 0 ? (
+              <p className="text-center text-slate-500 text-xs py-4">No medicines found</p>
+            ) : filteredMeds.map(m => (
               <button
                 key={m.id}
                 onClick={() => handleToggle(m.id)}
@@ -808,6 +837,7 @@ export function InteractionCheckerView() {
               </button>
             ))}
           </div>
+          <p className="text-[9px] text-slate-500 text-center">Showing {filteredMeds.length} of {allMedicines.length} medicines</p>
           <button onClick={handleCheck} disabled={loading || selected.length < 2} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
             {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> AI Checking...</> : <><Zap className="h-4 w-4" /> Check Interactions</>}
           </button>
