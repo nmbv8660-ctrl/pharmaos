@@ -142,6 +142,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
 
     const res = await loginSeller(sellerCode, sellerPin);
     if (res.success && res.seller) {
+      setPreSellerRole(currentRole);
       setActiveSeller(res.seller);
       setCurrentRole('seller');
       setShowSellerLogin(false);
@@ -154,10 +155,12 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
     }
   };
 
+  const [preSellerRole, setPreSellerRole] = useState<UserRole>('owner');
+
   const handleSellerLogout = () => {
     logoutSeller();
     setActiveSeller(null);
-    setCurrentRole('owner');
+    setCurrentRole(preSellerRole);
     setCurrentRoute('dashboard');
   };
 
@@ -186,28 +189,47 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
   const accentBg = isOwner ? 'from-amber-500 to-yellow-500' : 'bg-brand';
 
   const navItems = [
-    // === ALL ROLES ===
-    { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
-    { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
-    { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
-    { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
-    { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
-    { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
-    { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
-    { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
-    { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
+    // === SELLER PAGES (Seller sees only these) ===
+    ...(currentRole === 'seller' ? [
+      { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
+      { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
+      { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
+      { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
+      { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
+      { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
+      { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+      { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
+      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
+    ] : []),
 
-    // === MANAGER + OWNER ONLY ===
-    ...(currentRole !== 'seller' ? [
+    // === MANAGER PAGES (Manager sees these — includes Seller pages + AI + Expiry + Supplier) ===
+    ...(currentRole === 'manager' ? [
+      { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
+      { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
+      { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
+      { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
+      { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
       { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
       { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
+      { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
+      { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+      { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
+      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
     ] : []),
 
-    // === OWNER ONLY ===
+    // === OWNER PAGES (Owner sees ONLY these — per user's exact list) ===
     ...(currentRole === 'owner' ? [
+      { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
+      { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
+      { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
+      { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
+      { route: 'returns' as AppRoute, label: 'Returns & Refunds History', icon: RotateCcw },
+      { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
+      { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
+      { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
@@ -296,7 +318,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
             </span>
           )}
 
-          {currentRole === 'owner' && (
+          {(currentRole === 'owner' || currentRole === 'manager') && !activeSeller && (
             <div className="flex gap-2">
               <button
                 onClick={() => { setShowSellerLogin(true); setLoginError(''); }}
@@ -307,7 +329,7 @@ export function PharmaAppShell({ onLogout }: PharmaAppShellProps) {
             </div>
           )}
 
-          {currentRole === 'seller' && activeSeller && (
+          {activeSeller && (
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
                 <span className="text-[10px] uppercase font-mono block text-brand font-bold">Active Shift</span>

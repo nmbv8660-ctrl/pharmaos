@@ -19,6 +19,7 @@ import { PharmaAppShell } from './pharma-app-shell';
 export function AccountGate() {
   const [ready, setReady] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [loginRole, setLoginRole] = useState<'owner' | 'manager' | 'seller'>('owner');
   const [view, setView] = useState<'login' | 'register'>('login');
 
   useEffect(() => {

@@ -353,7 +353,7 @@ export type AppRoute =
   | 'store-manager'
   | 'returns-history';
 
-export type UserRole = 'admin' | 'owner' | 'seller';
+export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 
 export interface StockTransfer {
   id: string;
