@@ -4,9 +4,11 @@ import React, { useState, useRef, useCallback } from 'react';
 import {
   Upload, FileText, CheckCircle, AlertTriangle, Trash2,
   Download, Plus, Sparkles, Brain, Zap, Bot, Loader2,
-  FileSpreadsheet, Clipboard, Rocket, TrendingUp, Package
+  FileSpreadsheet, Clipboard, Rocket, TrendingUp, Package,
+  Image as ImageIcon
 } from 'lucide-react';
 import { bulkImportMedicines, getMedicines } from '@/lib/pharma/store';
+import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
 const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
@@ -100,6 +102,10 @@ function AISmartImport() {
   const [progress, setProgress] = useState({ done: 0, total: 0, current: 0 });
   const [imported, setImported] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
+  const excelInputRef = useRef<HTMLInputElement>(null);
 
   const medicineNames = inputText
     .split('\n')
@@ -163,6 +169,103 @@ function AISmartImport() {
     alert(`✅ ${result.count} medicines successfully import ho gaye!`);
   };
 
+  // ===== Upload Handlers (Image / CSV / Excel) =====
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setScanning(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      try {
+        const res = await authFetch('/api/pharma/delivery-scan-image', {
+          method: 'POST',
+          body: JSON.stringify({ imageData: base64, catalog: '' }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Image scan failed');
+        const names = (json.items || [])
+          .map((item: any) => item.medicine_name)
+          .filter(Boolean);
+        if (names.length > 0) {
+          setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+        } else {
+          setError('No medicines detected in image');
+        }
+      } catch (err: any) {
+        setError(err.message || 'Image scan failed');
+      } finally {
+        setScanning(false);
+      }
+    };
+    reader.onerror = () => {
+      setError('Failed to read image file');
+      setScanning(false);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result as string;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let startIdx = 0;
+      if (lines.length > 0) {
+        const firstLower = lines[0].toLowerCase();
+        if (firstLower.includes('name') || firstLower.includes('medicine') || firstLower.includes('product')) {
+          startIdx = 1;
+        }
+      }
+      const names = lines.slice(startIdx).map(line => {
+        const firstCol = line.split(',')[0] || '';
+        return firstCol.trim().replace(/^["']|["']$/g, '');
+      }).filter(n => n.length > 0);
+      if (names.length > 0) {
+        setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+      } else {
+        setError('No medicine names found in CSV');
+      }
+    };
+    reader.onerror = () => setError('Failed to read CSV file');
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = reader.result as string;
+        // Excel files are binary; attempt to extract readable strings as names
+        const matches = text.match(/[A-Za-z][A-Za-z0-9\s\-()%./]{2,80}/g) || [];
+        const names = matches
+          .map(m => m.trim())
+          .filter(m => m.length >= 3 && /^[A-Za-z]/.test(m) && !/[<>{}|\\^]/.test(m))
+          .filter((m, i, arr) => arr.indexOf(m) === i)
+          .slice(0, 500);
+        if (names.length > 0) {
+          setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+        } else {
+          alert('Excel support coming soon');
+        }
+      } catch {
+        alert('Excel support coming soon');
+      }
+    };
+    reader.onerror = () => alert('Excel support coming soon');
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const progressPct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
@@ -177,6 +280,60 @@ function AISmartImport() {
         <p className="text-xs text-slate-400">
           Medicine names paste karein (har line ek medicine). AI automatically fill karega: generic name, category, dosage form, manufacturer, pricing, Rx requirement — sab kuch!
         </p>
+
+        {/* Upload Buttons (Image / CSV / Excel) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="file"
+            ref={imageInputRef}
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageUpload}
+          />
+          <input
+            type="file"
+            ref={csvInputRef}
+            accept=".csv"
+            className="hidden"
+            onChange={handleCSVUpload}
+          />
+          <input
+            type="file"
+            ref={excelInputRef}
+            accept=".xlsx,.xls"
+            className="hidden"
+            onChange={handleExcelUpload}
+          />
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            disabled={processing || scanning}
+            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+          >
+            <ImageIcon className="h-3.5 w-3.5" /> Image Upload
+          </button>
+          <button
+            type="button"
+            onClick={() => csvInputRef.current?.click()}
+            disabled={processing || scanning}
+            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+          >
+            <FileText className="h-3.5 w-3.5" /> CSV Upload
+          </button>
+          <button
+            type="button"
+            onClick={() => excelInputRef.current?.click()}
+            disabled={processing || scanning}
+            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" /> Excel Upload
+          </button>
+          {scanning && (
+            <span className="flex items-center gap-1 text-[10px] text-brand">
+              <Loader2 className="h-3 w-3 animate-spin" /> Scanning image...
+            </span>
+          )}
+        </div>
 
         <textarea
           className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"

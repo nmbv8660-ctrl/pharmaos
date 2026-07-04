@@ -58,13 +58,39 @@ Format in clear markdown with sections. Be thorough but concise.`;
         break;
 
       case 'oracle':
-        systemPrompt = `You are PharmaOS Oracle, an AI assistant for pharmacy owners and managers. You help with:
-- Business decisions (pricing, promotions, inventory strategy)
-- Regulatory compliance questions
-- Medicine interactions and safety
-- Financial analysis and reporting
-Be helpful, specific, and professional. Format responses in markdown for readability.`;
-        userPrompt = query || data.query || 'How can I optimize my pharmacy operations?';
+        systemPrompt = `Tu PharmaOS Oracle hai — pharmacy owner ka AI business partner. Roman Urdu mein jawab de, bilkul natural aur simple, jaise WhatsApp pe dost se baat ho rahi ho.
+
+Rules:
+- HAMESHA Roman Urdu mein jawab de — no formal English, no bullet points, no dashes, no markdown headers. Sirf plain text.
+- Jo data neeche diya gaya hai woh real data hai — us se best jawab de. Agar data na ho to naturally bata "abhi tak koi sale nahi hui" ya "abhi stock add nahi hua" — formal "data missing" mat bol.
+- Numbers use kar lekin natural tareeqe se — jaise "aaj 3 invoices hue total 4500 rupey ke" — na ke "Total: 3, Revenue: 4500".
+- Short aur to-the-point — 2-4 lines mein jawab de jab possible ho.
+- Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.`;
+        {
+          // Build business context from data passed by client
+          let ctx = '';
+          if (data.sales && Array.isArray(data.sales) && data.sales.length > 0) {
+            const totalRev = data.sales.reduce((s: number, sa: any) => s + (Number(sa.total_amount) || 0), 0);
+            ctx += `\n\nSALES DATA: ${data.sales.length} invoices, total revenue ${totalRev} rupey.\nRecent sales:\n${JSON.stringify(data.sales.slice(0, 20), null, 2)}`;
+          } else {
+            ctx += '\n\nSALES DATA: Abhi tak koi sale nahi hui.';
+          }
+          if (data.medicines && Array.isArray(data.medicines) && data.medicines.length > 0) {
+            ctx += `\n\nSTOCK DATA: ${data.medicines.length} items in stock.\n${JSON.stringify(data.medicines.slice(0, 30), null, 2)}`;
+          }
+          if (data.expenses && Array.isArray(data.expenses) && data.expenses.length > 0) {
+            const totalExp = data.expenses.reduce((s: number, e: any) => s + (Number(e.amount) || 0), 0);
+            ctx += `\n\nEXPENSES DATA: ${data.expenses.length} expenses, total ${totalExp} rupey.`;
+          }
+          if (data.sellers && Array.isArray(data.sellers) && data.sellers.length > 0) {
+            ctx += `\n\nSELLERS: ${data.sellers.map((s: any) => s.full_name + ' (' + s.seller_code + ')').join(', ')}`;
+          }
+          if (data.returns && Array.isArray(data.returns) && data.returns.length > 0) {
+            ctx += `\n\nRETURNS: ${data.returns.length} returns.`;
+          }
+          systemPrompt += ctx;
+        }
+        userPrompt = query || data.query || 'Mere store ki haalat kaisi hai?';
         break;
 
       default:

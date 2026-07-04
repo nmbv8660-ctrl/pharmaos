@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, ScanLine, Repeat, TrendingUp, Percent, ShieldAlert,
   Mic, MessageSquare, Send, RefreshCw, AlertTriangle, Upload,
-  ImageIcon, Lock, Pill, Bot, Zap, Brain
+  ImageIcon, Lock, Pill, Bot, Zap, Brain, ShoppingCart
 } from 'lucide-react';
 import { authFetch } from '@/lib/pharma/api-client';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@/lib/pharma/security';
 import {
   getMedicines, getSales, getExpiryAlerts,
-  getAllSellerStats, getReturns
+  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile
 } from '@/lib/pharma/store';
 
 // ============================================================
@@ -27,7 +27,8 @@ type FeatureTab =
   | 'expiry-discount'
   | 'fraud-detection'
   | 'voice-billing'
-  | 'sales-insights';
+  | 'sales-insights'
+  | 'auto-po';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -280,7 +281,14 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       '/api/pharma/ai',
       {
         agentType: 'oracle',
-        data: { query: userMsg },
+        data: {
+          query: userMsg,
+          sales: getSales().slice(0, 50),
+          medicines: getMedicines().filter(m => m.total_stock > 0).slice(0, 50),
+          expenses: getExpenses().slice(0, 50),
+          sellers: getSellers(),
+          returns: getReturns().slice(0, 20),
+        },
         query: userMsg,
       },
       'Sales Insights (Oracle)'
@@ -296,6 +304,39 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' },
       ]);
     }
+  };
+
+  // ---- Auto Purchase Order ----
+  const [poMode, setPOMode] = useState<'overall' | 'recent' | null>(null);
+  const [poDays, setPODays] = useState(7);
+
+  const handleAutoPO = async (mode: 'overall' | 'recent', days?: number) => {
+    setPOMode(mode);
+    const meds = getMedicines();
+    const sales = getSales();
+    const lowStock = meds.filter(m => m.total_stock <= (m.reorder_level || 10));
+
+    const query = mode === 'overall'
+      ? 'Mere poore catalog aur stock ko dekh kar ek comprehensive purchase order banao. Low stock items specially include karo.'
+      : `Last ${days || 7} din ki sales progress dekh kar purchase order banao. Jo items zyada bika hain unka stock refill karo.`;
+
+    const r = await callAPI('/api/pharma/store-manager', {
+      query,
+      storeData: {
+        profile: getProfile(),
+        sales: sales.slice(0, 100),
+        medicines: meds.filter(m => m.total_stock > 0 || lowStock.includes(m)).slice(0, 100),
+        expenses: getExpenses().slice(0, 50),
+        sellers: getSellers(),
+        returns: getReturns().slice(0, 20),
+      },
+      action: 'draft_purchase_order',
+    }, 'Auto Purchase Order');
+
+    if (r) {
+      setResult(r);
+    }
+    setPOMode(null);
   };
 
   const handleTabChange = (tab: FeatureTab) => {
@@ -315,6 +356,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     { id: 'fraud-detection', label: 'Fraud Detection', icon: ShieldAlert, desc: 'Risk assessment' },
     { id: 'voice-billing', label: 'Voice Billing', icon: Mic, desc: 'Voice → cart items' },
     { id: 'sales-insights', label: 'Sales Insights', icon: MessageSquare, desc: 'Chat with Oracle' },
+    { id: 'auto-po', label: 'Auto Purchase Order', icon: ShoppingCart, desc: 'AI draft PO' },
   ];
 
   // ============================================================
@@ -794,6 +836,50 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                   >
                     <Send className="h-4 w-4" /> Ask Oracle
                   </button>
+                </div>
+              )}
+
+              {activeTab === 'auto-po' && (
+                <div key="auto-po" className="space-y-3">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ShoppingCart className="h-5 w-5 text-brand" />
+                    <h3 className="font-semibold text-slate-100 text-sm">Auto Purchase Order</h3>
+                  </div>
+                  <p className="text-xs text-slate-400">AI aapke stock aur sales data dekh kar ek professional purchase order draft banayega. Owner confirm karega tabhi save hoga.</p>
+
+                  <div className="space-y-2 pt-2">
+                    <p className="text-[10px] text-slate-500 font-mono uppercase">Option A: Overall Analysis</p>
+                    <button
+                      onClick={() => handleAutoPO('overall')}
+                      disabled={loading}
+                      className="w-full bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand p-3 rounded-lg text-xs text-left cursor-pointer transition-all disabled:opacity-50"
+                    >
+                      <span className="font-semibold">Poore catalog se PO banayein</span>
+                      <br />
+                      <span className="text-[10px] text-slate-500">Saare low-stock items + comprehensive analysis</span>
+                    </button>
+
+                    <p className="text-[10px] text-slate-500 font-mono uppercase pt-2">Option B: Recent Sales-Based</p>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[7, 14, 21, 28].map(d => (
+                        <button
+                          key={d}
+                          onClick={() => handleAutoPO('recent', d)}
+                          disabled={loading}
+                          className="bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-all disabled:opacity-50"
+                        >
+                          {d} din
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {loading && poMode && (
+                    <div className="flex items-center gap-2 text-xs text-brand pt-2">
+                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                      AI purchase order bana raha hai...
+                    </div>
+                  )}
                 </div>
               )}
             </motion.div>

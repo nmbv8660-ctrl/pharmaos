@@ -4,12 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Bot, FileText, Calendar, Sparkles, TrendingUp, AlertTriangle,
   MessageSquare, Send, RefreshCw, CheckCircle, Trash2, Printer,
-  Upload, ShoppingBag, Package, Brain, Zap, Activity, Plus
+  Upload, ShoppingBag, Package, Brain, Zap, Activity, Plus,
+  Image as ImageIcon, FileSpreadsheet
 } from 'lucide-react';
 import {
   getMedicines, getInventory, getSales, getProfile,
   getSuppliers, getExpenses, saveMedicines, bulkImportMedicines
 } from '@/lib/pharma/store';
+import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 
 type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
@@ -27,6 +29,12 @@ export function AIAgentsView() {
   const [chatMessages, setChatMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([]);
   const [chatInput, setChatInput] = useState('');
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Invoice parser upload refs
+  const invoiceImageInputRef = useRef<HTMLInputElement>(null);
+  const invoiceCSVInputRef = useRef<HTMLInputElement>(null);
+  const invoiceExcelInputRef = useRef<HTMLInputElement>(null);
+  const [scanning, setScanning] = useState(false);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -60,6 +68,92 @@ export function AIAgentsView() {
     }
     const items = await callAI('invoice', { text: invoiceText });
     if (items) setResult(items);
+  };
+
+  // ===== Invoice Parser Upload Handlers (Image / CSV / Excel) =====
+  const handleInvoiceImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setScanning(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      try {
+        const res = await authFetch('/api/pharma/delivery-scan-image', {
+          method: 'POST',
+          body: JSON.stringify({ imageData: base64, catalog: '' }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Image scan failed');
+        const items = json.items || [];
+        if (items.length > 0) {
+          const lines = items.map((item: any) =>
+            `${item.medicine_name || 'Unknown'} | Qty: ${item.quantity || 0} | ${item.pack_unit || 'Strip'} | Rate: ${item.purchase_price || 0} | MRP: ${item.mrp || 0}`
+          );
+          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
+        } else {
+          setError('No items detected in image');
+        }
+      } catch (err: any) {
+        setError(err.message || 'Image scan failed');
+      } finally {
+        setScanning(false);
+      }
+    };
+    reader.onerror = () => {
+      setError('Failed to read image file');
+      setScanning(false);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleInvoiceCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result as string;
+      if (text.trim()) {
+        setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + text.trim());
+      } else {
+        setError('CSV file is empty');
+      }
+    };
+    reader.onerror = () => setError('Failed to read CSV file');
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleInvoiceExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = reader.result as string;
+        // Excel files are binary; attempt to extract readable strings
+        const matches = text.match(/[A-Za-z][A-Za-z0-9\s\-()%./,@|]{2,120}/g) || [];
+        const lines = matches
+          .map(m => m.trim())
+          .filter(m => m.length >= 3 && /^[A-Za-z]/.test(m) && !/[<>{}|\\^]/.test(m))
+          .filter((m, i, arr) => arr.indexOf(m) === i)
+          .slice(0, 500);
+        if (lines.length > 0) {
+          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
+        } else {
+          alert('Excel support coming soon');
+        }
+      } catch {
+        alert('Excel support coming soon');
+      }
+    };
+    reader.onerror = () => alert('Excel support coming soon');
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleExpiryAnalysis = async () => {
@@ -280,6 +374,61 @@ export function AIAgentsView() {
                 <h3 className="font-semibold text-slate-100 text-sm">Invoice Parser</h3>
               </div>
               <p className="text-xs text-slate-400">Paste supplier invoice text. AI extracts medicine details automatically.</p>
+
+              {/* Upload Buttons (Image / CSV / Excel) */}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="file"
+                  ref={invoiceImageInputRef}
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleInvoiceImageUpload}
+                />
+                <input
+                  type="file"
+                  ref={invoiceCSVInputRef}
+                  accept=".csv"
+                  className="hidden"
+                  onChange={handleInvoiceCSVUpload}
+                />
+                <input
+                  type="file"
+                  ref={invoiceExcelInputRef}
+                  accept=".xlsx,.xls"
+                  className="hidden"
+                  onChange={handleInvoiceExcelUpload}
+                />
+                <button
+                  type="button"
+                  onClick={() => invoiceImageInputRef.current?.click()}
+                  disabled={loading || scanning}
+                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" /> Image Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => invoiceCSVInputRef.current?.click()}
+                  disabled={loading || scanning}
+                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  <FileText className="h-3.5 w-3.5" /> CSV Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => invoiceExcelInputRef.current?.click()}
+                  disabled={loading || scanning}
+                  className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> Excel Upload
+                </button>
+                {scanning && (
+                  <span className="flex items-center gap-1 text-[10px] text-brand">
+                    <RefreshCw className="h-3 w-3 animate-spin" /> Scanning image...
+                  </span>
+                )}
+              </div>
+
               <textarea
                 className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"
                 rows={10}
