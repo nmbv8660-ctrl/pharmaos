@@ -350,7 +350,8 @@ export type AppRoute =
   | 'ai-features'
   | 'audit-log'
   | 'license'
-  | 'store-manager';
+  | 'store-manager'
+  | 'returns-history';
 
 export type UserRole = 'admin' | 'owner' | 'seller';
 
