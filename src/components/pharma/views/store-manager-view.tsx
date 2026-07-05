@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, Send, Lock, ShieldCheck, RefreshCw,
   User, Sparkles, FileText, Check, X, ShoppingCart,
-  TrendingUp, Package, Calendar, Info,
+  TrendingUp, Package, Calendar, Info, AlertCircle,
   Stethoscope, FlaskConical, Pill, Briefcase
 } from 'lucide-react';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
@@ -164,6 +164,8 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
   const [pendingPOResponse, setPendingPOResponse] = useState<string>('');
   const [activeRole, setActiveRole] = useState<ManagerRole>('manager');
   const [language, setLanguage] = useState<'english' | 'roman_urdu'>('roman_urdu');
+  const [progress, setProgress] = useState<{ msg: string; percent: number } | null>(null);
+  const [resumeAvailable, setResumeAvailable] = useState<{ sessionId: string; partialText: string } | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -224,6 +226,8 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
       // The agent NEVER stops mid-response — network issues auto-retry.
       if (action === 'query') {
         const sessionId = `store-manager-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        setProgress({ msg: 'Generating response...', percent: 0 });
+        setResumeAvailable(null);
 
         // Add an empty assistant message that we'll update as chunks arrive
         setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
@@ -243,15 +247,18 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
                 return updated;
               });
             },
-            onProgress: (msg) => {
-              // Show progress messages as a subtle overlay (could be a toast)
-              console.log('[Agent Progress]', msg);
+            onProgress: (msg, percent) => {
+              setProgress({ msg, percent: percent ?? 0 });
             },
             onError: (err) => {
               console.warn('[Agent Error]', err);
             },
+            onResumeAvailable: (sid, partialText) => {
+              setResumeAvailable({ sessionId: sid, partialText });
+            },
             onComplete: (finalText) => {
-              // Final update with complete text
+              setProgress(null);
+              setResumeAvailable(null);
               setMessages(prev => {
                 const updated = [...prev];
                 updated[updated.length - 1] = {
@@ -547,10 +554,70 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
           )}
 
           {loading && (
+            <div className="flex flex-col gap-2 justify-start">
+              <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <RefreshCw className={`h-3 w-3 animate-spin ${ROLE_CONFIG[activeRole].textColor}`} />
+                  {progress?.msg || `AI ${ROLE_CONFIG[activeRole].label} is analyzing...`}
+                </div>
+                {progress && progress.percent > 0 && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full ${ROLE_CONFIG[activeRole].textColor.replace('text-', 'bg-')} transition-all duration-300`}
+                        style={{ width: `${progress.percent}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500">{progress.percent}%</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {resumeAvailable && !loading && (
             <div className="flex justify-start">
-              <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex items-center gap-2">
-                <RefreshCw className={`h-3 w-3 animate-spin ${ROLE_CONFIG[activeRole].textColor}`} />
-                AI {ROLE_CONFIG[activeRole].label} is analyzing...
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-300 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-3 w-3" />
+                  Network interruption detected. Partial response preserved.
+                </div>
+                <button
+                  onClick={async () => {
+                    setLoading(true);
+                    setResumeAvailable(null);
+                    const { resumeStream } = await import('@/lib/pharma/resilient-stream');
+                    setProgress({ msg: 'Resuming generation...', percent: 0 });
+                    await resumeStream(
+                      '/api/pharma/store-manager',
+                      { role: activeRole, language },
+                      resumeAvailable.sessionId,
+                      {
+                        onChunk: (accumulated) => {
+                          setMessages(prev => {
+                            const updated = [...prev];
+                            updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+                            return updated;
+                          });
+                        },
+                        onProgress: (msg, percent) => setProgress({ msg, percent: percent ?? 0 }),
+                        onComplete: (finalText) => {
+                          setProgress(null);
+                          setResumeAvailable(null);
+                          setMessages(prev => {
+                            const updated = [...prev];
+                            updated[updated.length - 1] = { role: 'assistant', content: finalText };
+                            return updated;
+                          });
+                        },
+                      }
+                    );
+                    setLoading(false);
+                  }}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors w-fit"
+                >
+                  <RefreshCw className="h-3 w-3" /> Resume Generation
+                </button>
               </div>
             </div>
           )}
