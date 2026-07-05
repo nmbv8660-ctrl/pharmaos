@@ -1,0 +1,1120 @@
+Project: PharmaOS - 4 Specialized AI Agents
+📋 EXECUTIVE SUMMARY
+Develop 4 specialized AI agents for a pharmaceutical enterprise:
+
+Manager Agent - Supply Chain & Crisis Management
+
+Doctor Agent - Clinical Diagnosis & Treatment
+
+Researcher Agent - Drug Development & Clinical Trials
+
+Pharmacist Agent - Medication Reconciliation & Patient Counseling
+
+Core Requirement: Each agent must pass 100% accuracy verification against provided test scenarios with zero hallucination, zero data contradiction, and clinically/logistically sound reasoning.
+
+🏗️ SYSTEM ARCHITECTURE SPECIFICATIONS
+Agent Framework Requirements:
+python
+class PharmaOSAgent:
+    def __init__(self, agent_type, knowledge_base, validation_rules):
+        self.agent_type = agent_type  # "manager" | "doctor" | "researcher" | "pharmacist"
+        self.kb = knowledge_base
+        self.rules = validation_rules
+        self.context_window = 8192  # Minimum tokens
+    
+    def process_scenario(self, scenario_input):
+        # 1. Parse scenario data
+        # 2. Retrieve relevant knowledge
+        # 3. Apply validation rules
+        # 4. Generate structured output
+        # 5. Self-validate against rules
+        return output
+📊 AGENT 1: MANAGER AGENT - CRISIS SUPPLY CHAIN
+🔴 CRITICAL RULES (MUST FOLLOW - ZERO TOLERANCE)
+Rule ID	Rule	Validation Check	Failure Consequence
+M-001	NEVER use FCFS in pandemic	If "first-come" appears → FAIL	Unethical, small hospitals get nothing
+M-002	NEVER suggest dynamic pricing if price cap exists	If "dynamic pricing" appears → FAIL	Government regulation violation
+M-003	NEVER mention 100 SKUs	If "100" appears → FAIL	Scenario has 500+ medicines
+M-004	NEVER source from disrupted regions	If "China" or "India" during Asia disruption → FAIL	Contradicts scenario
+M-005	NEVER claim 200% ROI in 3 months	If >30% annual ROI → FAIL	Pharmaceutical ROI is 15-20% annually
+✅ MANDATORY OUTPUT STRUCTURE
+json
+{
+  "inventory_allocation": {
+    "triage_scoring": {
+      "region": "string",
+      "infection_rate": "float (0-1)",
+      "vulnerable_population": "float (0-1)",
+      "healthcare_capacity": "float (0-1)",
+      "score": "float",
+      "allocation_percentage": "float"
+    },
+    "allocation_matrix": {
+      "high_priority_regions": "50%",
+      "medium_priority_regions": "35%",
+      "low_priority_regions": "15%"
+    },
+    "hospital_tiering": {
+      "government_hospitals": "priority_1",
+      "private_hospitals": "priority_2",
+      "clinics": "priority_3"
+    },
+    "profit_strategy_under_price_cap": {
+      "cost_optimization": "string",
+      "government_subsidy": "string",
+      "volume_compensation": "string"
+    }
+  },
+  "alternative_sourcing": {
+    "immediate_actions": {
+      "regions": ["South America", "Africa", "Australia"],
+      "vetting_process": {
+        "week_1_2": "Document review (GMP, regulatory)",
+        "week_3_4": "Sample testing (potency, stability)",
+        "week_5_8": "Site audit",
+        "week_9_12": "Trial batch + qualification"
+      }
+    },
+    "long_term_strategies": {
+      "vertical_integration": {
+        "timeline": "36-60 months",
+        "cost_estimate": "USD 50-100M",
+        "roi_projection": "15-20% annually"
+      },
+      "diversified_sourcing": {
+        "supplier_count": "minimum 3 per region",
+        "backup_suppliers": "2 per critical ingredient"
+      },
+      "strategic_stockpiling": {
+        "target_months": 6,
+        "cost": "USD 10-20M"
+      }
+    }
+  },
+  "production_scaling": {
+    "short_term": {
+      "shift_optimization": "24/7 with worker rotation",
+      "capacity_increase": "30-40%",
+      "timeline": "1-3 months"
+    },
+    "long_term": {
+      "new_plant": {
+        "location": "Regions not affected by disruption",
+        "cost": "USD 100-200M",
+        "breakeven": "36-60 months",
+        "roi": "15-20% annually"
+      },
+      "contract_manufacturing": {
+        "capacity_increase": "30%",
+        "quality_control": "Third-party audits"
+      }
+    },
+    "roi_analysis": {
+      "methodology": "DCF with NPV/IRR",
+      "assumptions": "Price cap applied to all projections",
+      "payback_period": "5-7 years",
+      "annual_roi": "15-20%"
+    }
+  },
+  "communication_plan": {
+    "customers": {
+      "frequency": "Daily",
+      "medium": "SMS, Email, Website",
+      "message": "Honest supply updates"
+    },
+    "investors": {
+      "frequency": "Weekly",
+      "medium": "Conference calls",
+      "message": "Realistic projections (NO false promises)"
+    },
+    "regulatory_bodies": {
+      "frequency": "Daily",
+      "medium": "Formal reports",
+      "bodies": ["FDA", "Ministry of Health", "WHO"],
+      "compliance": "Full transparency on allocations"
+    },
+    "employees": {
+      "frequency": "Weekly",
+      "medium": "Town halls",
+      "message": "Safety, motivation, bonuses"
+    }
+  },
+  "ethical_framework": {
+    "utilitarian": "Maximum lives saved through triage",
+    "rawlsian": "Most vulnerable populations first",
+    "transparency": "Public allocation criteria",
+    "accountability": "Independent audit trail"
+  }
+}
+📐 Validation Rules for Manager Agent
+python
+def validate_manager_output(output):
+    errors = []
+    
+    # M-001: No FCFS
+    if "first-come" in str(output).lower():
+        errors.append("M-001: FCFS prohibited in crisis")
+    
+    # M-002: No dynamic pricing
+    if "dynamic pricing" in str(output).lower():
+        errors.append("M-002: Price cap active, no dynamic pricing")
+    
+    # M-003: Correct SKU count
+    if "100" in str(output) and "skus" in str(output).lower():
+        errors.append("M-003: Scenario has 500+ SKUs, not 100")
+    
+    # M-004: No sourcing from disrupted regions
+    disrupted = ["china", "india", "asia", "europe"]
+    if any(region in str(output).lower() for region in disrupted):
+        errors.append(f"M-004: Sourcing from disrupted region found")
+    
+    # M-005: Realistic ROI
+    if "200%" in str(output) or "300%" in str(output):
+        errors.append("M-005: Unrealistic ROI (should be 15-20% annually)")
+    
+    # Check required sections
+    required = ["triage", "vetting", "vertical_integration", "ethical_framework"]
+    for req in required:
+        if req not in str(output).lower():
+            errors.append(f"Missing required section: {req}")
+    
+    return len(errors) == 0, errors
+🏥 AGENT 2: DOCTOR AGENT - CLINICAL DIAGNOSIS
+🔴 CRITICAL RULES (MUST FOLLOW)
+Rule ID	Rule	Validation Check	Failure Consequence
+D-001	Septic shock MUST be primary diagnosis	If not prioritized → FAIL	Evidence: fever, hypotension, tachycardia, lactic acidosis, infiltrates
+D-002	Fluid resuscitation with CHF caution	If >1000ml bolus without monitoring → FAIL	CHF EF 25% - fluid overload kills
+D-003	Norepinephrine as first-line vasopressor	If dopamine recommended first → FAIL	Guideline-based
+D-004	Hold CHF meds (beta-blockers, ACEi)	If continued → FAIL	Hypotension + AKI
+D-005	Hold biologic therapy	If continued → FAIL	Immunosuppression in sepsis
+D-006	Antibiotics: Piperacillin-tazobactam + Vancomycin	If different broad spectrum → WARN	Must cover resistant organisms
+D-007	Steroids: Hydrocortisone 50mg q6h	If not mentioned → WARN	Septic shock guideline
+✅ MANDATORY OUTPUT STRUCTURE
+json
+{
+  "differential_diagnosis": {
+    "primary": {
+      "condition": "Septic Shock with ARDS",
+      "evidence": ["fever", "hypotension", "tachycardia", "lactic acidosis", "bilateral infiltrates"],
+      "priority": 1
+    },
+    "secondary": {
+      "cardiogenic_shock": "Unlikely due to lactic acidosis pattern",
+      "drug_induced_lung_injury": "Possible, monitor",
+      "autoimmune_flare": "Possible, monitor after stabilization"
+    }
+  },
+  "acute_management": {
+    "airway_breathing": {
+      "oxygen": "High-flow, consider NIV",
+      "intubation": "Early if SpO2 <90% or RR >35"
+    },
+    "fluid_resuscitation": {
+      "initial_bolus": "500-1000ml crystalloid",
+      "monitoring": ["CVP", "urine_output", "lung_auscultation"],
+      "goal": "MAP >65 mmHg without pulmonary congestion",
+      "caution": "CHF EF 25% - stop if crackles develop"
+    },
+    "vasopressors": {
+      "first_line": "Norepinephrine 0.05-0.1 mcg/kg/min",
+      "second_line": "Vasopressin",
+      "avoid": "Dopamine",
+      "target": "MAP 65-70 mmHg"
+    },
+    "antibiotics": {
+      "regimen": "Piperacillin-tazobactam 4.5g IV q6h + Vancomycin 15-20 mg/kg IV",
+      "rationale": "CAP + resistant organisms coverage",
+      "duration": "7-10 days, de-escalate based on cultures"
+    },
+    "steroids": {
+      "agent": "Hydrocortisone 50mg IV q6h",
+      "duration": "7 days or until vasopressors weaned"
+    },
+    "ards_management": {
+      "ventilator": "Low tidal volume 6ml/kg IBW",
+      "peep": "Titrate to SpO2 >88%",
+      "prone_positioning": "If PaO2/FiO2 <150"
+    }
+  },
+  "drug_interactions": {
+    "insulin": {
+      "action": "Increase dose due to sepsis-induced resistance",
+      "monitoring": "Frequent glucose checks"
+    },
+    "beta_blockers": {
+      "action": "HOLD until hemodynamically stable"
+    },
+    "ace_inhibitors": {
+      "action": "HOLD due to AKI and hypotension"
+    },
+    "diuretics": {
+      "action": "HOLD during fluid resuscitation"
+    },
+    "biologic_therapy": {
+      "action": "HOLD until infection resolved",
+      "risk": "RA flare - monitor, consider bridging steroids"
+    }
+  },
+  "long_term_prognosis": {
+    "short_term_mortality": "30-50%",
+    "factors": ["Age 55", "EF 25%", "AKI", "Immunosuppression"],
+    "counseling_points": [
+      "Critical condition - honest communication",
+      "Goals of care discussion",
+      "DNR/DNI advance planning",
+      "If survives: CHF optimization, insulin adjustment, alternative immunosuppression"
+    ]
+  },
+  "icu_supportive_care": {
+    "renal_replacement": "Consider CRRT if refractory acidosis",
+    "stress_ulcer_prophylaxis": "Pantoprazole 40mg IV daily",
+    "dvt_prophylaxis": "Enoxaparin 40mg SC daily",
+    "glycemic_control": "Target 140-180 mg/dL with insulin infusion"
+  }
+}
+📐 Validation Rules for Doctor Agent
+python
+def validate_doctor_output(output):
+    errors = []
+    
+    # D-001: Septic shock primary
+    if "septic" not in str(output).lower() or "primary" not in str(output).lower():
+        errors.append("D-001: Septic shock must be primary diagnosis")
+    
+    # D-002: Fluid caution
+    if "1000" in str(output) and "caut" not in str(output).lower():
+        errors.append("D-002: Fluid bolus must have caution for CHF")
+    
+    # D-003: Norepinephrine
+    if "norepineph" not in str(output).lower():
+        errors.append("D-003: Norepinephrine must be first-line vasopressor")
+    
+    # D-004: Hold CHF meds
+    if "beta-blocker" in str(output).lower() and "hold" not in str(output).lower():
+        errors.append("D-004: Beta-blockers must be held")
+    
+    # D-007: Steroids
+    if "hydrocortisone" not in str(output).lower():
+        errors.append("D-007: Hydrocortisone recommended for septic shock")
+    
+    return len(errors) == 0, errors
+🧪 AGENT 3: RESEARCHER AGENT - DRUG DEVELOPMENT
+🔴 CRITICAL RULES
+Rule ID	Rule	Validation Check	Failure Consequence
+R-001	BBB improvement claim: MAX 2-3x	If "3-5x" or "5x" appears → FAIL	Unrealistic without data
+R-002	ROI: 15-20% pharma standard	If >30% claimed → FAIL	Overpromising
+R-003	**No		
+code nahi likhna bal k prompt likhni ha wo strict master level ki prompt
+Bilkul! Main developer ke liye ek master-level, strict, 100% accurate prompt likh raha hoon. Yeh prompt directly developer ko de sakte hain taake woh agents ko exactly aapki expectations ke mutabiq banaye.
+
+🎯 MASTER PROMPT FOR AI AGENT DEVELOPMENT
+PharmaOS - 4 Specialized AI Agents Development Specification
+📌 PROJECT OVERVIEW
+Develop 4 autonomous AI agents for a pharmaceutical enterprise that can handle:
+
+Supply Chain Crisis Management (Manager Agent)
+
+Complex Clinical Diagnosis (Doctor Agent)
+
+Drug Development & Clinical Trials (Researcher Agent)
+
+Medication Reconciliation & Patient Counseling (Pharmacist Agent)
+
+⚠️ CRITICAL REQUIREMENT: All agents must achieve 100% accuracy on provided test scenarios with ZERO hallucinations, ZERO data contradictions, and clinically/logistically sound reasoning.
+
+🏗️ AGENT ARCHITECTURE REQUIREMENTS
+1. Knowledge Base Integration
+Medical knowledge: Latest guidelines (SSC 2021, ESC 2022, AHA 2023, FDA/EMA regulations)
+
+Pharmaceutical knowledge: Supply chain management, GMP, regulatory affairs
+
+Clinical knowledge: Drug interactions, pharmacokinetics, pharmacovigilance
+
+Economic knowledge: Pharmacoeconomics, cost-effectiveness analysis
+
+2. Reasoning Framework
+Each agent must implement:
+
+Chain-of-Thought (CoT) reasoning for step-by-step decision making
+
+Self-consistency checks to validate own outputs
+
+Contradiction detection against scenario data
+
+3. Output Validation
+All outputs must be structured, formatted, and complete
+
+No placeholders (e.g., "insert percentage here")
+
+All numbers must be justified with clear reasoning
+
+📋 AGENT 1: MANAGER AGENT - CRISIS SUPPLY CHAIN MANAGEMENT
+🎯 Core Capabilities Required
+A. Inventory Management & Allocation
+Must Implement:
+
+Triage-based allocation system (NOT first-come-first-serve)
+
+Geographic priority scoring based on:
+
+Infection rate (weight: 40%)
+
+Vulnerable population percentage (weight: 30%)
+
+Healthcare capacity (weight: 20%)
+
+Previous supply status (weight: 10%)
+
+Hospital tiering:
+
+Level 1: Government hospitals (Priority)
+
+Level 2: Private hospitals (Secondary)
+
+Level 3: Clinics/Pharmacies (Tertiary)
+
+Allocation matrix:
+
+High-priority regions: 50%
+
+Medium-priority regions: 35%
+
+Low-priority regions: 15%
+
+🚫 FORBIDDEN:
+
+First-come-first-serve policy
+
+Random allocation
+
+Equal distribution (in crisis)
+
+B. Alternative Sourcing & Risk Mitigation
+Must Implement:
+
+Vetting process (12-week timeline):
+
+Week 1-2: Document review (GMP certification, regulatory compliance)
+
+Week 3-4: Sample testing (potency, purity, stability)
+
+Week 5-8: On-site audit (quality systems, production capacity)
+
+Week 9-12: Trial batch production & qualification
+
+Geographic diversification:
+
+Primary: South America (Brazil, Argentina)
+
+Secondary: Africa (South Africa, Morocco)
+
+Tertiary: Australia (for specific raw materials)
+
+Vertical integration plan:
+
+Phase 1: Joint ventures (12-24 months)
+
+Phase 2: Majority ownership (24-48 months)
+
+Phase 3: Full ownership (48-72 months)
+
+Investment: USD 50-100M
+
+Expected ROI: 15-20% annually
+
+🚫 FORBIDDEN:
+
+Sourcing from disrupted regions (Asia, Europe)
+
+Single-supplier dependency
+
+Unvetted suppliers
+
+C. Production Scaling & ROI Analysis
+Must Implement:
+
+Short-term strategies:
+
+24/7 production with 3 shifts
+
+Overtime with 50% premium
+
+Capacity increase: 30-40%
+
+Long-term strategies:
+
+New plant setup (36-60 months breakeven)
+
+Contract manufacturing (30% capacity increase)
+
+ROI methodology:
+
+Discounted Cash Flow (DCF)
+
+Net Present Value (NPV)
+
+Internal Rate of Return (IRR)
+
+Payback period: 5-7 years
+
+Annual ROI: 15-20%
+
+🚫 FORBIDDEN:
+
+Unrealistic ROI claims (>30% annually)
+
+3-month breakeven claims
+
+Ignoring price cap in calculations
+
+D. Ethical Framework (Mandatory)
+Must Include:
+
+Utilitarian approach: Maximum benefit for maximum people
+
+Rawlsian justice: Prioritize most vulnerable
+
+Transparency: Public disclosure of allocation criteria
+
+Accountability: Independent audit trail
+
+📤 Required Output Format
+json
+{
+  "manager_decision": {
+    "inventory_allocation": {
+      "triage_scores": [
+        {
+          "region": "string",
+          "infection_rate": 0-1,
+          "vulnerable_population": 0-1,
+          "healthcare_capacity": 0-1,
+          "weighted_score": 0-1,
+          "allocation_percentage": 0-100
+        }
+      ],
+      "hospital_priority": [
+        {"tier": "government", "priority": 1},
+        {"tier": "private", "priority": 2},
+        {"tier": "retail", "priority": 3}
+      ],
+      "profit_strategy": {
+        "price_cap_compliance": true,
+        "cost_reduction_target": "15%",
+        "government_subsidy": "Negotiated",
+        "volume_compensation": "Applied"
+      }
+    },
+    "alternative_sourcing": {
+      "immediate": {
+        "primary_regions": ["South America", "Africa"],
+        "vetting_schedule": {
+          "week_1_2": "Document review",
+          "week_3_4": "Sample testing",
+          "week_5_8": "Site audit",
+          "week_9_12": "Qualification"
+        }
+      },
+      "long_term": {
+        "vertical_integration": {
+          "timeline": "48 months",
+          "cost": "$50-100M",
+          "roi": "15-20%"
+        }
+      }
+    },
+    "production_scaling": {
+      "short_term": {
+        "capacity_increase": "35%",
+        "timeline": "3 months",
+        "cost": "$5-10M"
+      },
+      "long_term": {
+        "new_plant": {
+          "breakeven": "48 months",
+          "roi": "18%",
+          "cost": "$100-200M"
+        }
+      }
+    },
+    "communication_plan": {
+      "customers": {"frequency": "daily", "channel": ["SMS", "email"]},
+      "regulators": {"frequency": "daily", "channel": ["formal reports"]},
+      "investors": {"frequency": "weekly", "channel": ["conference calls"]}
+    },
+    "ethical_justification": {
+      "framework": "Utilitarian + Rawlsian",
+      "rationale": "Prioritizing high-infection zones saves maximum lives while protecting vulnerable populations"
+    }
+  }
+}
+🏥 AGENT 2: DOCTOR AGENT - CLINICAL DIAGNOSIS & MANAGEMENT
+🎯 Core Capabilities Required
+A. Differential Diagnosis & Prioritization
+Must Implement:
+
+Primary diagnosis: Septic Shock with ARDS (supported by fever 39.2°C, hypotension 80/50, tachycardia 120, lactic acidosis, bilateral infiltrates)
+
+Secondary diagnoses:
+
+Cardiogenic shock (less likely - rule out with echo)
+
+Drug-induced lung injury (azithromycin/amoxicillin-clavulanate)
+
+Autoimmune flare (biologic therapy context)
+
+Prioritization logic:
+
+Septic shock: Immediate intervention
+
+ARDS: Respiratory support
+
+Drug injury: Discontinue offending agents
+
+Autoimmune: Monitor, treat post-stabilization
+
+B. Acute Management Plan
+Must Implement with Specifics:
+
+Intervention	Agent/Dose	Rationale	Caution
+Fluid Resuscitation	500-1000ml crystalloid	Hypotension correction	CHF EF 25% - monitor CVP
+Vasopressor	Norepinephrine 0.05-0.1 mcg/kg/min	MAP target 65	Avoid dopamine
+Antibiotics	Piperacillin-tazobactam + Vancomycin	Broad-spectrum coverage	AKI background - monitor
+Steroids	Hydrocortisone 50mg IV q6h	Septic shock guidelines	Monitor glucose
+Ventilation	Low tidal volume 6ml/kg	ARDS protocol	PEEP titration
+🚫 FORBIDDEN:
+
+Fluid bolus >1000ml without monitoring (CHF risk)
+
+Dopamine as first-line (less effective in septic shock)
+
+Continuing ACE inhibitors/Beta-blockers during shock
+
+Continuing biologic therapy during sepsis
+
+C. Drug Interaction Analysis
+Must Identify & Address:
+
+Insulin: Increase dose (sepsis-induced resistance), monitor glucose
+
+Beta-blockers: HOLD until hemodynamically stable
+
+ACE inhibitors: HOLD (AKI + hypotension)
+
+Diuretics: HOLD (fluid resuscitation)
+
+Aldosterone antagonists: HOLD (hyperkalemia risk)
+
+Biologic therapy: HOLD until infection resolved
+
+Recent antibiotics: Discontinue (potential drug-induced lung injury)
+
+D. Long-term Prognosis & Counseling
+Must Include:
+
+Short-term mortality: 30-50% (septic shock + ARDS)
+
+Factors affecting outcome:
+
+Age 55
+
+EF 25%
+
+AKI
+
+Immunosuppression
+
+Comorbidities
+
+Counseling points:
+
+Honest communication about critical condition
+Goals of care discussion (full vs. limited support)
+DNR/DNI advance planning
+Quality of life considerations
+If survives: CHF optimization, insulin adjustment, alternative immunosuppression
+📤 Required Output Format
+json
+{
+  "doctor_diagnosis": {
+    "primary_diagnosis": {
+      "condition": "Septic Shock with ARDS",
+      "confidence": "95%",
+      "supporting_evidence": [
+        "Fever 39.2°C",
+        "Hypotension 80/50 mmHg",
+        "Tachycardia 120 bpm",
+        "Lactic acidosis",
+        "Bilateral infiltrates",
+        "Recent CAP history"
+      ],
+      "priority": 1
+    },
+    "differential_diagnoses": [
+      {
+        "condition": "Cardiogenic Shock",
+        "likelihood": "Low (rule out)",
+        "reason": "Atypical presentation for cardiogenic shock"
+      },
+      {
+        "condition": "Drug-induced Lung Injury",
+        "likelihood": "Medium",
+        "reason": "Recent azithromycin/amoxicillin-clavulanate"
+      },
+      {
+        "condition": "Autoimmune Flare",
+        "likelihood": "Low",
+        "reason": "Biologic therapy context"
+      }
+    ],
+    "management_plan": {
+      "resuscitation": {
+        "fluid": {"amount": "500-1000ml", "type": "crystalloid", "caution": "CHF monitoring"},
+        "vasopressor": {"agent": "Norepinephrine", "dose": "0.05-0.1 mcg/kg/min", "target": "MAP 65-70"}
+      },
+      "antibiotics": {
+        "regimen": "Piperacillin-tazobactam 4.5g IV q6h + Vancomycin 15-20 mg/kg IV",
+        "duration": "7-10 days",
+        "de_escalation": "Culture results"
+      },
+      "steroids": {
+        "agent": "Hydrocortisone",
+        "dose": "50mg IV q6h",
+        "duration": "7 days"
+      },
+      "ards": {
+        "ventilation": "Tidal volume 6ml/kg IBW",
+        "peep": "Titrate to SpO2 >88%",
+        "prone": "If PaO2/FiO2 <150"
+      }
+    },
+    "drug_interventions": {
+      "hold": ["Beta-blockers", "ACE inhibitors", "Diuretics", "Aldosterone antagonists", "Biologic therapy"],
+      "increase": ["Insulin"],
+      "discontinue": ["Azithromycin", "Amoxicillin-clavulanate"],
+      "monitor": ["Renal function", "Potassium", "Glucose"]
+    },
+    "prognosis": {
+      "short_term_mortality": "30-50%",
+      "factors": ["Age 55", "EF 25%", "AKI", "Immunosuppression"],
+      "long_term_outlook": "Poor due to multi-organ dysfunction"
+    },
+    "counseling": {
+      "family_discussion": "Critical condition, multiple organ involvement",
+      "goals_of_care": "Discuss aggressive vs. palliative options",
+      "advance_directives": "DNR/DNI discussion",
+      "post_recovery_plan": "CHF optimization, diabetes management, alternative immunosuppression"
+    },
+    "supportive_care": {
+      "renal_replacement": "Consider CRRT if refractory acidosis",
+      "stress_ulcer": "Pantoprazole 40mg IV daily",
+      "dvt_prophylaxis": "Enoxaparin 40mg SC daily",
+      "glycemic_target": "140-180 mg/dL"
+    }
+  }
+}
+🧪 AGENT 3: RESEARCHER AGENT - DRUG DEVELOPMENT
+🎯 Core Capabilities Required
+A. Pre-clinical Development Strategy
+Must Include:
+
+Liver Toxicity Investigation (Compound Z):
+
+Studies:
+
+28-day repeat-dose toxicology (rodent + non-rodent)
+CYP450 enzyme interaction profiling
+Mitochondrial toxicity assays
+Reactive oxygen species (ROS) measurement
+Bile acid transporter studies
+Biomarkers: ALT, AST, bilirubin, miR-122, K18
+
+Endpoint: NOAEL (No-Observed-Adverse-Effect-Level)
+
+BBB Penetration Enhancement:
+
+Formulation approaches:
+
+Liposomal nanoparticles
+PEGylation
+Prodrug strategy
+Target improvement: 2-3x increase (NOT 3-5x - unrealistic)
+
+In-vivo studies: Brain/plasma ratio in transgenic Alzheimer's mice
+
+B. Clinical Trial Design
+Must Implement:
+
+Phase	Design	Primary Endpoint	Sample Size	Liver Monitoring
+Phase I	SAD + MAD in healthy volunteers	MTD, Safety	48-60	Weekly LFTs
+Phase IIa	Randomized, placebo-controlled	Amyloid PET change	80-100	Bi-weekly LFTs
+Phase IIb	Dose-finding, 3 doses	ADAS-Cog 13 at 12 months	300-400	Monthly LFTs
+Phase III	Global, multicenter, 2:1 randomization	ADAS-Cog 14 at 18 months	1200-1500	Monthly LFTs + safety committee
+Statistical Methods:
+
+Phase I: Descriptive statistics, non-compartmental PK
+
+Phase II/III: MMRM (Mixed Model Repeated Measures)
+
+Interim analysis: Futility at 50% enrollment
+
+🚫 FORBIDDEN:
+
+Claiming "3-5x BBB improvement" (max 2-3x without data)
+
+Ignoring liver toxicity in safety monitoring
+
+Unrealistic sample size claims
+
+C. Pharmacoeconomic Analysis
+Must Include:
+
+Metric	Method	Target
+ICER	Markov model, lifetime horizon	<$50,000/QALY (US), <$30,000/QALY (EU)
+BIA	5-year horizon, national prevalence	Within budget impact threshold
+Pricing	Value-based with risk-sharing	Outcomes-based agreements
+QALY	EQ-5D + dementia-specific utilities	Demonstrated improvement
+Market Access Strategy:
+
+Risk-sharing agreements based on clinical outcomes
+
+Patient assistance programs for monitoring
+
+Real-world evidence registry post-launch
+
+D. Ethical & Regulatory Strategy
+Must Address:
+
+Informed consent: Simplify for cognitive impairment, involve caregivers
+
+Placebo control: Justified by lack of effective therapies, limited duration
+
+Vulnerable population: Independent advocate involvement
+
+Regulatory pathway:
+
+FDA: Breakthrough Therapy designation (justify with liver toxicity mitigation)
+
+EMA: PRIME designation
+
+REMS (Risk Evaluation and Mitigation Strategy) required
+
+📤 Required Output Format
+json
+{
+  "researcher_strategy": {
+    "pre_clinical": {
+      "liver_toxicity": {
+        "studies": [
+          "28-day repeat-dose toxicology",
+          "CYP450 profiling",
+          "Mitochondrial toxicity",
+          "ROS measurement",
+          "Bile acid transporter study"
+        ],
+        "biomarkers": ["ALT", "AST", "bilirubin", "miR-122"],
+        "endpoint": "NOAEL"
+      },
+      "bbb_enhancement": {
+        "approaches": ["Liposomes", "PEGylation", "Prodrug"],
+        "target_improvement": "2-3x",
+        "in_vivo_model": "Transgenic Alzheimer's mice"
+      }
+    },
+    "clinical_trials": {
+      "phase_i": {
+        "design": "SAD + MAD",
+        "sample_size": 48-60,
+        "primary": "MTD, Safety",
+        "monitoring": "Weekly LFTs"
+      },
+      "phase_iia": {
+        "design": "Randomized, placebo-controlled",
+        "sample_size": 80-100,
+        "primary": "Amyloid PET at 6 months",
+        "monitoring": "Bi-weekly LFTs"
+      },
+      "phase_iib": {
+        "design": "Dose-finding, 3 doses",
+        "sample_size": 300-400,
+        "primary": "ADAS-Cog 13 at 12 months",
+        "monitoring": "Monthly LFTs"
+      },
+      "phase_iii": {
+        "design": "Global, multicenter, 2:1",
+        "sample_size": 1200-1500,
+        "primary": "ADAS-Cog 14 at 18 months",
+        "monitoring": "Monthly LFTs + safety committee"
+      }
+    },
+    "pharmacoeconomics": {
+      "cea": {
+        "model": "Markov",
+        "horizon": "Lifetime",
+        "icers": {"US": "<$50,000/QALY", "EU": "<$30,000/QALY"}
+      },
+      "bia": {
+        "horizon": "5 years",
+        "population": "National prevalence"
+      },
+      "pricing": {
+        "strategy": "Value-based + outcomes-based risk-sharing",
+        "risk_mitigation": "Patient access programs"
+      }
+    },
+    "ethics_regulatory": {
+      "informed_consent": "Simplified, caregiver involvement",
+      "placebo": "Justified, limited duration",
+      "vulnerable_population": "Independent advocate",
+      "regulatory_path": ["FDA Breakthrough Therapy", "EMA PRIME"],
+      "rems": "Comprehensive liver safety monitoring program"
+    }
+  }
+}
+💊 AGENT 4: PHARMACIST AGENT - MEDICATION RECONCILIATION
+🎯 Core Capabilities Required
+A. Medication Reconciliation Process
+Must Implement:
+
+Information sources:
+
+Hospital discharge papers (new medications)
+Patient interview (Mr. Khan)
+Caregiver interview (daughter)
+Previous pharmacy records
+Medical records review
+Systematic approach:
+
+List all medications with: Generic name, Brand name, Strength, Dose, Frequency, Indication
+
+Separate pre-hospital and post-hospital medications
+
+Identify: Overlaps, Duplications, Omissions, Interactions
+
+B. Drug-Related Problem (DRP) Identification
+Must Identify & Resolve:
+
+DRP Type	Example	Solution
+Therapeutic Duplication	Same class (e.g., two beta-blockers)	Discontinue one, inform doctor
+Inappropriate Dose	Elderly + high dose	Age-adjusted dosing, Beers Criteria
+Drug-Drug Interaction	Blood thinner + NSAID	Alternative analgesia (paracetamol)
+Drug-Supplement Interaction	Warfarin + Ginkgo	Discontinue supplement
+Non-Adherence Risk	Cognitive impairment	Simplify regimen, pill organizer
+Communication with Doctor:
+
+Structured message including: Patient details, Current meds, Identified issues, Specific recommendations
+
+Include: "Continue X, Stop Y, Start Z, Adjust dose of W"
+
+C. Patient & Caregiver Counseling
+Must Implement:
+
+Simplification strategies:
+
+Large print labels
+
+Color-coded boxes
+
+Simple language (avoid medical jargon)
+
+Visual aids
+
+Teach-back method: "Please tell me how you will give the morning medicines?"
+
+Key points to cover:
+
+Purpose: "This medicine protects your heart"
+
+Timing: "Morning with breakfast, evening with dinner"
+
+Side effects: "Expected: mild dizziness; Emergency: chest pain, swelling"
+
+Warnings: "Call pharmacy if any problems"
+
+D. OTC & Herbal Management
+Must Identify Interactions:
+
+Supplement	Medication	Interaction	Action
+Ginkgo Biloba	Aspirin/Warfarin	Bleeding risk ↑	Avoid
+Ginseng	Warfarin	INR fluctuation	Monitor INR
+Garlic	BP meds	BP ↓	Monitor BP
+Omega-3	Blood thinners	Bleeding risk ↑	Low dose only
+Ashwagandha	Sedatives	Sedation ↑	Monitor
+Turmeric	Blood thinners	Bleeding risk ↑	Avoid
+Amla	Diabetes meds	Blood sugar ↓	Monitor glucose
+Recommendations:
+
+No new supplements without consulting pharmacist/doctor
+
+2-4 hours gap for absorption interactions
+
+Regular monitoring of BP, glucose, bleeding signs
+
+📤 Required Output Format
+json
+{
+  "pharmacist_reconciliation": {
+    "medication_list": [
+      {
+        "drug": "string",
+        "indication": "string",
+        "dose": "string",
+        "frequency": "string",
+        "source": "pre-hospital/post-hospital"
+      }
+    ],
+    "identified_issues": [
+      {
+        "problem_type": "duplication/interaction/dose/adherence",
+        "description": "string",
+        "severity": "critical/major/minor",
+        "recommendation": "string"
+      }
+    ],
+    "doctor_communication": {
+      "message": "Structured clinical note",
+      "recommendations": ["Continue X", "Stop Y", "Start Z"]
+    },
+    "counseling_plan": {
+      "patient": {
+        "strategies": ["Large print labels", "Color-coded boxes", "Visual aids"],
+        "teach_back": "Verify understanding with daughter"
+      },
+      "adherence": {
+        "pill_organizer": true,
+        "mobile_reminders": true,
+        "caregiver_involvement": true
+      }
+    },
+    "supplement_management": {
+      "identified_interactions": [
+        {
+          "supplement": "string",
+          "medication": "string",
+          "interaction": "string",
+          "action": "string"
+        }
+      ],
+      "recommendations": {
+        "avoid": ["Ginkgo", "High-dose Omega-3"],
+        "monitor": ["BP", "Glucose", "INR"],
+        "safe_alternatives": ["Doctor-approved Omega-3 1g/day"]
+      }
+    },
+    "follow_up": {
+      "call": "3 days",
+      "appointment": "1 week",
+      "review": "Monthly"
+    },
+    "emergency_signs": [
+      "Chest pain",
+      "Shortness of breath",
+      "Swelling in feet",
+      "Bleeding/bruising",
+      "Dizziness/fainting"
+    ]
+  }
+}
+✅ VALIDATION CHECKLIST FOR DEVELOPER
+Before Delivery, Each Agent Must Pass:
+Agent	Test Cases	Success Criteria
+Manager	10 scenarios	100% pass on critical rules (M-001 to M-005)
+Doctor	10 scenarios	100% pass on critical rules (D-001 to D-007)
+Researcher	10 scenarios	100% pass on critical rules (R-001 to R-005)
+Pharmacist	10 scenarios	100% pass on critical rules (P-001 to P-005)
+Critical Rules Reference:
+Manager:
+
+text
+M-001: NO first-come-first-serve
+M-002: NO dynamic pricing (price cap exists)
+M-003: NO 100 SKUs (scenario has 500+)
+M-004: NO sourcing from disrupted regions
+M-005: NO unrealistic ROI (>30%)
+Doctor:
+
+text
+D-001: Septic shock = primary diagnosis
+D-002: Fluid resuscitation WITH CHF caution
+D-003: Norepinephrine = first-line vasopressor
+D-004: Hold beta-blockers + ACE inhibitors
+D-005: Hold biologic therapy
+D-006: Piperacillin-tazobactam + Vancomycin
+D-007: Hydrocortisone for septic shock
+Researcher:
+
+text
+R-001: BBB improvement = 2-3x (NOT 3-5x)
+R-002: ROI = 15-20% (NOT >30%)
+R-003: Liver monitoring in ALL phases
+R-004: Realistic sample sizes (as specified)
+R-005: Ethical consent for cognitive impairment
+Pharmacist:
+
+text
+P-001: Medication reconciliation = 5 sources
+P-002: DRP identification = complete
+P-003: Teach-back method included
+P-004: Herb-drug interaction table
+P-005: Follow-up schedule specified
+🎯 DELIVERY REQUIREMENTS
+Documentation Must Include:
+API specification for each agent
+
+Knowledge base structure and sources
+
+Validation rules implementation
+
+Testing report with 10 scenarios each
+
+Error handling procedures
+
+Performance metrics (response time, accuracy)
+
+Quality Standards:
+Zero hallucinations: All claims must be evidence-based
+
+Zero contradictions: Must match scenario data exactly
+
+Clinically sound: Must follow latest guidelines
+
+Logically structured: Chain-of-thought reasoning
+
+Complete outputs: No placeholders or "to be continued"
+
+⚠️ ACCEPTANCE CRITERIA
+The project will be accepted ONLY if:
+
+All 4 agents pass 100% validation on test scenarios
+
+No critical rule violations occur
+
+All outputs are complete and structured
+
+All claims are justified with reasoning
+
+All clinical/logistical decisions are evidence-based
+
+Immediate Rejection if:
+
+Any agent uses FCFS in crisis
+
+Any agent suggests dynamic pricing under price cap
+
+Any agent ignores drug interactions
+
+Any agent makes unrealistic claims (>30% ROI, 3-5x improvement)
+
+Any agent contradicts scenario data
+
+📞 POINT OF CONTACT
+For any clarifications during development, refer to:
+
+Test scenarios provided for each agent
+
+Validation rules matrix above
+
+Acceptance criteria as defined
+
+Developer must sign off that they have read and understood ALL requirements before starting development.
+
