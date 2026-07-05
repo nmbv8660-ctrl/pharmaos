@@ -12,6 +12,7 @@ import {
   getSuppliers, getExpenses, saveMedicines, bulkImportMedicines
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
+import { resilientStream } from '@/lib/pharma/resilient-stream';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 
 type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
@@ -294,50 +295,53 @@ export function AIAgentsView() {
     setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     setChatInput('');
 
-    // Stream the Oracle response in real-time — prevents timeout on complex questions
+    // Resilient streaming: auto-save, auto-retry, resume from checkpoint
     setLoading(true);
     setError(null);
-    try {
-      const res = await authFetchStream('/api/pharma/ai', {
-        method: 'POST',
-        body: JSON.stringify({ agentType: 'oracle', data: { query: userMsg }, query: userMsg, language }),
-      });
 
-      if (!res.ok || !res.body) {
-        const errText = await res.text().catch(() => 'Unknown error');
-        throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
+    const sessionId = `oracle-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    // Add empty assistant message, update it as chunks arrive
+    setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+    await resilientStream(
+      '/api/pharma/ai',
+      { agentType: 'oracle', data: { query: userMsg }, query: userMsg, language },
+      sessionId,
+      {
+        onChunk: (accumulated) => {
+          setChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+            return updated;
+          });
+        },
+        onProgress: (msg) => console.log('[Oracle Progress]', msg),
+        onError: (err) => {
+          setChatMessages(prev => {
+            const updated = [...prev];
+            const last = updated[updated.length - 1];
+            if (last && last.role === 'assistant' && last.content.trim()) {
+              // Has partial content — append the error note
+              updated[updated.length - 1] = { role: 'assistant', content: last.content + '\n\n' + err };
+            } else {
+              // No content — show error message
+              updated[updated.length - 1] = { role: 'assistant', content: 'Network issue. Please try again.' };
+            }
+            return updated;
+          });
+        },
+        onComplete: (finalText) => {
+          setChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: finalText };
+            return updated;
+          });
+        },
       }
+    );
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let accumulated = '';
-
-      // Add empty assistant message, update it as chunks arrive
-      setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        accumulated += decoder.decode(value, { stream: true });
-        setChatMessages(prev => {
-          const updated = [...prev];
-          updated[updated.length - 1] = { role: 'assistant', content: accumulated };
-          return updated;
-        });
-      }
-
-      if (!accumulated.trim()) {
-        setChatMessages(prev => {
-          const updated = [...prev];
-          updated[updated.length - 1] = { role: 'assistant', content: 'No response received. Please try again.' };
-          return updated;
-        });
-      }
-    } catch (err: any) {
-      setChatMessages(prev => [...prev, { role: 'assistant', content: `Sorry, I encountered an error: ${err.message || 'Unknown error'}. Please try again.` }]);
-    } finally {
-      setLoading(false);
-    }
+    setLoading(false);
   };
 
   const handleImportParsed = () => {

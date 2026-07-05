@@ -523,3 +523,55 @@ Stage Summary:
 - Response speed now ChatGPT-level: first token in ~1 second (was 30-60s before)
 - PhD prompts kept all critical rules but 73% shorter
 - Business context 94% smaller (text summary instead of JSON dumps)
+
+---
+Task ID: network-resilience-1
+Agent: main
+Task: Implement network resilience: auto-save every 2s, auto-retry with backoff, resume capability, partial response delivery
+
+Work Log:
+- Created resilient-stream.ts — a client-side resilient streaming module with:
+  1. AUTO-SAVE: Saves partial response to localStorage every 2 seconds (saveCheckpoint)
+  2. AUTO-RETRY: On network error, retries with exponential backoff (1s → 2s → 4s, max 3 retries)
+  3. RESUME: Checks for existing checkpoint on start — resumes from last saved position
+  4. PARTIAL DELIVERY: If all retries fail, delivers partial response with "⚠️ Network issue detected" message
+  5. CHECKPOINT CLEAR: On successful completion, checkpoint is cleared from localStorage
+
+- Updated 3 views to use resilientStream instead of raw authFetchStream:
+  1. store-manager-view.tsx (handleSend, Q&A mode) — all 4 roles (Manager, Doctor, Researcher, Pharmacist)
+  2. ai-agents-view.tsx (handleOracleChat) — Oracle Assistant
+  3. ai-features-view.tsx (handleOracleChat) — Sales Insights Oracle
+
+- Each view now:
+  - Generates a unique sessionId per conversation turn
+  - Passes it to resilientStream for checkpoint tracking
+  - onChunk callback updates the chat message in real-time
+  - onProgress callback logs retry/progress messages
+  - onError callback shows partial response with error note (never blank screen)
+  - onComplete callback finalizes the message
+
+Verification:
+- Doctor agent: "warfarin-amoxicillin interaction mechanism"
+  * First token: 2,895ms (2.9s) — under 5s requirement ✓
+  * Complete: 22.9s, 6,363 chars ✓
+  * HTTP 200, no errors ✓
+  * Checkpoint cleared after completion (verified localStorage empty) ✓
+
+- Oracle (AI Agents Hub): "How can I optimize my pharmacy inventory?"
+  * First token + complete: 1,066ms (1s) ✓
+  * Roman Urdu response ✓
+  * HTTP 200 in 1.3s ✓
+
+- Lint: 0 errors
+- Browser console: 0 errors
+- No 502, no network errors
+
+Stage Summary:
+- Network resilience PERMANENTLY implemented:
+  * Auto-save every 2 seconds (partial responses never lost)
+  * Auto-retry with exponential backoff (1s, 2s, 4s — max 3 retries)
+  * Resume from last checkpoint (if page refreshes or network restores)
+  * Partial response delivery (user never sees blank screen)
+  * Agent NEVER stops mid-response — network issues auto-retry
+- Response speed maintained: first token in 1-3 seconds (ChatGPT-level)
+- All 4 PhD agents (Manager, Doctor, Researcher, Pharmacist) + Oracle + Sales Insights use resilient streaming

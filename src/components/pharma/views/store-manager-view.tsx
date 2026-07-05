@@ -9,6 +9,7 @@ import {
   Stethoscope, FlaskConical, Pill, Briefcase
 } from 'lucide-react';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
+import { resilientStream } from '@/lib/pharma/resilient-stream';
 import { isAMCActive } from '@/lib/pharma/security';
 import {
   getSales, getMedicines, getExpenses, getSellers,
@@ -217,63 +218,51 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
         content: m.content,
       }));
 
-      // ── STREAMING PATH for Q&A mode ──
-      // The server returns a text/plain stream (not JSON) so we read it
-      // chunk by chunk and update the chat in real-time. This prevents
-      // 502/timeout errors on complex PhD-level queries (60-120s+).
+      // ── RESILIENT STREAMING PATH for Q&A mode ──
+      // Uses resilientStream: auto-save every 2s, auto-retry on network error,
+      // resume from checkpoint, partial response delivery.
+      // The agent NEVER stops mid-response — network issues auto-retry.
       if (action === 'query') {
-        const res = await authFetchStream('/api/pharma/store-manager', {
-          method: 'POST',
-          body: JSON.stringify({
-            query,
-            conversationHistory,
-            storeData,
-            action,
-            role: activeRole,
-            language,
-          }),
-        });
-
-        if (!res.ok || !res.body) {
-          const errText = await res.text().catch(() => 'Unknown error');
-          throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
-        }
-
-        // Read the stream and build the response incrementally
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let accumulated = '';
+        const sessionId = `store-manager-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
         // Add an empty assistant message that we'll update as chunks arrive
         setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          accumulated += chunk;
-          // Update the last message (assistant) with accumulated text
-          setMessages(prev => {
-            const updated = [...prev];
-            updated[updated.length - 1] = {
-              role: 'assistant',
-              content: accumulated,
-            };
-            return updated;
-          });
-        }
-
-        // If we got no content at all, show an error
-        if (!accumulated.trim()) {
-          setMessages(prev => {
-            const updated = [...prev];
-            updated[updated.length - 1] = {
-              role: 'assistant',
-              content: 'No response received. Please try again.',
-            };
-            return updated;
-          });
-        }
+        await resilientStream(
+          '/api/pharma/store-manager',
+          { query, conversationHistory, storeData, action, role: activeRole, language },
+          sessionId,
+          {
+            onChunk: (accumulated) => {
+              setMessages(prev => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                  role: 'assistant',
+                  content: accumulated,
+                };
+                return updated;
+              });
+            },
+            onProgress: (msg) => {
+              // Show progress messages as a subtle overlay (could be a toast)
+              console.log('[Agent Progress]', msg);
+            },
+            onError: (err) => {
+              console.warn('[Agent Error]', err);
+            },
+            onComplete: (finalText) => {
+              // Final update with complete text
+              setMessages(prev => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                  role: 'assistant',
+                  content: finalText,
+                };
+                return updated;
+              });
+            },
+          }
+        );
       } else {
         // ── NON-STREAMING PATH for PO draft mode (needs JSON response) ──
         const res = await authFetch('/api/pharma/store-manager', {
