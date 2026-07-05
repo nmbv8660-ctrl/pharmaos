@@ -7,7 +7,7 @@ import {
   Mic, MessageSquare, Send, RefreshCw, AlertTriangle, Upload,
   ImageIcon, Lock, Pill, Bot, Zap, Brain, ShoppingCart
 } from 'lucide-react';
-import { authFetch } from '@/lib/pharma/api-client';
+import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import {
   isAMCActive, logAuditEvent, getLicense
 } from '@/lib/pharma/security';
@@ -356,34 +356,60 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       setOracleElapsed(prev => prev + 1);
     }, 1000);
 
-    const r = await callAPI(
-      '/api/pharma/ai',
-      {
-        agentType: 'oracle',
-        data: summary,
-        query: userMsg,
-        language,
-      },
-      'Sales Insights (Oracle)'
-    );
+    // STREAM the Oracle response — prevents timeout on complex questions
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authFetchStream('/api/pharma/ai', {
+        method: 'POST',
+        body: JSON.stringify({
+          agentType: 'oracle',
+          data: summary,
+          query: userMsg,
+          language,
+        }),
+      });
 
-    // Stop timer
-    if (oracleTimerRef.current) {
-      clearInterval(oracleTimerRef.current);
-      oracleTimerRef.current = null;
-    }
-    setOracleElapsed(0);
+      if (!res.ok || !res.body) {
+        const errText = await res.text().catch(() => 'Unknown error');
+        throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
+      }
 
-    if (r) {
-      setChatMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: typeof r === 'string' ? r : JSON.stringify(r, null, 2) },
-      ]);
-    } else {
-      setChatMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again with a simpler question.' },
-      ]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      // Add empty assistant message, update as chunks arrive
+      setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        accumulated += decoder.decode(value, { stream: true });
+        setChatMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+          return updated;
+        });
+      }
+
+      if (!accumulated.trim()) {
+        setChatMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { role: 'assistant', content: 'No response received. Please try again.' };
+          return updated;
+        });
+      }
+    } catch (err: any) {
+      setChatMessages(prev => [...prev, { role: 'assistant', content: `Sorry, I encountered an error: ${err.message || 'Unknown error'}. Please try again.` }]);
+    } finally {
+      // Stop timer
+      if (oracleTimerRef.current) {
+        clearInterval(oracleTimerRef.current);
+        oracleTimerRef.current = null;
+      }
+      setOracleElapsed(0);
+      setLoading(false);
     }
   };
 

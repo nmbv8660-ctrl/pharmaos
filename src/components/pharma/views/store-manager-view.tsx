@@ -8,7 +8,7 @@ import {
   TrendingUp, Package, Calendar, Info,
   Stethoscope, FlaskConical, Pill, Briefcase
 } from 'lucide-react';
-import { authFetch } from '@/lib/pharma/api-client';
+import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { isAMCActive } from '@/lib/pharma/security';
 import {
   getSales, getMedicines, getExpenses, getSellers,
@@ -217,52 +217,109 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
         content: m.content,
       }));
 
-      const res = await authFetch('/api/pharma/store-manager', {
-        method: 'POST',
-        body: JSON.stringify({
-          query,
-          conversationHistory,
-          storeData,
-          action,
-          role: activeRole,
-          language,
-        }),
-      });
-      // Guard against HTML error pages (server crash / gateway error)
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        const text = await res.text();
-        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
-      }
-      const json = await res.json();
-      if (!json.success) {
-        throw new Error(json.error || 'Store manager request failed');
-      }
+      // ── STREAMING PATH for Q&A mode ──
+      // The server returns a text/plain stream (not JSON) so we read it
+      // chunk by chunk and update the chat in real-time. This prevents
+      // 502/timeout errors on complex PhD-level queries (60-120s+).
+      if (action === 'query') {
+        const res = await authFetchStream('/api/pharma/store-manager', {
+          method: 'POST',
+          body: JSON.stringify({
+            query,
+            conversationHistory,
+            storeData,
+            action,
+            role: activeRole,
+            language,
+          }),
+        });
 
-      const result = json.result;
+        if (!res.ok || !res.body) {
+          const errText = await res.text().catch(() => 'Unknown error');
+          throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
+        }
 
-      if (action === 'draft_purchase_order' && result && typeof result === 'object') {
-        // Show draft PO card for approval
-        setPendingPO(result);
-        setPendingPOResponse(
-          `I've drafted a purchase order based on your request and live store data. ` +
-          `Please review the items below and approve to save it as a draft PO. ` +
-          `Estimated total: PKR ${(result.estimated_grand_total || 0).toLocaleString()}.`
-        );
-        // Also push the assistant response with the PO attached
-        setMessages(prev => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: `I've drafted a purchase order for you. Review the draft card below.`,
-            purchaseOrder: result,
-          },
-        ]);
+        // Read the stream and build the response incrementally
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulated = '';
+
+        // Add an empty assistant message that we'll update as chunks arrive
+        setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          accumulated += chunk;
+          // Update the last message (assistant) with accumulated text
+          setMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = {
+              role: 'assistant',
+              content: accumulated,
+            };
+            return updated;
+          });
+        }
+
+        // If we got no content at all, show an error
+        if (!accumulated.trim()) {
+          setMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = {
+              role: 'assistant',
+              content: 'No response received. Please try again.',
+            };
+            return updated;
+          });
+        }
       } else {
-        const content = typeof result === 'string'
-          ? result
-          : JSON.stringify(result, null, 2);
-        setMessages(prev => [...prev, { role: 'assistant', content }]);
+        // ── NON-STREAMING PATH for PO draft mode (needs JSON response) ──
+        const res = await authFetch('/api/pharma/store-manager', {
+          method: 'POST',
+          body: JSON.stringify({
+            query,
+            conversationHistory,
+            storeData,
+            action,
+            role: activeRole,
+            language,
+          }),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          const text = await res.text();
+          throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+        }
+        const json = await res.json();
+        if (!json.success) {
+          throw new Error(json.error || 'Store manager request failed');
+        }
+
+        const result = json.result;
+
+        if (result && typeof result === 'object') {
+          setPendingPO(result);
+          setPendingPOResponse(
+            `I've drafted a purchase order based on your request and live store data. ` +
+            `Please review the items below and approve to save it as a draft PO. ` +
+            `Estimated total: PKR ${(result.estimated_grand_total || 0).toLocaleString()}.`
+          );
+          setMessages(prev => [
+            ...prev,
+            {
+              role: 'assistant',
+              content: `I've drafted a purchase order for you. Review the draft card below.`,
+              purchaseOrder: result,
+            },
+          ]);
+        } else {
+          const content = typeof result === 'string'
+            ? result
+            : JSON.stringify(result, null, 2);
+          setMessages(prev => [...prev, { role: 'assistant', content }]);
+        }
       }
     } catch (err: any) {
       setMessages(prev => [

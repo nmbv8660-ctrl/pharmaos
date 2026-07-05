@@ -11,7 +11,7 @@ import {
   getMedicines, getInventory, getSales, getProfile,
   getSuppliers, getExpenses, saveMedicines, bulkImportMedicines
 } from '@/lib/pharma/store';
-import { authFetch } from '@/lib/pharma/api-client';
+import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 
 type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
@@ -47,19 +47,56 @@ export function AIAgentsView() {
     setError(null);
     setResult(null);
     try {
-      const res = await authFetch('/api/pharma/ai', {
+      // Invoice parser needs JSON — use non-streaming authFetch
+      if (agentType === 'invoice') {
+        const res = await authFetch('/api/pharma/ai', {
+          method: 'POST',
+          body: JSON.stringify({ agentType, data, query, language }),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          const text = await res.text();
+          throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+        }
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'AI request failed');
+        return json.result;
+      }
+
+      // Text agents (oracle, expiry, stock, audit) — STREAM the response
+      // authFetchStream has no timeout — the stream keeps the connection alive
+      const res = await authFetchStream('/api/pharma/ai', {
         method: 'POST',
         body: JSON.stringify({ agentType, data, query, language }),
       });
-      // Guard against HTML error pages (server crash / gateway error)
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        const text = await res.text();
-        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+
+      if (!res.ok || !res.body) {
+        const errText = await res.text().catch(() => 'Unknown error');
+        throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
       }
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error || 'AI request failed');
-      return json.result;
+
+      // Read the stream chunk by chunk
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        accumulated += chunk;
+        // Update result in real-time for analysis agents (expiry, stock, audit)
+        // Oracle chat is handled separately by the caller
+        if (agentType !== 'oracle') {
+          setResult(accumulated);
+        }
+      }
+
+      if (!accumulated.trim()) {
+        throw new Error('No response received from AI service');
+      }
+
+      return accumulated;
     } catch (err: any) {
       setError(err.message || 'Failed to process request');
       return null;
@@ -257,11 +294,49 @@ export function AIAgentsView() {
     setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     setChatInput('');
 
-    const res = await callAI('oracle', { query: userMsg });
-    if (res) {
-      setChatMessages(prev => [...prev, { role: 'assistant', content: res }]);
-    } else {
-      setChatMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' }]);
+    // Stream the Oracle response in real-time — prevents timeout on complex questions
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authFetchStream('/api/pharma/ai', {
+        method: 'POST',
+        body: JSON.stringify({ agentType: 'oracle', data: { query: userMsg }, query: userMsg, language }),
+      });
+
+      if (!res.ok || !res.body) {
+        const errText = await res.text().catch(() => 'Unknown error');
+        throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      // Add empty assistant message, update it as chunks arrive
+      setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        accumulated += decoder.decode(value, { stream: true });
+        setChatMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+          return updated;
+        });
+      }
+
+      if (!accumulated.trim()) {
+        setChatMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { role: 'assistant', content: 'No response received. Please try again.' };
+          return updated;
+        });
+      }
+    } catch (err: any) {
+      setChatMessages(prev => [...prev, { role: 'assistant', content: `Sorry, I encountered an error: ${err.message || 'Unknown error'}. Please try again.` }]);
+    } finally {
+      setLoading(false);
     }
   };
 

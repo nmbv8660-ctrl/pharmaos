@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
+import { callZAIStream, transformZAIToText } from '@/lib/pharma/zai-stream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300; // 5 minutes for streaming
 
 interface AIAgentRequest {
   agentType: 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
@@ -122,15 +123,14 @@ Rules:
         return NextResponse.json({ error: 'Invalid agent type' }, { status: 400 });
     }
 
-    const response = await callZAIWithTimeout({
-      messages: [
-        { role: 'assistant', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    });
-
-    // For invoice parser, try to parse JSON
+    // For invoice parser — needs JSON response (non-streaming)
     if (agentType === 'invoice') {
+      const response = await callZAIWithTimeout({
+        messages: [
+          { role: 'assistant', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      });
       try {
         const cleaned = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
         const parsed = JSON.parse(cleaned);
@@ -140,7 +140,36 @@ Rules:
       }
     }
 
-    return NextResponse.json({ success: true, result: response });
+    // For text-response agents (oracle, expiry, stock, audit) — STREAM the response
+    // Streaming keeps the connection alive through proxies, preventing 502/timeout
+    // on complex PhD-level queries that take 60-120+ seconds.
+    try {
+      const zaiStream = await callZAIStream({
+        messages: [
+          { role: 'assistant', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      });
+      const textStream = transformZAIToText(zaiStream);
+      return new Response(textStream, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        },
+      });
+    } catch (streamErr: any) {
+      // Fallback to non-streaming if stream init fails
+      console.error('Stream init failed, falling back:', streamErr.message);
+      const response = await callZAIWithTimeout({
+        messages: [
+          { role: 'assistant', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }, 90000);
+      return NextResponse.json({ success: true, result: response });
+    }
   } catch (error: any) {
     console.error('AI Agent Error:', error);
     return NextResponse.json(

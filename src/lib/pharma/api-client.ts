@@ -38,6 +38,32 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
   }
 }
 
+/**
+ * Streaming fetch — same as authFetch but WITHOUT a timeout.
+ * Used for streaming AI responses where chunks arrive over 60-120+ seconds.
+ * The stream itself keeps the connection alive; no artificial timeout needed.
+ */
+export async function authFetchStream(url: string, options: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(options.headers);
+  const authHeader = getAuthHeader();
+  if (authHeader) {
+    headers.set('Authorization', authHeader);
+  }
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  try {
+    const response = await fetch(url, { ...options, headers });
+    return response;
+  } catch (err: any) {
+    if (err instanceof TypeError && err.message.includes('fetch')) {
+      throw new Error('Network error — server unreachable. Please check your connection and try again.');
+    }
+    throw err;
+  }
+}
+
 export function checkAIFeature(feature: 'ai_oracle' | 'ai_forecast' | 'ai_bulk_import' | 'ai_ocr'): { available: boolean; error?: string } {
   if (typeof window === 'undefined') return { available: true };
   try {

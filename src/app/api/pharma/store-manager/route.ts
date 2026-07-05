@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
+import { callZAIStream, transformZAIToText } from '@/lib/pharma/zai-stream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300; // 5 minutes — streaming keeps connection alive
 
 /**
  * Store Manager API (Owner-only)
@@ -336,7 +337,7 @@ export async function POST(req: NextRequest) {
 
     const businessContext = buildBusinessContext(storeData || {});
 
-    // ----- Mode 1: Business Q&A (role-based) -----
+    // ----- Mode 1: Business Q&A (role-based, STREAMING) -----
     if (mode === 'query') {
       const systemPrompt = buildRolePrompt(personaRole, businessContext, language);
 
@@ -355,16 +356,25 @@ export async function POST(req: NextRequest) {
         { role: 'user', content: query },
       ];
 
-      const raw = await callZAIWithTimeout({
-        messages: messages as any,
-      });
-
-      // Query mode returns markdown text (no JSON parsing).
-      return NextResponse.json({
-        success: true,
-        result: raw,
-        raw,
-      });
+      // STREAM the response — keeps connection alive through proxies,
+      // prevents 502/timeout on complex PhD-level queries that take 60-120s
+      try {
+        const zaiStream = await callZAIStream({ messages: messages as any });
+        const textStream = transformZAIToText(zaiStream);
+        return new Response(textStream, {
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-cache',
+            'Connection': 'keep-alive',
+            'X-Accel-Buffering': 'no', // Disable Nginx/proxy buffering
+          },
+        });
+      } catch (streamErr: any) {
+        // Fallback to non-streaming if stream init fails
+        console.error('Stream init failed, falling back:', streamErr.message);
+        const raw = await callZAIWithTimeout({ messages: messages as any }, 90000);
+        return NextResponse.json({ success: true, result: raw, raw });
+      }
     }
 
     // ----- Mode 2: Draft Purchase Order -----
