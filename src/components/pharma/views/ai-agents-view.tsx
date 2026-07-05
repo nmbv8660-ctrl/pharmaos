@@ -15,12 +15,14 @@ import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 
 type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
+type AgentLanguage = 'english' | 'roman_urdu';
 
 export function AIAgentsView() {
   const [activeTab, setActiveTab] = useState<AgentTab>('oracle');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | any[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [language, setLanguage] = useState<AgentLanguage>('roman_urdu');
 
   // Invoice parser state
   const [invoiceText, setInvoiceText] = useState('');
@@ -47,7 +49,7 @@ export function AIAgentsView() {
     try {
       const res = await authFetch('/api/pharma/ai', {
         method: 'POST',
-        body: JSON.stringify({ agentType, data, query }),
+        body: JSON.stringify({ agentType, data, query, language }),
       });
       // Guard against HTML error pages (server crash / gateway error)
       const contentType = res.headers.get('content-type') || '';
@@ -344,6 +346,24 @@ export function AIAgentsView() {
 
         {/* Input Panel */}
         <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+          {/* Global Language Selector — applies to ALL AI agents (Oracle, Expiry, Stock, Audit) */}
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] text-slate-500 font-mono uppercase tracking-wider">Language:</span>
+            <div className="flex gap-1 p-0.5 bg-slate-950/60 rounded-lg border border-slate-800 flex-1">
+              <button
+                onClick={() => setLanguage('english')}
+                className={`flex-1 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'english' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                English
+              </button>
+              <button
+                onClick={() => setLanguage('roman_urdu')}
+                className={`flex-1 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'roman_urdu' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                Roman Urdu
+              </button>
+            </div>
+          </div>
           {activeTab === 'oracle' && (
             <>
               <div className="flex items-center gap-2 mb-2">

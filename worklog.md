@@ -305,3 +305,35 @@ Verification Results (ALL tested with real data):
 
 Dev log: ALL API calls now return HTTP 200. No 500 errors. No "Failed to fetch" errors.
 Lint: 0 errors. Browser console: 0 errors.
+
+---
+Task ID: language-selector-1
+Agent: main
+Task: Add language selection (English / Roman Urdu) to ALL AI agents for chatting
+
+Work Log:
+- Added language state ('english' | 'roman_urdu') to 3 views:
+  1. ai-agents-view.tsx: Global language selector at top of input panel — applies to Oracle, Expiry Analysis, Stock Advisor, Audit Analysis
+  2. ai-features-view.tsx: Language selector in Sales Insights (Oracle) section
+  3. store-manager-view.tsx: Language selector in header — applies to all 4 roles (Manager, Doctor, Researcher, Pharmacist)
+
+- Updated 2 API routes to accept `language` param:
+  1. /api/pharma/ai: Added getLanguageInstruction() helper. Oracle has separate English/Roman Urdu prompts. Expiry, Stock, Audit get langInstruction appended.
+  2. /api/pharma/store-manager: Updated buildRolePrompt() to accept language param. All 4 roles (Manager, Doctor, Researcher, Pharmacist) get language instruction appended. Manager role has separate English/Roman Urdu prompt blocks.
+
+- Language selector UI: Consistent design across all 3 views — pill-style toggle with "English" and "Roman Urdu" buttons. Selected language highlighted with brand color (teal for Agents/Features, amber for Store Manager).
+
+Verification (browser-tested):
+- ✅ Oracle Assistant (English): "How is my store doing today?" → "Your store is just getting started today, with no sales yet..." (professional English)
+- ✅ Oracle Assistant (Roman Urdu): "Mera store aaj kaisa kar raha hai?" → "Abhi tak koi sale nahi hui, aur bhi medicines bhi add nahi hain..." (Roman Urdu)
+- ✅ AI Store Manager (English, Manager role): "What is my store status?" → "Your pharmacy, TestPharm, is fully set up and ready for business..." (professional English)
+- ✅ AI Store Manager (English, Doctor role): "What is the dose of amoxicillin for an adult with strep throat?" → "...500 mg every 8 hours for 10 days..." (clinical English)
+- ✅ Language selector visible in all 3 views (AI Agents Hub, Sales Insights, AI Store Manager)
+- ✅ All API calls HTTP 200, no errors
+- ✅ Lint: 0 errors
+
+Stage Summary:
+- All AI agents now support 2 languages: English (professional) and Roman Urdu (conversational, English alphabets)
+- Language selector applies to: Oracle Assistant, Expiry Analysis, Stock Advisor, Audit Analysis (AI Agents Hub), Sales Insights Oracle (AI Features Hub), AI Store Manager (all 4 roles: Manager, Doctor, Researcher, Pharmacist)
+- Default language: Roman Urdu (matches existing user base)
+- User can switch language anytime — takes effect immediately on next question

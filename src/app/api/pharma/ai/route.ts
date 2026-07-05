@@ -8,12 +8,23 @@ interface AIAgentRequest {
   agentType: 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
   data: any;
   query?: string;
+  language?: 'english' | 'roman_urdu';
+}
+
+// Language instruction appended to every system prompt
+function getLanguageInstruction(lang: 'english' | 'roman_urdu' = 'roman_urdu'): string {
+  if (lang === 'english') {
+    return `\n\nLANGUAGE: Always respond in clear, professional English.`;
+  }
+  return `\n\nLANGUAGE: HAMESHA Roman Urdu (English alphabets) mein jawab do — jaise WhatsApp pe dost se baat ho rahi ho. No formal English, no Urdu script. Sirf Roman Urdu with English alphabets.`;
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body: AIAgentRequest = await req.json();
     const { agentType, data, query } = body;
+    const language: 'english' | 'roman_urdu' = body.language || 'roman_urdu';
+    const langInstruction = getLanguageInstruction(language);
 
     let systemPrompt = '';
     let userPrompt = '';
@@ -31,7 +42,7 @@ Respond with ONLY the JSON array, no markdown, no explanation.`;
 1. A prioritized action plan for soonest-expiring items
 2. Recommendations for supplier returns or quick sales
 3. Risk assessment for each critical item
-Format your response in clear markdown with sections and bullet points. Be specific and actionable.`;
+Format your response in clear markdown with sections and bullet points. Be specific and actionable.${langInstruction}`;
         userPrompt = `Analyze this expiring inventory data (items expiring within 90 days):\n\n${JSON.stringify(data.inventory || [], null, 2)}`;
         break;
 
@@ -41,7 +52,7 @@ Format your response in clear markdown with sections and bullet points. Be speci
 2. Which suppliers to contact
 3. Priority ordering (urgent vs. routine)
 4. Estimated cost for restocking
-Format your response in clear markdown with tables where appropriate. Be specific with numbers.`;
+Format your response in clear markdown with tables where appropriate. Be specific with numbers.${langInstruction}`;
         userPrompt = `Analyze these low-stock medicines and provide reorder recommendations:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
         break;
 
@@ -51,19 +62,30 @@ Format your response in clear markdown with tables where appropriate. Be specifi
 2. Root cause analysis for major discrepancies
 3. Financial impact assessment
 4. Recommendations to prevent future issues
-Format in clear markdown with sections. Be thorough but concise.`;
+Format in clear markdown with sections. Be thorough but concise.${langInstruction}`;
         userPrompt = `Analyze this pharmacy audit data:\n\n${JSON.stringify(data.audit || [], null, 2)}`;
         break;
 
       case 'oracle':
-        systemPrompt = `Tu PharmaOS Oracle hai — pharmacy owner ka AI business partner. Roman Urdu mein jawab de, bilkul natural aur simple, jaise WhatsApp pe dost se baat ho rahi ho.
+        if (language === 'english') {
+          systemPrompt = `You are PharmaOS Oracle — the pharmacy owner's AI business partner. Respond in clear, professional English.
 
 Rules:
-- HAMESHA Roman Urdu mein jawab de — no formal English, no bullet points, no dashes, no markdown headers. Sirf plain text.
+- Always respond in English — natural, conversational tone like talking to a trusted advisor.
+- Use the data provided below to give the best answer. If there's no data (e.g. no sales yet), say so naturally — don't say "data missing".
+- Use numbers naturally — like "today 3 invoices totaling $4,500" rather than "Total: 3, Revenue: 4500".
+- Short and to-the-point — 2-4 lines when possible.
+- Answer any question — sales, stock, profit, suggestions, anything.`;
+        } else {
+          systemPrompt = `Tu PharmaOS Oracle hai — pharmacy owner ka AI business partner. Roman Urdu mein jawab de, bilkul natural aur simple, jaise WhatsApp pe dost se baat ho rahi ho.
+
+Rules:
+- HAMESHA Roman Urdu (English alphabets) mein jawab de — no formal English, no bullet points, no dashes, no markdown headers. Sirf plain text.
 - Jo data neeche diya gaya hai woh real data hai — us se best jawab de. Agar data na ho to naturally bata "abhi tak koi sale nahi hui" ya "abhi stock add nahi hua" — formal "data missing" mat bol.
 - Numbers use kar lekin natural tareeqe se — jaise "aaj 3 invoices hue total 4500 rupey ke" — na ke "Total: 3, Revenue: 4500".
 - Short aur to-the-point — 2-4 lines mein jawab de jab possible ho.
 - Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.`;
+        }
         {
           // Build CONCISE text context (not raw JSON) to keep prompt small and fast
           let ctx = '\n\n=== BUSINESS SNAPSHOT ===';

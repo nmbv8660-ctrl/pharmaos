@@ -162,6 +162,7 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
   const [pendingPO, setPendingPO] = useState<any | null>(null);
   const [pendingPOResponse, setPendingPOResponse] = useState<string>('');
   const [activeRole, setActiveRole] = useState<ManagerRole>('manager');
+  const [language, setLanguage] = useState<'english' | 'roman_urdu'>('roman_urdu');
   const chatEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -224,6 +225,7 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
           storeData,
           action,
           role: activeRole,
+          language,
         }),
       });
       // Guard against HTML error pages (server crash / gateway error)
@@ -349,6 +351,28 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
             <p className="text-xs text-slate-400">4 professional AI roles — select an expert and ask anything</p>
           </div>
           <Sparkles className="h-5 w-5 text-amber-400 animate-pulse" />
+        </div>
+
+        {/* Language + Role Selectors */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-3">
+          {/* Language Selector */}
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] text-slate-500 font-mono uppercase tracking-wider whitespace-nowrap">Language:</span>
+            <div className="flex gap-1 p-0.5 bg-slate-950/60 rounded-lg border border-slate-800">
+              <button
+                onClick={() => setLanguage('english')}
+                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'english' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                English
+              </button>
+              <button
+                onClick={() => setLanguage('roman_urdu')}
+                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'roman_urdu' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                Roman Urdu
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Role Selector Tabs */}

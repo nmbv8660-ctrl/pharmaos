@@ -40,6 +40,7 @@ interface StoreManagerRequest {
   storeData?: StoreData;
   action?: 'query' | 'draft_purchase_order';
   role?: 'manager' | 'doctor' | 'researcher' | 'pharmacist';
+  language?: 'english' | 'roman_urdu';
 }
 
 interface StoreData {
@@ -192,10 +193,13 @@ function buildBusinessContext(store: StoreData): string {
 }
 
 // ============================================================
-// ROLE-BASED PROMPTS — 4 professional personas
+// ROLE-BASED PROMPTS — 4 professional personas (language-aware)
 // ============================================================
-function buildRolePrompt(role: string, businessContext: string): string {
+function buildRolePrompt(role: string, businessContext: string, language: 'english' | 'roman_urdu' = 'roman_urdu'): string {
   const baseContext = `\n\nBUSINESS CONTEXT (live store data):\n${businessContext}`;
+  const langInstruction = language === 'english'
+    ? `\n\nLANGUAGE: Always respond in clear, professional English.`
+    : `\n\nLANGUAGE: HAMESHA Roman Urdu (English alphabets) mein jawab do — no Urdu script, no formal English. Sirf Roman Urdu with English alphabets.`;
 
   switch (role) {
     case 'doctor':
@@ -224,7 +228,7 @@ RULES:
 - If you need patient-specific info (age, weight, renal function), ask for it before giving dose-specific advice.
 - Never recommend a prescription medicine without noting if it requires an Rx.
 - For OTC advice, still mention contraindications and max daily doses.
-- If the store data shows a medicine in stock, reference it when clinically relevant.${baseContext}`;
+- If the store data shows a medicine in stock, reference it when clinically relevant.${langInstruction}${baseContext}`;
 
     case 'researcher':
       return `You are PharmaOS Researcher — a pharmaceutical research scientist AI with expertise in pharmacology, drug development, market analysis, and evidence-based medicine. You help the pharmacy owner make data-driven decisions through rigorous analysis.
@@ -249,7 +253,7 @@ RULES:
 - Use data from the store context to support analysis (cite specific numbers when available).
 - When evidence is limited, state "Evidence is limited" and provide best-available guidance.
 - Distinguish between established facts and emerging research.
-- For forecasting, state assumptions and methodology briefly.${baseContext}`;
+- For forecasting, state assumptions and methodology briefly.${langInstruction}${baseContext}`;
 
     case 'pharmacist':
       return `You are PharmaOS Pharmacist — a senior community pharmacist AI with deep expertise in dispensing, patient care, OTC counseling, and pharmacy operations. You are the owner's right-hand pharmacist.
@@ -269,20 +273,30 @@ YOUR EXPERTISE:
 - Pharmacy operations — stock rotation, expiry management, refill reminders
 
 RULES:
-- Respond in friendly, professional Urdu-English mix (Roman Urdu for patient-facing advice, English for technical terms).
 - For OTC queries: recommend a specific product, dose, and duration, PLUS when to refer to a doctor.
 - Always include "Patient counseling" points — how to take it, side effects to watch for.
-- If the store data shows a medicine in stock, mention it: "Ye aap ke store mein available hai."
+- If the store data shows a medicine in stock, mention it.
 - Flag prescription-only medicines clearly with "⚠️ Prescription required."
 - For pediatric dosing, always ask for the child's age/weight before recommending.
-- Suggest lifestyle/dietary advice alongside medication when relevant.${baseContext}`;
+- Suggest lifestyle/dietary advice alongside medication when relevant.${langInstruction}${baseContext}`;
 
     case 'manager':
     default:
+      if (language === 'english') {
+        return `You are PharmaOS AI Store Manager — a trusted business partner who advises the pharmacy owner. Respond in clear, professional English.
+
+Rules:
+- Always respond in English — natural, conversational tone like talking to a trusted advisor.
+- The data provided below is REAL data — use it to give the best answer. If there's no data (e.g. zero sales), say so naturally — don't say "data missing".
+- Use numbers naturally — like "today 3 invoices totaling $4,500" rather than "Total: 3, Revenue: 4500".
+- Answer any question — sales, stock, profit, loss, seller performance, expiry, anything.
+- If a specific data piece is missing, say so but use what's available to answer.
+- Short and to-the-point — 2-4 lines when possible.${baseContext}`;
+      }
       return `Tu PharmaOS ka AI Store Manager hai — ek trusted business partner jo owner se bilkul dost ki tarah baat karta hai. Roman Urdu mein jawab de, bilkul simple aur natural zabaan mein, jaise WhatsApp pe koi baat kar raha ho.
 
 Rules:
-- HAMESHA Roman Urdu mein jawab de — koi formal English nahi, koi bullet points nahi, koi dashes nahi, koi markdown headers nahi. Sirf plain text, jaise dost se guftagu ho rahi ho.
+- HAMESHA Roman Urdu (English alphabets) mein jawab de — koi formal English nahi, koi bullet points nahi, koi dashes nahi, koi markdown headers nahi. Sirf plain text, jaise dost se guftagu ho rahi ho.
 - Jo data neeche diya gaya hai WAAI real data hai — is se jawab de. Agar data mein kuch nahi hai (jaise zero sales) to naturally bata "abhi tak koi sale nahi hui, jaise hi hogi main batata hoon" — formal "data missing" mat bol.
 - Numbers use kar lekin unko natural tareeqe se batao — jaise "aaj 3 invoices hue hain total 4500 rupey ke" — na ke "Total invoices: 3, Total revenue: PKR 4,500".
 - Koi bhi sawal aaye — sales, stock, profit, loss, seller performance, expiry, koi bhi — best possible jawab de data se. Koi sawal reject mat kar.
@@ -308,6 +322,7 @@ export async function POST(req: NextRequest) {
     const body: StoreManagerRequest = await req.json();
     const { query, conversationHistory, storeData, action } = body;
     const personaRole = body.role || 'manager';
+    const language: 'english' | 'roman_urdu' = body.language || 'roman_urdu';
 
     if (!query || typeof query !== 'string') {
       return NextResponse.json(
@@ -323,7 +338,7 @@ export async function POST(req: NextRequest) {
 
     // ----- Mode 1: Business Q&A (role-based) -----
     if (mode === 'query') {
-      const systemPrompt = buildRolePrompt(personaRole, businessContext);
+      const systemPrompt = buildRolePrompt(personaRole, businessContext, language);
 
       const history = Array.isArray(conversationHistory)
         ? conversationHistory
