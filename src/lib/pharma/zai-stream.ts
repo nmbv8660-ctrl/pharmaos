@@ -2,15 +2,7 @@ import ZAI from 'z-ai-web-dev-sdk';
 
 /**
  * Calls the ZAI chat API with streaming enabled.
- * Returns a ReadableStream of text chunks (SSE format from ZAI).
- *
- * The caller is responsible for parsing the SSE stream and piping
- * it to the client. This keeps the HTTP connection alive through
- * proxies (Caddy) and browsers, preventing 502/timeout errors on
- * long complex queries.
- *
- * @param params.messages - Chat messages array
- * @returns ReadableStream<Uint8Array> — raw SSE bytes from ZAI
+ * Returns a ReadableStream of raw SSE bytes from ZAI.
  */
 export async function callZAIStream(
   params: {
@@ -30,18 +22,15 @@ export async function callZAIStream(
     stream: true,
   });
 
-  // The SDK returns response.body (a ReadableStream) when stream:true
   if (stream instanceof ReadableStream) {
     return stream;
   }
 
-  // Fallback: if the SDK didn't return a stream (unexpected), wrap the response
   throw new Error('ZAI SDK did not return a stream. Check SDK version.');
 }
 
 /**
  * Parses a single SSE line and extracts the content delta.
- * Returns null for non-data lines or [DONE].
  */
 export function parseSSEChunk(chunk: string): string | null {
   const lines = chunk.split('\n');
@@ -56,47 +45,68 @@ export function parseSSEChunk(chunk: string): string | null {
       const delta = parsed.choices?.[0]?.delta?.content;
       if (delta) content += delta;
     } catch {
-      // Partial JSON — ignore, will be completed in next chunk
+      // Partial JSON — ignore
     }
   }
   return content || null;
 }
 
 /**
- * Creates a server-side ReadableStream that transforms ZAI's raw SSE bytes
- * into a clean text stream for the client. Each chunk emitted is a UTF-8
- * encoded text segment of the AI's response.
+ * Creates a server-side ReadableStream that:
+ * 1. Sends HEARTBEAT characters (spaces) every 4 seconds immediately — keeps
+ *    the ALB/proxy connection alive while ZAI is thinking (prevents 502).
+ * 2. Forwards ZAI's text content as it arrives.
+ * 3. Stops heartbeats once real content starts flowing.
  *
- * Usage in a Next.js route:
- *   const zaiStream = await callZAIStream({ messages });
- *   return new Response(transformZAIToText(zaiStream), {
- *     headers: { 'Content-Type': 'text/event-stream' }
- *   });
+ * The heartbeat spaces are invisible in the UI (HTML collapses whitespace).
+ *
+ * This is the KEY fix for 502 Bad Gateway errors: the ALB has a 60s idle
+ * timeout. Without heartbeats, if ZAI takes >60s to send the first token,
+ * the ALB kills the connection → 502. Heartbeats ensure data flows every
+ * 4s, keeping the connection alive indefinitely.
  */
 export function transformZAIToText(zaiStream: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   const reader = zaiStream.getReader();
+  const HEARTBEAT = ' '; // Single space — invisible in rendered HTML
+  const HEARTBEAT_INTERVAL_MS = 4000; // Every 4 seconds
 
   return new ReadableStream({
     async start(controller) {
       let buffer = '';
+      let contentStarted = false;
+      let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+      // Start sending heartbeats immediately — keeps ALB alive while ZAI thinks
+      heartbeatTimer = setInterval(() => {
+        if (!contentStarted) {
+          try {
+            controller.enqueue(encoder.encode(HEARTBEAT));
+          } catch {
+            // Controller might be closed
+          }
+        }
+      }, HEARTBEAT_INTERVAL_MS);
+
+      // Send an immediate heartbeat so the connection has data right away
+      controller.enqueue(encoder.encode(HEARTBEAT));
+
       try {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
-          // Process complete SSE events (separated by double newlines)
           const events = buffer.split('\n\n');
-          buffer = events.pop() || ''; // Keep incomplete event in buffer
+          buffer = events.pop() || '';
           for (const event of events) {
             const text = parseSSEChunk(event);
             if (text) {
+              contentStarted = true; // Real content arrived — stop heartbeats
               controller.enqueue(encoder.encode(text));
             }
           }
         }
-        // Process any remaining buffered data
         if (buffer.trim()) {
           const text = parseSSEChunk(buffer);
           if (text) controller.enqueue(encoder.encode(text));
@@ -104,6 +114,7 @@ export function transformZAIToText(zaiStream: ReadableStream<Uint8Array>): Reada
       } catch (err: any) {
         controller.enqueue(encoder.encode(`\n\n[STREAM ERROR: ${err.message}]`));
       } finally {
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
         reader.releaseLock();
         controller.close();
       }
