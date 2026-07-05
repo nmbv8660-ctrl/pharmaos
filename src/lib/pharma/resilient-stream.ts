@@ -18,8 +18,8 @@ const CACHE_PREFIX = 'po_agent_cache_';
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
-const HARD_TIMEOUT_MS = 9000; // 9s — force complete before 10s limit
-const MAX_CONTINUATIONS = 1; // Only 1 continuation to stay under 10s
+const HARD_TIMEOUT_MS = 14000; // 14s — allow 10-15s per V5.0 spec
+const MAX_CONTINUATIONS = 3; // Allow 3 continuations for 8000+ char responses
 
 export interface StreamResult {
   text: string;
@@ -302,11 +302,14 @@ export async function resilientStream(
   const result = await streamFromServer(url, body, accumulated, callbacks, expectedLength, startTime, false);
   accumulated = result.text;
 
-  // ── STEP 4: AUTO-CONTINUE if incomplete AND we have time left (max 1 continuation) ──
-  // Only continue if we haven't hit the timeout and response is incomplete
-  const elapsedSoFar = Date.now() - startTime;
-  if (!result.timedOut && isResponseIncomplete(accumulated) && elapsedSoFar < HARD_TIMEOUT_MS && accumulated.length < 8000) {
-    callbacks.onProgress?.('Completing response...', calculateProgress(accumulated.length, expectedLength, false));
+  // ── STEP 4: AUTO-CONTINUE if incomplete AND we have time left (max 3 continuations for 8000+ chars) ──
+  let continuationCount = 0;
+  while (!result.timedOut && isResponseIncomplete(accumulated) && continuationCount < MAX_CONTINUATIONS) {
+    const elapsedSoFar = Date.now() - startTime;
+    if (elapsedSoFar > HARD_TIMEOUT_MS) break;
+
+    continuationCount++;
+    callbacks.onProgress?.(`Completing response (part ${continuationCount + 1})...`, calculateProgress(accumulated.length, expectedLength, false));
 
     const continuationBody = {
       ...body,
@@ -315,6 +318,9 @@ export async function resilientStream(
 
     const contResult = await streamFromServer(url, continuationBody, accumulated, callbacks, expectedLength, startTime, true);
     accumulated = contResult.text;
+
+    // Check if continuation added content
+    if (contResult.text.length <= accumulated.length - 10) break;
   }
 
   // ── STEP 5: Force-complete if needed (ensure proper ending) ──

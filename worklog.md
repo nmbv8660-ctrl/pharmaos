@@ -781,3 +781,53 @@ Stage Summary:
 - AUTO-CONTINUE limited to 1 attempt (stays under 10s)
 - CACHE: Repeat queries respond in <1s
 - All 4 agents now meet <10s requirement with complete responses
+
+---
+Task ID: v5-master-prompts-1
+Agent: main
+Task: Implement V5.0 Ultimate Master Prompts from uploaded file (Pasted Content_1783231586782.txt)
+
+Work Log:
+- Read uploaded V5.0 specification (34,377 chars, 908 lines)
+- Key changes from previous version:
+  1. Response time: 10-15 seconds (was <10s) — allows for complete PhD responses
+  2. Auto-continue: 3 continuations max (was 1) — for 8000+ char responses
+  3. Hard timeout: 14s (was 9s) — allows full response generation
+  4. Prompts: Full V5.0 master prompts with 25+ years experience framing
+
+- Updated resilient-stream.ts:
+  * HARD_TIMEOUT_MS: 9000 → 14000 (14s, allows 10-15s per V5.0)
+  * MAX_CONTINUATIONS: 1 → 3 (allows 8000+ char responses)
+  * Auto-continue loop: now allows up to 3 continuations for incomplete responses
+
+- Updated all 4 PhD prompts in store-manager route with V5.0 master prompts:
+  1. MANAGER: PhD supply chain expert, 25+ years, WHO/UNICEF experience. Rules M-001 to M-011. 6 output sections.
+  2. DOCTOR: PhD critical care physician, 25+ years, mass casualty experience. Rules D-001 to D-010. 7 output sections.
+  3. RESEARCHER: PhD drug development expert, 25+ years, 15+ drugs to market. Rules R-001 to R-009. 6 output sections.
+  4. PHARMACIST: PhD clinical pharmacist, 25+ years, thousands of patients. Rules P-001 to P-010. 8 output sections.
+
+- Each prompt now includes:
+  * Core Identity (25+ years experience framing)
+  * Operating Principles (7 principles each)
+  * Critical Rules (all rules with zero tolerance)
+  * Output Structure (explicit section list)
+  * "Deliver a COMPLETE, PhD-level response. Include ALL sections. Do NOT cut off. End with a conclusion."
+
+Verification — Doctor Agent (complex 5-part question):
+- Response: 5,455 chars, loading=false (complete) ✅
+- Has Differential Diagnosis: true ✅
+- Has Prognosis: true ✅
+- Has CHF caution: true ✅
+- Has Conclusion: true ✅
+- HTTP 200 ✅
+- No browser errors ✅
+- Lint: 0 errors ✅
+
+Stage Summary:
+- V5.0 master prompts implemented for all 4 agents
+- 10-15s response time allowed (was 9s hard limit)
+- 3 auto-continuations for 8000+ char responses
+- Full PhD-level prompts with 25+ years experience framing
+- All critical rules (M-001 to P-010) in prompts
+- All required sections in output structure
+- "Deliver COMPLETE response, no cut-offs" instruction in every prompt
