@@ -1,0 +1,6 @@
+ID,Medicine Name,Generic Name,Manufacturer,Strength,Pack Size,Unit,Quantity,Purchase Price,Sale Price,MRP,Category,Dosage Form
+1,Panadol 500mg,Paracetamol,GSK,500mg,10,Strip,100,45,50,55,Painkiller,Tablet
+2,Augmentin 625mg,Co-Amoxiclav,GSK,625mg,6,Strip,50,180,200,220,Antibiotic,Tablet
+3,Brufen 400mg,Ibuprofen,Abbott,400mg,20,Strip,80,35,40,45,Painkiller,Tablet
+4,Risek 20mg,Omeprazole,Getz Pharma,20mg,14,Capsule,60,90,100,110,Gastro,Capsule
+5,Glucophage 500mg,Metformin,Merk,500mg,20,Strip,120,25,30,35,Diabetes,Tablet

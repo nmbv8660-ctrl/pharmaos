@@ -278,27 +278,80 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   };
 
   // ---- Sales Insights (Oracle Chat) ----
+  const [oracleElapsed, setOracleElapsed] = useState(0);
+  const oracleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const handleOracleChat = async () => {
     if (!chatInput.trim()) return;
     const userMsg = chatInput;
     setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     setChatInput('');
+
+    // Build a CONCISE summary instead of sending raw arrays (prevents 2-min timeout)
+    const sales = getSales();
+    const medicines = getMedicines();
+    const expenses = getExpenses();
+    const sellers = getSellers();
+    const returns = getReturns();
+
+    const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
+    const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const inStockCount = medicines.filter(m => m.total_stock > 0).length;
+
+    // Top selling medicines (aggregate from sale items)
+    const medicineSales: Record<string, number> = {};
+    sales.forEach(s => {
+      (s.items || []).forEach((it: any) => {
+        medicineSales[it.medicine_name] = (medicineSales[it.medicine_name] || 0) + (it.quantity || 0);
+      });
+    });
+    const topMedicines = Object.entries(medicineSales)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, qty]) => `${name} (${qty} units)`);
+
+    const summary = {
+      query: userMsg,
+      salesCount: sales.length,
+      totalRevenue,
+      recentSales: sales.slice(0, 5).map(s => ({
+        invoice: s.invoice_number,
+        total: s.total_amount,
+        date: s.sale_date?.slice(0, 10),
+        items: s.items?.length || 0,
+      })),
+      topMedicines,
+      medicinesCount: medicines.length,
+      inStockCount,
+      lowStockCount: medicines.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level).length,
+      totalExpenses,
+      sellers: sellers.map(s => `${s.full_name} (${s.seller_code})`),
+      returnsCount: returns.length,
+    };
+
+    // Start elapsed-time timer for progress feedback
+    setOracleElapsed(0);
+    oracleTimerRef.current = setInterval(() => {
+      setOracleElapsed(prev => prev + 1);
+    }, 1000);
+
     const r = await callAPI(
       '/api/pharma/ai',
       {
         agentType: 'oracle',
-        data: {
-          query: userMsg,
-          sales: getSales().slice(0, 50),
-          medicines: getMedicines().filter(m => m.total_stock > 0).slice(0, 50),
-          expenses: getExpenses().slice(0, 50),
-          sellers: getSellers(),
-          returns: getReturns().slice(0, 20),
-        },
+        data: summary,
         query: userMsg,
       },
       'Sales Insights (Oracle)'
     );
+
+    // Stop timer
+    if (oracleTimerRef.current) {
+      clearInterval(oracleTimerRef.current);
+      oracleTimerRef.current = null;
+    }
+    setOracleElapsed(0);
+
     if (r) {
       setChatMessages(prev => [
         ...prev,
@@ -307,7 +360,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     } else {
       setChatMessages(prev => [
         ...prev,
-        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' },
+        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again with a simpler question.' },
       ]);
     }
   };
@@ -1066,8 +1119,16 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                 )}
                 {loading && (
                   <div className="flex justify-start">
-                    <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex items-center gap-2">
-                      <RefreshCw className="h-3 w-3 animate-spin text-brand" /> Oracle is thinking...
+                    <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <RefreshCw className="h-3 w-3 animate-spin text-brand" /> Oracle is analyzing your business data...
+                      </div>
+                      {oracleElapsed > 0 && (
+                        <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1.5">
+                          <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+                          Elapsed: {oracleElapsed}s {oracleElapsed > 15 && '— still working, please wait...'}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

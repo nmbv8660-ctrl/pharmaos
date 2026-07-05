@@ -67,27 +67,32 @@ Rules:
 - Short aur to-the-point — 2-4 lines mein jawab de jab possible ho.
 - Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.`;
         {
-          // Build business context from data passed by client
-          let ctx = '';
-          if (data.sales && Array.isArray(data.sales) && data.sales.length > 0) {
-            const totalRev = data.sales.reduce((s: number, sa: any) => s + (Number(sa.total_amount) || 0), 0);
-            ctx += `\n\nSALES DATA: ${data.sales.length} invoices, total revenue ${totalRev} rupey.\nRecent sales:\n${JSON.stringify(data.sales.slice(0, 20), null, 2)}`;
+          // Build CONCISE text context (not raw JSON) to keep prompt small and fast
+          let ctx = '\n\n=== BUSINESS SNAPSHOT ===';
+          // Sales summary
+          if (data.salesCount > 0) {
+            ctx += `\n- Sales: ${data.salesCount} invoices, total revenue PKR ${data.totalRevenue || 0}`;
+            if (data.recentSales && data.recentSales.length > 0) {
+              ctx += `\n- Recent ${data.recentSales.length} sales: ${data.recentSales.map((s: any) => `${s.invoice || '?'} (${s.total || 0} rs, ${s.items || 0} items)`).join('; ')}`;
+            }
+            if (data.topMedicines && data.topMedicines.length > 0) {
+              ctx += `\n- Top selling: ${data.topMedicines.join(', ')}`;
+            }
           } else {
-            ctx += '\n\nSALES DATA: Abhi tak koi sale nahi hui.';
+            ctx += '\n- Sales: Abhi tak koi sale nahi hui.';
           }
-          if (data.medicines && Array.isArray(data.medicines) && data.medicines.length > 0) {
-            ctx += `\n\nSTOCK DATA: ${data.medicines.length} items in stock.\n${JSON.stringify(data.medicines.slice(0, 30), null, 2)}`;
+          // Stock summary
+          ctx += `\n- Medicines: ${data.medicinesCount || 0} in catalog, ${data.inStockCount || 0} with stock, ${data.lowStockCount || 0} low-stock`;
+          // Expenses summary
+          if (data.totalExpenses > 0) {
+            ctx += `\n- Expenses: PKR ${data.totalExpenses}`;
           }
-          if (data.expenses && Array.isArray(data.expenses) && data.expenses.length > 0) {
-            const totalExp = data.expenses.reduce((s: number, e: any) => s + (Number(e.amount) || 0), 0);
-            ctx += `\n\nEXPENSES DATA: ${data.expenses.length} expenses, total ${totalExp} rupey.`;
+          // Sellers
+          if (data.sellers && data.sellers.length > 0) {
+            ctx += `\n- Staff: ${data.sellers.join(', ')}`;
           }
-          if (data.sellers && Array.isArray(data.sellers) && data.sellers.length > 0) {
-            ctx += `\n\nSELLERS: ${data.sellers.map((s: any) => s.full_name + ' (' + s.seller_code + ')').join(', ')}`;
-          }
-          if (data.returns && Array.isArray(data.returns) && data.returns.length > 0) {
-            ctx += `\n\nRETURNS: ${data.returns.length} returns.`;
-          }
+          // Returns
+          ctx += `\n- Returns: ${data.returnsCount || 0}`;
           systemPrompt += ctx;
         }
         userPrompt = query || data.query || 'Mere store ki haalat kaisi hai?';
