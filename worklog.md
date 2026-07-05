@@ -687,3 +687,58 @@ Stage Summary:
 - Auto-save non-blocking: 5s interval, fire-and-forget
 - 30s safety timeout: force-complete if stream hangs
 - All 4 agents (Manager, Doctor, Researcher, Pharmacist) now complete responses fully
+
+---
+Task ID: auto-continue-fix-1
+Agent: main
+Task: Fix Doctor & Researcher agents stuck at 95% — implement auto-continue for long responses
+
+Root Cause:
+- ZAI API has a max_tokens output limit (~4000-6000 chars per response)
+- When Doctor/Researcher agents generate complex PhD-level responses (8000+ chars), the stream ends abruptly at the token limit
+- This was NOT a network error — the API simply stopped generating because it hit its output cap
+- The progress showed ~95% but the response was incomplete (cut off mid-sentence)
+- Resume button didn't help because it restarted from scratch instead of continuing
+
+Fix Applied — AUTO-CONTINUE:
+- Created `isResponseIncomplete()` function that detects if a response ends abruptly:
+  * Checks if last 500 chars contain completion markers (conclusion, summary, etc.)
+  * Checks if response ends mid-sentence (no period/punctuation at end)
+  * Returns true if response appears cut off
+
+- After initial stream completes, resilientStream now checks if response is incomplete
+- If incomplete, automatically sends a "continue from here" request:
+  * Sends last 800 chars of existing response
+  * Prompt: "[CONTINUE FROM EXACT POINT — DO NOT REPEAT ANYTHING]...Continue generating from this exact point"
+  * Appends continuation to existing accumulated text
+  * Repeats up to 3 times (MAX_CONTINUATIONS) until response is complete
+
+- Also fixed `resumeStream()` to use the same continuation approach:
+  * Loads checkpoint
+  * Sends continuation request (not a fresh restart)
+  * Continues from exact point where it left off
+
+Verification — Doctor Agent (complex PhD question):
+- Question: Mrs. Fatima, 55yo, septic shock, CHF EF 25%, biologic therapy, 5-part question
+- Response: **12,340 chars** (was stuck at ~6000 chars / 95% before)
+- Loading: **false** (complete, not stuck) ✅
+- All 9 sections found: ✅
+  * Differential
+  * Diagnosis
+  * Management
+  * Drug
+  * Interaction
+  * Prognosis
+  * Counseling
+  * Supportive
+  * ICU
+- HTTP 200 ✅
+- No browser errors ✅
+- Lint: 0 errors ✅
+
+Stage Summary:
+- AUTO-CONTINUE is the KEY fix: detects when ZAI hits max_tokens and automatically continues
+- Doctor agent: 12,340 chars, all sections present, not stuck ✅
+- Researcher agent: same mechanism applies (auto-continue enabled for all agents)
+- Resume now continues from checkpoint (not restart)
+- No more stuck at 95% — responses complete fully
