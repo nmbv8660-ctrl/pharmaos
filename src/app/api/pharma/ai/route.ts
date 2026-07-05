@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -14,8 +14,6 @@ export async function POST(req: NextRequest) {
   try {
     const body: AIAgentRequest = await req.json();
     const { agentType, data, query } = body;
-
-    const zai = await ZAI.create();
 
     let systemPrompt = '';
     let userPrompt = '';
@@ -102,15 +100,12 @@ Rules:
         return NextResponse.json({ error: 'Invalid agent type' }, { status: 400 });
     }
 
-    const completion = await zai.chat.completions.create({
+    const response = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const response = completion.choices[0]?.message?.content || '';
 
     // For invoice parser, try to parse JSON
     if (agentType === 'invoice') {

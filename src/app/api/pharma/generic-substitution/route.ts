@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -45,8 +45,6 @@ export async function POST(req: NextRequest) {
 
     const stock = Array.isArray(availableMedicines) ? availableMedicines : [];
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a clinical pharmacist AI specialising in generic substitution. The patient has been prescribed a particular medicine. Your job is to recommend affordable, clinically-equivalent alternatives from the medicines currently in stock at the pharmacy.
 
 For each recommended alternative, return:
@@ -80,15 +78,12 @@ Rules:
       2
     )}\n\nIN-STOCK MEDICINES:\n${JSON.stringify(stock, null, 2)}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

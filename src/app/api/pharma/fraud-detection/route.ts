@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -41,8 +41,6 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-
-    const zai = await ZAI.create();
 
     const systemPrompt = `You are a pharmacy fraud detection and forensic audit AI. You analyse seller activity, sales, returns, and the audit log to surface suspicious patterns that may indicate fraud, theft, collusion, or policy abuse.
 
@@ -88,15 +86,12 @@ Detection rules:
       2
     )}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

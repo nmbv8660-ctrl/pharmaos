@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -18,8 +18,6 @@ export async function POST(req: NextRequest) {
     if (!Array.isArray(medicines) || medicines.length < 2) {
       return NextResponse.json({ error: 'At least 2 medicines required' }, { status: 400 });
     }
-
-    const zai = await ZAI.create();
 
     const systemPrompt = `You are a clinical pharmacology expert AI. You analyze potential drug interactions between medicines.
 
@@ -57,15 +55,12 @@ Rules:
 
     const userPrompt = `Analyze interactions between these medicines:\n${JSON.stringify(medicines.map((m: any) => ({ name: m.name, generic_name: m.generic_name || m.generic || '', category: m.category || '' })))}`;
 
-    const completion = await zai.chat.completions.create({
+    const response = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const response = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -40,8 +40,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a pharmacy inventory clearance strategist. You receive a list of medicines that are approaching their expiry date. For each item, recommend a clearance discount strategy that maximises recovered value while ensuring the stock is sold BEFORE it expires.
 
 For each expiry alert, return a suggestion with these fields:
@@ -70,15 +68,12 @@ Discount rules:
 
     const userPrompt = `EXPIRY ALERTS:\n${JSON.stringify(expiryAlerts, null, 2)}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

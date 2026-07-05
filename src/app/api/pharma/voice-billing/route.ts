@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -41,8 +41,6 @@ export async function POST(req: NextRequest) {
 
     const stock = Array.isArray(availableMedicines) ? availableMedicines : [];
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a multilingual pharmacy voice-billing parser. You receive a free-form voice transcript (often Urdu or Roman Urdu, sometimes mixed with English) and the pharmacy's current medicine catalog. Your job is to identify each medicine the customer requested and the quantity, and return a structured list that can be added to the billing cart.
 
 Roman Urdu / Urdu quantity cues you must understand:
@@ -75,15 +73,12 @@ Rules:
       2
     )}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

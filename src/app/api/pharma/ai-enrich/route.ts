@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -23,8 +23,6 @@ export async function POST(req: NextRequest) {
 
     // Limit batch size to prevent timeout (max 50 per call)
     const batch = names.slice(0, 50);
-
-    const zai = await ZAI.create();
 
     const systemPrompt = `You are an expert pharmaceutical database AI. You are given a list of medicine names. For EACH medicine, return enriched data as a JSON array.
 
@@ -54,15 +52,12 @@ Rules:
 
     const userPrompt = `Enrich these ${batch.length} medicine names:\n\n${JSON.stringify(batch)}`;
 
-    const completion = await zai.chat.completions.create({
+    const response = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const response = completion.choices[0]?.message?.content || '';
 
     // Parse the JSON response
     try {

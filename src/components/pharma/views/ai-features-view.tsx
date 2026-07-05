@@ -152,12 +152,21 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       setError('Enter a medicine name first');
       return;
     }
-    const meds = getMedicines().map(m => ({
-      id: m.id, name: m.name, generic_name: m.generic_name,
-      manufacturer: m.manufacturer, strength: m.strength,
-      dosage_form: m.dosage_form, sale_price: m.sale_price,
-      mrp: m.mrp, total_stock: m.total_stock, unit: m.unit,
-    }));
+    // LIMIT to top 40 in-stock medicines to keep prompt small and fast
+    const allMeds = getMedicines();
+    const meds = allMeds
+      .filter(m => m.total_stock > 0)
+      .slice(0, 40)
+      .map(m => ({
+        id: m.id, name: m.name, generic_name: m.generic_name,
+        manufacturer: m.manufacturer, strength: m.strength,
+        dosage_form: m.dosage_form, sale_price: m.sale_price,
+        mrp: m.mrp, total_stock: m.total_stock, unit: m.unit,
+      }));
+    if (meds.length === 0) {
+      setError('No medicines in stock. Add stock first to get substitution suggestions.');
+      return;
+    }
     const r = await callAPI(
       '/api/pharma/generic-substitution',
       {
@@ -174,7 +183,8 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   // ---- Demand Forecast ----
   const handleRunForecast = async () => {
     const sales = getSales();
-    const medicines = getMedicines();
+    // LIMIT to top 30 medicines by stock to keep prompt manageable
+    const medicines = getMedicines().slice(0, 10);
     const salesHistory = sales.flatMap(s =>
       (s.items || []).map((it: any) => ({
         medicine_id: it.medicine_id,
@@ -182,7 +192,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         date: s.sale_date,
         quantity: it.quantity,
       }))
-    );
+    ).slice(0, 100); // limit sales history too
     const r = await callAPI(
       '/api/pharma/demand-forecast',
       {
@@ -250,11 +260,19 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       setError('Enter a voice transcript first');
       return;
     }
-    const meds = getMedicines().map(m => ({
-      id: m.id, name: m.name, generic_name: m.generic_name,
-      strength: m.strength, dosage_form: m.dosage_form,
-      unit: m.unit, sale_price: m.sale_price, total_stock: m.total_stock,
-    }));
+    // LIMIT to top 40 in-stock medicines to keep prompt small
+    const meds = getMedicines()
+      .filter(m => m.total_stock > 0)
+      .slice(0, 40)
+      .map(m => ({
+        id: m.id, name: m.name, generic_name: m.generic_name,
+        strength: m.strength, dosage_form: m.dosage_form,
+        unit: m.unit, sale_price: m.sale_price, total_stock: m.total_stock,
+      }));
+    if (meds.length === 0) {
+      setError('No medicines in stock. Add stock first to use voice billing.');
+      return;
+    }
     const r = await callAPI(
       '/api/pharma/voice-billing',
       { transcript: transcript.trim(), availableMedicines: meds },

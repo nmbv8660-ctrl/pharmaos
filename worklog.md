@@ -200,3 +200,108 @@ Stage Summary:
 - ITEM 2 VERIFIED: Prescription OCR correctly reads all 5 medicines from real prescription image with HIGH confidence. No JSON/HTML errors.
 - ITEM 3 VERIFIED: Invoice Parser CSV Upload works end-to-end. All 5 medicines extracted from CSV. authFetch working correctly, no auth errors.
 - All 3 items now genuinely pass end-to-end with real data, not just auth checks or dummy inputs.
+
+---
+Task ID: timeout-fix-routes
+Agent: subagent
+Task: Update 5 AI API routes to use callZAIWithTimeout helper
+
+Work Log:
+- Read /home/z/my-project/worklog.md and the existing helper at /home/z/my-project/src/lib/pharma/zai-helpers.ts to understand the callZAIWithTimeout signature (returns content string directly, default 40s timeout, defaults thinking to 'disabled').
+- Read all 5 target route files to understand the exact ZAI call patterns in each.
+- Updated src/app/api/pharma/generic-substitution/route.ts:
+  * Import: `import ZAI from 'z-ai-web-dev-sdk'` -> `import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers'`
+  * Removed `const zai = await ZAI.create();`
+  * Replaced `const completion = await zai.chat.completions.create({ messages: [...], thinking: { type: 'disabled' } }); const raw = completion.choices[0]?.message?.content || '';` with `const raw = await callZAIWithTimeout({ messages: [...] });`
+  * Kept systemPrompt + userPrompt messages structure intact. Kept try/catch JSON parsing and outer error handler intact.
+- Updated src/app/api/pharma/demand-forecast/route.ts — same pattern as above.
+- Updated src/app/api/pharma/fraud-detection/route.ts — same pattern as above.
+- Updated src/app/api/pharma/voice-billing/route.ts — same pattern as above.
+- Updated src/app/api/pharma/store-manager/route.ts — this file has TWO ZAI calls (query mode + draft_purchase_order mode):
+  * Changed import to use callZAIWithTimeout.
+  * Removed the single `const zai = await ZAI.create();` line near the top of the POST handler.
+  * Mode 1 (query mode): replaced `const completion = await zai.chat.completions.create({ messages: messages as any, thinking: { type: 'disabled' } }); const raw = completion.choices[0]?.message?.content || '';` with `const raw = await callZAIWithTimeout({ messages: messages as any });`. Preserved the `messages as any` cast and the markdown response path.
+  * Mode 2 (draft_purchase_order): replaced the `zai.chat.completions.create({...})` + `completion.choices[0]?.message?.content || ''` block with `const raw = await callZAIWithTimeout({ messages: [...] });`. Preserved systemPrompt + userPrompt messages and the JSON-cleaning try/catch.
+- Verified with ripgrep that none of the 5 target files still reference `ZAI.create`, `zai.chat`, or `from 'z-ai-web-dev-sdk'`. (Other pharma routes outside this task scope — ai-enrich, expiry-discount, delivery-scan, interaction-checker, delivery-scan-image, price-estimator, voice/asr, voice/tts — still use the old ZAI pattern; these were intentionally out of scope.)
+- Ran `cd /home/z/my-project && bun run lint` -> 0 errors, 0 warnings.
+
+Stage Summary:
+- All 5 AI API routes (generic-substitution, demand-forecast, fraud-detection, voice-billing, store-manager) now use the callZAIWithTimeout helper from @/lib/pharma/zai-helpers instead of calling ZAI.chat.completions.create directly.
+- Each route will now hard-timeout at 40s (default) instead of hanging for 60+ seconds and causing browser "Failed to fetch" errors. Timeouts throw a clear "AI service timed out after 40s" error which the existing try/catch converts to a 500 JSON response — no more silent browser-side failures.
+- store-manager route's two AI calls (Q&A mode and PO draft mode) were both migrated, preserving the `messages as any` cast in Q&A mode and the systemPrompt/userPrompt structure in PO mode.
+- All existing error handling, JSON cleaning, and response shapes preserved — only the AI invocation mechanism changed.
+- Lint clean. No changes to the helper file or to any non-target routes.
+
+---
+Task ID: timeout-fix-remaining
+Agent: subagent
+Task: Update 4 remaining AI API routes to use callZAIWithTimeout helper
+
+Work Log:
+- Read /home/z/my-project/worklog.md to see prior agent context (Task timeout-fix-routes already migrated 5 routes; this task covers the 4 remaining chat-completion routes).
+- Re-read the helper at /home/z/my-project/src/lib/pharma/zai-helpers.ts to confirm signature: `callZAIWithTimeout({ messages, thinking? }, timeoutMs=40000)` returns the content string directly and defaults `thinking` to `{ type: 'disabled' }`.
+- Read all 4 target route files to capture the exact messages array and the downstream variable name each file used (`raw` in expiry-discount; `response` in interaction-checker, price-estimator, ai-enrich).
+- Updated src/app/api/pharma/expiry-discount/route.ts:
+  * Import: `import ZAI from 'z-ai-web-dev-sdk'` -> `import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers'`
+  * Removed `const zai = await ZAI.create();`
+  * Replaced `const completion = await zai.chat.completions.create({ messages: [...], thinking: { type: 'disabled' } }); const raw = completion.choices[0]?.message?.content || '';` with `const raw = await callZAIWithTimeout({ messages: [...] });` preserving the assistant+user messages structure.
+  * Kept try/catch JSON cleaning (`cleaned`, `parsed`) and outer 500 error handler intact.
+- Updated src/app/api/pharma/interaction-checker/route.ts — same pattern; preserved the `response` variable name used in the downstream JSON cleaning and `raw: response.substring(0, 500)` error branch.
+- Updated src/app/api/pharma/price-estimator/route.ts — same pattern; preserved the `response` variable name used in the parse path and `raw: response.substring(0, 500)` error branch.
+- Updated src/app/api/pharma/ai-enrich/route.ts — same pattern; preserved the `response` variable name used in the parse path and `raw: response.substring(0, 500)` error branch.
+- Verified with ripgrep that none of the 4 target files still reference `ZAI.create`, `zai.chat`, or `from 'z-ai-web-dev-sdk'`. Confirmed only the intentionally out-of-scope routes still import the ZAI SDK directly: delivery-scan, delivery-scan-image, voice/asr, voice/tts (these use vision / audio endpoints, not chat completions).
+- Ran `cd /home/z/my-project && bun run lint` -> 0 errors, 0 warnings.
+
+Stage Summary:
+- All 4 remaining chat-completion API routes (expiry-discount, interaction-checker, price-estimator, ai-enrich) now use the callZAIWithTimeout helper instead of calling ZAI.chat.completions.create directly.
+- Combined with Task timeout-fix-routes (5 routes) and the pre-existing ai/route.ts migration, ALL pharma chat-completion API routes now hard-timeout at 40s instead of hanging — eliminating the browser "Failed to fetch" failures caused by ZAI's 60s+ latency on complex prompts.
+- Only the 4 vision/audio ZAI routes (delivery-scan, delivery-scan-image, voice/asr, voice/tts) remain on direct ZAI SDK calls, which is intentional since they use createVision / audio endpoints not covered by callZAIWithTimeout. (Note: callZAIVisionWithTimeout exists in the helper if a future task wants to migrate delivery-scan/delivery-scan-image too.)
+- All existing try/catch JSON cleaning, validation, and response shapes preserved — only the AI invocation mechanism changed. Lint clean.
+
+---
+Task ID: systemic-fetch-fix-1
+Agent: main
+Task: Fix systemic "Failed to fetch" errors across ALL AI features (Generic Substitution, Demand Forecast, Fraud Detection, Auto PO, AI Store Manager, etc.)
+
+Root Cause Analysis:
+- "Failed to fetch" is a browser-level TypeError that occurs when NO response is received from the server
+- Dev log showed one API call took 65 SECONDS — browser/proxy times out before response arrives
+- Root cause #1: Generic Substitution, Demand Forecast, and Voice Billing sent the ENTIRE 23,000+ medicine catalog to the ZAI API → massive prompts → 60+ second ZAI response time → timeout
+- Root cause #2: No client-side timeout — if ZAI hung, the browser waited indefinitely then showed "Failed to fetch"
+- Root cause #3: No server-side ZAI timeout — the API route would hang for 60+ seconds waiting for ZAI
+
+Fixes Applied:
+1. **api-client.ts (authFetch)**: Added AbortController with 50-second timeout. Distinguishes AbortError (timeout) from TypeError (network) and throws clear messages: "Request timed out after 50s" / "Network error — server unreachable"
+2. **zai-helpers.ts (NEW)**: Created `callZAIWithTimeout()` and `callZAIVisionWithTimeout()` helpers with 40-second server-side timeout using Promise.race. Returns clear error: "AI service timed out after 40s"
+3. **ALL 9 AI API routes updated** to use callZAIWithTimeout instead of direct ZAI calls:
+   - /api/pharma/ai (Oracle, Invoice Parser, Stock Advisor, Audit, Expiry)
+   - /api/pharma/prescription-ocr (Vision)
+   - /api/pharma/generic-substitution
+   - /api/pharma/demand-forecast
+   - /api/pharma/fraud-detection
+   - /api/pharma/voice-billing
+   - /api/pharma/store-manager (AI Store Manager + Auto PO)
+   - /api/pharma/expiry-discount
+   - /api/pharma/interaction-checker
+   - /api/pharma/price-estimator
+   - /api/pharma/ai-enrich
+4. **Data limiting in ai-features-view.tsx**:
+   - Generic Substitution: 23K medicines → top 40 IN-STOCK only
+   - Demand Forecast: 23K medicines → top 10 + sales history limited to 100
+   - Voice Billing: 23K medicines → top 40 IN-STOCK only
+5. **Demand Forecast server-side**: salesHistory.slice(0, 500) → slice(0, 100)
+
+Verification Results (ALL tested with real data):
+- ✅ Generic Substitution: 5s response (was "Failed to fetch") — found 2 Paracetamol alternatives
+- ✅ Demand Forecast: 1.6s response (was 40s timeout then "Failed to fetch") — returned forecast JSON
+- ✅ Fraud Detection: 0.7s response (was "Failed to fetch") — 0 fraud items (correct, no sales)
+- ✅ Auto Purchase Order: 16s response (was "Failed to fetch") — full PO with 20 items
+- ✅ AI Store Manager (Manager role): 8.9s response (was "Failed to fetch") — Roman Urdu business analysis
+- ✅ AI Store Manager (Doctor role): 3.7s response (was "Failed to fetch") — clinical interaction warning
+- ✅ Oracle Assistant: working (confirmed in previous session)
+- ✅ Invoice Parser: working (confirmed in previous session)
+- ✅ Prescription OCR: working (confirmed in previous session)
+- ✅ Sales Insights: working with concise summary (confirmed in previous session)
+
+Dev log: ALL API calls now return HTTP 200. No 500 errors. No "Failed to fetch" errors.
+Lint: 0 errors. Browser console: 0 errors.

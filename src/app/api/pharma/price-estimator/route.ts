@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -29,8 +29,6 @@ export async function POST(req: NextRequest) {
     // Limit to 50 per batch
     const batch = medicines.slice(0, 50);
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a pharmaceutical pricing expert for the Pakistani market. You are given a list of medicines with their names, categories, and manufacturers.
 
 For each medicine, estimate realistic market prices in PKR (Pakistani Rupees):
@@ -59,15 +57,12 @@ Return ONLY a valid JSON array, no markdown, no explanation. Array length must m
 
     const userPrompt = `Estimate prices for these medicines (id | name | category | manufacturer):\n${JSON.stringify(batch.map((m: any) => ({ id: m.id, name: m.name, category: m.category, manufacturer: m.manufacturer })))}`;
 
-    const completion = await zai.chat.completions.create({
+    const response = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const response = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();

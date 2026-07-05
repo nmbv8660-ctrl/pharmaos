@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -42,8 +42,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a pharmacy demand forecasting AI. Given historical sales data and the current medicine catalog, predict the demand for the NEXT 30 DAYS for each medicine.
 
 For each medicine in the catalog, return:
@@ -65,20 +63,17 @@ Forecasting rules:
 - Return ONLY a valid JSON array, no markdown, no explanation. Array length must equal the input medicines array length.`;
 
     const userPrompt = `CURRENT MONTH: ${currentMonth || 'N/A'}\n\nSALES HISTORY:\n${JSON.stringify(
-      salesHistory.slice(0, 500),
+      salesHistory.slice(0, 100),
       null,
       2
     )}\n\nMEDICINES TO FORECAST:\n${JSON.stringify(medicines, null, 2)}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

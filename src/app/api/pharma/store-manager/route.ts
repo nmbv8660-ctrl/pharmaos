@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -319,8 +319,6 @@ export async function POST(req: NextRequest) {
     const mode: 'query' | 'draft_purchase_order' =
       action === 'draft_purchase_order' ? 'draft_purchase_order' : 'query';
 
-    const zai = await ZAI.create();
-
     const businessContext = buildBusinessContext(storeData || {});
 
     // ----- Mode 1: Business Q&A (role-based) -----
@@ -342,12 +340,9 @@ export async function POST(req: NextRequest) {
         { role: 'user', content: query },
       ];
 
-      const completion = await zai.chat.completions.create({
+      const raw = await callZAIWithTimeout({
         messages: messages as any,
-        thinking: { type: 'disabled' },
       });
-
-      const raw = completion.choices[0]?.message?.content || '';
 
       // Query mode returns markdown text (no JSON parsing).
       return NextResponse.json({
@@ -386,15 +381,12 @@ ${businessContext}`;
 
     const userPrompt = `OWNER REQUEST:\n${query}`;
 
-    const completion = await zai.chat.completions.create({
+    const raw = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = completion.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw

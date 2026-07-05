@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import { callZAIVisionWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -53,8 +53,6 @@ export async function POST(req: NextRequest) {
       ? image
       : `data:image/jpeg;base64,${image}`;
 
-    const zai = await ZAI.create();
-
     const systemPrompt = `You are a pharmaceutical prescription OCR and extraction expert. You are given a photo or scan of a doctor's prescription. Read the image carefully and extract EVERY medicine line item into a structured JSON array.
 
 For each medicine, extract:
@@ -77,7 +75,7 @@ Important rules:
 
     const userPrompt = `Please read this prescription image and extract every medicine item into JSON.\n\nPatient context (optional, for reference only — do not include in output):\nName: ${patientName || 'N/A'}\nPhone: ${patientPhone || 'N/A'}`;
 
-    const response = await zai.chat.completions.createVision({
+    const raw = await callZAIVisionWithTimeout({
       messages: [
         {
           role: 'user',
@@ -88,10 +86,7 @@ Important rules:
           ],
         },
       ],
-      thinking: { type: 'disabled' },
     });
-
-    const raw = response.choices[0]?.message?.content || '';
 
     try {
       const cleaned = raw
