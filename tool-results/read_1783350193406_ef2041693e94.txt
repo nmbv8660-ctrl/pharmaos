@@ -1,0 +1,702 @@
+     1→'use client';
+     2→
+     3→/**
+     4→ * Bulk Medicine Processor — PharmaOS Invoice Parser Upgrade
+     5→ *
+     6→ * Handles 300-500 medicine items from 4 input formats (Excel, CSV, Image, Text)
+     7→ * with validation, fuzzy matching, and processing modes.
+     8→ */
+     9→
+    10→import { fuzzySearch, normalize, levenshtein } from './fuzzy-search';
+    11→import type { Medicine } from './types';
+    12→
+    13→// ============================================================
+    14→// TYPES
+    15→// ============================================================
+    16→
+    17→export interface BulkItem {
+    18→  medicine_name: string;
+    19→  price: number | null;
+    20→  stock_quantity: number | null;
+    21→  expiry_date: string | null; // ISO format YYYY-MM-DD
+    22→  confidence_flags: string[];
+    23→  source_format: 'excel' | 'csv' | 'image' | 'text';
+    24→  row_index: number;
+    25→}
+    26→
+    27→export type MatchType = 'new' | 'update' | 'ambiguous';
+    28→export type FlagType = 'price_anomaly' | 'expired_date' | 'ambiguous_date' | 'stock_anomaly' | 'duplicate_in_batch' | 'low_confidence' | 'missing_field' | 'none';
+    29→
+    30→export interface ProcessedItem extends BulkItem {
+    31→  match_type: MatchType;
+    32→  matched_medicine_id?: string;
+    33→  matched_medicine_name?: string;
+    34→  match_confidence: number; // 0-100
+    35→  flags: FlagType[];
+    36→  flag_details: string[];
+    37→  status: 'clean' | 'flagged' | 'failed';
+    38→}
+    39→
+    40→export interface ProcessingSummary {
+    41→  total_rows: number;
+    42→  clean_count: number;
+    43→  flagged_count: number;
+    44→  failed_count: number;
+    45→  new_items: number;
+    46→  update_items: number;
+    47→  ambiguous_items: number;
+    48→  items: ProcessedItem[];
+    49→}
+    50→
+    51→export type ProcessingMode = 'fast' | 'review';
+    52→
+    53→// ============================================================
+    54→// VALIDATION CONFIG
+    55→// ============================================================
+    56→
+    57→const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag
+    58→const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
+    59→const MATCH_UPDATE_THRESHOLD = 95; // 95%+ = true match (update)
+    60→const MATCH_AMBIGUOUS_LOW = 70; // 70-94% = ambiguous (needs review)
+    61→const MATCH_AMBIGUOUS_HIGH = 95; // Same as update threshold now (95%)
+    62→
+    63→// ============================================================
+    64→// PARSERS — 4 Input Formats
+    65→// ============================================================
+    66→
+    67→/**
+    68→ * Parse CSV/Excel text into BulkItem array.
+    69→ * Auto-detects columns and delimiters.
+    70→ */
+    71→export function parseCSVText(text: string): BulkItem[] {
+    72→  const lines = text.split(/\r?\n/).filter(l => l.trim());
+    73→  if (lines.length === 0) return [];
+    74→
+    75→  // Auto-detect delimiter
+    76→  const delimiters = [',', '\t', '|', ';'];
+    77→  let bestDelimiter = ',';
+    78→  let maxColumns = 0;
+    79→  for (const d of delimiters) {
+    80→    const cols = lines[0].split(d).length;
+    81→    if (cols > maxColumns) {
+    82→      maxColumns = cols;
+    83→      bestDelimiter = d;
+    84→    }
+    85→  }
+    86→
+    87→  // Parse header row (if exists)
+    88→  const headerRow = lines[0].split(bestDelimiter).map(h => h.trim().toLowerCase());
+    89→  const hasHeader = headerRow.some(h =>
+    90→    h.includes('name') || h.includes('medicine') || h.includes('price') ||
+    91→    h.includes('stock') || h.includes('qty') || h.includes('quantity') ||
+    92→    h.includes('expir') || h.includes('rate')
+    93→  );
+    94→
+    95→  const dataStart = hasHeader ? 1 : 0;
+    96→  const items: BulkItem[] = [];
+    97→
+    98→  // Map columns if header exists
+    99→  let nameCol = 0, priceCol = 1, stockCol = 2, expiryCol = 3;
+   100→  if (hasHeader) {
+   101→    for (let i = 0; i < headerRow.length; i++) {
+   102→      const h = headerRow[i];
+   103→      if (h.includes('name') || h.includes('medicine') || h.includes('product')) nameCol = i;
+   104→      else if (h.includes('price') || h.includes('rate') || h.includes('mrp') || h.includes('cost')) priceCol = i;
+   105→      else if (h.includes('stock') || h.includes('qty') || h.includes('quantity') || h.includes('units')) stockCol = i;
+   106→      else if (h.includes('expir') || h.includes('batch') || h.includes('date')) expiryCol = i;
+   107→    }
+   108→  }
+   109→
+   110→  for (let i = dataStart; i < lines.length; i++) {
+   111→    const cols = lines[i].split(bestDelimiter).map(c => c.trim());
+   112→    const flags: string[] = [];
+   113→
+   114→    const name = cols[nameCol] || '';
+   115→    const priceStr = priceCol < cols.length ? cols[priceCol] : '';
+   116→    const stockStr = stockCol < cols.length ? cols[stockCol] : '';
+   117→    const expiryStr = expiryCol < cols.length ? cols[expiryCol] : '';
+   118→
+   119→    if (!name) flags.push('Missing medicine name');
+   120→    if (!priceStr && priceStr !== '0') flags.push('Missing price');
+   121→    if (!stockStr && stockStr !== '0') flags.push('Missing stock quantity');
+   122→    if (!expiryStr) flags.push('Missing expiry date');
+   123→
+   124→    items.push({
+   125→      medicine_name: name,
+   126→      price: priceStr ? parseFloat(priceStr.replace(/[^0-9.]/g, '')) || null : null,
+   127→      stock_quantity: stockStr ? parseInt(stockStr.replace(/[^0-9]/g, '')) || null : null,
+   128→      expiry_date: expiryStr || null,
+   129→      confidence_flags: flags,
+   130→      source_format: 'csv',
+   131→      row_index: i,
+   132→    });
+   133→  }
+   134→
+   135→  return items;
+   136→}
+   137→
+   138→/**
+   139→ * Parse raw text (WhatsApp invoice, unstructured list) into BulkItem array.
+   140→ */
+   141→export function parseRawText(text: string): BulkItem[] {
+   142→  const lines = text.split(/\r?\n/).filter(l => l.trim());
+   143→  const items: BulkItem[] = [];
+   144→
+   145→  for (let i = 0; i < lines.length; i++) {
+   146→    const line = lines[i].trim();
+   147→    if (!line) continue;
+   148→
+   149→    // Try to extract name, price, stock, expiry from unstructured line
+   150→    // Common patterns:
+   151→    // "Panadol 500mg | 50 | 550 | 12/2025"
+   152→    // "Augmentin 625mg, 30 strips, Rs.1200, Exp: 06/2026"
+   153→    // "Brufen 400mg 100 4500 03/2026"
+   154→
+   155→    const flags: string[] = [];
+   156→    let name = line;
+   157→    let price: number | null = null;
+   158→    let stock: number | null = null;
+   159→    let expiry: string | null = null;
+   160→
+   161→    // Extract price (look for numbers with Rs or after common keywords)
+   162→    const priceMatch = line.match(/(?:rs\.?|price|rate)[:\s]*([0-9]+(?:\.[0-9]+)?)/i);
+   163→    if (priceMatch) {
+   164→      price = parseFloat(priceMatch[1]);
+   165→      name = name.replace(priceMatch[0], '').trim();
+   166→    } else {
+   167→      // Try to find standalone numbers
+   168→      const numbers = line.match(/\b(\d+(?:\.\d+)?)\b/g);
+   169→      if (numbers && numbers.length >= 2) {
+   170→        // First number = stock, second = price (common pattern)
+   171→        stock = parseInt(numbers[0]);
+   172→        price = parseFloat(numbers[1]);
+   173→        if (numbers.length >= 3) {
+   174→          // Third could be expiry
+   175→          const dateStr = numbers[2];
+   176→          if (dateStr.length >= 4) expiry = dateStr;
+   177→        }
+   178→        // Remove numbers from name
+   179→        name = line.replace(/\b\d+(?:\.\d+)?\b/g, '').replace(/[|,\t]/g, ' ').trim();
+   180→      }
+   181→    }
+   182→
+   183→    // Extract expiry date
+   184→    const expiryMatch = line.match(/(?:exp|expiry|batch)[:\s]*([0-9]{1,2}[/\-][0-9]{1,2}[/\-][0-9]{2,4}|[0-9]{1,2}[/\-][0-9]{2,4})/i);
+   185→    if (expiryMatch) {
+   186→      expiry = expiryMatch[1];
+   187→      name = name.replace(expiryMatch[0], '').trim();
+   188→    }
+   189→
+   190→    // Clean up name
+   191→    name = name.replace(/[|,\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+   192→
+   193→    if (!name) flags.push('Missing medicine name');
+   194→    if (price === null) flags.push('Missing price');
+   195→    if (stock === null) flags.push('Missing stock quantity');
+   196→    if (!expiry) flags.push('Missing expiry date');
+   197→
+   198→    items.push({
+   199→      medicine_name: name,
+   200→      price,
+   201→      stock_quantity: stock,
+   202→      expiry_date: expiry,
+   203→      confidence_flags: flags,
+   204→      source_format: 'text',
+   205→      row_index: i,
+   206→    });
+   207→  }
+   208→
+   209→  return items;
+   210→}
+   211→
+   212→// ============================================================
+   213→// DATE PARSING & AMBIGUITY DETECTION
+   214→// ============================================================
+   215→
+   216→export interface ParsedDate {
+   217→  iso: string | null;
+   218→  ambiguous: boolean;
+   219→  reason?: string;
+   220→}
+   221→
+   222→export function parseDate(dateStr: string): ParsedDate {
+   223→  if (!dateStr) return { iso: null, ambiguous: false };
+   224→
+   225→  const cleaned = dateStr.trim().replace(/['"]/g, '');
+   226→
+   227→  // Try ISO format first (YYYY-MM-DD)
+   228→  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+   229→  if (isoMatch) {
+   230→    return { iso: `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`, ambiguous: false };
+   231→  }
+   232→
+   233→  // Try DD/MM/YYYY or MM/DD/YYYY (ambiguous!)
+   234→  const slashMatch = cleaned.match(/^(\d{1,2})[/](\d{1,2})[/](\d{2,4})$/);
+   235→  if (slashMatch) {
+   236→    const first = parseInt(slashMatch[1]);
+   237→    const second = parseInt(slashMatch[2]);
+   238→    let year = parseInt(slashMatch[3]);
+   239→    if (year < 100) year += 2000;
+   240→
+   241→    // If first > 12, it must be DD/MM
+   242→    if (first > 12 && second <= 12) {
+   243→      return { iso: `${year}-${String(second).padStart(2, '0')}-${String(first).padStart(2, '0')}`, ambiguous: false };
+   244→    }
+   245→    // If second > 12, it must be MM/DD
+   246→    if (second > 12 && first <= 12) {
+   247→      return { iso: `${year}-${String(first).padStart(2, '0')}-${String(second).padStart(2, '0')}`, ambiguous: false };
+   248→    }
+   249→    // Both <= 12 — AMBIGUOUS
+   250→    return {
+   251→      iso: null,
+   252→      ambiguous: true,
+   253→      reason: `Date "${dateStr}" is ambiguous — could be DD/MM (day ${first}, month ${second}) or MM/DD (month ${first}, day ${second})`,
+   254→    };
+   255→  }
+   256→
+   257→  // Try MM/YYYY format
+   258→  const monthYearMatch = cleaned.match(/^(\d{1,2})[/](\d{4})$/);
+   259→  if (monthYearMatch) {
+   260→    const month = parseInt(monthYearMatch[1]);
+   261→    const year = parseInt(monthYearMatch[2]);
+   262→    if (month >= 1 && month <= 12) {
+   263→      // Use last day of month
+   264→      const lastDay = new Date(year, month, 0).getDate();
+   265→      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`, ambiguous: false };
+   266→    }
+   267→  }
+   268→
+   269→  return { iso: null, ambiguous: true, reason: `Unrecognized date format: "${dateStr}"` };
+   270→}
+   271→
+   272→// ============================================================
+   273→// MATCHING LAYER — New vs Update vs Ambiguous
+   274→// ============================================================
+   275→
+   276→export function matchAgainstInventory(item: BulkItem, existingMedicines: Medicine[]): {
+   277→  match_type: MatchType;
+   278→  matched_medicine_id?: string;
+   279→  matched_medicine_name?: string;
+   280→  match_confidence: number;
+   281→} {
+   282→  if (!item.medicine_name) {
+   283→    return { match_type: 'new', match_confidence: 0 };
+   284→  }
+   285→
+   286→  // Use fuzzy search to find best match
+   287→  const results = fuzzySearch(
+   288→    existingMedicines,
+   289→    item.medicine_name,
+   290→    [
+   291→      { field: (m) => m.name, weight: 1.0, name: 'name' },
+   292→      { field: (m) => m.generic_name || '', weight: 0.8, name: 'generic_name' },
+   293→      { field: (m) => m.brand || '', weight: 0.7, name: 'brand' },
+   294→    ],
+   295→    5
+   296→  );
+   297→
+   298→  if (results.length === 0) {
+   299→    return { match_type: 'new', match_confidence: 0 };
+   300→  }
+   301→
+   302→  const best = results[0];
+   303→  // Convert fuzzy score to percentage (lower score = better match)
+   304→  const confidence = Math.max(0, Math.min(100, Math.round(100 - best.score * 10)));
+   305→
+   306→  if (confidence >= MATCH_AMBIGUOUS_HIGH) {
+   307→    return {
+   308→      match_type: 'update',
+   309→      matched_medicine_id: best.item.id,
+   310→      matched_medicine_name: best.item.name,
+   311→      match_confidence: confidence,
+   312→    };
+   313→  }
+   314→
+   315→  if (confidence >= MATCH_AMBIGUOUS_LOW) {
+   316→    return {
+   317→      match_type: 'ambiguous',
+   318→      matched_medicine_id: best.item.id,
+   319→      matched_medicine_name: best.item.name,
+   320→      match_confidence: confidence,
+   321→    };
+   322→  }
+   323→
+   324→  return { match_type: 'new', match_confidence: confidence };
+   325→}
+   326→
+   327→// ============================================================
+   328→// VALIDATION ENGINE — 7 Red-Flag Rules
+   329→// ============================================================
+   330→
+   331→export function validateItem(
+   332→  item: BulkItem,
+   333→  matchResult: ReturnType<typeof matchAgainstInventory>,
+   334→  existingMedicines: Medicine[],
+   335→  batchNames: Map<string, number> // For duplicate detection
+   336→): { flags: FlagType[]; flag_details: string[]; status: 'clean' | 'flagged' | 'failed' } {
+   337→  const flags: FlagType[] = [];
+   338→  const flag_details: string[] = [];
+   339→
+   340→  // Rule 1: Price anomaly (±300% change from existing)
+   341→  if (item.price !== null && matchResult.match_type === 'update' && matchResult.matched_medicine_id) {
+   342→    const existing = existingMedicines.find(m => m.id === matchResult.matched_medicine_id);
+   343→    if (existing && existing.sale_price > 0) {
+   344→      const changePercent = Math.abs((item.price - existing.sale_price) / existing.sale_price * 100);
+   345→      if (changePercent >= PRICE_CHANGE_THRESHOLD) {
+   346→        flags.push('price_anomaly');
+   347→        flag_details.push(`Price change +${Math.round(changePercent)}% (Rs.${existing.sale_price} → Rs.${item.price}) — confirm karein`);
+   348→      }
+   349→    }
+   350→  }
+   351→
+   352→  // Rule 2: Already-expired date
+   353→  if (item.expiry_date) {
+   354→    const parsed = parseDate(item.expiry_date);
+   355→    if (parsed.iso && !parsed.ambiguous) {
+   356→      const expiryDate = new Date(parsed.iso);
+   357→      const today = new Date();
+   358→      if (expiryDate < today) {
+   359→        flags.push('expired_date');
+   360→        flag_details.push(`Expiry date ${parsed.iso} is in the past — already expired`);
+   361→      }
+   362→    }
+   363→  }
+   364→
+   365→  // Rule 3: Ambiguous date format
+   366→  if (item.expiry_date) {
+   367→    const parsed = parseDate(item.expiry_date);
+   368→    if (parsed.ambiguous) {
+   369→      flags.push('ambiguous_date');
+   370→      flag_details.push(parsed.reason || `Date "${item.expiry_date}" format is ambiguous`);
+   371→    }
+   372→  }
+   373→
+   374→  // Rule 4: Stock anomaly
+   375→  if (item.stock_quantity !== null) {
+   376→    if (item.stock_quantity < 0) {
+   377→      flags.push('stock_anomaly');
+   378→      flag_details.push(`Negative stock quantity: ${item.stock_quantity}`);
+   379→    } else if (item.stock_quantity > STOCK_MAX_THRESHOLD) {
+   380→      flags.push('stock_anomaly');
+   381→      flag_details.push(`Unrealistically large stock: ${item.stock_quantity} units (threshold: ${STOCK_MAX_THRESHOLD})`);
+   382→    }
+   383→  }
+   384→
+   385→  // Rule 5: Duplicate in batch
+   386→  const normalizedName = normalize(item.medicine_name);
+   387→  if (normalizedName) {
+   388→    const count = batchNames.get(normalizedName) || 0;
+   389→    if (count > 0) {
+   390→      flags.push('duplicate_in_batch');
+   391→      flag_details.push(`Duplicate entry detected in this batch (${count + 1} occurrences of "${item.medicine_name}")`);
+   392→    }
+   393→    batchNames.set(normalizedName, count + 1);
+   394→  }
+   395→
+   396→  // Rule 6: Low-confidence extraction (from parser flags)
+   397→  if (item.confidence_flags.length > 0) {
+   398→    flags.push('low_confidence');
+   399→    flag_details.push(...item.confidence_flags);
+   400→  }
+   401→
+   402→  // Rule 7: Missing required fields
+   403→  if (item.price === null || item.stock_quantity === null || !item.expiry_date || !item.medicine_name) {
+   404→    flags.push('missing_field');
+   405→    if (!item.medicine_name) flag_details.push('Missing medicine name');
+   406→    if (item.price === null) flag_details.push('Missing price');
+   407→    if (item.stock_quantity === null) flag_details.push('Missing stock quantity');
+   408→    if (!item.expiry_date) flag_details.push('Missing expiry date');
+   409→  }
+   410→
+   411→  // Determine status
+   412→  let status: 'clean' | 'flagged' | 'failed' = 'clean';
+   413→  if (flags.includes('missing_field') && !item.medicine_name) {
+   414→    status = 'failed'; // Can't process without a name
+   415→  } else if (flags.length > 0) {
+   416→    status = 'flagged';
+   417→  }
+   418→
+   419→  return { flags, flag_details, status };
+   420→}
+   421→
+   422→// ============================================================
+   423→// MAIN PROCESSING FUNCTION — ASYNC, CHUNKED, NON-BLOCKING
+   424→// ============================================================
+   425→
+   426→const CHUNK_SIZE = 25; // Process 25 rows per chunk, then yield to UI
+   427→const PROCESSING_TIMEOUT_MS = 120000; // 2 minute timeout
+   428→
+   429→/**
+   430→ * Process bulk items in chunks, yielding to the main thread between chunks.
+   431→ * This prevents UI freeze when processing 300-500 rows against 23,586 medicines.
+   432→ *
+   433→ * @param onProgress - Called after each chunk with (processed, total)
+   434→ * @returns ProcessingSummary
+   435→ */
+   436→export async function processBulkItems(
+   437→  items: BulkItem[],
+   438→  existingMedicines: Medicine[],
+   439→  mode: ProcessingMode,
+   440→  onProgress?: (processed: number, total: number) => void
+   441→): Promise<ProcessingSummary> {
+   442→  const batchNames = new Map<string, number>();
+   443→  const processed: ProcessedItem[] = [];
+   444→  const startTime = Date.now();
+   445→
+   446→  // Pre-build a search index from medicine names for faster matching
+   447→  // This avoids re-normalizing 23,586 names on every single row
+   448→  const medicineIndex = existingMedicines.map(m => ({
+   449→    item: m,
+   450→    normalizedName: normalize(m.name),
+   451→    normalizedGeneric: normalize(m.generic_name || ''),
+   452→    normalizedBrand: normalize(m.brand || ''),
+   453→  }));
+   454→
+   455→  for (let i = 0; i < items.length; i++) {
+   456→    // Check timeout
+   457→    if (Date.now() - startTime > PROCESSING_TIMEOUT_MS) {
+   458→      // Timeout — mark remaining items as failed
+   459→      for (let j = i; j < items.length; j++) {
+   460→        processed.push({
+   461→          ...items[j],
+   462→          match_type: 'new' as MatchType,
+   463→          match_confidence: 0,
+   464→          flags: ['low_confidence' as FlagType],
+   465→          flag_details: ['Processing timeout — item not processed'],
+   466→          status: 'failed' as const,
+   467→        });
+   468→      }
+   469→      onProgress?.(items.length, items.length);
+   470→      break;
+   471→    }
+   472→
+   473→    const item = items[i];
+   474→
+   475→    // Optimized matching using pre-built index
+   476→    const matchResult = matchAgainstInventoryFast(item, medicineIndex);
+   477→    const validation = validateItem(item, matchResult, existingMedicines, batchNames);
+   478→
+   479→    processed.push({
+   480→      ...item,
+   481→      match_type: matchResult.match_type,
+   482→      matched_medicine_id: matchResult.matched_medicine_id,
+   483→      matched_medicine_name: matchResult.matched_medicine_name,
+   484→      match_confidence: matchResult.match_confidence,
+   485→      flags: validation.flags,
+   486→      flag_details: validation.flag_details,
+   487→      status: validation.status,
+   488→    });
+   489→
+   490→    // Yield to UI thread after each chunk
+   491→    if ((i + 1) % CHUNK_SIZE === 0 || i === items.length - 1) {
+   492→      onProgress?.(i + 1, items.length);
+   493→      // Yield to main thread — allows UI to repaint, user to interact
+   494→      await new Promise(resolve => setTimeout(resolve, 0));
+   495→    }
+   496→  }
+   497→
+   498→  const clean_count = processed.filter(p => p.status === 'clean').length;
+   499→  const flagged_count = processed.filter(p => p.status === 'flagged').length;
+   500→  const failed_count = processed.filter(p => p.status === 'failed').length;
+   501→
+   502→  return {
+   503→    total_rows: processed.length,
+   504→    clean_count,
+   505→    flagged_count,
+   506→    failed_count,
+   507→    new_items: processed.filter(p => p.match_type === 'new').length,
+   508→    update_items: processed.filter(p => p.match_type === 'update').length,
+   509→    ambiguous_items: processed.filter(p => p.match_type === 'ambiguous').length,
+   510→    items: processed,
+   511→  };
+   512→}
+   513→
+   514→/**
+   515→ * Extract strength/dosage from a medicine name (e.g., "500mg", "250mg/5ml", "1g", "10mcg")
+   516→ */
+   517→function extractStrength(name: string): string {
+   518→  const match = name.match(/(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg))/i);
+   519→  return match ? match[1].toLowerCase().replace(/\s+/g, '') : '';
+   520→}
+   521→
+   522→/**
+   523→ * Extract formulation suffix from a medicine name (e.g., "Forte", "Extra", "DS", "SR", "Plus")
+   524→ */
+   525→function extractSuffix(name: string): string {
+   526→  const suffixes = ['forte', 'extra', 'ds', 'sr', 'plus', 'rapid', 'strong', 'mild', 'junior', 'pediatric', 'infant'];
+   527→  const words = name.toLowerCase().split(/\s+/);
+   528→  const found = words.filter(w => suffixes.includes(w));
+   529→  return found.join(' ');
+   530→}
+   531→
+   532→/**
+   533→ * Check if two medicine names have different strengths or suffixes.
+   534→ * If they do, they should NOT be considered duplicates — even if base name is same.
+   535→ */
+   536→function hasDifferentStrengthOrSuffix(name1: string, name2: string): boolean {
+   537→  const s1 = extractStrength(name1);
+   538→  const s2 = extractStrength(name2);
+   539→  if (s1 && s2 && s1 !== s2) return true; // Both have strength, different values
+   540→
+   541→  const suf1 = extractSuffix(name1);
+   542→  const suf2 = extractSuffix(name2);
+   543→  if (suf1 !== suf2) return true; // Different suffix (one has "Forte", other doesn't)
+   544→
+   545→  return false;
+   546→}
+   547→
+   548→/**
+   549→ * Fast matching using pre-built normalized index.
+   550→ * Uses 2-tier system:
+   551→ * - 95%+ similarity (near-exact, only spacing/case diff) = True match (update)
+   552→ * - 70-94% similarity = Ambiguous (needs review)
+   553→ * - <70% = New entry
+   554→ *
+   555→ * CRITICAL: Strength (500mg vs 250mg) and suffix (Forte, Extra, DS, SR) differences
+   556→ * are heavily weighted — different strength/suffix = NOT a match, goes to ambiguous at best.
+   557→ */
+   558→function matchAgainstInventoryFast(
+   559→  item: BulkItem,
+   560→  index: Array<{ item: Medicine; normalizedName: string; normalizedGeneric: string; normalizedBrand: string }>
+   561→): { match_type: MatchType; matched_medicine_id?: string; matched_medicine_name?: string; match_confidence: number } {
+   562→  if (!item.medicine_name) {
+   563→    return { match_type: 'new', match_confidence: 0 };
+   564→  }
+   565→
+   566→  const queryNorm = normalize(item.medicine_name);
+   567→  let bestScore = Infinity;
+   568→  let bestItem: Medicine | null = null;
+   569→  let bestHasStrengthDiff = false;
+   570→
+   571→  for (const entry of index) {
+   572→    let score = Infinity;
+   573→    let hasStrengthDiff = false;
+   574→
+   575→    // Exact match (fastest check) — score 0 = 100% confidence
+   576→    if (entry.normalizedName === queryNorm) {
+   577→      score = 0;
+   578→    }
+   579→    // NEAR-exact match: only case/spacing differences
+   580→    // Check if the only difference is extra whitespace or case
+   581→    else if (entry.normalizedName.replace(/\s+/g, '') === queryNorm.replace(/\s+/g, '')) {
+   582→      score = 0; // Effectively exact
+   583→    }
+   584→    // Check for strength/suffix difference BEFORE doing loose matching
+   585→    else {
+   586→      hasStrengthDiff = hasDifferentStrengthOrSuffix(queryNorm, entry.normalizedName);
+   587→
+   588→      if (!hasStrengthDiff) {
+   589→        // Only do loose matching if strength/suffix are same (or both absent)
+   590→        // Starts with — but only if the difference is very small (1-2 extra chars)
+   591→        if (entry.normalizedName.startsWith(queryNorm) && entry.normalizedName.length - queryNorm.length <= 3) {
+   592→          score = 1;
+   593→        }
+   594→        // Contains — but only if lengths are very close
+   595→        else if (entry.normalizedName.includes(queryNorm) && Math.abs(entry.normalizedName.length - queryNorm.length) <= 3) {
+   596→          score = 2;
+   597→        }
+   598→        // Generic name exact match
+   599→        else if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
+   600→          score = 3;
+   601→        }
+   602→        // Levenshtein — TIGHTER threshold (was 30% of length, now 15%)
+   603→        else {
+   604→          const nameLen = entry.normalizedName.length;
+   605→          const queryLen = queryNorm.length;
+   606→          if (Math.abs(nameLen - queryLen) <= Math.max(queryLen, nameLen) * 0.3) {
+   607→            const dist = levenshtein(queryNorm, entry.normalizedName);
+   608→            const threshold = Math.max(1, Math.ceil(queryLen * 0.15)); // 15% instead of 30%
+   609→            if (dist <= threshold) {
+   610→              score = 5 + dist;
+   611→            }
+   612→          }
+   613→        }
+   614→      } else {
+   615→        // Has strength/suffix difference — assign high score (low confidence)
+   616→        // Only allow as ambiguous match, never as update
+   617→        // Check if base name (without strength/suffix) is exact match
+   618→        const queryBase = queryNorm.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
+   619→        const entryBase = entry.normalizedName.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
+   620→
+   621→        if (queryBase && entryBase && queryBase === entryBase) {
+   622→          // Same base name, different strength/suffix → ambiguous (NOT update)
+   623→          score = 8; // Score 8 = confidence 20% — will fall below ambiguous threshold
+   624→          // Actually, we want it in the ambiguous range (70-94%)
+   625→          // score 8 → 100 - 80 = 20% — too low
+   626→          // Let's use score 3 → 100 - 30 = 70% — just at ambiguous threshold
+   627→          score = 3;
+   628→        }
+   629→      }
+   630→    }
+   631→
+   632→    if (score < bestScore) {
+   633→      bestScore = score;
+   634→      bestItem = entry.item;
+   635→      bestHasStrengthDiff = hasStrengthDiff;
+   636→    }
+   637→  }
+   638→
+   639→  if (!bestItem || bestScore === Infinity) {
+   640→    return { match_type: 'new', match_confidence: 0 };
+   641→  }
+   642→
+   643→  const confidence = Math.max(0, Math.min(100, Math.round(100 - bestScore * 10)));
+   644→
+   645→  // If strength/suffix differs, NEVER classify as "update" — always "ambiguous" at best
+   646→  if (bestHasStrengthDiff) {
+   647→    return {
+   648→      match_type: 'ambiguous',
+   649→      matched_medicine_id: bestItem.id,
+   650→      matched_medicine_name: bestItem.name,
+   651→      match_confidence: Math.min(confidence, 75), // Cap at 75% for strength-different items
+   652→    };
+   653→  }
+   654→
+   655→  // 95%+ confidence = update (true match)
+   656→  if (confidence >= 95) {
+   657→    return {
+   658→      match_type: 'update',
+   659→      matched_medicine_id: bestItem.id,
+   660→      matched_medicine_name: bestItem.name,
+   661→      match_confidence: confidence,
+   662→    };
+   663→  }
+   664→
+   665→  // 70-94% = ambiguous (needs review)
+   666→  if (confidence >= 70) {
+   667→    return {
+   668→      match_type: 'ambiguous',
+   669→      matched_medicine_id: bestItem.id,
+   670→      matched_medicine_name: bestItem.name,
+   671→      match_confidence: confidence,
+   672→    };
+   673→  }
+   674→
+   675→  return { match_type: 'new', match_confidence: confidence };
+   676→}
+   677→
+   678→// ============================================================
+   679→// SAVE FUNCTION — Only saves clean items (or user-approved flagged items)
+   680→// ============================================================
+   681→
+   682→export function saveProcessedItems(
+   683→  summary: ProcessingSummary,
+   684→  approvedItemIndices: Set<number>
+   685→): { saved: number; skipped: number } {
+   686→  // This function would call the store layer to save
+   687→  // For now, just return counts
+   688→  let saved = 0;
+   689→  let skipped = 0;
+   690→
+   691→  for (let i = 0; i < summary.items.length; i++) {
+   692→    const item = summary.items[i];
+   693→    if (item.status === 'clean' || approvedItemIndices.has(i)) {
+   694→      saved++;
+   695→    } else {
+   696→      skipped++;
+   697→    }
+   698→  }
+   699→
+   700→  return { saved, skipped };
+   701→}
+   702→

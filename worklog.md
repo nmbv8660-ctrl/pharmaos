@@ -1191,3 +1191,89 @@ Strength/Suffix Differentiation:
 
 Product count: 23,586 (unchanged) ✅
 Other AI agents: untouched ✅
+
+---
+Task ID: overcorrection-fix-verify
+Agent: main
+Task: Fix overcorrection in bulk-processor matching + full 400-row test + overcorrection test with 3 Panadol spelling variations
+
+ROOT CAUSE OF OVERCORRECTION:
+- Previous fix (crash-fix-verify-1) tightened thresholds from 85%→95% for UPDATE and 30%→15% for levenshtein
+- This was TOO strict: "panadol tab 500" vs "Panadol 500mg" had levenshtein distance 6 > threshold 3 → NO MATCH → classified as NEW
+- "PANADOL-500" vs "Panadol 500mg" had distance 2 = threshold 2, but score formula `5 + dist = 7` gave only 30% confidence → NEW
+- Genuine spelling variations were being missed, making bulk processing practically unusable
+
+FIX APPLIED (bulk-processor.ts, +217/-97 lines, 1 file only):
+
+1. Added `deepNormalize()` — aggressive normalization that removes:
+   - Formulation words (tab, tablet, cap, capsule, syrup, inj, drop, cream, etc.)
+   - Packaging info in parentheses "(1 strip = 10 tablets)"
+   - Punctuation, collapses whitespace
+   - Makes "Panadol 500mg", "panadol tab 500", "PANADOL-500" all normalize to comparable forms
+
+2. Added `extractBaseAndStrength()` — parses medicine name into {base, strength, unit}:
+   - "Panadol 500mg" → {base: "panadol", strength: 500, unit: "mg"}
+   - "panadol tab 500" → {base: "panadol", strength: 500, unit: ""} (plain number)
+   - "PANADOL-500" → {base: "panadol", strength: 500, unit: ""}
+
+3. Added `hasStrengthDifference()` — only flags when BOTH have strengths AND values differ
+   - "Panadol 500mg" vs "Panadol 250mg" → different values → TRUE (ambiguous)
+   - "Panadol 500mg" vs "Panadol" → one null → FALSE (can still match)
+
+4. Rewrote `matchAgainstInventoryFast()` with confidence-based scoring (0-100):
+   - Tier 1: Exact deep-normalized match → 100 (UPDATE)
+   - Tier 2: Near-exact (whitespace only) → 99 (UPDATE)
+   - Tier 3: Base name exact + same strength → 92-96 (UPDATE)
+     * Boosted to 96 when BOTH have matching strengths (tiebreaker so all variations match same entry)
+   - Tier 4: Base starts-with → 88-90
+   - Tier 5: Base contains → 85
+   - Tier 6: Levenshtein similarity on base name → variable
+   - Tier 7: Same base + DIFFERENT strength/suffix → 75 cap (AMBIGUOUS)
+
+5. Updated thresholds: 85%+ = UPDATE (was 95%), 65-84% = AMBIGUOUS (was 70-94%)
+
+6. Pre-built index now includes `parsed` (base+strength) and `suffix` for O(1) lookup per item
+
+7. Updated `validateItem()` Rule 5 (duplicate_in_batch) to use `deepNormalize` so "Panadol 500mg" and "panadol tab 500" in same batch are detected as duplicates
+
+TEST 1: 400-ROW FULL-SCALE TEST (test-data/test-400-rows.csv, 403 data rows)
+- Mode: Review Mode (no auto-save)
+- Results:
+  * Total Rows: 403
+  * Clean: 345
+  * Flagged: 58
+  * Failed: 0
+  * New Items: 190
+  * Update Items: 51
+  * Ambiguous Items: 162
+  * **duplicate_in_batch flags: 5** (exactly 5 — Brufen, Arnil, Panadol, Artifen, Augmentin) ✅
+- Processing time: ~2-3 seconds (125/403 at 1s, 300/403 at 2s, complete at 3s)
+- App responsiveness: ✅ Verified — navigated to Dashboard and back to AI Agents Hub during processing without any freeze
+- Product count: 23,586 (unchanged, 0 overrides saved) ✅
+
+TEST 2: 20-ROW OVERCORRECTION TEST (test-data/test-20-overcorrection.csv, 20 data rows)
+- Mode: Review Mode
+- The 3 Panadol spelling variations — ALL matched SAME inventory entry as UPDATE:
+  1. "Panadol 500mg"    → UPDATE (100%) → matched "panadol tablets 500mg (1 strip = 10 tablets)" ✅
+  2. "panadol tab 500"  → UPDATE (96%)  → matched SAME entry ✅
+  3. "PANADOL-500"      → UPDATE (96%)  → matched SAME entry ✅
+- All 3 went to UPDATE category (NOT Ambiguous, NOT New) ✅
+- Overcorrection is FIXED — genuine spelling variations now match correctly
+- Note: "PANADOL-500" also got duplicate_in_batch flag (because it deepNormalizes to "panadol 500" same as "panadol tab 500") — this is correct behavior, flagging same-medicine-different-spelling within batch
+
+OTHER VERIFICATIONS:
+- Lint: 0 errors ✅
+- TypeScript: 0 errors in bulk-processor.ts ✅
+- Files modified: ONLY bulk-processor.ts (1 file, +217/-97 lines)
+- Other AI agents (Oracle, Store Manager, Doctor, Researcher, Pharmacist): UNTOUCHED ✅
+- Oracle Assistant UI verified functional after fix ✅
+- Git: changes ready for commit
+
+Stage Summary:
+- Overcorrection root cause identified: previous 95% threshold + 15% levenshtein was too strict, missing genuine spelling variations
+- Fix: deepNormalize (removes formulation words/packaging) + base+strength parsing + confidence-based scoring with 85% UPDATE threshold
+- 400-row test: 5 duplicate_in_batch flags (exactly ~5 as expected), ~2-3s processing, app responsive during upload
+- Overcorrection test: all 3 Panadol variations ("Panadol 500mg" / "panadol tab 500" / "PANADOL-500") matched SAME inventory entry as UPDATE
+- Strength differentiation still works: "Panadol 250mg" vs "Panadol 500mg" → AMBIGUOUS (not UPDATE)
+- Product count: 23,586 unchanged
+- Other AI agents: untouched

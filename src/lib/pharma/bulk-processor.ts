@@ -56,9 +56,9 @@ export type ProcessingMode = 'fast' | 'review';
 
 const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag
 const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
-const MATCH_UPDATE_THRESHOLD = 95; // 95%+ = true match (update)
-const MATCH_AMBIGUOUS_LOW = 70; // 70-94% = ambiguous (needs review)
-const MATCH_AMBIGUOUS_HIGH = 95; // Same as update threshold now (95%)
+const MATCH_UPDATE_THRESHOLD = 85; // 85%+ = true match (update) — was 95, too strict
+const MATCH_AMBIGUOUS_LOW = 65; // 65-84% = ambiguous (needs review) — was 70
+const MATCH_AMBIGUOUS_HIGH = 85; // Same as update threshold
 
 // ============================================================
 // PARSERS — 4 Input Formats
@@ -382,8 +382,10 @@ export function validateItem(
     }
   }
 
-  // Rule 5: Duplicate in batch
-  const normalizedName = normalize(item.medicine_name);
+  // Rule 5: Duplicate in batch — uses deepNormalize so that "Panadol 500mg",
+  // "panadol tab 500", "PANADOL-500" all map to the same key and are flagged
+  // as duplicates of each other within a single upload batch.
+  const normalizedName = deepNormalize(item.medicine_name);
   if (normalizedName) {
     const count = batchNames.get(normalizedName) || 0;
     if (count > 0) {
@@ -444,13 +446,20 @@ export async function processBulkItems(
   const startTime = Date.now();
 
   // Pre-build a search index from medicine names for faster matching
-  // This avoids re-normalizing 23,586 names on every single row
-  const medicineIndex = existingMedicines.map(m => ({
-    item: m,
-    normalizedName: normalize(m.name),
-    normalizedGeneric: normalize(m.generic_name || ''),
-    normalizedBrand: normalize(m.brand || ''),
-  }));
+  // This avoids re-normalizing 23,586 names on every single row.
+  // Uses deepNormalize (removes 'tab/tablet/cap' etc.) and pre-parses
+  // base+strength so per-row matching is O(1) lookup per inventory item.
+  const medicineIndex = existingMedicines.map(m => {
+    const norm = deepNormalize(m.name);
+    return {
+      item: m,
+      normalizedName: norm,
+      normalizedGeneric: deepNormalize(m.generic_name || ''),
+      normalizedBrand: deepNormalize(m.brand || ''),
+      parsed: extractBaseAndStrength(m.name),
+      suffix: extractSuffix(norm),
+    };
+  });
 
   for (let i = 0; i < items.length; i++) {
     // Check timeout
@@ -512,167 +521,278 @@ export async function processBulkItems(
 }
 
 /**
- * Extract strength/dosage from a medicine name (e.g., "500mg", "250mg/5ml", "1g", "10mcg")
+ * Aggressive normalization for medicine-name matching.
+ * - Lowercases
+ * - Removes common formulation words (tab, tablet, cap, capsule, syrup, etc.)
+ * - Strips packaging info like "(1 strip = 10 tablets)"
+ * - Removes punctuation, collapses whitespace
+ *
+ * This makes "Panadol 500mg", "panadol tab 500", "PANADOL-500" all normalize
+ * to comparable forms so spelling variations still match.
  */
-function extractStrength(name: string): string {
-  const match = name.match(/(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg))/i);
-  return match ? match[1].toLowerCase().replace(/\s+/g, '') : '';
+const FORMULATION_WORDS = /\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|syrup|syp|susp|suspension|inj|injection|drop|drops|cream|gel|ointment|oint|spray|solution|soln|liquid|liq|oral|tube|vial|amp|ampoule|strip|strips|box|bottle|pack|sachet|sach|pcs|pc|pieces)\b/g;
+
+export function deepNormalize(name: string): string {
+  if (!name) return '';
+  let n = name.toLowerCase().trim();
+  // Remove packaging info in parentheses: "(1 strip = 10 tablets)", "(1 box = 2 strips)"
+  n = n.replace(/\([^)]*\)/g, ' ');
+  // Remove formulation words
+  n = n.replace(FORMULATION_WORDS, ' ');
+  // Remove punctuation, collapse whitespace
+  n = n.replace(/[\s\-_,.()\[\]{}'"\\/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return n;
+}
+
+/**
+ * Parse a medicine name into { base, strength, unit }.
+ * - base: the medicine name with strength/suffix stripped (e.g., "panadol")
+ * - strength: numeric value (e.g., 500) — null if none
+ * - unit: unit string (e.g., "mg") — empty string if none
+ *
+ * Examples:
+ *   "Panadol 500mg"        → { base: "panadol", strength: 500, unit: "mg" }
+ *   "panadol tab 500"      → { base: "panadol", strength: 500, unit: "" }   (plain number)
+ *   "PANADOL-500"          → { base: "panadol", strength: 500, unit: "" }
+ *   "Augmentin 625mg"      → { base: "augmentin", strength: 625, unit: "mg" }
+ *   "Kanolus"              → { base: "kanolus", strength: null, unit: "" }
+ */
+export function extractBaseAndStrength(name: string): { base: string; strength: number | null; unit: string } {
+  const norm = deepNormalize(name);
+  if (!norm) return { base: '', strength: null, unit: '' };
+
+  // Strength with unit: "500mg", "500 mg", "250mg/5ml", "1.2g"
+  const withUnit = norm.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)\b/);
+  if (withUnit) {
+    const strength = parseFloat(withUnit[1]);
+    const unit = withUnit[2].toLowerCase();
+    // Remove the FIRST strength occurrence from name to get base
+    const base = norm.replace(withUnit[0], ' ').replace(/\s+/g, ' ').trim();
+    return { base, strength, unit };
+  }
+
+  // Plain number (strength without unit, e.g., "500" in "panadol 500")
+  // Only accept if plausible strength range (1-10000) to avoid matching pack sizes etc.
+  const plain = norm.match(/\b(\d+(?:\.\d+)?)\b/);
+  if (plain) {
+    const val = parseFloat(plain[1]);
+    if (val >= 1 && val <= 10000) {
+      const base = norm.replace(plain[0], ' ').replace(/\s+/g, ' ').trim();
+      return { base, strength: val, unit: '' };
+    }
+  }
+
+  return { base: norm, strength: null, unit: '' };
 }
 
 /**
  * Extract formulation suffix from a medicine name (e.g., "Forte", "Extra", "DS", "SR", "Plus")
  */
 function extractSuffix(name: string): string {
-  const suffixes = ['forte', 'extra', 'ds', 'sr', 'plus', 'rapid', 'strong', 'mild', 'junior', 'pediatric', 'infant'];
+  const suffixes = ['forte', 'extra', 'ds', 'sr', 'plus', 'rapid', 'strong', 'mild', 'junior', 'pediatric', 'infant', 'cf', 'night', 'day', 'ultra', 'extend'];
   const words = name.toLowerCase().split(/\s+/);
   const found = words.filter(w => suffixes.includes(w));
   return found.join(' ');
 }
 
 /**
- * Check if two medicine names have different strengths or suffixes.
- * If they do, they should NOT be considered duplicates — even if base name is same.
+ * Check if two medicine names have different strengths.
+ * Only returns true when BOTH have strengths AND values differ
+ * (or both have non-empty units that differ).
+ * If only one has a strength, we can't be sure — don't flag.
  */
-function hasDifferentStrengthOrSuffix(name1: string, name2: string): boolean {
-  const s1 = extractStrength(name1);
-  const s2 = extractStrength(name2);
-  if (s1 && s2 && s1 !== s2) return true; // Both have strength, different values
-
-  const suf1 = extractSuffix(name1);
-  const suf2 = extractSuffix(name2);
-  if (suf1 !== suf2) return true; // Different suffix (one has "Forte", other doesn't)
-
+function hasStrengthDifference(
+  p1: { strength: number | null; unit: string },
+  p2: { strength: number | null; unit: string }
+): boolean {
+  if (p1.strength !== null && p2.strength !== null) {
+    if (p1.strength !== p2.strength) return true;
+    // Same value — only flag if BOTH have explicit units that differ
+    if (p1.unit && p2.unit && p1.unit !== p2.unit) return true;
+  }
   return false;
 }
 
 /**
  * Fast matching using pre-built normalized index.
- * Uses 2-tier system:
- * - 95%+ similarity (near-exact, only spacing/case diff) = True match (update)
- * - 70-94% similarity = Ambiguous (needs review)
- * - <70% = New entry
+ *
+ * Algorithm (confidence-based, 0-100):
+ * 1. Exact deep-normalized match              → 100 (UPDATE)
+ * 2. Near-exact (only whitespace diff)        → 99  (UPDATE)
+ * 3. Base-name exact + same strength          → 92  (UPDATE)  ← handles "Panadol 500mg" / "panadol tab 500" / "PANADOL-500"
+ * 4. Base-name starts-with + same strength    → 88-90 (UPDATE/AMBIGUOUS boundary)
+ * 5. Base-name contains + same strength       → 85  (UPDATE)
+ * 6. Levenshtein on full name (similarity%)   → variable
+ * 7. Same base + DIFFERENT strength/suffix    → 75 cap (AMBIGUOUS)  ← "Panadol 500mg" vs "Panadol 250mg"
+ *
+ * Thresholds:
+ *   >= 85% → UPDATE
+ *   65-84% → AMBIGUOUS
+ *   < 65%  → NEW
  *
  * CRITICAL: Strength (500mg vs 250mg) and suffix (Forte, Extra, DS, SR) differences
- * are heavily weighted — different strength/suffix = NOT a match, goes to ambiguous at best.
+ * are detected via hasStrengthDifference() and suffix comparison — different
+ * strength/suffix = NEVER update, goes to ambiguous at best.
  */
+interface IndexedMedicine {
+  item: Medicine;
+  normalizedName: string;
+  normalizedGeneric: string;
+  normalizedBrand: string;
+  parsed: { base: string; strength: number | null; unit: string };
+  suffix: string;
+}
+
 function matchAgainstInventoryFast(
   item: BulkItem,
-  index: Array<{ item: Medicine; normalizedName: string; normalizedGeneric: string; normalizedBrand: string }>
+  index: IndexedMedicine[]
 ): { match_type: MatchType; matched_medicine_id?: string; matched_medicine_name?: string; match_confidence: number } {
   if (!item.medicine_name) {
     return { match_type: 'new', match_confidence: 0 };
   }
 
-  const queryNorm = normalize(item.medicine_name);
-  let bestScore = Infinity;
+  const queryNorm = deepNormalize(item.medicine_name);
+  if (!queryNorm) {
+    return { match_type: 'new', match_confidence: 0 };
+  }
+  const queryParsed = extractBaseAndStrength(item.medicine_name);
+  const querySuffix = extractSuffix(queryNorm);
+  const queryCompact = queryNorm.replace(/\s/g, '');
+
+  let bestConfidence = 0;
   let bestItem: Medicine | null = null;
   let bestHasStrengthDiff = false;
+  let bestHasSuffixDiff = false;
 
   for (const entry of index) {
-    let score = Infinity;
+    if (!entry.normalizedName) continue;
+
+    let confidence = 0;
     let hasStrengthDiff = false;
+    let hasSuffixDiff = false;
 
-    // Exact match (fastest check) — score 0 = 100% confidence
+    // Tier 1: Exact deep-normalized match
     if (entry.normalizedName === queryNorm) {
-      score = 0;
+      confidence = 100;
     }
-    // NEAR-exact match: only case/spacing differences
-    // Check if the only difference is extra whitespace or case
-    else if (entry.normalizedName.replace(/\s+/g, '') === queryNorm.replace(/\s+/g, '')) {
-      score = 0; // Effectively exact
+    // Tier 2: Near-exact — only whitespace differences
+    else if (entry.normalizedName.replace(/\s/g, '') === queryCompact) {
+      confidence = 99;
     }
-    // Check for strength/suffix difference BEFORE doing loose matching
     else {
-      hasStrengthDiff = hasDifferentStrengthOrSuffix(queryNorm, entry.normalizedName);
+      // Check strength & suffix differences
+      hasStrengthDiff = hasStrengthDifference(queryParsed, entry.parsed);
+      hasSuffixDiff = querySuffix !== entry.suffix;
 
-      if (!hasStrengthDiff) {
-        // Only do loose matching if strength/suffix are same (or both absent)
-        // Starts with — but only if the difference is very small (1-2 extra chars)
-        if (entry.normalizedName.startsWith(queryNorm) && entry.normalizedName.length - queryNorm.length <= 3) {
-          score = 1;
-        }
-        // Contains — but only if lengths are very close
-        else if (entry.normalizedName.includes(queryNorm) && Math.abs(entry.normalizedName.length - queryNorm.length) <= 3) {
-          score = 2;
-        }
-        // Generic name exact match
-        else if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
-          score = 3;
-        }
-        // Levenshtein — TIGHTER threshold (was 30% of length, now 15%)
-        else {
-          const nameLen = entry.normalizedName.length;
-          const queryLen = queryNorm.length;
-          if (Math.abs(nameLen - queryLen) <= Math.max(queryLen, nameLen) * 0.3) {
-            const dist = levenshtein(queryNorm, entry.normalizedName);
-            const threshold = Math.max(1, Math.ceil(queryLen * 0.15)); // 15% instead of 30%
-            if (dist <= threshold) {
-              score = 5 + dist;
+      if (!hasStrengthDiff && !hasSuffixDiff) {
+        // Same strength (or both missing) + same suffix → safe to match loosely
+        const qBase = queryParsed.base;
+        const eBase = entry.parsed.base;
+
+        if (qBase && eBase) {
+          // Tier 3: Base name exact match (e.g., "panadol" === "panadol")
+          if (qBase === eBase) {
+            // Boost confidence when BOTH have matching strengths — this ensures
+            // "panadol tab 500" matches "panadol tablets 500mg" (both strength=500)
+            // rather than bare "Panadol" (no strength), so all spelling variations
+            // of the same medicine map to the same inventory entry.
+            if (queryParsed.strength !== null && entry.parsed.strength !== null
+                && queryParsed.strength === entry.parsed.strength) {
+              confidence = 96; // Both have matching strength → high confidence
+            } else {
+              confidence = 92;
+            }
+          }
+          // Tier 4: One base starts with the other
+          else if (eBase.startsWith(qBase) || qBase.startsWith(eBase)) {
+            const diff = Math.abs(eBase.length - qBase.length);
+            confidence = Math.max(0, 90 - diff * 4);
+          }
+          // Tier 5: One base contains the other
+          else if (eBase.includes(qBase) || qBase.includes(eBase)) {
+            const diff = Math.abs(eBase.length - qBase.length);
+            confidence = Math.max(0, 85 - diff * 4);
+          }
+          // Tier 6: Levenshtein similarity on base name
+          else {
+            const dist = levenshtein(qBase, eBase);
+            const maxLen = Math.max(qBase.length, eBase.length);
+            if (maxLen > 0) {
+              const similarity = 1 - (dist / maxLen);
+              confidence = Math.round(similarity * 88); // Cap at 88% for fuzzy base match
             }
           }
         }
-      } else {
-        // Has strength/suffix difference — assign high score (low confidence)
-        // Only allow as ambiguous match, never as update
-        // Check if base name (without strength/suffix) is exact match
-        const queryBase = queryNorm.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
-        const entryBase = entry.normalizedName.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
 
-        if (queryBase && entryBase && queryBase === entryBase) {
-          // Same base name, different strength/suffix → ambiguous (NOT update)
-          score = 8; // Score 8 = confidence 20% — will fall below ambiguous threshold
-          // Actually, we want it in the ambiguous range (70-94%)
-          // score 8 → 100 - 80 = 20% — too low
-          // Let's use score 3 → 100 - 30 = 70% — just at ambiguous threshold
-          score = 3;
+        // Tier 6b: Levenshtein on full normalized name as fallback
+        if (confidence === 0) {
+          const dist = levenshtein(queryNorm, entry.normalizedName);
+          const maxLen = Math.max(queryNorm.length, entry.normalizedName.length);
+          if (maxLen > 0) {
+            const similarity = 1 - (dist / maxLen);
+            confidence = Math.round(similarity * 85);
+          }
         }
+
+        // Generic name exact match (boost if found)
+        if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
+          confidence = Math.max(confidence, 90);
+        }
+      } else {
+        // Has strength or suffix difference
+        // Tier 7: Same base name, different strength/suffix → ambiguous
+        const qBase = queryParsed.base;
+        const eBase = entry.parsed.base;
+        if (qBase && eBase && qBase === eBase) {
+          confidence = 75; // Ambiguous
+        }
+        // Otherwise confidence stays 0 (no match)
       }
     }
 
-    if (score < bestScore) {
-      bestScore = score;
+    if (confidence > bestConfidence) {
+      bestConfidence = confidence;
       bestItem = entry.item;
       bestHasStrengthDiff = hasStrengthDiff;
+      bestHasSuffixDiff = hasSuffixDiff;
     }
   }
 
-  if (!bestItem || bestScore === Infinity) {
+  if (!bestItem || bestConfidence === 0) {
     return { match_type: 'new', match_confidence: 0 };
   }
 
-  const confidence = Math.max(0, Math.min(100, Math.round(100 - bestScore * 10)));
-
-  // If strength/suffix differs, NEVER classify as "update" — always "ambiguous" at best
-  if (bestHasStrengthDiff) {
+  // If strength or suffix differs, NEVER update — always ambiguous
+  if (bestHasStrengthDiff || bestHasSuffixDiff) {
     return {
       match_type: 'ambiguous',
       matched_medicine_id: bestItem.id,
       matched_medicine_name: bestItem.name,
-      match_confidence: Math.min(confidence, 75), // Cap at 75% for strength-different items
+      match_confidence: Math.min(bestConfidence, 75),
     };
   }
 
-  // 95%+ confidence = update (true match)
-  if (confidence >= 95) {
+  // 85%+ confidence = update (true match)
+  if (bestConfidence >= MATCH_UPDATE_THRESHOLD) {
     return {
       match_type: 'update',
       matched_medicine_id: bestItem.id,
       matched_medicine_name: bestItem.name,
-      match_confidence: confidence,
+      match_confidence: bestConfidence,
     };
   }
 
-  // 70-94% = ambiguous (needs review)
-  if (confidence >= 70) {
+  // 65-84% = ambiguous (needs review)
+  if (bestConfidence >= MATCH_AMBIGUOUS_LOW) {
     return {
       match_type: 'ambiguous',
       matched_medicine_id: bestItem.id,
       matched_medicine_name: bestItem.name,
-      match_confidence: confidence,
+      match_confidence: bestConfidence,
     };
   }
 
-  return { match_type: 'new', match_confidence: confidence };
+  return { match_type: 'new', match_confidence: bestConfidence };
 }
 
 // ============================================================
