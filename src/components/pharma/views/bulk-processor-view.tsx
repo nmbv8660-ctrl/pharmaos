@@ -139,14 +139,100 @@ export function BulkProcessorView() {
     reader.readAsText(file);
   };
 
-  // Image upload — placeholder for OCR (actual API call added later)
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Image upload — real OCR extraction using delivery-scan-image API
+  const [imageProcessing, setImageProcessing] = useState(false);
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]); // base64 data URLs
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
     setError(null);
     setNotice(null);
-    setImageFileName(file.name);
-    setNotice(`Image "${file.name}" upload ho gayi. OCR-based extraction jald aa raha hai — is feature ka backend abhi wire nahi hua.`);
+    setImageProcessing(true);
+
+    try {
+      const newImages: string[] = [];
+      const allParsedItems: BulkItem[] = [];
+
+      for (let fi = 0; fi < files.length; fi++) {
+        const file = files[fi];
+        setImageFileName(file.name);
+
+        // Read file as base64
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error(`Failed to read: ${file.name}`));
+          reader.readAsDataURL(file);
+        });
+
+        newImages.push(file.name);
+
+        // Call the delivery-scan-image API for OCR extraction
+        const { authFetch } = await import('@/lib/pharma/api-client');
+        const res = await authFetch('/api/pharma/delivery-scan-image', {
+          method: 'POST',
+          body: JSON.stringify({ imageData: base64, catalog: '' }),
+        });
+
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          const text = await res.text();
+          throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+        }
+
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || `OCR failed for ${file.name}`);
+
+        const ocrItems = json.items || [];
+
+        // Convert OCR items to BulkItem format with field-level confidence flags
+        for (let i = 0; i < ocrItems.length; i++) {
+          const item = ocrItems[i];
+          const flags: string[] = [];
+
+          // Field-level low-confidence detection
+          if (item.confidence === 'low' || item.confidence === 'medium') {
+            if (!item.medicine_name || item.confidence === 'low') {
+              flags.push(`Medicine name low-confidence (OCR: "${item.confidence || 'unknown'}")`);
+            }
+            if (!item.purchase_price || item.purchase_price === 0) {
+              flags.push('Price not clearly readable from image');
+            }
+            if (!item.quantity || item.quantity === 0) {
+              flags.push('Quantity not clearly readable from image');
+            }
+            if (!item.expiry_date) {
+              flags.push('Expiry date not clearly readable from image');
+            }
+          }
+
+          allParsedItems.push({
+            medicine_name: item.medicine_name || '',
+            price: item.purchase_price ? Number(item.purchase_price) : null,
+            stock_quantity: item.quantity ? Number(item.quantity) : null,
+            expiry_date: item.expiry_date || null,
+            confidence_flags: flags,
+            source_format: 'image',
+            row_index: allParsedItems.length,
+          });
+        }
+      }
+
+      setUploadedImages(newImages);
+
+      if (allParsedItems.length > 0) {
+        setParsedItems(allParsedItems);
+        setNotice(`${allParsedItems.length} items extracted from ${newImages.length} image(s). Review and process karein.`);
+      } else {
+        setError('No medicine items detected in the image(s). Try a clearer photo or different angle.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Image OCR processing failed');
+    } finally {
+      setImageProcessing(false);
+    }
+    e.target.value = '';
   };
 
   // Process parsed items through validation engine
@@ -441,35 +527,52 @@ export function BulkProcessorView() {
         {activeTab === 'image' && (
           <div className="space-y-3">
             <div
-              onClick={() => imageInputRef.current?.click()}
-              className="border-2 border-dashed border-slate-700/60 hover:border-brand/50 rounded-xl p-8 text-center cursor-pointer transition group bg-slate-950/40"
+              onClick={() => !imageProcessing && imageInputRef.current?.click()}
+              className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition group bg-slate-950/40 ${
+                imageProcessing ? 'border-brand/50 opacity-60 cursor-wait' : 'border-slate-700/60 hover:border-brand/50'
+              }`}
             >
-              <ImageIcon className="h-10 w-10 text-slate-500 group-hover:text-brand mx-auto mb-3 transition" />
-              <p className="text-sm text-slate-300 font-medium">Invoice / Stock image upload karein</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WebP — AI OCR se medicine data extract hoga</p>
+              {imageProcessing ? (
+                <>
+                  <Loader2 className="h-10 w-10 text-brand mx-auto mb-3 animate-spin" />
+                  <p className="text-sm text-slate-300 font-medium">AI OCR processing... image se data extract ho raha hai</p>
+                  <p className="text-xs text-slate-500 mt-1">Thoda wait karein, Vision model image padh raha hai</p>
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="h-10 w-10 text-slate-500 group-hover:text-brand mx-auto mb-3 transition" />
+                  <p className="text-sm text-slate-300 font-medium">Invoice / Stock image upload karein</p>
+                  <p className="text-xs text-slate-500 mt-1">JPG, PNG, WebP — AI OCR se medicine data extract hoga. Multi-image supported.</p>
+                </>
+              )}
               <input
                 ref={imageInputRef}
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handleImageUpload}
                 className="hidden"
               />
             </div>
-            <div className="immersive-card rounded-lg p-4 border-amber-500/30 bg-amber-950/20">
+            {uploadedImages.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {uploadedImages.map((name, i) => (
+                  <div key={i} className="flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900/60 border border-brand/20 rounded-lg px-2.5 py-1.5">
+                    <ImageIcon className="h-3 w-3 text-brand" />
+                    <span className="truncate max-w-40">{name}</span>
+                    <CheckCircle className="h-3 w-3 text-brand" />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="immersive-card rounded-lg p-3 border-sky-500/20 bg-sky-950/10">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <div className="text-xs text-amber-200/90 leading-relaxed">
-                  <span className="font-semibold">Image OCR bulk processing</span> — upload image and AI will extract medicine data.
-                  Backend OCR pipeline integration pending; abhi placeholder mode mein hai. Paste/CSV tabs use karein for now.
+                <Info className="h-4 w-4 text-sky-400 flex-shrink-0 mt-0.5" />
+                <div className="text-xs text-slate-400 leading-relaxed">
+                  <span className="font-semibold text-sky-400">How it works:</span> Image upload karein → AI Vision model image padhega → har medicine line item extract hoga (name, price, stock, expiry). Blurry fields automatically "low-confidence" flag ke sath mark honge — poori row reject nahi hogi.
                 </div>
               </div>
             </div>
-            {imageFileName && (
-              <div className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/60 border border-slate-700/40 rounded-lg px-3 py-2">
-                <ImageIcon className="h-3.5 w-3.5 text-brand" />
-                <span className="flex-1 truncate">{imageFileName}</span>
-              </div>
-            )}
           </div>
         )}
       </div>

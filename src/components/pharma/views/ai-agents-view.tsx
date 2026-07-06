@@ -5,7 +5,7 @@ import {
   Bot, FileText, Calendar, Sparkles, TrendingUp, AlertTriangle,
   MessageSquare, Send, RefreshCw, CheckCircle, Trash2, Printer,
   Upload, ShoppingBag, Package, Brain, Zap, Activity, Plus,
-  Image as ImageIcon, FileSpreadsheet
+  Image as ImageIcon, FileSpreadsheet, Layers
 } from 'lucide-react';
 import {
   getMedicines, getInventory, getSales, getProfile,
@@ -14,8 +14,9 @@ import {
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
+import { BulkProcessorView } from './bulk-processor-view';
 
-type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';
+type AgentTab = 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle' | 'bulk';
 type AgentLanguage = 'english' | 'roman_urdu';
 
 export function AIAgentsView() {
@@ -375,6 +376,7 @@ export function AIAgentsView() {
   const tabs = [
     { id: 'oracle' as AgentTab, label: 'Oracle Assistant', icon: Brain, desc: 'Ask anything' },
     { id: 'invoice' as AgentTab, label: 'Invoice Parser', icon: FileText, desc: 'Extract meds from text' },
+    { id: 'bulk' as AgentTab, label: 'Bulk Upload', icon: Layers, desc: '300+ items: CSV, Image, Text' },
     { id: 'expiry' as AgentTab, label: 'Expiry Analysis', icon: Calendar, desc: 'Expiring inventory alerts' },
     { id: 'stock' as AgentTab, label: 'Stock Advisor', icon: TrendingUp, desc: 'Reorder recommendations' },
     { id: 'audit' as AgentTab, label: 'Audit Analysis', icon: Activity, desc: 'Inventory audit insights' },
@@ -559,6 +561,10 @@ export function AIAgentsView() {
               </button>
               <p className="text-[10px] text-slate-500">Tip: Paste raw text from supplier emails, PDFs, or order sheets.</p>
             </>
+          )}
+
+          {activeTab === 'bulk' && (
+            <BulkProcessorView />
           )}
 
           {activeTab === 'expiry' && (
