@@ -832,7 +832,94 @@ export function getActiveSeller(): Seller | null {
   return sellers.find(s => s.id === sellerId) || null;
 }
 
-// === Bulk import ===
+// === Bulk Process Medicines (with price, stock, expiry) ===
+export function bulkProcessMedicines(items: Array<{
+  medicine_name: string;
+  price: number;
+  stock_quantity: number;
+  expiry_date: string;
+  match_type: 'new' | 'update';
+  matched_medicine_id?: string;
+}>): { saved: number; updated: number; errors: string[] } {
+  const medicines = getMedicines();
+  const inventory = getInventory();
+  const errors: string[] = [];
+  let saved = 0;
+  let updated = 0;
+
+  for (const item of items) {
+    try {
+      if (item.match_type === 'update' && item.matched_medicine_id) {
+        // Update existing medicine
+        const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
+        if (idx !== -1) {
+          medicines[idx].sale_price = item.price;
+          medicines[idx].total_stock = item.stock_quantity;
+          if (item.expiry_date) medicines[idx].nearest_expiry = item.expiry_date;
+          updated++;
+        }
+      } else {
+        // Create new medicine
+        const medId = `med-bulk-${generateId()}`;
+        medicines.push({
+          id: medId,
+          name: item.medicine_name,
+          generic_name: '',
+          brand: '',
+          category: 'Other',
+          sub_category: '',
+          manufacturer: '',
+          dosage_form: 'Tablet',
+          strength: '',
+          pack_size: 1,
+          unit: 'Strip',
+          purchase_price: Math.round(item.price * 0.85),
+          sale_price: item.price,
+          mrp: item.price,
+          tax_percentage: 0,
+          reorder_level: 10,
+          is_prescription_required: false,
+          is_controlled_substance: false,
+          total_stock: item.stock_quantity,
+          nearest_expiry: item.expiry_date,
+          status: 'active',
+        });
+
+        if (item.expiry_date) {
+          inventory.push({
+            id: `inv-bulk-${generateId()}`,
+            medicine_id: medId,
+            medicine_name: item.medicine_name,
+            batch_number: `BN-${Date.now().toString(36)}`,
+            expiry_date: item.expiry_date,
+            quantity: item.stock_quantity,
+            initial_quantity: item.stock_quantity,
+            purchase_price: Math.round(item.price * 0.85),
+          });
+        }
+        saved++;
+      }
+    } catch (err: any) {
+      errors.push(`Row "${item.medicine_name}": ${err.message}`);
+    }
+  }
+
+  saveMedicines(medicines);
+  saveInventory(inventory);
+
+  logAuditEvent({
+    actor_id: getCurrentAccountId() || 'system',
+    actor_name: getCurrentAccount()?.owner_name || 'System',
+    actor_role: 'owner',
+    action: 'BULK_IMPORT',
+    entity_type: 'medicine',
+    entity_id: 'bulk',
+    notes: `Bulk processed: ${saved} new, ${updated} updated, ${errors.length} errors`,
+  });
+
+  return { saved, updated, errors };
+}
+
 export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status' | 'total_stock'>>): { success: boolean; count: number } {
   const medicines = getMedicines();
   const inventory = getInventory();

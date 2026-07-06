@@ -1,0 +1,864 @@
+'use client';
+
+/**
+ * BulkProcessorView — PharmaOS Bulk Medicine Processor UI
+ *
+ * Provides 3 input formats (Paste Text/CSV, Upload CSV/Excel, Upload Image),
+ * processing controls (Fast vs Review mode), results table with flags, and
+ * a save section that commits approved items via bulkProcessMedicines().
+ */
+
+import React, { useState, useRef, useMemo } from 'react';
+import {
+  Upload, FileText, Image as ImageIcon, Clipboard, Zap, Eye,
+  CheckCircle, AlertTriangle, XCircle, Loader2, Save, Rocket,
+  FileSpreadsheet, Check, RefreshCw, Info, X, Layers, Package,
+  AlertCircle, ChevronRight, Database, Tag
+} from 'lucide-react';
+import {
+  parseCSVText, parseRawText, parseDate,
+  matchAgainstInventory, validateItem, processBulkItems, saveProcessedItems
+} from '@/lib/pharma/bulk-processor';
+import type {
+  BulkItem, ProcessedItem, ProcessingSummary, ProcessingMode
+} from '@/lib/pharma/bulk-processor';
+import { bulkProcessMedicines, getMedicines } from '@/lib/pharma/store';
+
+type InputTab = 'paste' | 'csv' | 'image';
+type PasteFormat = 'csv' | 'raw';
+
+// ============================================================
+// Helper: normalize expiry date to ISO YYYY-MM-DD
+// ============================================================
+function normalizeExpiry(dateStr: string): string {
+  const parsed = parseDate(dateStr);
+  if (parsed.iso) return parsed.iso;
+  // Fallback: return original string (store layer will treat as raw)
+  return dateStr;
+}
+
+// ============================================================
+// Helper: build a save payload from a ProcessedItem
+// ============================================================
+function toSavePayload(item: ProcessedItem) {
+  return {
+    medicine_name: item.medicine_name,
+    price: item.price as number,
+    stock_quantity: item.stock_quantity as number,
+    expiry_date: normalizeExpiry(item.expiry_date as string),
+    match_type: (item.match_type === 'ambiguous' ? 'new' : item.match_type) as 'new' | 'update',
+    matched_medicine_id: item.matched_medicine_id,
+  };
+}
+
+// ============================================================
+// MAIN COMPONENT
+// ============================================================
+export function BulkProcessorView() {
+  // --- Input state ---
+  const [activeTab, setActiveTab] = useState<InputTab>('paste');
+  const [pasteFormat, setPasteFormat] = useState<PasteFormat>('csv');
+  const [pasteText, setPasteText] = useState('');
+  const [parsedItems, setParsedItems] = useState<BulkItem[]>([]);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [imageFileName, setImageFileName] = useState<string | null>(null);
+
+  // --- Processing state ---
+  const [mode, setMode] = useState<ProcessingMode>('fast');
+  const [processing, setProcessing] = useState(false);
+  const [summary, setSummary] = useState<ProcessingSummary | null>(null);
+
+  // --- Save state ---
+  const [saving, setSaving] = useState(false);
+  const [saveResult, setSaveResult] = useState<{ saved: number; updated: number; errors: string[] } | null>(null);
+  const [fastAutoSaved, setFastAutoSaved] = useState<{ saved: number; updated: number } | null>(null);
+
+  // --- UI state ---
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  // ============================================================
+  // Handlers
+  // ============================================================
+
+  // Parse the pasted text using selected format
+  const handleParsePaste = () => {
+    setError(null);
+    setNotice(null);
+    if (!pasteText.trim()) {
+      setError('Input text khali hai. Pehle data paste karein.');
+      return;
+    }
+    try {
+      const items = pasteFormat === 'csv'
+        ? parseCSVText(pasteText)
+        : parseRawText(pasteText);
+      if (items.length === 0) {
+        setError('Koi valid rows parse nahi hui. Format check karein.');
+        return;
+      }
+      setParsedItems(items);
+      setNotice(`${items.length} rows parse ho gayi. Ab "Process Items" par click karein.`);
+    } catch (e: any) {
+      setError(`Parse error: ${e?.message || e}`);
+    }
+  };
+
+  // CSV/Excel file upload — read as text, call parseCSVText
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setNotice(null);
+    setFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = (ev.target?.result as string) || '';
+      if (!text.trim()) {
+        setError('File khali hai ya text ke roop mein read nahi ho saki. .xlsx/.xls ke liye CSV export karke upload karein.');
+        return;
+      }
+      try {
+        const items = parseCSVText(text);
+        if (items.length === 0) {
+          setError('File se koi valid rows parse nahi hui. Header format check karein.');
+          return;
+        }
+        setParsedItems(items);
+        setNotice(`${items.length} rows parse ho gayi from "${file.name}". Ab "Process Items" par click karein.`);
+      } catch (err: any) {
+        setError(`File parse error: ${err?.message || err}`);
+      }
+    };
+    reader.onerror = () => setError('File read nahi ho saki. Dobara try karein.');
+    reader.readAsText(file);
+  };
+
+  // Image upload — placeholder for OCR (actual API call added later)
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setNotice(null);
+    setImageFileName(file.name);
+    setNotice(`Image "${file.name}" upload ho gayi. OCR-based extraction jald aa raha hai — is feature ka backend abhi wire nahi hua.`);
+  };
+
+  // Process parsed items through validation engine
+  const handleProcess = async () => {
+    if (parsedItems.length === 0) {
+      setError('Pehle input parse karein (Paste / Upload CSV).');
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setProcessing(true);
+    setSummary(null);
+    setSaveResult(null);
+    setFastAutoSaved(null);
+    setSelectedIndices(new Set());
+
+    // Brief async delay for loading UX
+    await new Promise(r => setTimeout(r, 300));
+
+    try {
+      const existingMeds = getMedicines();
+      const result = processBulkItems(parsedItems, existingMeds, mode);
+      setSummary(result);
+
+      if (mode === 'fast' && result.clean_count > 0) {
+        // Auto-save all clean items (Fast Mode behavior)
+        const cleanPayloads = result.items
+          .filter(it => it.status === 'clean')
+          .filter(it => it.price !== null && it.stock_quantity !== null && it.expiry_date && it.medicine_name)
+          .map(toSavePayload);
+
+        if (cleanPayloads.length > 0) {
+          const res = bulkProcessMedicines(cleanPayloads);
+          setFastAutoSaved({ saved: res.saved, updated: res.updated });
+        }
+      } else if (mode === 'review') {
+        // Pre-select all clean items for convenience
+        const cleanIdx = new Set<number>();
+        result.items.forEach((it, idx) => {
+          if (it.status === 'clean') cleanIdx.add(idx);
+        });
+        setSelectedIndices(cleanIdx);
+      }
+    } catch (e: any) {
+      setError(`Processing error: ${e?.message || e}`);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Toggle a row's checkbox
+  const toggleSelect = (idx: number) => {
+    setSelectedIndices(prev => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
+  // Approve all clean rows at once
+  const approveAllClean = () => {
+    if (!summary) return;
+    const next = new Set(selectedIndices);
+    summary.items.forEach((it, idx) => {
+      if (it.status === 'clean') next.add(idx);
+    });
+    setSelectedIndices(next);
+    setNotice(`${summary.clean_count} clean items approved.`);
+  };
+
+  // Confirm current selection (UX feedback)
+  const approveSelected = () => {
+    if (selectedIndices.size === 0) {
+      setError('Pehle kam az kam ek row select karein.');
+      return;
+    }
+    setError(null);
+    setNotice(`${selectedIndices.size} items approved. Ab "Save Approved Items" par click karein.`);
+  };
+
+  // Save approved items to the store
+  const handleSave = () => {
+    if (!summary) return;
+    if (selectedIndices.size === 0) {
+      setError('Koi items approved nahi. Pehle checkboxes check karein ya "Approve All Clean" use karein.');
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setSaving(true);
+
+    try {
+      const toSave = summary.items
+        .filter((_, idx) => selectedIndices.has(idx))
+        .filter(it => it.price !== null && it.stock_quantity !== null && it.expiry_date && it.medicine_name)
+        .map(toSavePayload);
+
+      if (toSave.length === 0) {
+        setError('Selected items mein se koi valid nahi (missing required fields).');
+        setSaving(false);
+        return;
+      }
+
+      // Use saveProcessedItems to get a preview count (for logging/UX)
+      const preview = saveProcessedItems(summary, selectedIndices);
+
+      const res = bulkProcessMedicines(toSave);
+      setSaveResult(res);
+      setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye! (Preview: ${preview.saved} eligible)`);
+      setSelectedIndices(new Set());
+    } catch (e: any) {
+      setError(`Save error: ${e?.message || e}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Reset everything
+  const handleReset = () => {
+    setParsedItems([]);
+    setSummary(null);
+    setSaveResult(null);
+    setFastAutoSaved(null);
+    setSelectedIndices(new Set());
+    setPasteText('');
+    setFileName(null);
+    setImageFileName(null);
+    setError(null);
+    setNotice(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (imageInputRef.current) imageInputRef.current.value = '';
+  };
+
+  // ============================================================
+  // Derived data
+  // ============================================================
+
+  // Items to display in results table — flagged-only for fast mode, all for review
+  const visibleItems = useMemo(() => {
+    if (!summary) return [] as { item: ProcessedItem; idx: number }[];
+    const rows = summary.items
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => (mode === 'fast' ? item.status !== 'clean' : true));
+    return rows;
+  }, [summary, mode]);
+
+  // Preview of how many items will be saved if user clicks Save now
+  const savePreview = useMemo(() => {
+    if (!summary) return { saved: 0, skipped: 0 };
+    return saveProcessedItems(summary, selectedIndices);
+  }, [summary, selectedIndices]);
+
+  // ============================================================
+  // Render
+  // ============================================================
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow">
+          <Layers className="h-6 w-6" />
+        </div>
+        <div className="flex-1">
+          <h2 className="text-lg font-bold text-slate-200">Bulk Medicine Processor</h2>
+          <p className="text-xs text-slate-400">
+            300–500 medicines ek saath process karein — validation, fuzzy matching, aur flags ke saath
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-2 text-[10px] font-mono text-brand bg-brand/10 px-3 py-1.5 rounded-lg border border-brand/20">
+          <Zap className="h-3 w-3" /> BULK ENGINE
+        </div>
+      </div>
+
+      {/* Error / Notice banners */}
+      {error && (
+        <div className="immersive-card rounded-xl p-4 flex items-start gap-3 border-red-500/40 bg-red-950/30">
+          <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="flex-1 text-sm text-red-200">{error}</div>
+          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-300">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {notice && !error && (
+        <div className="immersive-card rounded-xl p-4 flex items-start gap-3 border-brand/40 bg-brand/5">
+          <Info className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
+          <div className="flex-1 text-sm text-slate-200">{notice}</div>
+          <button onClick={() => setNotice(null)} className="text-slate-400 hover:text-slate-300">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* INPUT SECTION — 3 Tabs                                       */}
+      {/* ============================================================ */}
+      <div className="immersive-card rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <Upload className="h-4 w-4 text-brand" /> 1. Input Data
+          </h3>
+          <div className="flex gap-1 bg-slate-900/60 border border-slate-700/40 rounded-lg p-1">
+            <TabButton active={activeTab === 'paste'} onClick={() => setActiveTab('paste')} icon={Clipboard} label="Paste Text/CSV" />
+            <TabButton active={activeTab === 'csv'} onClick={() => setActiveTab('csv')} icon={FileSpreadsheet} label="Upload CSV/Excel" />
+            <TabButton active={activeTab === 'image'} onClick={() => setActiveTab('image')} icon={ImageIcon} label="Upload Image" />
+          </div>
+        </div>
+
+        {/* --- Paste Tab --- */}
+        {activeTab === 'paste' && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-slate-400">Format:</span>
+              <button
+                onClick={() => setPasteFormat('csv')}
+                className={`px-3 py-1 rounded-md border transition ${pasteFormat === 'csv' ? 'border-brand/50 bg-brand/10 text-brand' : 'border-slate-700/50 text-slate-400 hover:text-slate-200'}`}
+              >
+                CSV / Tabular
+              </button>
+              <button
+                onClick={() => setPasteFormat('raw')}
+                className={`px-3 py-1 rounded-md border transition ${pasteFormat === 'raw' ? 'border-brand/50 bg-brand/10 text-brand' : 'border-slate-700/50 text-slate-400 hover:text-slate-200'}`}
+              >
+                Raw Text (WhatsApp / Invoice)
+              </button>
+            </div>
+            <textarea
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              rows={10}
+              placeholder={
+                pasteFormat === 'csv'
+                  ? 'name,price,stock,expiry\nPanadol 500mg,5.50,100,12/2025\nBrufen 400mg,12.00,50,03/2026'
+                  : 'Panadol 500mg | 100 | 5.50 | 12/2025\nAugmentin 625mg, 30 strips, Rs.1200, Exp: 06/2026'
+              }
+              className="w-full bg-slate-950/70 border border-slate-700/50 rounded-lg p-3 text-sm text-slate-200 font-mono placeholder-slate-600 focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/30 resize-y"
+            />
+            <div className="flex items-center gap-3 flex-wrap">
+              <button
+                onClick={handleParsePaste}
+                disabled={!pasteText.trim()}
+                className="glow-btn px-4 py-2 rounded-lg text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <FileText className="h-4 w-4" /> Parse Text
+              </button>
+              {parsedItems.length > 0 && (
+                <span className="text-xs text-brand flex items-center gap-1">
+                  <CheckCircle className="h-3 w-3" /> {parsedItems.length} rows parsed
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* --- CSV/Excel Upload Tab --- */}
+        {activeTab === 'csv' && (
+          <div className="space-y-3">
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-slate-700/60 hover:border-brand/50 rounded-xl p-8 text-center cursor-pointer transition group bg-slate-950/40"
+            >
+              <FileSpreadsheet className="h-10 w-10 text-slate-500 group-hover:text-brand mx-auto mb-3 transition" />
+              <p className="text-sm text-slate-300 font-medium">CSV / Excel file upload karein</p>
+              <p className="text-xs text-slate-500 mt-1">Supported: .csv, .xlsx, .xls (text mode mein read hoti hai)</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </div>
+            {fileName && (
+              <div className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/60 border border-slate-700/40 rounded-lg px-3 py-2">
+                <FileText className="h-3.5 w-3.5 text-brand" />
+                <span className="flex-1 truncate">{fileName}</span>
+                {parsedItems.length > 0 && (
+                  <span className="text-brand flex items-center gap-1">
+                    <CheckCircle className="h-3 w-3" /> {parsedItems.length} rows
+                  </span>
+                )}
+              </div>
+            )}
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Tip: Excel files ke liye best practice — file ko CSV (UTF-8) mein export karke upload karein. Column headers auto-detect hote hain (name, price, stock, expiry).
+            </p>
+          </div>
+        )}
+
+        {/* --- Image Upload Tab --- */}
+        {activeTab === 'image' && (
+          <div className="space-y-3">
+            <div
+              onClick={() => imageInputRef.current?.click()}
+              className="border-2 border-dashed border-slate-700/60 hover:border-brand/50 rounded-xl p-8 text-center cursor-pointer transition group bg-slate-950/40"
+            >
+              <ImageIcon className="h-10 w-10 text-slate-500 group-hover:text-brand mx-auto mb-3 transition" />
+              <p className="text-sm text-slate-300 font-medium">Invoice / Stock image upload karein</p>
+              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WebP — AI OCR se medicine data extract hoga</p>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </div>
+            <div className="immersive-card rounded-lg p-4 border-amber-500/30 bg-amber-950/20">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-200/90 leading-relaxed">
+                  <span className="font-semibold">Image OCR bulk processing</span> — upload image and AI will extract medicine data.
+                  Backend OCR pipeline integration pending; abhi placeholder mode mein hai. Paste/CSV tabs use karein for now.
+                </div>
+              </div>
+            </div>
+            {imageFileName && (
+              <div className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/60 border border-slate-700/40 rounded-lg px-3 py-2">
+                <ImageIcon className="h-3.5 w-3.5 text-brand" />
+                <span className="flex-1 truncate">{imageFileName}</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ============================================================ */}
+      {/* PROCESSING CONTROLS                                          */}
+      {/* ============================================================ */}
+      <div className="immersive-card rounded-xl p-5 space-y-4">
+        <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <Zap className="h-4 w-4 text-brand" /> 2. Processing Controls
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Fast Mode */}
+          <ModeCard
+            active={mode === 'fast'}
+            onClick={() => setMode('fast')}
+            icon={Zap}
+            title="Fast Mode"
+            subtitle="Clean items auto-save ho jate hain; flagged items review ke liye hold"
+            badge="AUTO-SAVE"
+          />
+          {/* Review Mode */}
+          <ModeCard
+            active={mode === 'review'}
+            onClick={() => setMode('review')}
+            icon={Eye}
+            title="Review Mode"
+            subtitle="Sab items preview hote hain save se pehle — har row manually approve karein"
+            badge="MANUAL"
+          />
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap pt-2">
+          <button
+            onClick={handleProcess}
+            disabled={parsedItems.length === 0 || processing}
+            className="glow-btn px-5 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {processing ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</>
+            ) : (
+              <><Rocket className="h-4 w-4" /> Process Items ({parsedItems.length})</>
+            )}
+          </button>
+          {(summary || parsedItems.length > 0) && (
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 rounded-lg text-sm border border-slate-700/50 text-slate-300 hover:bg-slate-800/40 flex items-center gap-2"
+            >
+              <RefreshCw className="h-4 w-4" /> Reset
+            </button>
+          )}
+          {parsedItems.length > 0 && !summary && (
+            <span className="text-xs text-slate-400">
+              {parsedItems.length} rows ready • Mode: <span className="text-brand">{mode === 'fast' ? 'Fast' : 'Review'}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* RESULTS SECTION                                              */}
+      {/* ============================================================ */}
+      {summary && (
+        <div className="immersive-card rounded-xl p-5 space-y-4 animate-fade-in">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-brand" /> 3. Processing Results
+            </h3>
+            {mode === 'fast' && fastAutoSaved && (
+              <div className="text-xs text-brand bg-brand/10 border border-brand/30 rounded-lg px-3 py-1.5 flex items-center gap-2">
+                <Zap className="h-3 w-3" />
+                Auto-saved: {fastAutoSaved.saved} new + {fastAutoSaved.updated} updated (clean items)
+              </div>
+            )}
+          </div>
+
+          {/* Summary stats */}
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
+            <StatCard label="Total Rows" value={summary.total_rows} color="slate" icon={Database} />
+            <StatCard label="Clean" value={summary.clean_count} color="green" icon={CheckCircle} />
+            <StatCard label="Flagged" value={summary.flagged_count} color="amber" icon={AlertTriangle} />
+            <StatCard label="Failed" value={summary.failed_count} color="red" icon={XCircle} />
+            <StatCard label="New Items" value={summary.new_items} color="teal" icon={Package} />
+            <StatCard label="Update Items" value={summary.update_items} color="blue" icon={Tag} />
+          </div>
+
+          {/* Action buttons */}
+          <div className="flex items-center gap-2 flex-wrap pt-1">
+            <button
+              onClick={approveAllClean}
+              className="px-3 py-2 rounded-lg text-xs border border-green-500/40 text-green-300 hover:bg-green-950/30 flex items-center gap-2"
+            >
+              <CheckCircle className="h-3.5 w-3.5" /> Approve All Clean
+            </button>
+            <button
+              onClick={approveSelected}
+              className="px-3 py-2 rounded-lg text-xs border border-brand/40 text-brand hover:bg-brand/10 flex items-center gap-2"
+            >
+              <Check className="h-3.5 w-3.5" /> Approve Selected ({selectedIndices.size})
+            </button>
+            <span className="text-xs text-slate-500 ml-auto">
+              {mode === 'fast'
+                ? 'Showing flagged items only — clean items already auto-saved'
+                : 'Showing all items — check rows to approve for save'}
+            </span>
+          </div>
+
+          {/* Results table */}
+          <div className="border border-slate-700/40 rounded-lg overflow-hidden">
+            <div className="max-h-96 overflow-y-auto">
+              <table className="w-full text-xs">
+                <thead className="bg-slate-900/80 sticky top-0 z-10">
+                  <tr className="text-left text-slate-400 border-b border-slate-700/40">
+                    <th className="px-2 py-2 w-8">✓</th>
+                    <th className="px-2 py-2">Name</th>
+                    <th className="px-2 py-2 text-right">Price</th>
+                    <th className="px-2 py-2 text-right">Stock</th>
+                    <th className="px-2 py-2">Expiry</th>
+                    <th className="px-2 py-2">Match</th>
+                    <th className="px-2 py-2">Status</th>
+                    <th className="px-2 py-2">Flags</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleItems.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8 text-slate-500">
+                        {mode === 'fast'
+                          ? '🎉 Koi flagged items nahi — sab clean the aur auto-save ho gaye!'
+                          : 'Koi items nahi.'}
+                      </td>
+                    </tr>
+                  )}
+                  {visibleItems.map(({ item, idx }) => (
+                    <ResultRow
+                      key={idx}
+                      item={item}
+                      idx={idx}
+                      selected={selectedIndices.has(idx)}
+                      onToggle={() => toggleSelect(idx)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* SAVE SECTION                                                 */}
+      {/* ============================================================ */}
+      {summary && (
+        <div className="immersive-card rounded-xl p-5 space-y-3 animate-fade-in">
+          <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <Save className="h-4 w-4 text-brand" /> 4. Save Approved Items
+          </h3>
+          <div className="flex items-center gap-3 flex-wrap">
+            <button
+              onClick={handleSave}
+              disabled={saving || selectedIndices.size === 0}
+              className="glow-btn px-5 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {saving ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</>
+              ) : (
+                <><Save className="h-4 w-4" /> Save Approved Items ({selectedIndices.size})</>
+              )}
+            </button>
+            <span className="text-xs text-slate-400">
+              Preview: <span className="text-brand">{savePreview.saved}</span> items will be saved
+              {mode === 'fast' && fastAutoSaved && (
+                <span className="text-slate-500"> (in addition to {fastAutoSaved.saved + fastAutoSaved.updated} already auto-saved)</span>
+              )}
+            </span>
+          </div>
+
+          {saveResult && (
+            <div className="rounded-lg p-4 border border-green-500/40 bg-green-950/30 flex items-start gap-3">
+              <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 text-sm text-green-200">
+                <p className="font-semibold">
+                  ✅ {saveResult.saved} new + {saveResult.updated} updated medicines save ho gaye!
+                </p>
+                {saveResult.errors.length > 0 && (
+                  <p className="text-xs text-red-300 mt-1">
+                    {saveResult.errors.length} errors: {saveResult.errors.slice(0, 2).join('; ')}
+                    {saveResult.errors.length > 2 && ` … (+${saveResult.errors.length - 2} more)`}
+                  </p>
+                )}
+              </div>
+              <button onClick={() => setSaveResult(null)} className="text-green-400 hover:text-green-300">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// SUB-COMPONENTS
+// ============================================================
+
+function TabButton({
+  active, onClick, icon: Icon, label
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition ${
+        active
+          ? 'bg-brand/15 text-brand border border-brand/30'
+          : 'text-slate-400 hover:text-slate-200 border border-transparent'
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5" /> {label}
+    </button>
+  );
+}
+
+function ModeCard({
+  active, onClick, icon: Icon, title, subtitle, badge
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  subtitle: string;
+  badge?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`text-left p-4 rounded-xl border transition flex items-start gap-3 ${
+        active
+          ? 'border-brand/50 bg-brand/5 shadow-[0_0_20px_rgba(2,195,154,0.08)]'
+          : 'border-slate-700/40 bg-slate-950/40 hover:border-slate-600/60'
+      }`}
+    >
+      <div className={`p-2 rounded-lg ${active ? 'bg-brand/15 text-brand' : 'bg-slate-800/60 text-slate-400'}`}>
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <span className={`text-sm font-semibold ${active ? 'text-slate-100' : 'text-slate-300'}`}>{title}</span>
+          {badge && (
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/40">
+              {badge}
+            </span>
+          )}
+        </div>
+        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{subtitle}</p>
+      </div>
+      {active && <ChevronRight className="h-4 w-4 text-brand flex-shrink-0" />}
+    </button>
+  );
+}
+
+function StatCard({
+  label, value, color, icon: Icon
+}: {
+  label: string;
+  value: number;
+  color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue';
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  const colorClasses: Record<string, string> = {
+    slate: 'border-slate-700/40 text-slate-300 bg-slate-900/40',
+    green: 'border-green-500/40 text-green-300 bg-green-950/20',
+    amber: 'border-amber-500/40 text-amber-300 bg-amber-950/20',
+    red: 'border-red-500/40 text-red-300 bg-red-950/20',
+    teal: 'border-brand/40 text-brand bg-brand/5',
+    blue: 'border-blue-500/40 text-blue-300 bg-blue-950/20',
+  };
+  const iconColor: Record<string, string> = {
+    slate: 'text-slate-400',
+    green: 'text-green-400',
+    amber: 'text-amber-400',
+    red: 'text-red-400',
+    teal: 'text-brand',
+    blue: 'text-blue-400',
+  };
+  return (
+    <div className={`rounded-lg border p-3 flex items-center gap-3 ${colorClasses[color]}`}>
+      <Icon className={`h-4 w-4 ${iconColor[color]}`} />
+      <div>
+        <div className="text-lg font-bold leading-none">{value}</div>
+        <div className="text-[10px] uppercase tracking-wide opacity-70 mt-0.5">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+function ResultRow({
+  item, idx, selected, onToggle
+}: {
+  item: ProcessedItem;
+  idx: number;
+  selected: boolean;
+  onToggle: () => void;
+}) {
+  // Row styling based on status
+  let rowClass = 'border-b border-slate-800/60';
+  let statusBadge: React.ReactNode;
+
+  if (item.status === 'clean') {
+    rowClass += ' border-l-2 border-l-green-500/60';
+    statusBadge = (
+      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-green-950/40 text-green-300 border border-green-700/40">
+        <CheckCircle className="h-3 w-3" /> Clean
+      </span>
+    );
+  } else if (item.status === 'flagged') {
+    rowClass += ' bg-amber-950/15 border-l-2 border-l-amber-500/60';
+    statusBadge = (
+      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-950/40 text-amber-300 border border-amber-700/40">
+        <AlertTriangle className="h-3 w-3" /> Flagged
+      </span>
+    );
+  } else {
+    rowClass += ' bg-red-950/20 border-l-2 border-l-red-500/60';
+    statusBadge = (
+      <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-red-950/40 text-red-300 border border-red-700/40">
+        <XCircle className="h-3 w-3" /> Failed
+      </span>
+    );
+  }
+
+  const matchBadge = (
+    <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+      item.match_type === 'new' ? 'bg-blue-950/40 text-blue-300 border border-blue-700/40' :
+      item.match_type === 'update' ? 'bg-teal-950/40 text-brand border border-brand/40' :
+      'bg-purple-950/40 text-purple-300 border border-purple-700/40'
+    }`}>
+      {item.match_type === 'new' ? 'NEW' : item.match_type === 'update' ? `UPDATE (${item.match_confidence}%)` : `AMBIG (${item.match_confidence}%)`}
+    </span>
+  );
+
+  return (
+    <tr className={rowClass}>
+      <td className="px-2 py-2 text-center">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggle}
+          className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 text-brand focus:ring-brand/40 cursor-pointer"
+        />
+      </td>
+      <td className="px-2 py-2 text-slate-200">
+        <div className="font-medium truncate max-w-[180px]">{item.medicine_name || <span className="text-red-400 italic">— missing —</span>}</div>
+        {item.matched_medicine_name && (
+          <div className="text-[10px] text-slate-500 truncate max-w-[180px]">→ {item.matched_medicine_name}</div>
+        )}
+      </td>
+      <td className="px-2 py-2 text-right font-mono text-slate-300">
+        {item.price !== null ? `Rs.${item.price.toFixed(2)}` : <span className="text-red-400">—</span>}
+      </td>
+      <td className="px-2 py-2 text-right font-mono text-slate-300">
+        {item.stock_quantity !== null ? item.stock_quantity : <span className="text-red-400">—</span>}
+      </td>
+      <td className="px-2 py-2 text-slate-300 font-mono text-[11px]">
+        {item.expiry_date || <span className="text-red-400">—</span>}
+      </td>
+      <td className="px-2 py-2">{matchBadge}</td>
+      <td className="px-2 py-2">{statusBadge}</td>
+      <td className="px-2 py-2 text-[11px] text-slate-400">
+        {item.flag_details.length > 0 ? (
+          <ul className="space-y-0.5">
+            {item.flag_details.slice(0, 3).map((f, i) => (
+              <li key={i} className="leading-tight">• {f}</li>
+            ))}
+            {item.flag_details.length > 3 && (
+              <li className="text-slate-500">+{item.flag_details.length - 3} more</li>
+            )}
+          </ul>
+        ) : (
+          <span className="text-green-500/70">—</span>
+        )}
+      </td>
+    </tr>
+  );
+}

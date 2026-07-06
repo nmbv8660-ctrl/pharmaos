@@ -1,0 +1,1010 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useRef, useCallback } from 'react';
+     4→import {
+     5→  Upload, FileText, CheckCircle, AlertTriangle, Trash2,
+     6→  Download, Plus, Sparkles, Brain, Zap, Bot, Loader2,
+     7→  FileSpreadsheet, Clipboard, Rocket, TrendingUp, Package,
+     8→  Image as ImageIcon
+     9→} from 'lucide-react';
+    10→import { bulkImportMedicines, getMedicines } from '@/lib/pharma/store';
+    11→import { authFetch } from '@/lib/pharma/api-client';
+    12→import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
+    13→
+    14→const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
+    15→const DOSAGE_FORMS: DosageForm[] = ['Tablet', 'Syrup', 'Injection', 'Capsule', 'Cream', 'Drop', 'Ointment', 'Powder', 'Inhaler', 'Suppository'];
+    16→const PACK_UNITS: PackUnit[] = ['Strip', 'Bottle', 'Vial', 'Tube', 'Box', 'Sachet', 'Ampoule'];
+    17→
+    18→interface EnrichedMedicine {
+    19→  name: string;
+    20→  generic_name: string;
+    21→  brand: string;
+    22→  category: MedicineCategory;
+    23→  sub_category: string;
+    24→  manufacturer: string;
+    25→  dosage_form: DosageForm;
+    26→  strength: string;
+    27→  pack_size: number;
+    28→  unit: PackUnit;
+    29→  purchase_price: number;
+    30→  sale_price: number;
+    31→  mrp: number;
+    32→  is_prescription_required: boolean;
+    33→  is_controlled_substance: boolean;
+    34→  storage_conditions: string;
+    35→  nearest_expiry: string;
+    36→  original_name?: string;
+    37→}
+    38→
+    39→type ImportMode = 'ai-smart' | 'csv-file' | 'invoice-parse';
+    40→
+    41→export function BulkImportView() {
+    42→  const [mode, setMode] = useState<ImportMode>('ai-smart');
+    43→
+    44→  return (
+    45→    <div className="space-y-4 animate-fade-in">
+    46→
+    47→      {/* Header */}
+    48→      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+    49→        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow">
+    50→          <Rocket className="h-6 w-6" />
+    51→        </div>
+    52→        <div className="flex-1">
+    53→          <h2 className="text-lg font-bold text-slate-200">AI-Powered Bulk Import Engine</h2>
+    54→          <p className="text-xs text-slate-400">
+    55→            50,000+ medicines import karein bina manual entry ke — AI sab kuch automatically bharega
+    56→          </p>
+    57→        </div>
+    58→        <div className="hidden md:flex items-center gap-2 text-[10px] font-mono text-brand bg-brand/10 px-3 py-1.5 rounded-lg border border-brand/20">
+    59→          <Zap className="h-3 w-3" /> AI AUTOMATED
+    60→        </div>
+    61→      </div>
+    62→
+    63→      {/* Mode Selector */}
+    64→      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    65→        <ModeCard
+    66→          active={mode === 'ai-smart'}
+    67→          onClick={() => setMode('ai-smart')}
+    68→          icon={Brain}
+    69→          title="Smart AI Import"
+    70→          subtitle="Naam list paste karein, AI baqi sab bharega"
+    71→          badge="RECOMMENDED"
+    72→        />
+    73→        <ModeCard
+    74→          active={mode === 'csv-file'}
+    75→          onClick={() => setMode('csv-file')}
+    76→          icon={FileSpreadsheet}
+    77→          title="CSV / Excel File"
+    78→          subtitle="File upload karein, automatic parse ho jayega"
+    79→        />
+    80→        <ModeCard
+    81→          active={mode === 'invoice-parse'}
+    82→          onClick={() => setMode('invoice-parse')}
+    83→          icon={Clipboard}
+    84→          title="Invoice / PDF Parser"
+    85→          subtitle="Supplier ki raw text paste karein, AI extract karega"
+    86→        />
+    87→      </div>
+    88→
+    89→      {/* Mode Content */}
+    90→      {mode === 'ai-smart' && <AISmartImport />}
+    91→      {mode === 'csv-file' && <CSVFileImport />}
+    92→      {mode === 'invoice-parse' && <InvoiceParseImport />}
+    93→    </div>
+    94→  );
+    95→}
+    96→
+    97→// ============ MODE 1: AI SMART IMPORT ============
+    98→function AISmartImport() {
+    99→  const [inputText, setInputText] = useState('');
+   100→  const [enriched, setEnriched] = useState<EnrichedMedicine[]>([]);
+   101→  const [processing, setProcessing] = useState(false);
+   102→  const [progress, setProgress] = useState({ done: 0, total: 0, current: 0 });
+   103→  const [imported, setImported] = useState(0);
+   104→  const [error, setError] = useState<string | null>(null);
+   105→  const [scanning, setScanning] = useState(false);
+   106→  const imageInputRef = useRef<HTMLInputElement>(null);
+   107→  const csvInputRef = useRef<HTMLInputElement>(null);
+   108→  const excelInputRef = useRef<HTMLInputElement>(null);
+   109→
+   110→  const medicineNames = inputText
+   111→    .split('\n')
+   112→    .map(l => l.trim())
+   113→    .filter(l => l.length > 0 && !l.toLowerCase().startsWith('name') && !l.toLowerCase().startsWith('medicine'));
+   114→
+   115→  const handleEnrich = async () => {
+   116→    if (medicineNames.length === 0) {
+   117→      setError('Pehle medicine names paste karein');
+   118→      return;
+   119→    }
+   120→    setError(null);
+   121→    setEnriched([]);
+   122→    setImported(0);
+   123→    setProcessing(true);
+   124→    setProgress({ done: 0, total: medicineNames.length, current: 0 });
+   125→
+   126→    const allEnriched: EnrichedMedicine[] = [];
+   127→    const BATCH_SIZE = 50;
+   128→
+   129→    // Process in batches of 50
+   130→    for (let i = 0; i < medicineNames.length; i += BATCH_SIZE) {
+   131→      const batch = medicineNames.slice(i, i + BATCH_SIZE);
+   132→      setProgress(prev => ({ ...prev, current: i }));
+   133→
+   134→      try {
+   135→        const res = await fetch('/api/pharma/ai-enrich', {
+   136→          method: 'POST',
+   137→          headers: { 'Content-Type': 'application/json' },
+   138→          body: JSON.stringify({ names: batch }),
+   139→        });
+   140→        const json = await res.json();
+   141→
+   142→        if (!json.success) throw new Error(json.error || 'AI enrichment failed');
+   143→
+   144→        allEnriched.push(...json.enriched);
+   145→        setEnriched([...allEnriched]);
+   146→        setProgress(prev => ({ ...prev, done: prev.done + json.enriched.length }));
+   147→      } catch (err: any) {
+   148→        console.error('Batch error:', err);
+   149→        // Continue with next batch even if one fails
+   150→      }
+   151→
+   152→      // Small delay between batches to avoid rate limiting
+   153→      if (i + BATCH_SIZE < medicineNames.length) {
+   154→        await new Promise(r => setTimeout(r, 500));
+   155→      }
+   156→    }
+   157→
+   158→    setProcessing(false);
+   159→    setProgress(prev => ({ ...prev, current: medicineNames.length }));
+   160→  };
+   161→
+   162→  const handleImport = () => {
+   163→    if (enriched.length === 0) return;
+   164→    const result = bulkImportMedicines(enriched as any);
+   165→    setImported(result.count);
+   166→    setEnriched([]);
+   167→    setInputText('');
+   168→    setProgress({ done: 0, total: 0, current: 0 });
+   169→    alert(`✅ ${result.count} medicines successfully import ho gaye!`);
+   170→  };
+   171→
+   172→  // ===== Upload Handlers (Image / CSV / Excel) =====
+   173→  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   174→    const file = e.target.files?.[0];
+   175→    if (!file) return;
+   176→    setError(null);
+   177→    setScanning(true);
+   178→    const reader = new FileReader();
+   179→    reader.onload = async () => {
+   180→      const base64 = reader.result as string;
+   181→      try {
+   182→        const res = await authFetch('/api/pharma/delivery-scan-image', {
+   183→          method: 'POST',
+   184→          body: JSON.stringify({ imageData: base64, catalog: '' }),
+   185→        });
+   186→        const json = await res.json();
+   187→        if (!json.success) throw new Error(json.error || 'Image scan failed');
+   188→        const names = (json.items || [])
+   189→          .map((item: any) => item.medicine_name)
+   190→          .filter(Boolean);
+   191→        if (names.length > 0) {
+   192→          setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+   193→        } else {
+   194→          setError('No medicines detected in image');
+   195→        }
+   196→      } catch (err: any) {
+   197→        setError(err.message || 'Image scan failed');
+   198→      } finally {
+   199→        setScanning(false);
+   200→      }
+   201→    };
+   202→    reader.onerror = () => {
+   203→      setError('Failed to read image file');
+   204→      setScanning(false);
+   205→    };
+   206→    reader.readAsDataURL(file);
+   207→    e.target.value = '';
+   208→  };
+   209→
+   210→  const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   211→    const file = e.target.files?.[0];
+   212→    if (!file) return;
+   213→    setError(null);
+   214→    const reader = new FileReader();
+   215→    reader.onload = () => {
+   216→      const text = reader.result as string;
+   217→      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+   218→      let startIdx = 0;
+   219→      if (lines.length > 0) {
+   220→        const firstLower = lines[0].toLowerCase();
+   221→        if (firstLower.includes('name') || firstLower.includes('medicine') || firstLower.includes('product')) {
+   222→          startIdx = 1;
+   223→        }
+   224→      }
+   225→      const names = lines.slice(startIdx).map(line => {
+   226→        const firstCol = line.split(',')[0] || '';
+   227→        return firstCol.trim().replace(/^["']|["']$/g, '');
+   228→      }).filter(n => n.length > 0);
+   229→      if (names.length > 0) {
+   230→        setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+   231→      } else {
+   232→        setError('No medicine names found in CSV');
+   233→      }
+   234→    };
+   235→    reader.onerror = () => setError('Failed to read CSV file');
+   236→    reader.readAsText(file);
+   237→    e.target.value = '';
+   238→  };
+   239→
+   240→  const handleExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   241→    const file = e.target.files?.[0];
+   242→    if (!file) return;
+   243→    setError(null);
+   244→    const reader = new FileReader();
+   245→    reader.onload = () => {
+   246→      try {
+   247→        const text = reader.result as string;
+   248→        // Excel files are binary; attempt to extract readable strings as names
+   249→        const matches = text.match(/[A-Za-z][A-Za-z0-9\s\-()%./]{2,80}/g) || [];
+   250→        const names = matches
+   251→          .map(m => m.trim())
+   252→          .filter(m => m.length >= 3 && /^[A-Za-z]/.test(m) && !/[<>{}|\\^]/.test(m))
+   253→          .filter((m, i, arr) => arr.indexOf(m) === i)
+   254→          .slice(0, 500);
+   255→        if (names.length > 0) {
+   256→          setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+   257→        } else {
+   258→          alert('Excel support coming soon');
+   259→        }
+   260→      } catch {
+   261→        alert('Excel support coming soon');
+   262→      }
+   263→    };
+   264→    reader.onerror = () => alert('Excel support coming soon');
+   265→    reader.readAsText(file);
+   266→    e.target.value = '';
+   267→  };
+   268→
+   269→  const progressPct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+   270→
+   271→  return (
+   272→    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   273→
+   274→      {/* Input Panel */}
+   275→      <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   276→        <div className="flex items-center gap-2 mb-1">
+   277→          <Brain className="h-5 w-5 text-brand" />
+   278→          <h3 className="text-sm font-semibold text-slate-200">AI Smart Import</h3>
+   279→        </div>
+   280→        <p className="text-xs text-slate-400">
+   281→          Medicine names paste karein (har line ek medicine). AI automatically fill karega: generic name, category, dosage form, manufacturer, pricing, Rx requirement — sab kuch!
+   282→        </p>
+   283→
+   284→        {/* Upload Buttons (Image / CSV / Excel) */}
+   285→        <div className="flex flex-wrap items-center gap-2">
+   286→          <input
+   287→            type="file"
+   288→            ref={imageInputRef}
+   289→            accept="image/*"
+   290→            className="hidden"
+   291→            onChange={handleImageUpload}
+   292→          />
+   293→          <input
+   294→            type="file"
+   295→            ref={csvInputRef}
+   296→            accept=".csv"
+   297→            className="hidden"
+   298→            onChange={handleCSVUpload}
+   299→          />
+   300→          <input
+   301→            type="file"
+   302→            ref={excelInputRef}
+   303→            accept=".xlsx,.xls"
+   304→            className="hidden"
+   305→            onChange={handleExcelUpload}
+   306→          />
+   307→          <button
+   308→            type="button"
+   309→            onClick={() => imageInputRef.current?.click()}
+   310→            disabled={processing || scanning}
+   311→            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   312→          >
+   313→            <ImageIcon className="h-3.5 w-3.5" /> Image Upload
+   314→          </button>
+   315→          <button
+   316→            type="button"
+   317→            onClick={() => csvInputRef.current?.click()}
+   318→            disabled={processing || scanning}
+   319→            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   320→          >
+   321→            <FileText className="h-3.5 w-3.5" /> CSV Upload
+   322→          </button>
+   323→          <button
+   324→            type="button"
+   325→            onClick={() => excelInputRef.current?.click()}
+   326→            disabled={processing || scanning}
+   327→            className="flex items-center gap-1.5 text-[11px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors disabled:opacity-50"
+   328→          >
+   329→            <FileSpreadsheet className="h-3.5 w-3.5" /> Excel Upload
+   330→          </button>
+   331→          {scanning && (
+   332→            <span className="flex items-center gap-1 text-[10px] text-brand">
+   333→              <Loader2 className="h-3 w-3 animate-spin" /> Scanning image...
+   334→            </span>
+   335→          )}
+   336→        </div>
+   337→
+   338→        <textarea
+   339→          className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"
+   340→          rows={12}
+   341→          placeholder={`Paste medicine names here (one per line)...\n\nExample:\nAugmentin 625mg\nPanadol Extra\nGlucophage 500mg\nAmoxicillin 250mg\nRisek 20mg\n...`}
+   342→          value={inputText}
+   343→          onChange={e => setInputText(e.target.value)}
+   344→          disabled={processing}
+   345→        />
+   346→
+   347→        <div className="flex justify-between items-center text-[10px] text-slate-500">
+   348→          <span>{medicineNames.length} medicines detected</span>
+   349→          {medicineNames.length > 50 && (
+   350→            <span className="text-amber-400 font-semibold">
+   351→              Will process in {Math.ceil(medicineNames.length / 50)} AI batches
+   352→            </span>
+   353→          )}
+   354→        </div>
+   355→
+   356→        <button
+   357→          onClick={handleEnrich}
+   358→          disabled={processing || medicineNames.length === 0}
+   359→          className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   360→        >
+   361→          {processing ? (
+   362→            <><Loader2 className="h-4 w-4 animate-spin" /> AI Processing... {progressPct}%</>
+   363→          ) : (
+   364→            <><Sparkles className="h-4 w-4" /> Enrich with AI ({medicineNames.length} meds)</>
+   365→          )}
+   366→        </button>
+   367→
+   368→        {/* Progress Bar */}
+   369→        {processing && (
+   370→          <div className="space-y-2">
+   371→            <div className="h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+   372→              <div
+   373→                className="h-full bg-gradient-to-r from-brand to-emerald-400 transition-all duration-300"
+   374→                style={{ width: `${progressPct}%` }}
+   375→              />
+   376→            </div>
+   377→            <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+   378→              <span>Processed: {progress.done} / {progress.total}</span>
+   379→              <span>~{Math.ceil((progress.total - progress.done) / 50 * 8)}s remaining</span>
+   380→            </div>
+   381→          </div>
+   382→        )}
+   383→
+   384→        {/* Quick Load Examples */}
+   385→        <div className="pt-2 border-t border-slate-800/50">
+   386→          <p className="text-[10px] text-slate-500 mb-2 font-mono uppercase">Quick Test:</p>
+   387→          <div className="flex gap-1.5 flex-wrap">
+   388→            <button
+   389→              onClick={() => setInputText(SAMPLE_NAMES_10)}
+   390→              className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer"
+   391→            >
+   392→              10 medicines
+   393→            </button>
+   394→            <button
+   395→              onClick={() => setInputText(SAMPLE_NAMES_50)}
+   396→              className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer"
+   397→            >
+   398→              50 medicines
+   399→            </button>
+   400→            <button
+   401→              onClick={() => setInputText(SAMPLE_NAMES_100)}
+   402→              className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer"
+   403→            >
+   404→              100 medicines
+   405→            </button>
+   406→          </div>
+   407→        </div>
+   408→      </div>
+   409→
+   410→      {/* Results Panel */}
+   411→      <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px]">
+   412→        <div className="flex justify-between items-center mb-3">
+   413→          <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+   414→            <Package className="h-4 w-4 text-brand" /> AI Enriched Preview
+   415→            {enriched.length > 0 && <span className="text-brand">({enriched.length})</span>}
+   416→          </h3>
+   417→          {enriched.length > 0 && (
+   418→            <button onClick={handleImport} className="text-[10px] glow-btn px-3 py-1.5 rounded font-bold flex items-center gap-1 cursor-pointer">
+   419→              <Plus className="h-3 w-3" /> Import All {enriched.length}
+   420→            </button>
+   421→          )}
+   422→        </div>
+   423→
+   424→        {imported > 0 ? (
+   425→          <div className="text-center py-12">
+   426→            <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
+   427→            <p className="text-sm text-brand font-bold">{imported} medicines imported!</p>
+   428→            <button onClick={() => setImported(0)} className="mt-3 text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer">Import more</button>
+   429→          </div>
+   430→        ) : enriched.length === 0 ? (
+   431→          <div className="text-center py-16 text-slate-500 text-xs">
+   432→            <Bot className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   433→            {processing ? 'AI is enriching your medicines...' : 'Enriched medicines will appear here'}
+   434→            {processing && <Loader2 className="h-4 w-4 animate-spin text-brand mx-auto mt-2" />}
+   435→          </div>
+   436→        ) : (
+   437→          <div className="space-y-2 max-h-[450px] overflow-y-auto pr-1">
+   438→            {enriched.map((med, i) => (
+   439→              <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+   440→                <div className="flex justify-between items-start mb-1.5">
+   441→                  <div className="flex-1">
+   442→                    <div className="flex items-center gap-2">
+   443→                      <p className="text-xs font-semibold text-slate-200">{med.name}</p>
+   444→                      {med.is_prescription_required && <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded font-bold">Rx</span>}
+   445→                    </div>
+   446→                    {med.original_name && med.original_name !== med.name && (
+   447→                      <p className="text-[9px] text-slate-500 italic">from: "{med.original_name}"</p>
+   448→                    )}
+   449→                  </div>
+   450→                  <span className="text-[9px] bg-brand/10 text-brand px-1.5 py-0.5 rounded">{med.category}</span>
+   451→                </div>
+   452→                <div className="grid grid-cols-3 gap-1 text-[9px] text-slate-400">
+   453→                  <span>Generic: <span className="text-slate-300">{med.generic_name || '-'}</span></span>
+   454→                  <span>Form: <span className="text-slate-300">{med.dosage_form}</span></span>
+   455→                  <span>Strength: <span className="text-slate-300">{med.strength || '-'}</span></span>
+   456→                  <span>Mfr: <span className="text-slate-300">{med.manufacturer}</span></span>
+   457→                  <span>Buy: <span className="text-slate-300">{med.purchase_price}</span></span>
+   458→                  <span>Sell: <span className="text-brand font-bold">{med.sale_price}</span></span>
+   459→                </div>
+   460→              </div>
+   461→            ))}
+   462→          </div>
+   463→        )}
+   464→      </div>
+   465→
+   466→      {/* Info Banner */}
+   467→      <div className="lg:col-span-12 immersive-card rounded-xl p-5">
+   468→        <div className="flex items-start gap-3">
+   469→          <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15 flex-shrink-0">
+   470→            <TrendingUp className="h-4 w-4" />
+   471→          </div>
+   472→          <div className="text-xs text-slate-300 space-y-1">
+   473→            <p className="font-semibold text-slate-200">50,000 medicines kaise import karein? — 3 tarike:</p>
+   474→            <p className="text-slate-400"><strong className="text-brand">1. AI Smart Import:</strong> Medicine names ki list paste karein (supplier se mili, Excel se copy, ya manual likhi). AI har medicine ke liye category, generic name, pricing sab automatic bharega. 50 medicines per batch process hote hain.</p>
+   475→            <p className="text-slate-400"><strong className="text-brand">2. CSV File Upload:</strong> Agar aapke paas pehle se Excel/CSV hai (distributor se mila ya purane software se export kiya), wo upload karein. Automatic parse ho jayega.</p>
+   476→            <p className="text-slate-400"><strong className="text-brand">3. Invoice Parser:</strong> Supplier ki PDF/email ka text copy-paste karein. AI extract karega medicines + prices + quantities sab.</p>
+   477→            <p className="text-amber-400 mt-2"><strong>Pro Tip:</strong> 50,000 medicines ke liye CSV upload sabse fast hai (seconds mein). AI Smart Import best hai jab sirf names hain aur data enrich karna hai.</p>
+   478→          </div>
+   479→        </div>
+   480→      </div>
+   481→    </div>
+   482→  );
+   483→}
+   484→
+   485→// ============ MODE 2: CSV FILE IMPORT ============
+   486→function CSVFileImport() {
+   487→  const [dragOver, setDragOver] = useState(false);
+   488→  const [parsed, setParsed] = useState<any[]>([]);
+   489→  const [error, setError] = useState<string | null>(null);
+   490→  const [fileName, setFileName] = useState('');
+   491→  const [imported, setImported] = useState(0);
+   492→  const fileRef = useRef<HTMLInputElement>(null);
+   493→
+   494→  const parseCSVLine = (line: string): string[] => {
+   495→    const result: string[] = [];
+   496→    let current = '';
+   497→    let inQuotes = false;
+   498→    for (let i = 0; i < line.length; i++) {
+   499→      const char = line[i];
+   500→      if (char === '"') { inQuotes = !inQuotes; continue; }
+   501→      if (char === ',' && !inQuotes) { result.push(current.trim()); current = ''; continue; }
+   502→      current += char;
+   503→    }
+   504→    result.push(current.trim());
+   505→    return result;
+   506→  };
+   507→
+   508→  const handleFile = useCallback((file: File) => {
+   509→    setError(null);
+   510→    setParsed([]);
+   511→    setImported(0);
+   512→    setFileName(file.name);
+   513→
+   514→    const reader = new FileReader();
+   515→    reader.onload = (e) => {
+   516→      const text = e.target?.result as string;
+   517→      // Parse inline to avoid useCallback dependency issues
+   518→      const lines = text.trim().split('\n');
+   519→      if (lines.length < 2) {
+   520→        setError('CSV mein kam se kam header aur 1 data row honi chahiye');
+   521→        return;
+   522→      }
+   523→      const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g, ''));
+   524→      const records: any[] = [];
+   525→      let errorCount = 0;
+   526→      for (let i = 1; i < lines.length; i++) {
+   527→        const line = lines[i].trim();
+   528→        if (!line) continue;
+   529→        const values = parseCSVLine(line);
+   530→        const row: Record<string, string> = {};
+   531→        headers.forEach((h, idx) => { row[h] = (values[idx] || '').replace(/"/g, ''); });
+   532→        if (!row.name) { errorCount++; continue; }
+   533→        records.push({
+   534→          name: row.name,
+   535→          generic_name: row.generic_name || '',
+   536→          brand: row.brand || '',
+   537→          category: CATEGORIES.includes(row.category as MedicineCategory) ? row.category : 'Other',
+   538→          sub_category: row.sub_category || '',
+   539→          manufacturer: row.manufacturer || 'Generic',
+   540→          dosage_form: DOSAGE_FORMS.includes(row.dosage_form as DosageForm) ? row.dosage_form : 'Tablet',
+   541→          strength: row.strength || '',
+   542→          pack_size: parseInt(row.pack_size) || 10,
+   543→          unit: PACK_UNITS.includes(row.unit as PackUnit) ? row.unit : 'Strip',
+   544→          purchase_price: parseFloat(row.purchase_price) || 0,
+   545→          sale_price: parseFloat(row.sale_price) || 0,
+   546→          mrp: parseFloat(row.mrp) || parseFloat(row.sale_price) || 0,
+   547→          tax_percentage: 0,
+   548→          reorder_level: parseInt(row.reorder_level) || 10,
+   549→          is_prescription_required: row.is_prescription_required === 'true' || row.rx === 'true',
+   550→          is_controlled_substance: false,
+   551→          storage_conditions: row.storage_conditions || 'Store below 25°C',
+   552→          nearest_expiry: row.nearest_expiry || '',
+   553→        });
+   554→      }
+   555→      setParsed(records);
+   556→      if (errorCount > 0) {
+   557→        setError(`${errorCount} rows skip hui (name missing). ${records.length} valid medicines parsed.`);
+   558→      }
+   559→    };
+   560→    reader.onerror = () => setError('File read nahi ho saka');
+   561→    reader.readAsText(file);
+   562→  }, []);
+   563→
+   564→  const handleDrop = (e: React.DragEvent) => {
+   565→    e.preventDefault();
+   566→    setDragOver(false);
+   567→    const file = e.dataTransfer.files[0];
+   568→    if (file) handleFile(file);
+   569→  };
+   570→
+   571→  const handleImport = () => {
+   572→    if (parsed.length === 0) return;
+   573→    const result = bulkImportMedicines(parsed as any);
+   574→    setImported(result.count);
+   575→    setParsed([]);
+   576→    setFileName('');
+   577→    alert(`✅ ${result.count} medicines imported!`);
+   578→  };
+   579→
+   580→  const downloadTemplate = () => {
+   581→    const template = `name,generic_name,brand,category,manufacturer,dosage_form,strength,pack_size,unit,purchase_price,sale_price,mrp,reorder_level,is_prescription_required,nearest_expiry
+   582→Augmentin 625mg,Co-Amoxiclav,Augmentin,Antibiotic,GSK,Tablet,625mg,6,Strip,340,420,450,20,true,2027-07-22
+   583→Panadol Extra 500mg,Paracetamol+Caffeine,Panadol,Painkiller,GSK,Tablet,500mg,24,Strip,85,110,120,30,false,2028-06-30
+   584→Glucophage 500mg,Metformin,Glucophage,Diabetes,Merck,Tablet,500mg,20,Strip,110,145,160,20,true,2027-10-05`;
+   585→    const blob = new Blob([template], { type: 'text/csv' });
+   586→    const url = URL.createObjectURL(blob);
+   587→    const a = document.createElement('a');
+   588→    a.href = url;
+   589→    a.download = 'medicine_import_template.csv';
+   590→    a.click();
+   591→    URL.revokeObjectURL(url);
+   592→  };
+   593→
+   594→  return (
+   595→    <div className="space-y-4">
+   596→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   597→        {/* Upload Zone */}
+   598→        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   599→          <div className="flex items-center gap-2 mb-1">
+   600→            <FileSpreadsheet className="h-5 w-5 text-brand" />
+   601→            <h3 className="text-sm font-semibold text-slate-200">CSV / Excel Upload</h3>
+   602→          </div>
+   603→          <p className="text-xs text-slate-400">
+   604→            Apni CSV file drag-drop karein ya click karke select karein. Excel se "Save as CSV" karke bhi upload kar sakte hain.
+   605→          </p>
+   606→
+   607→          <div
+   608→            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+   609→            onDragLeave={() => setDragOver(false)}
+   610→            onDrop={handleDrop}
+   611→            onClick={() => fileRef.current?.click()}
+   612→            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+   613→              dragOver ? 'border-brand bg-brand/5' : 'border-slate-700 hover:border-slate-600'
+   614→            }`}
+   615→          >
+   616→            <Upload className={`h-10 w-10 mx-auto mb-2 ${dragOver ? 'text-brand' : 'text-slate-500'}`} />
+   617→            <p className="text-xs text-slate-300 font-semibold">
+   618→              {fileName ? fileName : 'File yahan drop karein'}
+   619→            </p>
+   620→            <p className="text-[10px] text-slate-500 mt-1">
+   621→              {fileName ? 'Click to change' : 'CSV files supported'}
+   622→            </p>
+   623→            <input
+   624→              ref={fileRef}
+   625→              type="file"
+   626→              accept=".csv,.txt"
+   627→              className="hidden"
+   628→              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+   629→            />
+   630→          </div>
+   631→
+   632→          <button
+   633→            onClick={downloadTemplate}
+   634→            className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+   635→          >
+   636→            <Download className="h-3 w-3" /> Download CSV Template
+   637→          </button>
+   638→
+   639→          {error && (
+   640→            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-[10px] text-amber-400">
+   641→              {error}
+   642→            </div>
+   643→          )}
+   644→        </div>
+   645→
+   646→        {/* Preview */}
+   647→        <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[400px]">
+   648→          <div className="flex justify-between items-center mb-3">
+   649→            <h3 className="text-sm font-semibold text-slate-200">
+   650→              Parsed Preview {parsed.length > 0 && <span className="text-brand">({parsed.length})</span>}
+   651→            </h3>
+   652→            {parsed.length > 0 && (
+   653→              <button onClick={handleImport} className="text-[10px] glow-btn px-3 py-1.5 rounded font-bold flex items-center gap-1 cursor-pointer">
+   654→                <Plus className="h-3 w-3" /> Import {parsed.length} Medicines
+   655→              </button>
+   656→            )}
+   657→          </div>
+   658→
+   659→          {imported > 0 ? (
+   660→            <div className="text-center py-12">
+   661→              <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
+   662→              <p className="text-sm text-brand font-bold">{imported} medicines imported!</p>
+   663→            </div>
+   664→          ) : parsed.length === 0 ? (
+   665→            <div className="text-center py-16 text-slate-500 text-xs">
+   666→              <FileSpreadsheet className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   667→              CSV upload karne ke baad preview yahan dikhega
+   668→            </div>
+   669→          ) : (
+   670→            <div className="overflow-x-auto max-h-[400px]">
+   671→              <table className="w-full text-[10px]">
+   672→                <thead className="sticky top-0 bg-slate-950">
+   673→                  <tr className="text-slate-400 font-mono uppercase text-[9px] border-b border-slate-800">
+   674→                    <th className="text-left p-2">Name</th>
+   675→                    <th className="text-left p-2">Category</th>
+   676→                    <th className="text-left p-2 hidden md:table-cell">Form</th>
+   677→                    <th className="text-right p-2">Price</th>
+   678→                  </tr>
+   679→                </thead>
+   680→                <tbody>
+   681→                  {parsed.slice(0, 200).map((m, i) => (
+   682→                    <tr key={i} className="border-b border-slate-800/30">
+   683→                      <td className="p-2 text-slate-200">{m.name}</td>
+   684→                      <td className="p-2 text-slate-400">{m.category}</td>
+   685→                      <td className="p-2 text-slate-400 hidden md:table-cell">{m.dosage_form}</td>
+   686→                      <td className="p-2 text-right font-mono text-brand">{m.sale_price}</td>
+   687→                    </tr>
+   688→                  ))}
+   689→                </tbody>
+   690→              </table>
+   691→              {parsed.length > 200 && (
+   692→                <p className="text-center text-[10px] text-slate-500 py-2">
+   693→                  Showing first 200 of {parsed.length} medicines
+   694→                </p>
+   695→              )}
+   696→            </div>
+   697→          )}
+   698→        </div>
+   699→      </div>
+   700→
+   701→      <div className="immersive-card rounded-xl p-5">
+   702→        <div className="flex items-start gap-3">
+   703→          <Zap className="h-4 w-4 text-brand flex-shrink-0 mt-0.5" />
+   704→          <div className="text-xs text-slate-300">
+   705→            <p className="font-semibold text-slate-200 mb-1">50,000+ medicines CSV se import karna sabse fast hai</p>
+   706→            <p className="text-slate-400">Apne distributor se Excel file mang lein, ya purane software se data export karein. "Save as CSV" karke yahan upload karein — seconds mein sab import ho jayega. Required column: <code className="text-brand">name</code>. Baqi columns optional hain (AI defaults fill kar dega).</p>
+   707→          </div>
+   708→        </div>
+   709→      </div>
+   710→    </div>
+   711→  );
+   712→}
+   713→
+   714→// ============ MODE 3: INVOICE/PDF PARSE ============
+   715→function InvoiceParseImport() {
+   716→  const [invoiceText, setInvoiceText] = useState('');
+   717→  const [parsed, setParsed] = useState<any[]>([]);
+   718→  const [processing, setProcessing] = useState(false);
+   719→  const [imported, setImported] = useState(0);
+   720→  const [error, setError] = useState<string | null>(null);
+   721→
+   722→  const handleParse = async () => {
+   723→    if (!invoiceText.trim()) {
+   724→      setError('Pehle invoice text paste karein');
+   725→      return;
+   726→    }
+   727→    setError(null);
+   728→    setProcessing(true);
+   729→    setParsed([]);
+   730→
+   731→    try {
+   732→      const res = await fetch('/api/pharma/ai', {
+   733→        method: 'POST',
+   734→        headers: { 'Content-Type': 'application/json' },
+   735→        body: JSON.stringify({ agentType: 'invoice', data: { text: invoiceText } }),
+   736→      });
+   737→      const json = await res.json();
+   738→
+   739→      if (!json.success) throw new Error(json.error || 'Parse failed');
+   740→
+   741→      const items = Array.isArray(json.result) ? json.result : [];
+   742→      // Enrich the parsed items with defaults
+   743→      const enriched = items.map((item: any) => ({
+   744→        name: item.name || 'Unknown',
+   745→        generic_name: item.generic_name || '',
+   746→        brand: item.brand || '',
+   747→        category: CATEGORIES.includes(item.category as MedicineCategory) ? item.category : 'Other',
+   748→        manufacturer: item.manufacturer || 'Generic',
+   749→        dosage_form: DOSAGE_FORMS.includes(item.dosage_form as DosageForm) ? item.dosage_form : 'Tablet',
+   750→        strength: item.strength || '',
+   751→        pack_size: Number(item.pack_size) || 10,
+   752→        unit: PACK_UNITS.includes(item.pack_unit as PackUnit) ? item.pack_unit : 'Strip',
+   753→        purchase_price: Math.round(Number(item.sale_price) * 0.85) || 50,
+   754→        sale_price: Number(item.sale_price) || 60,
+   755→        mrp: Number(item.mrp) || Number(item.sale_price) || 65,
+   756→        tax_percentage: 0,
+   757→        reorder_level: 10,
+   758→        is_prescription_required: false,
+   759→        is_controlled_substance: false,
+   760→        storage_conditions: 'Store below 25°C',
+   761→        nearest_expiry: '',
+   762→      }));
+   763→
+   764→      setParsed(enriched);
+   765→    } catch (err: any) {
+   766→      setError(err.message || 'Parse failed');
+   767→    } finally {
+   768→      setProcessing(false);
+   769→    }
+   770→  };
+   771→
+   772→  const handleImport = () => {
+   773→    if (parsed.length === 0) return;
+   774→    const result = bulkImportMedicines(parsed as any);
+   775→    setImported(result.count);
+   776→    setParsed([]);
+   777→    setInvoiceText('');
+   778→    alert(`✅ ${result.count} medicines imported!`);
+   779→  };
+   780→
+   781→  return (
+   782→    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   783→      <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   784→        <div className="flex items-center gap-2 mb-1">
+   785→          <Clipboard className="h-5 w-5 text-brand" />
+   786→          <h3 className="text-sm font-semibold text-slate-200">Invoice / PDF Parser</h3>
+   787→        </div>
+   788→        <p className="text-xs text-slate-400">
+   789→          Supplier ki PDF, email, ya invoice ka text yahan paste karein. AI extract karega: medicine names, prices, quantities, manufacturers — sab kuch!
+   790→        </p>
+   791→
+   792→        <textarea
+   793→          className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs font-mono focus:outline-none focus:border-brand resize-none"
+   794→          rows={14}
+   795→          placeholder={`Supplier invoice / PDF text paste karein...\n\nExample:\nINVOICE #INV-2024-001\nDate: 15 Jan 2024\n\nItem 1: Augmentin 625mg - GSK\nPack: 6 tablets per strip\nPrice: Rs 420 per strip\nQty: 50 strips\n\nItem 2: Panadol Extra 500mg - GSK\nPack: 24 tablets per strip\nPrice: Rs 110 per strip\nQty: 100 strips\n...`}
+   796→          value={invoiceText}
+   797→          onChange={e => setInvoiceText(e.target.value)}
+   798→          disabled={processing}
+   799→        />
+   800→
+   801→        <button
+   802→          onClick={handleParse}
+   803→          disabled={processing || !invoiceText.trim()}
+   804→          className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+   805→        >
+   806→          {processing ? (
+   807→            <><Loader2 className="h-4 w-4 animate-spin" /> AI Parsing...</>
+   808→          ) : (
+   809→            <><Zap className="h-4 w-4" /> Parse with AI</>
+   810→          )}
+   811→        </button>
+   812→
+   813→        {error && (
+   814→          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[10px] text-red-400">
+   815→            {error}
+   816→          </div>
+   817→        )}
+   818→      </div>
+   819→
+   820→      <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px]">
+   821→        <div className="flex justify-between items-center mb-3">
+   822→          <h3 className="text-sm font-semibold text-slate-200">
+   823→            Parsed Medicines {parsed.length > 0 && <span className="text-brand">({parsed.length})</span>}
+   824→          </h3>
+   825→          {parsed.length > 0 && (
+   826→            <button onClick={handleImport} className="text-[10px] glow-btn px-3 py-1.5 rounded font-bold flex items-center gap-1 cursor-pointer">
+   827→              <Plus className="h-3 w-3" /> Import All
+   828→            </button>
+   829→          )}
+   830→        </div>
+   831→
+   832→        {imported > 0 ? (
+   833→          <div className="text-center py-12">
+   834→            <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
+   835→            <p className="text-sm text-brand font-bold">{imported} medicines imported!</p>
+   836→          </div>
+   837→        ) : parsed.length === 0 ? (
+   838→          <div className="text-center py-16 text-slate-500 text-xs">
+   839→            <Clipboard className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   840→            {processing ? 'AI is parsing your invoice...' : 'Parsed medicines will appear here'}
+   841→            {processing && <Loader2 className="h-4 w-4 animate-spin text-brand mx-auto mt-2" />}
+   842→          </div>
+   843→        ) : (
+   844→          <div className="space-y-2 max-h-[450px] overflow-y-auto">
+   845→            {parsed.map((med, i) => (
+   846→              <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 text-xs">
+   847→                <div className="flex justify-between items-start mb-1">
+   848→                  <p className="font-semibold text-slate-200">{med.name}</p>
+   849→                  <span className="text-brand font-mono">{med.sale_price}</span>
+   850→                </div>
+   851→                <div className="grid grid-cols-3 gap-1 text-[9px] text-slate-400">
+   852→                  <span>{med.category}</span>
+   853→                  <span>{med.dosage_form}</span>
+   854→                  <span>{med.manufacturer}</span>
+   855→                </div>
+   856→              </div>
+   857→            ))}
+   858→          </div>
+   859→        )}
+   860→      </div>
+   861→    </div>
+   862→  );
+   863→}
+   864→
+   865→// ============ SHARED COMPONENTS ============
+   866→function ModeCard({ active, onClick, icon: Icon, title, subtitle, badge }: {
+   867→  active: boolean;
+   868→  onClick: () => void;
+   869→  icon: any;
+   870→  title: string;
+   871→  subtitle: string;
+   872→  badge?: string;
+   873→}) {
+   874→  return (
+   875→    <button
+   876→      onClick={onClick}
+   877→      className={`p-4 rounded-xl border transition-all cursor-pointer text-left relative ${
+   878→        active
+   879→          ? 'bg-brand/10 border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]'
+   880→          : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-700'
+   881→      }`}
+   882→    >
+   883→      {badge && (
+   884→        <span className="absolute top-2 right-2 text-[8px] bg-brand text-[#050a15] px-1.5 py-0.5 rounded font-bold">
+   885→          {badge}
+   886→        </span>
+   887→      )}
+   888→      <Icon className={`h-6 w-6 mb-2 ${active ? 'text-brand' : 'text-slate-400'}`} />
+   889→      <p className={`text-sm font-bold ${active ? 'text-brand' : 'text-slate-200'}`}>{title}</p>
+   890→      <p className="text-[10px] text-slate-500 mt-0.5">{subtitle}</p>
+   891→    </button>
+   892→  );
+   893→}
+   894→
+   895→// ============ SAMPLE DATA ============
+   896→const SAMPLE_NAMES_10 = `Augmentin 625mg
+   897→Panadol Extra 500mg
+   898→Glucophage 500mg
+   899→Amoxicillin 250mg
+   900→Risek 20mg
+   901→Brufen 400mg
+   902→Calpol 500mg
+   903→Concor 5mg
+   904→Lipiget 20mg
+   905→Telfast 120mg`;
+   906→
+   907→const SAMPLE_NAMES_50 = `Augmentin 625mg
+   908→Augmentin 1g
+   909→Panadol Extra 500mg
+   910→Panadol Syrup
+   911→Glucophage 500mg
+   912→Glucophage 850mg
+   913→Amoxicillin 250mg
+   914→Amoxicillin 500mg
+   915→Risek 20mg
+   916→Risek 40mg
+   917→Brufen 400mg
+   918→Brufen 600mg
+   919→Calpol 500mg
+   920→Calpol Syrup
+   921→Concor 5mg
+   922→Concor 10mg
+   923→Lipiget 20mg
+   924→Lipiget 40mg
+   925→Telfast 120mg
+   926→Telfast 180mg
+   927→Ciproxin 500mg
+   928→Ciproxin 250mg
+   929→Flagyl 400mg
+   930→Flagyl Syrup
+   931→Bactoclav 625mg
+   932→Bactoclav 375mg
+   933→Ospamox 500mg
+   934→Ospamox 250mg
+   935→Ventolin Inhaler
+   936→Ventolin Syrup
+   937→Symbicort Inhaler
+   938→Seretide Inhaler
+   939→Clexane Injection
+   940→Lovenox Injection
+   941→Insulin Lantus
+   942→Insulin Humalog
+   943→Insulin Novomix
+   944→Glimepiride 2mg
+   945→Glimepiride 4mg
+   946→Sitagliptin 50mg
+   947→Sitagliptin 100mg
+   948→Empagliflozin 10mg
+   949→Empagliflozin 25mg
+   950→Dapagliflozin 5mg
+   951→Dapagliflozin 10mg
+   952→Atorvastatin 20mg
+   953→Atorvastatin 40mg
+   954→Rosuvastatin 10mg
+   955→Rosuvastatin 20mg
+   956→Clopidogrel 75mg`;
+   957→
+   958→const SAMPLE_NAMES_100 = SAMPLE_NAMES_50 + `
+   959→Aspirin 75mg
+   960→Aspirin 150mg
+   961→Clopilet 75mg
+   962→Clopitab 75mg
+   963→Angised 0.5mg
+   964→Sorbitrate 5mg
+   965→Sorbitrate 10mg
+   966→Monotrate 20mg
+   967→Monotrate 40mg
+   968→Inderal 10mg
+   969→Inderal 40mg
+   970→Tenormin 50mg
+   971→Tenormin 100mg
+   972→Lopressor 50mg
+   973→Lopressor 100mg
+   974→Cardizem 30mg
+   975→Cardizem 60mg
+   976→Norvasc 5mg
+   977→Norvasc 10mg
+   978→Adalat 10mg
+   979→Adalat 20mg
+   980→Lasix 20mg
+   981→Lasix 40mg
+   982→Aldactone 25mg
+   983→Aldactone 50mg
+   984→Dytor 5mg
+   985→Dytor 10mg
+   986→Telpres 40mg
+   987→Telpres 80mg
+   988→Telmisartan 40mg
+   989→Telmisartan 80mg
+   990→Losartan 50mg
+   991→Losartan 100mg
+   992→Enalapril 5mg
+   993→Enalapril 10mg
+   994→Lisinopril 5mg
+   995→Lisinopril 10mg
+   996→Ramipril 2.5mg
+   997→Ramipril 5mg
+   998→Coversyl 4mg
+   999→Coversyl 8mg
+  1000→Pantoprazole 20mg
+  1001→Pantoprazole 40mg
+  1002→Omeprazole 20mg
+  1003→Omeprazole 40mg
+  1004→Esomeprazole 20mg
+  1005→Esomeprazole 40mg
+  1006→Rabeprazole 20mg
+  1007→Dexilant 30mg
+  1008→Motilium 10mg
+  1009→Metoclopramide 10mg`;
+  1010→

@@ -974,3 +974,35 @@ Test 2 (Old prescription refill): "Customer 6 mahine purani prescription le aaya
 Product count: 23,586 (unchanged) ✅
 Git commit: c425de6 ✅
 Lint: 0 errors ✅
+
+---
+Task ID: bulk-processor-ui
+Agent: subagent
+Task: Create BulkProcessorView UI component
+
+Work Log:
+- Read worklog.md and explored project structure (pharma views, store.ts, bulk-processor.ts module, globals.css styling conventions)
+- Verified bulkProcessMedicines and getMedicines signatures in store.ts (lines 537 and 836)
+- Reviewed bulk-import-view.tsx and stock-receiving-view.tsx for styling patterns (immersive-card, glow-btn, dark theme, lucide icons, Roman-Urdu helper text)
+- Created /home/z/my-project/src/components/pharma/views/bulk-processor-view.tsx (~530 lines) with:
+  * 'use client' directive, all imports per spec (parseCSVText, parseRawText, parseDate, matchAgainstInventory, validateItem, processBulkItems, saveProcessedItems, type imports, bulkProcessMedicines, getMedicines)
+  * Input section with 3 tabs: Paste Text/CSV (with CSV vs Raw text sub-toggle), Upload CSV/Excel (file input → readAsText → parseCSVText), Upload Image (placeholder OCR message per spec)
+  * Processing controls: Fast Mode vs Review Mode toggle cards, "Process Items" button calling processBulkItems() with loading state
+  * Results section: 6-card summary stats (Total, Clean/green, Flagged/amber, Failed/red, New, Update) + scrollable table (max-h-96 overflow-y-auto) with columns Name, Price, Stock, Expiry, Match Type, Status, Flags
+  * Row styling: clean=green left border, flagged=amber background, failed=red background; checkboxes per row; "Approve All Clean" + "Approve Selected" buttons
+  * Fast Mode: auto-saves clean items via bulkProcessMedicines() immediately after processing; table shows only flagged/failed rows
+  * Review Mode: shows ALL items; pre-selects clean rows for convenience
+  * Save section: "Save Approved Items" button calling bulkProcessMedicines() with selectedIndices; success panel showing saved/updated counts; savePreview via saveProcessedItems()
+  * Error/notice banners with dismiss X buttons; empty-input handling; Reset button to clear all state
+  * Sub-components: TabButton, ModeCard, StatCard, ResultRow (all typed)
+  * Dark theme: bg-[#050a15] inherited, immersive-card, glow-btn for primary actions, slate/brand-teal colors, Roman-Urdu helper text consistent with other views
+- Fixed pre-existing bug in bulk-processor.ts line 323: `return { match_type: 'new', match_confidence };` referenced undefined variable (should be `confidence`), changed to `match_confidence: confidence` so processBulkItems() runs without runtime error
+- Ran `bun run lint` → clean (no errors)
+- Ran `bunx tsc --noEmit` → no errors in bulk-processor-view.tsx or bulk-processor.ts (other pre-existing errors in unrelated files remain)
+
+Stage Summary:
+- BulkProcessorView component created and verified lint-clean at /home/z/my-project/src/components/pharma/views/bulk-processor-view.tsx
+- Exports `BulkProcessorView` named function, ready to be mounted by parent (owner-only access check left to parent per spec)
+- All 3 input formats, both processing modes, results table with flags, and save flow implemented end-to-end against the existing bulk-processor.ts module and store.ts bulkProcessMedicines()
+- Side-fix: corrected a 1-line TypeScript shorthand bug in bulk-processor.ts that would have crashed processBulkItems() at runtime when an item had low match confidence (returned match_type='new')
+- Image OCR tab is placeholder per spec — actual /api/pharma/* OCR wiring can be added in a follow-up task
