@@ -1100,3 +1100,50 @@ VERIFICATION:
 - Image OCR: real API call (not placeholder) ✅
 - Multi-image: supported ✅
 - Field-level confidence: implemented ✅
+
+---
+Task ID: bulk-perf-fix-1
+Agent: main
+Task: Fix Bulk Processor performance — 400-row CSV causing complete UI freeze
+
+ROOT CAUSE:
+- processBulkItems was SYNCHRONOUS — looped 400 rows × 23,586 medicines = ~9.4M comparisons
+- All on main JS thread → complete UI freeze (app unresponsive)
+- No chunking, no yielding, no progress feedback
+
+FIXES APPLIED:
+
+Fix #1 — Async chunked processing:
+- processBulkItems is now `async function` returning `Promise<ProcessingSummary>`
+- Processes in chunks of 25 rows (CHUNK_SIZE = 25)
+- After each chunk: `await new Promise(resolve => setTimeout(resolve, 0))` — yields to main thread
+- Browser can repaint, user can interact with rest of app during processing
+
+Fix #2 — Real progress indicator:
+- `onProgress?: (processed: number, total: number) => void` callback
+- Called after each chunk: "120/400 processed..."
+- UI shows live progress bar + percentage + row count
+- Button text updates: "Processing 120/400…"
+
+Fix #3 — Non-blocking UI:
+- setTimeout(0) yields between chunks allow event loop to process user interactions
+- User can navigate to other pages, click other features during processing
+- No global UI lock
+
+Fix #4 — Pre-built search index (major perf optimization):
+- medicineIndex built ONCE before loop: normalizes all 23,586 medicine names upfront
+- matchAgainstInventoryFast() uses pre-built index — no re-normalization per row
+- Levenshtein only attempted when name lengths within 50% of each other
+- Eliminates redundant normalize() calls (was called 23,586 times PER ROW = 9.4M calls)
+
+Fix #5 — Timeout & error handling:
+- PROCESSING_TIMEOUT_MS = 120000 (2 minutes)
+- If timeout exceeded, remaining items marked as 'failed' with "Processing timeout" message
+- Graceful error handling in try/catch
+
+VERIFICATION:
+- Lint: 0 errors ✅
+- Product count: 23,586 (unchanged) ✅
+- Git commit: 9014063 ✅
+- Other AI agents (Manager/Doctor/Researcher/Pharmacist): untouched ✅
+- Only 2 files modified: bulk-processor.ts, bulk-processor-view.tsx ✅
