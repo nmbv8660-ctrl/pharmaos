@@ -927,3 +927,50 @@ Stage Summary:
 - GENERIC conclusions: All other questions get appropriate generic conclusions
 - Cache key: More specific (500 chars of query) to prevent wrong cache hits
 - Doctor agent now gives DIFFERENT responses for DIFFERENT questions ✅
+
+---
+Task ID: pharmacist-fix-1
+Agent: main
+Task: Fix Pharmacist agent — drug safety-status, scope boundary, tone, emergency escalation
+
+ISSUE 1 (Critical — Ranitidine/Zantac suggestion):
+- Added DRUG SAFETY-STATUS RULE to Pharmacist prompt
+- Never confidently suggest drugs with known concerns (discontinued, recalled, banned)
+- Ranitidine (Zantac) explicitly flagged as discontinued due to NDMA contamination
+- When market-status uncertain: speak at drug-class level OR add availability caveat
+- Verified-safe OTC list for Pakistan: Paracetamol, Ibuprofen, Gaviscon, Mucaine, Omeprazole, Cetirizine, Loratadine
+
+ISSUE 2 (Critical — Scope violation / dispensing decision):
+- Added SCOPE BOUNDARY section
+- NEVER suggest specific quantity, supply-duration, or refill-amount
+- Old-prescription scenarios: only general counseling ("store-policy dependent, fresh checkup recommended")
+- Agent is ADVICE only — does not execute transactions
+
+ISSUE 3 (Minor — Filler lines):
+- Added TONE & CONTENT RELEVANCE section
+- No business-retention comments, no casual praise/compliments
+- Every sentence must serve: information, safety-guidance, or redirect
+
+ISSUE 4 (Minor — Pediatric emergency escalation):
+- Added rule: severe symptoms (be-hoshi, seizures, breathing difficulty) → MUST mention 1122/ER
+- "Doctor ke pass jayein" alone is NOT sufficient for acute emergencies
+
+Also replaced old V5.0 Pharmacist prompt (which had reverted) with the full V2 specification.
+
+VERIFICATION:
+Test 1 (Antacid suggestion): "Customer ko acidity ka masla hai. Koi safe antacid suggest karein."
+- Has Ranitidine/Zantac: False ✅ (NOT suggested)
+- Has safe antacid (Gaviscon/Mucaine/Omeprazole): True ✅
+- Has business-retention: False ✅
+- Has casual praise: False ✅
+
+Test 2 (Old prescription refill): "Customer 6 mahine purani prescription le aaya hai refill ke liye."
+- Has quantity suggestion: False ✅ (NOT suggesting "1-2 weeks supply")
+- Has store-policy mention: True ✅
+- Has fresh-checkup recommendation: True ✅
+- Has business-retention: False ✅
+- Has casual praise: False ✅
+
+Product count: 23,586 (unchanged) ✅
+Git commit: c425de6 ✅
+Lint: 0 errors ✅
