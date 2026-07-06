@@ -672,7 +672,7 @@ function matchAgainstInventoryFast(
     };
   }
 
-  return { match_type: 'new', match_confidence };
+  return { match_type: 'new', match_confidence: confidence };
 }
 
 // ============================================================
