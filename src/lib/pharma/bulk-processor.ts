@@ -56,8 +56,9 @@ export type ProcessingMode = 'fast' | 'review';
 
 const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag
 const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
-const MATCH_AMBIGUOUS_LOW = 70; // 70% similarity
-const MATCH_AMBIGUOUS_HIGH = 85; // 85% similarity
+const MATCH_UPDATE_THRESHOLD = 95; // 95%+ = true match (update)
+const MATCH_AMBIGUOUS_LOW = 70; // 70-94% = ambiguous (needs review)
+const MATCH_AMBIGUOUS_HIGH = 95; // Same as update threshold now (95%)
 
 // ============================================================
 // PARSERS — 4 Input Formats
@@ -511,8 +512,48 @@ export async function processBulkItems(
 }
 
 /**
+ * Extract strength/dosage from a medicine name (e.g., "500mg", "250mg/5ml", "1g", "10mcg")
+ */
+function extractStrength(name: string): string {
+  const match = name.match(/(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg))/i);
+  return match ? match[1].toLowerCase().replace(/\s+/g, '') : '';
+}
+
+/**
+ * Extract formulation suffix from a medicine name (e.g., "Forte", "Extra", "DS", "SR", "Plus")
+ */
+function extractSuffix(name: string): string {
+  const suffixes = ['forte', 'extra', 'ds', 'sr', 'plus', 'rapid', 'strong', 'mild', 'junior', 'pediatric', 'infant'];
+  const words = name.toLowerCase().split(/\s+/);
+  const found = words.filter(w => suffixes.includes(w));
+  return found.join(' ');
+}
+
+/**
+ * Check if two medicine names have different strengths or suffixes.
+ * If they do, they should NOT be considered duplicates — even if base name is same.
+ */
+function hasDifferentStrengthOrSuffix(name1: string, name2: string): boolean {
+  const s1 = extractStrength(name1);
+  const s2 = extractStrength(name2);
+  if (s1 && s2 && s1 !== s2) return true; // Both have strength, different values
+
+  const suf1 = extractSuffix(name1);
+  const suf2 = extractSuffix(name2);
+  if (suf1 !== suf2) return true; // Different suffix (one has "Forte", other doesn't)
+
+  return false;
+}
+
+/**
  * Fast matching using pre-built normalized index.
- * Avoids re-normalizing 23,586 medicine names on every row.
+ * Uses 2-tier system:
+ * - 95%+ similarity (near-exact, only spacing/case diff) = True match (update)
+ * - 70-94% similarity = Ambiguous (needs review)
+ * - <70% = New entry
+ *
+ * CRITICAL: Strength (500mg vs 250mg) and suffix (Forte, Extra, DS, SR) differences
+ * are heavily weighted — different strength/suffix = NOT a match, goes to ambiguous at best.
  */
 function matchAgainstInventoryFast(
   item: BulkItem,
@@ -525,39 +566,65 @@ function matchAgainstInventoryFast(
   const queryNorm = normalize(item.medicine_name);
   let bestScore = Infinity;
   let bestItem: Medicine | null = null;
+  let bestHasStrengthDiff = false;
 
   for (const entry of index) {
     let score = Infinity;
+    let hasStrengthDiff = false;
 
-    // Exact match (fastest check)
+    // Exact match (fastest check) — score 0 = 100% confidence
     if (entry.normalizedName === queryNorm) {
       score = 0;
     }
-    // Starts with
-    else if (entry.normalizedName.startsWith(queryNorm)) {
-      score = 1;
+    // NEAR-exact match: only case/spacing differences
+    // Check if the only difference is extra whitespace or case
+    else if (entry.normalizedName.replace(/\s+/g, '') === queryNorm.replace(/\s+/g, '')) {
+      score = 0; // Effectively exact
     }
-    // Contains
-    else if (entry.normalizedName.includes(queryNorm)) {
-      score = 2;
-    }
-    // Generic name match
-    else if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
-      score = 3;
-    }
-    else if (entry.normalizedGeneric && entry.normalizedGeneric.includes(queryNorm)) {
-      score = 4;
-    }
-    // Levenshtein on name (only if close length)
+    // Check for strength/suffix difference BEFORE doing loose matching
     else {
-      const nameLen = entry.normalizedName.length;
-      const queryLen = queryNorm.length;
-      // Only try Levenshtein if lengths are within 50% of each other (perf optimization)
-      if (Math.abs(nameLen - queryLen) <= Math.max(queryLen, nameLen) * 0.5) {
-        const dist = levenshtein(queryNorm, entry.normalizedName);
-        const threshold = Math.max(2, Math.ceil(queryLen * 0.3));
-        if (dist <= threshold) {
-          score = 5 + dist;
+      hasStrengthDiff = hasDifferentStrengthOrSuffix(queryNorm, entry.normalizedName);
+
+      if (!hasStrengthDiff) {
+        // Only do loose matching if strength/suffix are same (or both absent)
+        // Starts with — but only if the difference is very small (1-2 extra chars)
+        if (entry.normalizedName.startsWith(queryNorm) && entry.normalizedName.length - queryNorm.length <= 3) {
+          score = 1;
+        }
+        // Contains — but only if lengths are very close
+        else if (entry.normalizedName.includes(queryNorm) && Math.abs(entry.normalizedName.length - queryNorm.length) <= 3) {
+          score = 2;
+        }
+        // Generic name exact match
+        else if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
+          score = 3;
+        }
+        // Levenshtein — TIGHTER threshold (was 30% of length, now 15%)
+        else {
+          const nameLen = entry.normalizedName.length;
+          const queryLen = queryNorm.length;
+          if (Math.abs(nameLen - queryLen) <= Math.max(queryLen, nameLen) * 0.3) {
+            const dist = levenshtein(queryNorm, entry.normalizedName);
+            const threshold = Math.max(1, Math.ceil(queryLen * 0.15)); // 15% instead of 30%
+            if (dist <= threshold) {
+              score = 5 + dist;
+            }
+          }
+        }
+      } else {
+        // Has strength/suffix difference — assign high score (low confidence)
+        // Only allow as ambiguous match, never as update
+        // Check if base name (without strength/suffix) is exact match
+        const queryBase = queryNorm.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
+        const entryBase = entry.normalizedName.replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|ug|iu|%|mg\/ml|mg\/5ml|mg\/kg)/gi, '').replace(/\b(forte|extra|ds|sr|plus|rapid|strong|mild|junior|pediatric|infant)\b/gi, '').trim();
+
+        if (queryBase && entryBase && queryBase === entryBase) {
+          // Same base name, different strength/suffix → ambiguous (NOT update)
+          score = 8; // Score 8 = confidence 20% — will fall below ambiguous threshold
+          // Actually, we want it in the ambiguous range (70-94%)
+          // score 8 → 100 - 80 = 20% — too low
+          // Let's use score 3 → 100 - 30 = 70% — just at ambiguous threshold
+          score = 3;
         }
       }
     }
@@ -565,6 +632,7 @@ function matchAgainstInventoryFast(
     if (score < bestScore) {
       bestScore = score;
       bestItem = entry.item;
+      bestHasStrengthDiff = hasStrengthDiff;
     }
   }
 
@@ -574,7 +642,18 @@ function matchAgainstInventoryFast(
 
   const confidence = Math.max(0, Math.min(100, Math.round(100 - bestScore * 10)));
 
-  if (confidence >= MATCH_AMBIGUOUS_HIGH) {
+  // If strength/suffix differs, NEVER classify as "update" — always "ambiguous" at best
+  if (bestHasStrengthDiff) {
+    return {
+      match_type: 'ambiguous',
+      matched_medicine_id: bestItem.id,
+      matched_medicine_name: bestItem.name,
+      match_confidence: Math.min(confidence, 75), // Cap at 75% for strength-different items
+    };
+  }
+
+  // 95%+ confidence = update (true match)
+  if (confidence >= 95) {
     return {
       match_type: 'update',
       matched_medicine_id: bestItem.id,
@@ -583,7 +662,8 @@ function matchAgainstInventoryFast(
     };
   }
 
-  if (confidence >= MATCH_AMBIGUOUS_LOW) {
+  // 70-94% = ambiguous (needs review)
+  if (confidence >= 70) {
     return {
       match_type: 'ambiguous',
       matched_medicine_id: bestItem.id,
@@ -592,7 +672,7 @@ function matchAgainstInventoryFast(
     };
   }
 
-  return { match_type: 'new', match_confidence: confidence };
+  return { match_type: 'new', match_confidence };
 }
 
 // ============================================================
