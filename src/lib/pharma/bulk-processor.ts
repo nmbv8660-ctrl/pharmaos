@@ -419,19 +419,60 @@ export function validateItem(
 }
 
 // ============================================================
-// MAIN PROCESSING FUNCTION
+// MAIN PROCESSING FUNCTION — ASYNC, CHUNKED, NON-BLOCKING
 // ============================================================
 
-export function processBulkItems(
+const CHUNK_SIZE = 25; // Process 25 rows per chunk, then yield to UI
+const PROCESSING_TIMEOUT_MS = 120000; // 2 minute timeout
+
+/**
+ * Process bulk items in chunks, yielding to the main thread between chunks.
+ * This prevents UI freeze when processing 300-500 rows against 23,586 medicines.
+ *
+ * @param onProgress - Called after each chunk with (processed, total)
+ * @returns ProcessingSummary
+ */
+export async function processBulkItems(
   items: BulkItem[],
   existingMedicines: Medicine[],
-  mode: ProcessingMode
-): ProcessingSummary {
+  mode: ProcessingMode,
+  onProgress?: (processed: number, total: number) => void
+): Promise<ProcessingSummary> {
   const batchNames = new Map<string, number>();
   const processed: ProcessedItem[] = [];
+  const startTime = Date.now();
 
-  for (const item of items) {
-    const matchResult = matchAgainstInventory(item, existingMedicines);
+  // Pre-build a search index from medicine names for faster matching
+  // This avoids re-normalizing 23,586 names on every single row
+  const medicineIndex = existingMedicines.map(m => ({
+    item: m,
+    normalizedName: normalize(m.name),
+    normalizedGeneric: normalize(m.generic_name || ''),
+    normalizedBrand: normalize(m.brand || ''),
+  }));
+
+  for (let i = 0; i < items.length; i++) {
+    // Check timeout
+    if (Date.now() - startTime > PROCESSING_TIMEOUT_MS) {
+      // Timeout — mark remaining items as failed
+      for (let j = i; j < items.length; j++) {
+        processed.push({
+          ...items[j],
+          match_type: 'new' as MatchType,
+          match_confidence: 0,
+          flags: ['low_confidence' as FlagType],
+          flag_details: ['Processing timeout — item not processed'],
+          status: 'failed' as const,
+        });
+      }
+      onProgress?.(items.length, items.length);
+      break;
+    }
+
+    const item = items[i];
+
+    // Optimized matching using pre-built index
+    const matchResult = matchAgainstInventoryFast(item, medicineIndex);
     const validation = validateItem(item, matchResult, existingMedicines, batchNames);
 
     processed.push({
@@ -444,6 +485,13 @@ export function processBulkItems(
       flag_details: validation.flag_details,
       status: validation.status,
     });
+
+    // Yield to UI thread after each chunk
+    if ((i + 1) % CHUNK_SIZE === 0 || i === items.length - 1) {
+      onProgress?.(i + 1, items.length);
+      // Yield to main thread — allows UI to repaint, user to interact
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
 
   const clean_count = processed.filter(p => p.status === 'clean').length;
@@ -460,6 +508,91 @@ export function processBulkItems(
     ambiguous_items: processed.filter(p => p.match_type === 'ambiguous').length,
     items: processed,
   };
+}
+
+/**
+ * Fast matching using pre-built normalized index.
+ * Avoids re-normalizing 23,586 medicine names on every row.
+ */
+function matchAgainstInventoryFast(
+  item: BulkItem,
+  index: Array<{ item: Medicine; normalizedName: string; normalizedGeneric: string; normalizedBrand: string }>
+): { match_type: MatchType; matched_medicine_id?: string; matched_medicine_name?: string; match_confidence: number } {
+  if (!item.medicine_name) {
+    return { match_type: 'new', match_confidence: 0 };
+  }
+
+  const queryNorm = normalize(item.medicine_name);
+  let bestScore = Infinity;
+  let bestItem: Medicine | null = null;
+
+  for (const entry of index) {
+    let score = Infinity;
+
+    // Exact match (fastest check)
+    if (entry.normalizedName === queryNorm) {
+      score = 0;
+    }
+    // Starts with
+    else if (entry.normalizedName.startsWith(queryNorm)) {
+      score = 1;
+    }
+    // Contains
+    else if (entry.normalizedName.includes(queryNorm)) {
+      score = 2;
+    }
+    // Generic name match
+    else if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
+      score = 3;
+    }
+    else if (entry.normalizedGeneric && entry.normalizedGeneric.includes(queryNorm)) {
+      score = 4;
+    }
+    // Levenshtein on name (only if close length)
+    else {
+      const nameLen = entry.normalizedName.length;
+      const queryLen = queryNorm.length;
+      // Only try Levenshtein if lengths are within 50% of each other (perf optimization)
+      if (Math.abs(nameLen - queryLen) <= Math.max(queryLen, nameLen) * 0.5) {
+        const dist = levenshtein(queryNorm, entry.normalizedName);
+        const threshold = Math.max(2, Math.ceil(queryLen * 0.3));
+        if (dist <= threshold) {
+          score = 5 + dist;
+        }
+      }
+    }
+
+    if (score < bestScore) {
+      bestScore = score;
+      bestItem = entry.item;
+    }
+  }
+
+  if (!bestItem || bestScore === Infinity) {
+    return { match_type: 'new', match_confidence: 0 };
+  }
+
+  const confidence = Math.max(0, Math.min(100, Math.round(100 - bestScore * 10)));
+
+  if (confidence >= MATCH_AMBIGUOUS_HIGH) {
+    return {
+      match_type: 'update',
+      matched_medicine_id: bestItem.id,
+      matched_medicine_name: bestItem.name,
+      match_confidence: confidence,
+    };
+  }
+
+  if (confidence >= MATCH_AMBIGUOUS_LOW) {
+    return {
+      match_type: 'ambiguous',
+      matched_medicine_id: bestItem.id,
+      matched_medicine_name: bestItem.name,
+      match_confidence: confidence,
+    };
+  }
+
+  return { match_type: 'new', match_confidence: confidence };
 }
 
 // ============================================================

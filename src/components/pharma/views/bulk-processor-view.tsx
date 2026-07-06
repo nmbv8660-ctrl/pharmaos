@@ -236,6 +236,8 @@ export function BulkProcessorView() {
   };
 
   // Process parsed items through validation engine
+  const [progress, setProgress] = useState<{ processed: number; total: number } | null>(null);
+
   const handleProcess = async () => {
     if (parsedItems.length === 0) {
       setError('Pehle input parse karein (Paste / Upload CSV).');
@@ -248,14 +250,16 @@ export function BulkProcessorView() {
     setSaveResult(null);
     setFastAutoSaved(null);
     setSelectedIndices(new Set());
-
-    // Brief async delay for loading UX
-    await new Promise(r => setTimeout(r, 300));
+    setProgress({ processed: 0, total: parsedItems.length });
 
     try {
       const existingMeds = getMedicines();
-      const result = processBulkItems(parsedItems, existingMeds, mode);
+      // ASYNC chunked processing — yields to UI between chunks, prevents freeze
+      const result = await processBulkItems(parsedItems, existingMeds, mode, (processed, total) => {
+        setProgress({ processed, total });
+      });
       setSummary(result);
+      setProgress(null);
 
       if (mode === 'fast' && result.clean_count > 0) {
         // Auto-save all clean items (Fast Mode behavior)
@@ -280,6 +284,7 @@ export function BulkProcessorView() {
       setError(`Processing error: ${e?.message || e}`);
     } finally {
       setProcessing(false);
+      setProgress(null);
     }
   };
 
@@ -613,11 +618,27 @@ export function BulkProcessorView() {
             className="glow-btn px-5 py-2.5 rounded-lg text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {processing ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</>
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {progress ? `Processing ${progress.processed}/${progress.total}…` : 'Processing…'}
+              </>
             ) : (
               <><Rocket className="h-4 w-4" /> Process Items ({parsedItems.length})</>
             )}
           </button>
+          {processing && progress && (
+            <div className="flex-1 max-w-xs">
+              <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-brand transition-all duration-300 rounded-full"
+                  style={{ width: `${Math.round((progress.processed / progress.total) * 100)}%` }}
+                />
+              </div>
+              <p className="text-[10px] text-slate-500 font-mono text-center mt-1">
+                {Math.round((progress.processed / progress.total) * 100)}% — {progress.processed}/{progress.total} rows
+              </p>
+            </div>
+          )}
           {(summary || parsedItems.length > 0) && (
             <button
               onClick={handleReset}
