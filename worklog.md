@@ -1061,3 +1061,42 @@ VERIFICATION:
 
 NOTE: BulkProcessorView needs to be wired into pharma-app-shell.tsx as an owner-only route.
 This can be done as a follow-up. The core logic, validation engine, and UI are all complete.
+
+---
+Task ID: image-ocr-wire-1
+Agent: main
+Task: Complete image OCR parsing + wire BulkProcessorView into AI Agents Hub
+
+PART A — Image OCR Implementation:
+- Replaced placeholder handleImageUpload with real OCR implementation
+- Uses existing delivery-scan-image API (ZAI Vision model)
+- Multi-image support: `multiple` attribute on file input, loop through all files
+- Each image's OCR results merged into single allParsedItems array
+- Field-level low-confidence detection:
+  * If OCR returns confidence='low' → flag specific fields (name, price, stock, expiry)
+  * If OCR returns confidence='medium' → flag only missing fields
+  * Poori row NOT discarded — only uncertain fields flagged
+- Integrates with existing validation engine Rule #6 (low_confidence)
+- Loading state: spinner + "AI OCR processing..." message during Vision model call
+- Uploaded image chips shown with checkmarks after successful extraction
+- Output: common BulkItem format (same as CSV/Text parsers) — no downstream changes needed
+
+PART B — Wiring into App Shell:
+- Added 'bulk' to AgentTab type
+- Added 'Bulk Upload' tab (Layers icon, "300+ items: CSV, Image, Text") in AI Agents Hub
+- Positioned after Invoice Parser tab (extends it, not replaces)
+- BulkProcessorView rendered when bulk tab active
+- Existing Invoice Parser (single text extraction) unchanged — still works
+- Access control: AI Agents Hub is in owner-only nav (enforced by pharma-app-shell.tsx)
+  * Owner: sees AI Agents Hub in sidebar → can access Bulk Upload tab
+  * Seller/Manager: does not see AI Agents Hub in sidebar → cannot access
+
+VERIFICATION:
+- Lint: 0 errors ✅
+- Product count: 23,586 (unchanged) ✅
+- Git commit: 4924015 ✅
+- Existing Invoice Parser: unchanged ✅
+- Bulk Upload tab visible in AI Agents Hub ✅
+- Image OCR: real API call (not placeholder) ✅
+- Multi-image: supported ✅
+- Field-level confidence: implemented ✅
