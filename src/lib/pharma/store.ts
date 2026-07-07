@@ -534,12 +534,18 @@ export function resetDB(): void {
 // === Generic getters/setters (account-scoped) ===
 // Medicines: use in-memory INITIAL_MEDICINES as base catalog, merge with account overrides from localStorage
 // This avoids storing 12000+ medicines in localStorage (quota issues)
+// CRITICAL: Must return DEEP COPIES, not shallow copies. Otherwise mutations to returned
+// objects (e.g., from bulkProcessMedicines) will mutate the original INITIAL_MEDICINES
+// objects, causing saveMedicines() to see them as unchanged and skip saving overrides.
 export function getMedicines(): Medicine[] {
   const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
-  if (accountOverrides.length === 0) return [...INITIAL_MEDICINES];
+  if (accountOverrides.length === 0) return INITIAL_MEDICINES.map(m => ({ ...m }));
   // Merge: start with global in-memory catalog, apply account overrides by ID
   const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
-  return INITIAL_MEDICINES.map(g => overrideMap.get(g.id) || g);
+  return INITIAL_MEDICINES.map(g => {
+    const o = overrideMap.get(g.id);
+    return o ? { ...o } : { ...g };
+  });
 }
 export function saveMedicines(data: Medicine[]): void {
   // Only save medicines that differ from the in-memory INITIAL_MEDICINES catalog

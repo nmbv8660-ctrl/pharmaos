@@ -124,7 +124,8 @@ export function parseCSVText(text: string): BulkItem[] {
     items.push({
       medicine_name: name,
       price: priceStr ? parseFloat(priceStr.replace(/[^0-9.]/g, '')) || null : null,
-      stock_quantity: stockStr ? parseInt(stockStr.replace(/[^0-9]/g, '')) || null : null,
+      // Preserve minus sign for negative stock values (e.g., -50 → -50, not 50)
+      stock_quantity: stockStr ? parseInt(stockStr.replace(/[^0-9-]/g, '')) || null : null,
       expiry_date: expiryStr || null,
       confidence_flags: flags,
       source_format: 'csv',
@@ -599,7 +600,15 @@ function extractSuffix(name: string): string {
  * Check if two medicine names have different strengths.
  * Only returns true when BOTH have strengths AND values differ
  * (or both have non-empty units that differ).
- * If only one has a strength, we can't be sure — don't flag.
+ *
+ * Rationale: if only ONE has a strength, we can't confirm a difference —
+ * the inventory entry might represent the same medicine without specifying
+ * strength. Flagging this as "different" would make nearly every strength-
+ * specific upload AMBIGUOUS (since many inventory entries are bare names),
+ * making the bulk processor practically unusable.
+ *
+ * Safety is maintained by the Review Mode — the user can manually verify
+ * any match before saving.
  */
 function hasStrengthDifference(
   p1: { strength: number | null; unit: string },
@@ -739,14 +748,36 @@ function matchAgainstInventoryFast(
           confidence = Math.max(confidence, 90);
         }
       } else {
-        // Has strength or suffix difference
-        // Tier 7: Same base name, different strength/suffix → ambiguous
+        // Has strength or suffix difference — still do loose base-name matching
+        // but cap confidence at 75 (AMBIGUOUS). This ensures items with different
+        // strengths/suffixes still get matched (as AMBIGUOUS, not UPDATE) via
+        // base-name similarity, rather than being missed entirely (NEW).
         const qBase = queryParsed.base;
         const eBase = entry.parsed.base;
-        if (qBase && eBase && qBase === eBase) {
-          confidence = 75; // Ambiguous
+        if (qBase && eBase) {
+          if (qBase === eBase) {
+            confidence = 75; // Same base, different strength/suffix → ambiguous
+          }
+          // Tier 7b: Base starts-with (capped at 72 for strength-diff items)
+          else if (eBase.startsWith(qBase) || qBase.startsWith(eBase)) {
+            const diff = Math.abs(eBase.length - qBase.length);
+            confidence = Math.max(0, 72 - diff * 4);
+          }
+          // Tier 7c: Base contains (capped at 68)
+          else if (eBase.includes(qBase) || qBase.includes(eBase)) {
+            const diff = Math.abs(eBase.length - qBase.length);
+            confidence = Math.max(0, 68 - diff * 4);
+          }
+          // Tier 7d: Levenshtein on base name (capped at 72)
+          else {
+            const dist = levenshtein(qBase, eBase);
+            const maxLen = Math.max(qBase.length, eBase.length);
+            if (maxLen > 0) {
+              const similarity = 1 - (dist / maxLen);
+              confidence = Math.round(similarity * 72);
+            }
+          }
         }
-        // Otherwise confidence stays 0 (no match)
       }
     }
 

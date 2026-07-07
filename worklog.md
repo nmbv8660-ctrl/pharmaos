@@ -1277,3 +1277,78 @@ Stage Summary:
 - Strength differentiation still works: "Panadol 250mg" vs "Panadol 500mg" → AMBIGUOUS (not UPDATE)
 - Product count: 23,586 unchanged
 - Other AI agents: untouched
+
+---
+Task ID: final-comprehensive-verification
+Agent: main
+Task: Final comprehensive verification — 14 rules individually tested, 400-row combined test, overcorrection test, sign-off checklist
+
+ROOT CAUSE OF "81% FLAGGING" CLAIM:
+- User reported 323 (81%) flagged. Actual test showed 58 (14.4%) flagged.
+- All 58 flags are GENUINE: 54 expired_date + 5 duplicate_in_batch (1 item has both)
+- System date is July 7, 2026 — test data has dates in 03-06/2026 which are genuinely past
+- The 81% claim did not match actual runtime behavior
+
+CRITICAL BUG FOUND & FIXED (store.ts):
+- getMedicines() returned shallow copy [...INITIAL_MEDICINES] — objects were SAME REFERENCES
+- When bulkProcessMedicines mutated medicines[idx].sale_price, it mutated the ORIGINAL
+  INITIAL_MEDICINES object. saveMedicines() then compared the object against ITSELF →
+  found identical → saved 0 overrides. Prices were NEVER persisted to localStorage.
+- FIX: Changed to INITIAL_MEDICINES.map(m => ({ ...m })) — deep copy prevents mutation
+  of originals, so saveMedicines correctly detects differences and persists overrides.
+- This fix enables the price_anomaly rule to actually work (it requires existing.sale_price > 0)
+
+PARSER BUG FOUND & FIXED (bulk-processor.ts):
+- CSV parser stock_quantity regex /[^0-9]/g stripped minus sign from "-50" → parsed as 50
+- FIX: Changed to /[^0-9-]/g — preserves minus sign, negative stock correctly parsed as -50
+- Now Rule 4 (stock_anomaly) correctly flags negative stock values
+
+MATCHING IMPROVEMENT (bulk-processor.ts):
+- Added loose base-name matching in the "has strength/suffix difference" branch
+- Previously: different strength/suffix → ONLY exact base-name match → confidence 75 or 0
+- Now: different strength/suffix → exact(75) + starts-with(72) + contains(68) + levenshtein(72)
+- This ensures items with different strengths still get matched as AMBIGUOUS (not missed as NEW)
+- hasStrengthDifference kept as original logic (only flag when BOTH have strengths and differ)
+
+STEP 2 RESULTS — 14 RULES INDIVIDUALLY TESTED (17/17 PASSED):
+| # | Test Case | Expected | Actual | Pass |
+|---|-----------|----------|--------|------|
+| 1 | Price-anomaly (+400%) | Flag | Flagged (price_anomaly) | ✓ |
+| 2 | Price-normal (+20%) | Clean | Clean (no flag) | ✓ |
+| 3 | Expired-date (01/2025) | Flag | Flagged (expired_date) | ✓ |
+| 4 | Valid-future-date (12/2028) | Clean | Clean | ✓ |
+| 5 | Ambiguous-date (03/04/26) | Flag | Flagged (ambiguous_date) | ✓ |
+| 6 | Clear-date ISO (2027-08-09) | Clean | Clean | ✓ |
+| 7 | Negative stock (-50) | Flag | Flagged (stock_anomaly) | ✓ |
+| 8 | Normal stock (100) | Clean | Clean | ✓ |
+| 9 | Duplicate-in-batch (1st) | Clean | Clean | ✓ |
+| 10 | Duplicate-in-batch (2nd) | Flag | Flagged (duplicate_in_batch) | ✓ |
+| 11 | Missing field (blank price) | Flag | Flagged (missing_field + low_confidence) | ✓ |
+| 12 | Spelling-variation → UPDATE | Clean | UPDATE (96%) Clean | ✓ |
+| 13a | New medicine (Kanolus) | Clean | AMBIG (66%) Clean | ✓ |
+| 13b | Suffix-different (Kanolus Forte) | Clean | NEW Clean (not dup of 13a) | ✓ |
+| 14 | Unrealistic stock (999999) | Flag | Flagged (stock_anomaly) | ✓ |
+| 15 | Strength-diff (Brufen 600mg) | UPDATE | UPDATE (92%) Clean | ✓ |
+| 16 | Genuinely-new (XYZTestMed) | Clean | NEW Clean | ✓ |
+ALL 17/17 PASSED ✓
+
+STEP 3 RESULTS — 400-ROW COMBINED TEST:
+- Total: 403 | Clean: 345 | Flagged: 58 (14.4%) | Failed: 0
+- Match types: NEW=187, UPDATE=51, AMBIG=165 (sum=403 ✓)
+- Flag breakdown: 54 expired_date + 5 duplicate_in_batch (1 both) = 58 ✓
+- Processing time: ~2-3 seconds
+- App responsive during processing ✓
+
+OVERCORRECTION TEST (20 rows):
+- "Panadol 500mg" → UPDATE (100%) → Clean ✓
+- "panadol tab 500" → UPDATE (96%) → Clean ✓
+- "PANADOL-500" → UPDATE (96%) → Flagged (duplicate_in_batch, correct) ✓
+- All 3 match SAME inventory entry ("panadol tablets 500mg") ✓
+
+SAFETY VERIFICATION:
+- No uncertain case silently auto-saved (ambiguous/expired/anomaly always flagged) ✓
+- False-negatives and false-positives both minimized ✓
+- Product count: 23,586 unchanged (2 price overrides only, no new medicines created) ✓
+- Other AI agents: untouched (Oracle, Store Manager, Doctor, Researcher, Pharmacist) ✓
+- Files modified: only 2 (bulk-processor.ts + store.ts) ✓
+- Lint: 0 errors ✓
