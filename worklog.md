@@ -1384,3 +1384,70 @@ All fixes work UNIVERSALLY across:
 - Any future account that registers
 
 No account-specific code or data migration needed — fixes are in shared library functions.
+
+---
+Task ID: number-inconsistency-fix
+Agent: main
+Task: Fix banner vs stat-card number inconsistency (auto-saved > total New Items)
+
+ROOT CAUSE:
+- bulkProcessMedicines (store.ts line 858) only checked `if (match_type === 'update')` 
+  → everything else (including 'ambiguous') fell to `else` → created NEW medicine → saved++
+- Fast Mode auto-saved ALL clean items (including ambiguous-clean)
+- Result: banner "saved" = clean-new + clean-ambiguous (e.g., 306)
+         stat card "New Items" = ALL new = clean-new + flagged-new (e.g., 187)
+- 306 > 187 was IMPOSSIBLE — banner inflated by ambiguous items treated as new
+- SAFETY VIOLATION: ambiguous items were silently auto-saved as new medicines (duplicates!)
+
+FIXES APPLIED (3 changes, 2 files):
+
+1. bulk-processor-view.tsx — Fast Mode auto-save filter:
+   BEFORE: filter(it => it.status === 'clean')
+   AFTER:  filter(it => it.status === 'clean')
+           .filter(it => it.match_type === 'new' || it.match_type === 'update')
+   → Ambiguous items NEVER auto-saved, even if clean (no validation flags)
+
+2. bulk-processor-view.tsx — visibleItems filter (Fast Mode table):
+   BEFORE: show only non-clean items (flagged)
+   AFTER:  show flagged items + ambiguous-clean items
+   → User can now see and review ambiguous-clean items that weren't auto-saved
+
+3. bulk-processor-view.tsx — Added 7th stat card "Ambiguous" (purple):
+   Now: New + Update + Ambiguous = Total Rows (match-type axis reconciles)
+
+4. store.ts — bulkProcessMedicines defense-in-depth:
+   BEFORE: if (update) {...} else { create new }  ← ambiguous falls to else
+   AFTER:  if (update) {...} else if (new) { create new } else { reject with error }
+   → Ambiguous items rejected even if they reach this function accidentally
+
+VERIFICATION (400-row test, Fast Mode):
+BEFORE FIX:
+  Banner: 306 new + 39 updated (306 > 187 — IMPOSSIBLE)
+  Stats:  403 Total | 345 Clean | 58 Flagged | 187 New | 51 Update (no Ambiguous card)
+
+AFTER FIX:
+  Banner: 166 new + 39 updated (166 ≤ 187 — VALID ✓)
+  Stats:  403 Total | 345 Clean | 58 Flagged | 0 Failed | 187 New | 51 Update | 165 Ambiguous
+
+RECONCILIATION (both axes sum to 403):
+  Match-type:     187 (New) + 51 (Update) + 165 (Ambiguous) = 403 ✓
+  Status:         345 (Clean) + 58 (Flagged) = 403 ✓
+  Auto-save:      166 (clean-new) ≤ 187 (total New) ✓
+                  39 (clean-update) ≤ 51 (total Update) ✓
+
+EXACT CORRECT NUMBERS:
+  Total New medicines (clean+flagged): 187
+    - Clean-new (auto-saved): 166
+    - Flagged-new (needs review): 21
+  Total Update medicines (clean+flagged): 51
+    - Clean-update (auto-saved): 39
+    - Flagged-update (needs review): 12
+  Total Ambiguous medicines (clean+flagged): 165
+    - Clean-ambiguous (NOT auto-saved, needs review): 140
+    - Flagged-ambiguous (needs review): 25
+  Total auto-saved: 166 + 39 = 205 (was 345 before fix — 140 ambiguous items are no longer silently saved)
+
+SAFETY IMPROVEMENT:
+- 140 ambiguous-clean items are now shown in the review table instead of being silently saved
+- User can manually approve/reject each ambiguous item
+- No duplicate medicines created from uncertain matches

@@ -262,15 +262,23 @@ export function BulkProcessorView() {
       setProgress(null);
 
       if (mode === 'fast' && result.clean_count > 0) {
-        // Auto-save all clean items (Fast Mode behavior)
+        // Auto-save only clean items with match_type 'new' or 'update'.
+        // AMBIGUOUS items are NEVER auto-saved — they need user review even if
+        // they have no validation flags (e.g., valid price/stock/expiry but
+        // the medicine name only partially matched an existing entry).
+        // This prevents silent creation of duplicate medicines.
         const cleanPayloads = result.items
           .filter(it => it.status === 'clean')
+          .filter(it => it.match_type === 'new' || it.match_type === 'update')
           .filter(it => it.price !== null && it.stock_quantity !== null && it.expiry_date && it.medicine_name)
           .map(toSavePayload);
 
         if (cleanPayloads.length > 0) {
           const res = bulkProcessMedicines(cleanPayloads);
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
+        } else {
+          // No items were auto-saved (all clean items were ambiguous)
+          setFastAutoSaved({ saved: 0, updated: 0 });
         }
       } else if (mode === 'review') {
         // Pre-select all clean items for convenience
@@ -376,12 +384,25 @@ export function BulkProcessorView() {
   // Derived data
   // ============================================================
 
-  // Items to display in results table — flagged-only for fast mode, all for review
+  // Items to display in results table.
+  // Fast Mode: shows flagged items + ambiguous-clean items (which need review).
+  //    Clean new/update items are auto-saved and hidden.
+  // Review Mode: shows ALL items.
   const visibleItems = useMemo(() => {
     if (!summary) return [] as { item: ProcessedItem; idx: number }[];
     const rows = summary.items
       .map((item, idx) => ({ item, idx }))
-      .filter(({ item }) => (mode === 'fast' ? item.status !== 'clean' : true));
+      .filter(({ item }) => {
+        if (mode === 'fast') {
+          // Show flagged items AND ambiguous-clean items (need user review)
+          // Hide only clean new/update items (already auto-saved)
+          if (item.status === 'clean' && (item.match_type === 'new' || item.match_type === 'update')) {
+            return false;
+          }
+          return true;
+        }
+        return true;
+      });
     return rows;
   }, [summary, mode]);
 
@@ -672,14 +693,16 @@ export function BulkProcessorView() {
             )}
           </div>
 
-          {/* Summary stats */}
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
+          {/* Summary stats — 7 cards so match-type axis reconciles:
+              New + Update + Ambiguous = Total Rows */}
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-2">
             <StatCard label="Total Rows" value={summary.total_rows} color="slate" icon={Database} />
             <StatCard label="Clean" value={summary.clean_count} color="green" icon={CheckCircle} />
             <StatCard label="Flagged" value={summary.flagged_count} color="amber" icon={AlertTriangle} />
             <StatCard label="Failed" value={summary.failed_count} color="red" icon={XCircle} />
-            <StatCard label="New Items" value={summary.new_items} color="teal" icon={Package} />
-            <StatCard label="Update Items" value={summary.update_items} color="blue" icon={Tag} />
+            <StatCard label="New" value={summary.new_items} color="teal" icon={Package} />
+            <StatCard label="Update" value={summary.update_items} color="blue" icon={Tag} />
+            <StatCard label="Ambiguous" value={summary.ambiguous_items} color="purple" icon={AlertCircle} />
           </div>
 
           {/* Action buttons */}
@@ -698,7 +721,7 @@ export function BulkProcessorView() {
             </button>
             <span className="text-xs text-slate-500 ml-auto">
               {mode === 'fast'
-                ? 'Showing flagged items only — clean items already auto-saved'
+                ? 'Showing flagged + ambiguous items — clean new/update items already auto-saved'
                 : 'Showing all items — check rows to approve for save'}
             </span>
           </div>
@@ -867,7 +890,7 @@ function StatCard({
 }: {
   label: string;
   value: number;
-  color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue';
+  color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue' | 'purple';
   icon: React.ComponentType<{ className?: string }>;
 }) {
   const colorClasses: Record<string, string> = {
@@ -877,6 +900,7 @@ function StatCard({
     red: 'border-red-500/40 text-red-300 bg-red-950/20',
     teal: 'border-brand/40 text-brand bg-brand/5',
     blue: 'border-blue-500/40 text-blue-300 bg-blue-950/20',
+    purple: 'border-purple-500/40 text-purple-300 bg-purple-950/20',
   };
   const iconColor: Record<string, string> = {
     slate: 'text-slate-400',
@@ -885,6 +909,7 @@ function StatCard({
     red: 'text-red-400',
     teal: 'text-brand',
     blue: 'text-blue-400',
+    purple: 'text-purple-400',
   };
   return (
     <div className={`rounded-lg border p-3 flex items-center gap-3 ${colorClasses[color]}`}>

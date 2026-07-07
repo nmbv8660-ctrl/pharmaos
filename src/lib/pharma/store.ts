@@ -864,8 +864,9 @@ export function bulkProcessMedicines(items: Array<{
           if (item.expiry_date) medicines[idx].nearest_expiry = item.expiry_date;
           updated++;
         }
-      } else {
-        // Create new medicine
+      } else if (item.match_type === 'new') {
+        // Create new medicine — ONLY for explicit 'new' match_type.
+        // 'ambiguous' items must NEVER be auto-saved (they need user review).
         const medId = `med-bulk-${generateId()}`;
         medicines.push({
           id: medId,
@@ -904,6 +905,9 @@ export function bulkProcessMedicines(items: Array<{
           });
         }
         saved++;
+      } else {
+        // match_type is 'ambiguous' or unknown — reject (must not be auto-saved)
+        errors.push(`Row "${item.medicine_name}": ambiguous match — requires user review before saving`);
       }
     } catch (err: any) {
       errors.push(`Row "${item.medicine_name}": ${err.message}`);
