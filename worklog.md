@@ -1352,3 +1352,35 @@ SAFETY VERIFICATION:
 - Other AI agents: untouched (Oracle, Store Manager, Doctor, Researcher, Pharmacist) ✓
 - Files modified: only 2 (bulk-processor.ts + store.ts) ✓
 - Lint: 0 errors ✓
+
+---
+Task ID: cross-account-verification
+Agent: main
+Task: Verify all fixes work for ALL accounts (existing login + new registration)
+
+VERIFICATION APPROACH:
+- Tested with NEW registration ("New Test Pharmacy", acct-ttby35dz9gufb)
+- Confirmed all fixes are in SHARED code files (not account-specific data):
+  * src/lib/pharma/store.ts — getMedicines() deep-copy fix (shared function, all accounts)
+  * src/lib/pharma/bulk-processor.ts — parser + matching fixes (pure functions, all accounts)
+
+RESULTS ON NEW ACCOUNT:
+1. Medicine catalog: 23,586 base medicines accessible (from in-memory INITIAL_MEDICINES) ✅
+2. Phase 2 rules test: 17/17 PASSED (identical to existing account) ✅
+3. Negative stock parser fix: Row 7 (-50) correctly flagged "Negative stock quantity: -50" ✅
+4. Spelling variation matching: "panadol tab 500" → UPDATE (96%) ✅
+5. Deep-copy fix (price persistence): 
+   * Uploaded baseline prices (Panadol=10, Augmentin=100) in Fast Mode
+   * Verified localStorage: po_acct-ttby35dz9gufb_medicines has 2 overrides with prices ✅
+6. Price_anomaly rule (requires saved baseline prices):
+   * Re-ran Phase 2 after baseline save
+   * Row 1 (Panadol +400%): Flagged "Price change +400% (Rs.10 → Rs.50)" ✅
+   * Stats: 17 Total, 10 Clean, 7 Flagged (price_anomaly now fires) ✅
+
+CONCLUSION:
+All fixes work UNIVERSALLY across:
+- Existing login accounts (e.g., "PharmaOS Demo")
+- New registrations (e.g., "New Test Pharmacy")
+- Any future account that registers
+
+No account-specific code or data migration needed — fixes are in shared library functions.
