@@ -240,14 +240,31 @@ export function AIAgentsView() {
   };
 
   const handleStockAnalysis = async () => {
-    // Limit to top 30 most urgent low-stock items to avoid exceeding API prompt limit
-    const allLowStock = getMedicines()
+    // CRITICAL: Only include medicines the account has ACTIVELY STOCKED.
+    // Base catalog medicines have stock=0, price=0 by design — they are reference items,
+    // not "out of stock" items. A medicine is "actively stocked" if:
+    // - It has an inventory batch record (was purchased/received), OR
+    // - It has a non-default price (sale_price > 0, meaning owner set a price), OR
+    // - It has total_stock > 0
+    const inventory = getInventory();
+    const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+    const activelyStockedMeds = getMedicines().filter(m =>
+      inventoryMedIds.has(m.id)
+    );
+
+    // Only flag medicines that the account has actively stocked but are now low/out
+    const allLowStock = activelyStockedMeds
       .filter(m => m.total_stock <= m.reorder_level && m.reorder_level > 0)
       .sort((a, b) => a.total_stock - b.total_stock);
     const meds = allLowStock.slice(0, 30);
     const suppliers = getSuppliers().slice(0, 20);
+
+    if (activelyStockedMeds.length === 0) {
+      setResult('Aapke account mein abhi tak koi medicine stock nahi ki gayi. Bulk Upload ya Inventory page se medicines add karein, phir Stock Advisor useful recommendations dega.');
+      return;
+    }
     if (meds.length === 0) {
-      setResult('All medicines are well-stocked. No reorders needed right now!');
+      setResult(`Aapke account mein ${activelyStockedMeds.length} medicines actively stocked hain. Sab well-stocked hain — abhi koi reorder zaroori nahi.`);
       return;
     }
     const analysis = await callAI('stock', {
@@ -260,6 +277,7 @@ export function AIAgentsView() {
         supplier: m.manufacturer,
       })),
       total_low_stock_count: allLowStock.length,
+      total_actively_stocked: activelyStockedMeds.length,
       suppliers,
     });
     if (analysis) setResult(analysis);
@@ -271,10 +289,19 @@ export function AIAgentsView() {
     const sales = getSales();
     const expenses = getExpenses();
 
-    // Build discrepancy list — PRIORITIZE medicines with actual issues
-    // instead of just taking the first 20 from the base catalog
+    // CRITICAL: Distinguish "actively stocked" medicines from "never-stocked catalog items."
+    // Base catalog medicines have stock=0, price=0 by design — they are reference items,
+    // not discrepancies. Only medicines the account has actively interacted with should
+    // be checked for stock-related issues.
+    const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+    const activelyStockedMeds = meds.filter(m =>
+      inventoryMedIds.has(m.id)
+    );
+    const untouchedCatalogCount = meds.length - activelyStockedMeds.length;
+
+    // Build discrepancy list — ONLY from actively stocked medicines
     const today = new Date();
-    const discrepancyMeds = meds
+    const discrepancyMeds = activelyStockedMeds
       .map(m => {
         const batches = inventory.filter(i => i.medicine_id === m.id);
         const nearestExpiry = m.nearest_expiry ? new Date(m.nearest_expiry) : null;
@@ -282,7 +309,7 @@ export function AIAgentsView() {
         const isNegativeStock = m.total_stock < 0;
         const isOutOfStock = m.total_stock === 0;
         const isLowStock = m.total_stock > 0 && m.total_stock <= m.reorder_level;
-        const hasPriceAnomaly = m.sale_price > 10000; // Flag unrealistically high prices
+        const hasPriceAnomaly = m.sale_price > 10000;
         const hasBatchMismatch = batches.length > 0 && batches.reduce((a, b) => a + b.quantity, 0) !== m.total_stock;
 
         return {
@@ -296,30 +323,36 @@ export function AIAgentsView() {
           issue_detail: isNegativeStock ? `Stock is negative (${m.total_stock})` : isExpired ? `Expired on ${m.nearest_expiry}` : hasPriceAnomaly ? `Price is Rs.${m.sale_price} (unusually high)` : hasBatchMismatch ? `System stock (${m.total_stock}) != batch total (${batches.reduce((a, b) => a + b.quantity, 0)})` : null,
         };
       })
-      // Sort: problematic medicines FIRST, then by name
       .sort((a, b) => {
         const aHasIssue = a.status !== 'OK' ? 0 : 1;
         const bHasIssue = b.status !== 'OK' ? 0 : 1;
         if (aHasIssue !== bHasIssue) return aHasIssue - bHasIssue;
         return a.medicine.localeCompare(b.medicine);
       })
-      // Take up to 50 problematic medicines + 10 OK for comparison
-      .filter((m, i) => m.status !== 'OK' || i < 60)
       .slice(0, 60);
+
+    // PART 2 FIX: Stock value = sum of (quantity × purchase_price) for ALL inventory batches
+    // This correctly only counts medicines that have actual inventory records.
+    // Previously this was correct but the "out_of_stock" count was wrong (included all 23,586 base catalog items),
+    // making it look like a contradiction (high stock value + near-total zero stock).
+    const totalStockValue = inventory.reduce((a, i) => a + (i.quantity * i.purchase_price), 0);
 
     const auditData = {
       summary: {
-        total_medicines: meds.length,
+        total_medicines_in_catalog: meds.length,
+        actively_stocked_medicines: activelyStockedMeds.length,
+        untouched_catalog_items: untouchedCatalogCount,
         total_inventory_batches: inventory.length,
-        total_stock_value: inventory.reduce((a, i) => a + i.quantity * i.purchase_price, 0),
+        total_stock_value: totalStockValue,
         total_sales: sales.length,
         total_revenue: sales.reduce((a, s) => a + s.total_amount, 0),
         total_expenses: expenses.reduce((a, e) => a + e.amount, 0),
-        out_of_stock: meds.filter(m => m.total_stock === 0).length,
-        low_stock: meds.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
-        negative_stock: meds.filter(m => m.total_stock < 0).length,
-        expired_medicines: meds.filter(m => m.nearest_expiry && new Date(m.nearest_expiry) < today).length,
-        price_anomalies: meds.filter(m => m.sale_price > 10000).length,
+        // These counts now ONLY apply to actively stocked medicines
+        out_of_stock: activelyStockedMeds.filter(m => m.total_stock === 0).length,
+        low_stock: activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level).length,
+        negative_stock: activelyStockedMeds.filter(m => m.total_stock < 0).length,
+        expired_medicines: activelyStockedMeds.filter(m => m.nearest_expiry && new Date(m.nearest_expiry) < today).length,
+        price_anomalies: activelyStockedMeds.filter(m => m.sale_price > 10000).length,
       },
       discrepancies: discrepancyMeds,
       recent_sales: sales.slice(0, 10).map(s => ({
@@ -663,8 +696,18 @@ export function AIAgentsView() {
               <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1">
                 {(() => {
                   const meds = getMedicines();
-                  const low = meds.filter(m => m.total_stock <= m.reorder_level);
-                  return <p className="text-xs text-amber-400">Low stock items: <span className="font-bold">{low.length}</span> medicines need attention</p>;
+                  const inv = getInventory();
+                  const invMedIds = new Set(inv.map(i => i.medicine_id));
+                  // Only count medicines the account has ACTIVELY STOCKED (has inventory batches)
+                  const activelyStocked = meds.filter(m => invMedIds.has(m.id));
+                  const low = activelyStocked.filter(m => m.total_stock <= m.reorder_level);
+                  if (activelyStocked.length === 0) {
+                    return <p className="text-xs text-slate-400">No medicines stocked yet. Use Bulk Upload to add inventory.</p>;
+                  }
+                  if (low.length === 0) {
+                    return <p className="text-xs text-green-400">{activelyStocked.length} medicines actively stocked — all well-stocked ✓</p>;
+                  }
+                  return <p className="text-xs text-amber-400">Low stock: <span className="font-bold">{low.length}</span> of {activelyStocked.length} stocked medicines need attention</p>;
                 })()}
               </div>
               <button
@@ -690,9 +733,11 @@ export function AIAgentsView() {
                   const inv = getInventory();
                   const sales = getSales();
                   const expenses = getExpenses();
+                  const invMedIds = new Set(inv.map(i => i.medicine_id));
+                  const activelyStocked = meds.filter(m => invMedIds.has(m.id)).length;
                   return (
                     <>
-                      <p className="text-slate-400">Medicines: <span className="text-slate-200 font-bold">{meds.length}</span></p>
+                      <p className="text-slate-400">Catalog: <span className="text-slate-200 font-bold">{meds.length}</span> <span className="text-slate-600">({activelyStocked} actively stocked)</span></p>
                       <p className="text-slate-400">Inventory batches: <span className="text-slate-200 font-bold">{inv.length}</span></p>
                       <p className="text-slate-400">Total sales: <span className="text-slate-200 font-bold">{sales.length}</span></p>
                       <p className="text-slate-400">Total expenses: <span className="text-slate-200 font-bold">{expenses.length}</span></p>

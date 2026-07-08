@@ -2040,3 +2040,64 @@ SCREENSHOTS:
 PRODUCT COUNT: 23,586 base + 1 new = 23,587 (floor maintained) ✓
 LINT: 0 errors ✓
 OTHER AGENTS: untouched ✓
+
+---
+Task ID: false-alarm-fix-audit-stock-advisor
+Agent: main
+Task: Fix false-alarm logic in Audit Analysis & Stock Advisor — zero-stock base catalog is expected, not a crisis
+
+PART 1 — ROOT CAUSE (plain language):
+Both Audit Analysis and Stock Advisor counted ALL 23,586 base catalog medicines as "out of stock" or "low stock" because these medicines have stock=0 by design (reference catalog, not yet stocked by the pharmacy). The filter `m.total_stock === 0` and `m.total_stock <= m.reorder_level` matched ALL base catalog items.
+
+FIX: Added isActivelyStocked filter — a medicine is only "actively stocked" if it has an inventory batch record (was purchased/received by this account). Base catalog medicines without inventory batches are excluded entirely from stock-related counts.
+
+Applied to:
+1. handleStockAnalysis(): allLowStock now only includes actively stocked medicines
+2. handleAuditAnalysis(): out_of_stock, low_stock, negative_stock, expired_medicines, price_anomalies counts now only apply to actively stocked medicines
+3. Frontend summary display: Stock Advisor shows "X of Y stocked medicines" instead of "23586 medicines need attention"
+4. Audit Analysis summary: shows "Catalog: 23589 (3 actively stocked)" instead of just "Medicines: 23589"
+
+PART 2 — STOCK VALUE CONTRADICTION ROOT CAUSE:
+The stock value calculation (inventory.reduce(a + i.quantity * i.purchase_price)) was actually CORRECT — it only sums inventory batch records. The contradiction ("23,453 out of stock" + "high stock value") was caused by the WRONG out_of_stock count: it counted 23,586 base catalog items as out of stock, but the stock value only came from the 3 inventory batches. After the Part 1 fix, both numbers are now consistent: 0 out of stock (of 3 actively stocked) + Rs.3,700 stock value.
+
+PART 3 — AI PROMPT LANGUAGE FIX:
+Updated system prompts for both Audit and Stock Advisor:
+- Audit: "CRITICAL RULES: NEVER use alarm language like 'theft,' 'diversion,' 'disciplinary action' for medicines that were simply never stocked. If account has few actively stocked medicines, recognize as early-stage account."
+- Stock Advisor: "Only medicines the pharmacy has ACTIVELY STOCKED are included. If pharmacy has only stocked a few medicines, recognize as early-stage account."
+
+BEFORE/AFTER NUMBERS (same test account: 3 medicines uploaded, no sales):
+
+Stock Advisor:
+- BEFORE: "Low stock items: 23586 medicines need attention"
+- AFTER: "3 medicines actively stocked — all well-stocked ✓"
+
+Audit Analysis Summary:
+- BEFORE: "Catalog: 23589" (no distinction), out_of_stock=23586
+- AFTER: "Catalog: 23589 (3 actively stocked)", out_of_stock=0, "Ye normal hai kisi nayee pharmacy ke liye"
+
+Audit AI Language:
+- BEFORE: "possible theft or diversion of stock", "disciplinary actions", "customer trust issues"
+- AFTER: "Ye normal hai kisi nayee pharmacy ke liye jo abhi start-up stage mein hai", "Koi major discrepancies nahi hain"
+
+Stock Value:
+- BEFORE: Rs.3,700 (correct) but contradicted by "23,453 out of stock"
+- AFTER: Rs.3,700 (correct) with "0 out of stock (of 3 actively stocked)" — internally consistent ✓
+
+POSITIVE CONTROL TEST:
+Planted 2 genuine discrepancies:
+- TestMed Alpha: stock set to 5 (below reorder_level=10) → LOW STOCK
+- TestMed Beta: stock set to 0 → OUT OF STOCK
+
+Results:
+- Stock Advisor: "Low stock: 2 of 3 stocked medicines need attention" ✓ (correctly flagged)
+- Audit Analysis: "TestMed Alpha: LOW STOCK (5 units)", "TestMed Beta: OUT OF STOCK (0 units)", "TestMed Gamma: OK STOCK (75 units)" ✓
+- NO false alarm language ✓
+- Genuine discrepancies still caught ✓
+
+SCREENSHOTS:
+- screenshot-stock-advisor-fixed.png — Stock Advisor showing "3 medicines actively stocked — all well-stocked"
+- screenshot-audit-positive-control.png — Audit catching planted TestMed Alpha/Beta discrepancies
+
+PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✓
+LINT: 0 errors ✓
+OTHER AGENTS: untouched ✓

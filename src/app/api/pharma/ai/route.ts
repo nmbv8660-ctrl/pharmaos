@@ -53,8 +53,10 @@ Format your response in clear markdown with sections and bullet points. Be speci
 2. Which suppliers to contact
 3. Priority ordering (urgent vs. routine)
 4. Estimated cost for restocking
-Format your response in clear markdown with tables where appropriate. Be specific with numbers.${langInstruction}`;
-        userPrompt = `Analyze these low-stock medicines and provide reorder recommendations:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
+Format your response in clear markdown with tables where appropriate. Be specific with numbers.
+
+IMPORTANT: Only medicines that the pharmacy has ACTIVELY STOCKED are included in this data. Medicines in the reference catalog that were never stocked are NOT included — do not mention them. If the pharmacy has only stocked a few medicines, recognize this as an early-stage account and phrase recommendations accordingly.${langInstruction}`;
+        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account) and provide reorder recommendations:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
         break;
 
       case 'audit':
@@ -63,7 +65,13 @@ Format your response in clear markdown with tables where appropriate. Be specifi
 2. Root cause analysis for major discrepancies
 3. Financial impact assessment
 4. Recommendations to prevent future issues
-Format in clear markdown with sections. Be thorough but concise.${langInstruction}`;
+Format in clear markdown with sections. Be thorough but concise.
+
+CRITICAL RULES:
+- The pharmacy catalog has ${data.audit?.summary?.total_medicines_in_catalog || 'many'} medicines total, but only ${data.audit?.summary?.actively_stocked_medicines || 'a few'} are actively stocked. The remaining ${data.audit?.summary?.untouched_catalog_items || 0} are reference catalog items that were never stocked — these are NOT discrepancies and should NOT be alarming.
+- NEVER use alarm language like "theft," "diversion," "disciplinary action," "customer trust issues," or "crisis" for medicines that were simply never stocked. These terms should ONLY be used when there is genuine evidence of a real anomaly on actively-stocked medicines.
+- If the account has very few actively stocked medicines (e.g., under 20), recognize this as an early-stage/lightly-populated account and phrase output as neutral context, not a business crisis.
+- Stock-related issues (out-of-stock, low-stock) should ONLY be reported for actively stocked medicines — never for untouched catalog items.${langInstruction}`;
         // Truncate audit data to prevent 502/timeout — send SUMMARY + top discrepancies only
         {
           const audit = data.audit || {};
@@ -71,7 +79,7 @@ Format in clear markdown with sections. Be thorough but concise.${langInstructio
           const discrepancies = (audit.discrepancies || []).slice(0, 30); // Top 30 discrepancies only
           const recentSales = (audit.recent_sales || []).slice(0, 5); // Last 5 sales
           const truncatedAudit = { summary, discrepancies, recent_sales: recentSales };
-          userPrompt = `Analyze this pharmacy audit data (showing top ${discrepancies.length} discrepancies of ${summary.total_medicines || 0} total medicines):\n\n${JSON.stringify(truncatedAudit, null, 2)}`;
+          userPrompt = `Analyze this pharmacy audit data (showing top ${discrepancies.length} discrepancies of ${summary.actively_stocked_medicines || 0} actively stocked medicines, out of ${summary.total_medicines_in_catalog || 0} total catalog items):\n\n${JSON.stringify(truncatedAudit, null, 2)}`;
         }
         break;
 
