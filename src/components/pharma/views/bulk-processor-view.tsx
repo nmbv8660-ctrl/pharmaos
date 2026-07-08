@@ -78,6 +78,11 @@ export function BulkProcessorView() {
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
 
+  // --- Filter state for clickable stat cards ---
+  // null = show all; otherwise filter by match_type or status
+  type StatFilter = 'new' | 'update' | 'ambiguous' | 'clean' | 'flagged' | 'failed' | null;
+  const [statFilter, setStatFilter] = useState<StatFilter>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
@@ -352,10 +357,25 @@ export function BulkProcessorView() {
 
       // Use saveProcessedItems to get a preview count (for logging/UX)
       const preview = saveProcessedItems(summary, selectedIndices);
+      void preview; // kept for potential future UX use
 
       const res = bulkProcessMedicines(toSave);
       setSaveResult(res);
-      setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye! (Preview: ${preview.saved} eligible)`);
+
+      // HONEST error handling: if ALL items failed, show red error, not green success
+      const totalAttempted = toSave.length;
+      const totalSucceeded = res.saved + res.updated;
+      if (totalSucceeded === 0 && totalAttempted > 0) {
+        // ALL items failed — show honest error
+        setError(`❌ Save FAILED: 0 of ${totalAttempted} items saved. ${res.errors.length} errors: ${res.errors.slice(0, 3).join('; ')}${res.errors.length > 3 ? ` (+${res.errors.length - 3} more)` : ''}`);
+        setNotice(null);
+      } else if (res.errors.length > 0) {
+        // PARTIAL success — show warning with error count
+        setNotice(`⚠️ ${res.saved} new + ${res.updated} updated saved, BUT ${res.errors.length} items failed: ${res.errors.slice(0, 2).join('; ')}${res.errors.length > 2 ? ` (+${res.errors.length - 2} more)` : ''}`);
+      } else {
+        // FULL success
+        setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye!`);
+      }
       setSelectedIndices(new Set());
     } catch (e: any) {
       setError(`Save error: ${e?.message || e}`);
@@ -371,6 +391,7 @@ export function BulkProcessorView() {
     setSaveResult(null);
     setFastAutoSaved(null);
     setSelectedIndices(new Set());
+    setStatFilter(null);
     setPasteText('');
     setFileName(null);
     setImageFileName(null);
@@ -384,15 +405,46 @@ export function BulkProcessorView() {
   // Derived data
   // ============================================================
 
+  // Helper: generate a human-readable "reason" for why an item is in its category
+  function getItemReason(item: ProcessedItem): string {
+    // If item has flags, show the first flag as the reason
+    if (item.flag_details.length > 0) {
+      return item.flag_details[0];
+    }
+    // No flags — explain the match_type
+    if (item.match_type === 'new') {
+      return 'No matching entry found in inventory';
+    }
+    if (item.match_type === 'update' && item.matched_medicine_name) {
+      return `Matched: ${item.matched_medicine_name} at ${item.match_confidence}%`;
+    }
+    if (item.match_type === 'ambiguous' && item.matched_medicine_name) {
+      return `${item.match_confidence}% match → ${item.matched_medicine_name}`;
+    }
+    return '—';
+  }
+
   // Items to display in results table.
-  // Fast Mode: shows flagged items + ambiguous-clean items (which need review).
+  // If statFilter is set, show only items matching that filter (overrides mode).
+  // Fast Mode (no filter): shows flagged items + ambiguous-clean items.
   //    Clean new/update items are auto-saved and hidden.
-  // Review Mode: shows ALL items.
+  // Review Mode (no filter): shows ALL items.
   const visibleItems = useMemo(() => {
-    if (!summary) return [] as { item: ProcessedItem; idx: number }[];
+    if (!summary) return [] as { item: ProcessedItem; idx: number; reason: string }[];
     const rows = summary.items
-      .map((item, idx) => ({ item, idx }))
+      .map((item, idx) => ({ item, idx, reason: getItemReason(item) }))
       .filter(({ item }) => {
+        // If stat filter is active, filter by that criterion
+        if (statFilter) {
+          if (statFilter === 'new') return item.match_type === 'new';
+          if (statFilter === 'update') return item.match_type === 'update';
+          if (statFilter === 'ambiguous') return item.match_type === 'ambiguous';
+          if (statFilter === 'clean') return item.status === 'clean';
+          if (statFilter === 'flagged') return item.status === 'flagged';
+          if (statFilter === 'failed') return item.status === 'failed';
+          return true;
+        }
+        // No stat filter — use mode-based filtering
         if (mode === 'fast') {
           // Show flagged items AND ambiguous-clean items (need user review)
           // Hide only clean new/update items (already auto-saved)
@@ -404,7 +456,7 @@ export function BulkProcessorView() {
         return true;
       });
     return rows;
-  }, [summary, mode]);
+  }, [summary, mode, statFilter]);
 
   // Preview of how many items will be saved if user clicks Save now
   const savePreview = useMemo(() => {
@@ -693,17 +745,42 @@ export function BulkProcessorView() {
             )}
           </div>
 
-          {/* Summary stats — 7 cards so match-type axis reconciles:
-              New + Update + Ambiguous = Total Rows */}
-          <div className="grid grid-cols-2 md:grid-cols-7 gap-2">
-            <StatCard label="Total Rows" value={summary.total_rows} color="slate" icon={Database} />
-            <StatCard label="Clean" value={summary.clean_count} color="green" icon={CheckCircle} />
-            <StatCard label="Flagged" value={summary.flagged_count} color="amber" icon={AlertTriangle} />
-            <StatCard label="Failed" value={summary.failed_count} color="red" icon={XCircle} />
-            <StatCard label="New" value={summary.new_items} color="teal" icon={Package} />
-            <StatCard label="Update" value={summary.update_items} color="blue" icon={Tag} />
-            <StatCard label="Ambiguous" value={summary.ambiguous_items} color="purple" icon={AlertCircle} />
+          {/* Summary stats — 7 clickable cards in ONE horizontal row.
+              Desktop: single row with horizontal scroll if needed (no wrap).
+              Mobile: 2-3 per row grid.
+              Click a card → filter the table below by that category. */}
+          <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-thin">
+            <StatCard label="Total" value={summary.total_rows} color="slate" icon={Database}
+              active={statFilter === null} onClick={() => setStatFilter(null)} />
+            <StatCard label="Clean" value={summary.clean_count} color="green" icon={CheckCircle}
+              active={statFilter === 'clean'} onClick={() => setStatFilter('clean')} />
+            <StatCard label="Flagged" value={summary.flagged_count} color="amber" icon={AlertTriangle}
+              active={statFilter === 'flagged'} onClick={() => setStatFilter('flagged')} />
+            <StatCard label="Failed" value={summary.failed_count} color="red" icon={XCircle}
+              active={statFilter === 'failed'} onClick={() => setStatFilter('failed')} />
+            <StatCard label="New" value={summary.new_items} color="teal" icon={Package}
+              active={statFilter === 'new'} onClick={() => setStatFilter('new')} />
+            <StatCard label="Update" value={summary.update_items} color="blue" icon={Tag}
+              active={statFilter === 'update'} onClick={() => setStatFilter('update')} />
+            <StatCard label="Ambiguous" value={summary.ambiguous_items} color="purple" icon={AlertCircle}
+              active={statFilter === 'ambiguous'} onClick={() => setStatFilter('ambiguous')} />
           </div>
+
+          {/* Filter indicator + Clear button */}
+          {statFilter && (
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-slate-400">
+                Filtered by: <span className="text-brand font-semibold capitalize">{statFilter}</span>
+                {' '}({visibleItems.length} items)
+              </span>
+              <button
+                onClick={() => setStatFilter(null)}
+                className="px-2 py-1 rounded border border-slate-600/50 text-slate-300 hover:bg-slate-800/40 flex items-center gap-1"
+              >
+                <X className="h-3 w-3" /> Clear Filter / Show All
+              </button>
+            </div>
+          )}
 
           {/* Action buttons */}
           <div className="flex items-center gap-2 flex-wrap pt-1">
@@ -739,24 +816,27 @@ export function BulkProcessorView() {
                     <th className="px-2 py-2">Expiry</th>
                     <th className="px-2 py-2">Match</th>
                     <th className="px-2 py-2">Status</th>
-                    <th className="px-2 py-2">Flags</th>
+                    <th className="px-2 py-2 min-w-[180px]">Reason</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleItems.length === 0 && (
                     <tr>
                       <td colSpan={8} className="text-center py-8 text-slate-500">
-                        {mode === 'fast'
-                          ? '🎉 Koi flagged items nahi — sab clean the aur auto-save ho gaye!'
-                          : 'Koi items nahi.'}
+                        {statFilter
+                          ? `No items in "${statFilter}" category.`
+                          : (mode === 'fast'
+                            ? '🎉 Koi flagged items nahi — sab clean the aur auto-save ho gaye!'
+                            : 'Koi items nahi.')}
                       </td>
                     </tr>
                   )}
-                  {visibleItems.map(({ item, idx }) => (
+                  {visibleItems.map(({ item, idx, reason }) => (
                     <ResultRow
                       key={idx}
                       item={item}
                       idx={idx}
+                      reason={reason}
                       selected={selectedIndices.has(idx)}
                       onToggle={() => toggleSelect(idx)}
                     />
@@ -886,12 +966,14 @@ function ModeCard({
 }
 
 function StatCard({
-  label, value, color, icon: Icon
+  label, value, color, icon: Icon, active, onClick
 }: {
   label: string;
   value: number;
   color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue' | 'purple';
   icon: React.ComponentType<{ className?: string }>;
+  active?: boolean;
+  onClick?: () => void;
 }) {
   const colorClasses: Record<string, string> = {
     slate: 'border-slate-700/40 text-slate-300 bg-slate-900/40',
@@ -911,22 +993,28 @@ function StatCard({
     blue: 'text-blue-400',
     purple: 'text-purple-400',
   };
+  // Active card gets a glow ring; non-active cards are dimmed slightly
+  const activeRing = active ? 'ring-2 ring-brand/60 shadow-[0_0_15px_rgba(2,195,154,0.15)] scale-[1.02]' : 'opacity-80 hover:opacity-100 hover:scale-[1.01]';
   return (
-    <div className={`rounded-lg border p-3 flex items-center gap-3 ${colorClasses[color]}`}>
-      <Icon className={`h-4 w-4 ${iconColor[color]}`} />
-      <div>
+    <button
+      onClick={onClick}
+      className={`rounded-lg border p-3 flex items-center gap-2 transition-all duration-150 cursor-pointer flex-shrink-0 min-w-[110px] ${colorClasses[color]} ${activeRing}`}
+    >
+      <Icon className={`h-4 w-4 flex-shrink-0 ${iconColor[color]}`} />
+      <div className="text-left">
         <div className="text-lg font-bold leading-none">{value}</div>
         <div className="text-[10px] uppercase tracking-wide opacity-70 mt-0.5">{label}</div>
       </div>
-    </div>
+    </button>
   );
 }
 
 function ResultRow({
-  item, idx, selected, onToggle
+  item, idx, reason, selected, onToggle
 }: {
   item: ProcessedItem;
   idx: number;
+  reason: string;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -978,9 +1066,9 @@ function ResultRow({
         />
       </td>
       <td className="px-2 py-2 text-slate-200">
-        <div className="font-medium truncate max-w-[180px]">{item.medicine_name || <span className="text-red-400 italic">— missing —</span>}</div>
+        <div className="font-medium truncate max-w-[160px]">{item.medicine_name || <span className="text-red-400 italic">— missing —</span>}</div>
         {item.matched_medicine_name && (
-          <div className="text-[10px] text-slate-500 truncate max-w-[180px]">→ {item.matched_medicine_name}</div>
+          <div className="text-[10px] text-slate-500 truncate max-w-[160px]">→ {item.matched_medicine_name}</div>
         )}
       </td>
       <td className="px-2 py-2 text-right font-mono text-slate-300">
@@ -995,17 +1083,9 @@ function ResultRow({
       <td className="px-2 py-2">{matchBadge}</td>
       <td className="px-2 py-2">{statusBadge}</td>
       <td className="px-2 py-2 text-[11px] text-slate-400">
-        {item.flag_details.length > 0 ? (
-          <ul className="space-y-0.5">
-            {item.flag_details.slice(0, 3).map((f, i) => (
-              <li key={i} className="leading-tight">• {f}</li>
-            ))}
-            {item.flag_details.length > 3 && (
-              <li className="text-slate-500">+{item.flag_details.length - 3} more</li>
-            )}
-          </ul>
-        ) : (
-          <span className="text-green-500/70">—</span>
+        <div className="leading-tight">{reason}</div>
+        {item.flag_details.length > 1 && (
+          <div className="text-slate-500 mt-0.5">+{item.flag_details.length - 1} more flag(s)</div>
         )}
       </td>
     </tr>

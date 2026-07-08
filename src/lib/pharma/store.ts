@@ -537,15 +537,29 @@ export function resetDB(): void {
 // CRITICAL: Must return DEEP COPIES, not shallow copies. Otherwise mutations to returned
 // objects (e.g., from bulkProcessMedicines) will mutate the original INITIAL_MEDICINES
 // objects, causing saveMedicines() to see them as unchanged and skip saving overrides.
+// CRITICAL: Must ALSO include account-specific new medicines (IDs like 'med-bulk-xxx')
+// that are NOT in INITIAL_MEDICINES. Without this, new medicines created via Bulk
+// Processor are saved to localStorage but never visible via getMedicines() — a silent
+// failure where UI shows "success" but the medicine doesn't appear in the inventory list.
 export function getMedicines(): Medicine[] {
   const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
   if (accountOverrides.length === 0) return INITIAL_MEDICINES.map(m => ({ ...m }));
   // Merge: start with global in-memory catalog, apply account overrides by ID
   const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
-  return INITIAL_MEDICINES.map(g => {
+  const result = INITIAL_MEDICINES.map(g => {
     const o = overrideMap.get(g.id);
     return o ? { ...o } : { ...g };
   });
+  // ALSO append account-specific new medicines (not in INITIAL_MEDICINES).
+  // These are medicines created via Bulk Processor or manual add — they have
+  // IDs like 'med-bulk-xxx' or 'med-xxx' that don't exist in the base catalog.
+  const globalIds = new Set(INITIAL_MEDICINES.map(m => m.id));
+  for (const o of accountOverrides) {
+    if (!globalIds.has(o.id)) {
+      result.push({ ...o });
+    }
+  }
+  return result;
 }
 export function saveMedicines(data: Medicine[]): void {
   // Only save medicines that differ from the in-memory INITIAL_MEDICINES catalog

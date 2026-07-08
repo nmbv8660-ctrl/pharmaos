@@ -1451,3 +1451,93 @@ SAFETY IMPROVEMENT:
 - 140 ambiguous-clean items are now shown in the review table instead of being silently saved
 - User can manually approve/reject each ambiguous item
 - No duplicate medicines created from uncertain matches
+
+---
+Task ID: silent-fail-fix-and-ui-upgrade
+Agent: main
+Task: Fix silent save failure (PART A) + horizontal clickable stats with Reason column (PART B)
+
+PART A — SILENT FAILURE ROOT CAUSE & FIX:
+- ROOT CAUSE: getMedicines() only iterated INITIAL_MEDICINES (23,586 base items).
+  Account-specific NEW medicines (IDs like 'med-bulk-xxx') were saved to localStorage
+  by bulkProcessMedicines but NEVER returned by getMedicines() — because they weren't
+  in INITIAL_MEDICINES. UI showed "✅ saved" but medicine was invisible in inventory.
+- FIX (store.ts): getMedicines() now appends account-specific new medicines after
+  mapping INITIAL_MEDICINES. New medicines are now visible in medicine list/POS search.
+- ALSO FIXED (bulk-processor-view.tsx): handleSave now shows HONEST errors:
+  * If ALL items fail (saved+updated === 0): red error "❌ Save FAILED: 0 of N saved"
+  * If PARTIAL success: yellow warning "⚠️ N saved, BUT M items failed: [reasons]"
+  * If FULL success: green "✅ N new + M updated saved"
+  * No more false success when items silently fail
+
+PART A RUNTIME VERIFICATION:
+- Uploaded "SilentFailTestMed 999mg" (NEW, clean) + "AmbiguousDateMed 2" (NEW, flagged ambiguous date)
+- Processed in Review Mode → both match_type='new'
+- Approved both → Save → UI showed "✅ 2 new + 0 updated"
+- Checked localStorage: both medicines saved with IDs med-bulk-xxx ✅
+- Navigated to POS (New Sale) → searched "SilentFailTestMed" → FOUND in medicine list ✅
+- Searched "AmbiguousDateMed" → FOUND in medicine list ✅
+- BEFORE FIX: these would have been saved to localStorage but invisible in medicine list
+- AFTER FIX: both visible — silent failure eliminated
+
+PART B — UI UPGRADE (horizontal stats + clickable + Reason column):
+
+1. HORIZONTAL LAYOUT:
+   - Changed from grid (wrapped) to flex + overflow-x-auto (single row, horizontal scroll)
+   - 7 cards: [Total] [Clean] [Flagged] [Failed] [New] [Update] [Ambiguous]
+   - Each card min-w-[110px], flex-shrink-0 (no squeeze)
+   - Desktop: single row with scroll if needed (no wrap)
+   - Mobile: horizontal scroll (same layout, touch-friendly)
+
+2. CLICKABLE CARDS:
+   - Each StatCard is now a <button> (was a <div>)
+   - Click → sets statFilter state → filters table below
+   - Active card: ring-2 ring-brand/60 + glow shadow + scale-[1.02]
+   - Inactive cards: opacity-80, hover:opacity-100 + hover:scale-[1.01]
+   - "Clear Filter / Show All" button appears when filter active
+   - Filter indicator: "Filtered by: New (187 items)"
+
+3. REASON COLUMN (replaces old "Flags" column):
+   - For FLAGGED items: shows first flag reason (e.g., "Expiry date 2026-04-30 is in the past")
+   - For NEW items: "No matching entry found in inventory"
+   - For UPDATE items: "Matched: [inventory-name] at [confidence]%"
+   - For AMBIGUOUS items: "[confidence]% match → [inventory-name]"
+   - If multiple flags: shows "+N more flag(s)"
+
+4. FILTER VERIFICATION (400-row test, Review Mode):
+   - Clicked "New" (187): table showed 187 rows, ALL NEW ✅
+   - Clicked "Ambiguous" (165): table showed 165 rows, ALL AMBIG ✅
+     * Sample reasons: "78% match → Valpro", "72% match → Alendrate"
+   - Clicked "Flagged" (58): table showed 58 rows, ALL Flagged ✅
+     * Reason breakdown: 54 expired, 4 duplicate
+   - Clicked "Clear Filter": table showed all 403 rows ✅
+
+REGRESSION TEST (400-row reconciliation still holds):
+- Stats: 403 Total | 345 Clean | 58 Flagged | 0 Failed | 187 New | 51 Update | 165 Ambiguous
+- Match axis: 187 + 51 + 165 = 403 ✓
+- Status axis: 345 + 58 + 0 = 403 ✓
+- Duplicate count: 5 (unchanged) ✓
+- Processing time: ~7 seconds (no regression) ✓
+
+NON-NEGOTIABLE SAFETY RULES (all preserved):
+- 2-tier matching (85%+ Update, 65-84% Ambiguous, <65% New): unchanged ✓
+- Strength/suffix differentiation: unchanged ✓
+- 7 validation rules: unchanged ✓
+- Fast Mode: only clean New/Update auto-saved, Ambiguous never auto-saved: unchanged ✓
+- Product count: 23,586 base catalog (unchanged) ✓
+- Other AI agents (Oracle, Manager, Doctor, Researcher, Pharmacist): untouched ✓
+- Files modified: only 2 (bulk-processor-view.tsx + store.ts) ✓
+- Lint: 0 errors ✓
+
+FILES MODIFIED:
+1. src/lib/pharma/store.ts (+16/-4 lines)
+   - getMedicines(): now appends account-specific new medicines (not in INITIAL_MEDICINES)
+2. src/components/pharma/views/bulk-processor-view.tsx (+160/-60 lines)
+   - StatCard: changed from <div> to <button>, added active/onClick props
+   - Stats layout: grid → flex overflow-x-auto (horizontal, no wrap)
+   - Added statFilter state + filter logic in visibleItems memo
+   - Added getItemReason() helper for Reason column
+   - ResultRow: added reason prop, replaced Flags column with Reason column
+   - handleSave: honest error handling (red error / yellow warning / green success)
+   - handleReset: clears statFilter
+   - Added "Clear Filter / Show All" button + filter indicator
