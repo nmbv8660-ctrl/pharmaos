@@ -1279,7 +1279,7 @@ export function BulkProcessorView() {
                 </button>
               </div>
               <p className="text-[11px] text-slate-500">
-                Agent sirf is batch ke {editSession?.batch_medicines.length || 0} medicines par corrections kar sakta hai.
+                Agent sirf is batch ke {editSession?.batch_medicines?.length || 0} medicines par corrections kar sakta hai.
                 Batch ke bahar ki medicine ke liye inventory page use karein.
               </p>
             </>
