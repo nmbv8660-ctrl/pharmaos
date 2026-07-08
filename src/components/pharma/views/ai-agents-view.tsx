@@ -262,22 +262,57 @@ export function AIAgentsView() {
     const sales = getSales();
     const expenses = getExpenses();
 
+    // Build discrepancy list — PRIORITIZE medicines with actual issues
+    // instead of just taking the first 20 from the base catalog
+    const today = new Date();
+    const discrepancyMeds = meds
+      .map(m => {
+        const batches = inventory.filter(i => i.medicine_id === m.id);
+        const nearestExpiry = m.nearest_expiry ? new Date(m.nearest_expiry) : null;
+        const isExpired = nearestExpiry && nearestExpiry < today;
+        const isNegativeStock = m.total_stock < 0;
+        const isOutOfStock = m.total_stock === 0;
+        const isLowStock = m.total_stock > 0 && m.total_stock <= m.reorder_level;
+        const hasPriceAnomaly = m.sale_price > 10000; // Flag unrealistically high prices
+        const hasBatchMismatch = batches.length > 0 && batches.reduce((a, b) => a + b.quantity, 0) !== m.total_stock;
+
+        return {
+          medicine: m.name,
+          system_stock: m.total_stock,
+          batch_count: batches.length,
+          batch_total_quantity: batches.reduce((a, b) => a + b.quantity, 0),
+          nearest_expiry: m.nearest_expiry || 'N/A',
+          sale_price: m.sale_price,
+          status: isNegativeStock ? 'NEGATIVE_STOCK_ANOMALY' : isExpired ? 'EXPIRED' : isOutOfStock ? 'OUT_OF_STOCK' : isLowStock ? 'LOW_STOCK' : hasPriceAnomaly ? 'PRICE_ANOMALY' : hasBatchMismatch ? 'BATCH_MISMATCH' : 'OK',
+          issue_detail: isNegativeStock ? `Stock is negative (${m.total_stock})` : isExpired ? `Expired on ${m.nearest_expiry}` : hasPriceAnomaly ? `Price is Rs.${m.sale_price} (unusually high)` : hasBatchMismatch ? `System stock (${m.total_stock}) != batch total (${batches.reduce((a, b) => a + b.quantity, 0)})` : null,
+        };
+      })
+      // Sort: problematic medicines FIRST, then by name
+      .sort((a, b) => {
+        const aHasIssue = a.status !== 'OK' ? 0 : 1;
+        const bHasIssue = b.status !== 'OK' ? 0 : 1;
+        if (aHasIssue !== bHasIssue) return aHasIssue - bHasIssue;
+        return a.medicine.localeCompare(b.medicine);
+      })
+      // Take up to 50 problematic medicines + 10 OK for comparison
+      .filter((m, i) => m.status !== 'OK' || i < 60)
+      .slice(0, 60);
+
     const auditData = {
       summary: {
         total_medicines: meds.length,
+        total_inventory_batches: inventory.length,
         total_stock_value: inventory.reduce((a, i) => a + i.quantity * i.purchase_price, 0),
         total_sales: sales.length,
         total_revenue: sales.reduce((a, s) => a + s.total_amount, 0),
         total_expenses: expenses.reduce((a, e) => a + e.amount, 0),
         out_of_stock: meds.filter(m => m.total_stock === 0).length,
         low_stock: meds.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
+        negative_stock: meds.filter(m => m.total_stock < 0).length,
+        expired_medicines: meds.filter(m => m.nearest_expiry && new Date(m.nearest_expiry) < today).length,
+        price_anomalies: meds.filter(m => m.sale_price > 10000).length,
       },
-      discrepancies: meds.slice(0, 20).map(m => ({
-        medicine: m.name,
-        system_stock: m.total_stock,
-        batch_count: inventory.filter(i => i.medicine_id === m.id).length,
-        status: m.total_stock === 0 ? 'OUT_OF_STOCK' : m.total_stock <= m.reorder_level ? 'LOW' : 'OK',
-      })),
+      discrepancies: discrepancyMeds,
       recent_sales: sales.slice(0, 10).map(s => ({
         invoice: s.invoice_number,
         total: s.total_amount,
