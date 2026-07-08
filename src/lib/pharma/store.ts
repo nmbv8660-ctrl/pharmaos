@@ -502,8 +502,6 @@ function seedAccountData(account: StoreAccount): void {
   ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
   // CRITICAL: Do NOT seed demo staff. A fresh account must start with ZERO
   // managers and ZERO sellers — the owner adds every staff member themselves.
-  // Previously this seeded DEMO_STAFF (Ahmed Khan, Imran Qureshi, Bilal Ahmed)
-  // which made every new account appear to "inherit" staff from another account.
   ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
@@ -529,6 +527,18 @@ function seedAccountData(account: StoreAccount): void {
   ]));
   ls.setItem(prefix + DATA_KEYS.ONLINE_ORDERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.EXPIRY_ALERTS, JSON.stringify([]));
+
+  // CRITICAL: Initialize Bulk Processor storage keys at registration.
+  // These were previously created lazily (only when first used), which meant
+  // a fresh account had no upload-history or bulk-session storage until the
+  // user performed their first upload. If anything went wrong during that
+  // first upload, the keys were never created, causing "history not appearing"
+  // and other silent failures. By initializing them here, we guarantee they
+  // exist from the moment the account is created.
+  ls.setItem(`po_bulk_session_${account.id}`, JSON.stringify(null));
+  ls.setItem(`po_upload_history_${account.id}`, JSON.stringify([]));
+  ls.setItem(`po_audit_log_${account.id}`, JSON.stringify([]));
+
   ls.setItem(prefix + DATA_KEYS.INIT, '1');
 }
 
@@ -619,6 +629,18 @@ export function migrateAccountData(accountId: string): void {
     } catch {
       ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
     }
+  }
+
+  // 3. Ensure Bulk Processor storage keys exist (for old accounts created before this fix)
+  // These are initialized at registration for new accounts, but old accounts may not have them.
+  if (!ls.getItem(`po_bulk_session_${accountId}`)) {
+    ls.setItem(`po_bulk_session_${accountId}`, JSON.stringify(null));
+  }
+  if (!ls.getItem(`po_upload_history_${accountId}`)) {
+    ls.setItem(`po_upload_history_${accountId}`, JSON.stringify([]));
+  }
+  if (!ls.getItem(`po_audit_log_${accountId}`)) {
+    ls.setItem(`po_audit_log_${accountId}`, JSON.stringify([]));
   }
 }
 

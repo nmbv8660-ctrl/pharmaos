@@ -1,0 +1,21 @@
+name,price,stock,expiry
+TestNewMed Alpha,10,100,12/2028
+TestNewMed Beta,20,50,12/2028
+TestNewMed Gamma,30,75,12/2028
+TestNewMed Delta,15,60,06/2027
+TestNewMed Epsilon,25,40,03/2029
+Panadol,5.50,100,12/2028
+Augmentin,45.00,50,12/2028
+Brufen,12.00,80,12/2028
+Arnil,8.00,60,12/2028
+Artifen,6.50,120,12/2028
+TestAmbigMed Zeta,18,45,01/2025
+TestAmbigMed Eta,22,35,03/2025
+TestFlagMed Theta,5,200,12/2028
+TestFlagMed Iota,999,10,12/2028
+TestFlagMed Kappa,3,-50,12/2028
+TestFlagMed Lambda,8,999999,12/2028
+TestFlagMed Mu,4,50,03/04/26
+TestNewMed Nu,40,30,12/2028
+TestNewMed Xi,35,25,12/2028
+TestNewMed Omicron,50,20,12/2028

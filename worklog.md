@@ -2146,3 +2146,71 @@ SCREENSHOTS:
 PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✅
 LINT: 0 errors ✅
 OTHER AGENTS: untouched ✅
+
+---
+Task ID: final-master-prompt-permanent-fix
+Agent: main
+Task: Permanent regression-proof fix for Bulk Processor — new registration end-to-end test + consolidation
+
+ROOT CAUSE OF REPEATED REGRESSIONS (plain language):
+The Bulk Processor's storage keys (po_bulk_session_{id}, po_upload_history_{id}, po_audit_log_{id}) were NOT initialized at registration. They were created LAZILY — only when the user first performed an upload/save. This meant:
+1. A fresh account had NO upload-history storage until the first successful upload
+2. If anything went wrong during the first upload, the key was never created → "history not appearing"
+3. The same applied to bulk-session (30-min edit window) and audit-log
+4. Old accounts (created before fixes) also lacked these keys → silent failures
+
+FIX (structural, not patch):
+1. seedAccountData() now initializes ALL 15 storage keys at registration:
+   - 12 existing DATA_KEYS (medicines, inventory, sellers, sales, etc.)
+   - 3 NEW: po_bulk_session_{id}=null, po_upload_history_{id}=[], po_audit_log_{id}=[]
+2. migrateAccountData() (runs on every login) now also checks and creates these 3 keys if missing
+   — this self-heals old accounts that were created before the fix
+
+CONSOLIDATION:
+- getInventorySummary() — shared function for stock/value/alerts (created in previous round)
+- bulkProcessMedicines() — single function for saving bulk-upload results (already existed)
+- getMedicines()/saveMedicines() — shared functions for reading/writing medicines (already existed)
+- addUploadHistory()/getUploadHistory() — shared functions for upload history (already existed)
+- createBulkSession()/getActiveSession() — shared functions for edit sessions (already existed)
+
+ALL UI components now call these shared functions — no duplicated logic.
+
+REGISTRATION #1 TEST (Master Test Pharmacy 1):
+✅ All 15 storage keys initialized at registration (including 3 new bulk-processor keys)
+✅ Upload 20-row CSV → Process → Stats appeared (15 clean, 5 flagged, 15 new, 5 update)
+✅ Approve All Clean → Save → "10 new + 5 updated" confirmed
+✅ Upload History visible immediately after save
+✅ Navigated to POS → searched "TestNewMed Alpha" → FOUND in inventory ✓
+✅ 15 medicine overrides + 15 inventory batches in localStorage
+✅ Page refreshed → Login → Bulk Upload → Upload History still visible (49m left)
+✅ Screenshot: screenshot-reg1-full-flow.png
+
+REGISTRATION #2 TEST (Master Test Pharmacy 2):
+✅ Account 2 completely isolated from Account 1 (0 overrides, 0 batches, 0 history)
+✅ Same 20-row CSV → Process → "Auto-saved: 10 new + 5 updated"
+✅ Upload History visible
+✅ 15 medicine overrides + 15 inventory batches in localStorage
+✅ Screenshot: screenshot-reg2-full-flow.png
+
+CROSS-ACCOUNT ISOLATION:
+✅ Account 1 data (acct-jivmxnyv3ny7s): 15 meds, 15 batches, 1 history entry
+✅ Account 2 data (acct-za6n5zahorwa2): 15 meds, 15 batches, 1 history entry (separate)
+✅ Account 2 had ZERO Account 1 data at registration
+
+PRODUCT COUNT: 23,586 base catalog (unchanged floor) ✅
+LINT: 0 errors ✅
+OTHER AI AGENTS: untouched ✅
+
+MANUAL TEST CHECKLIST (for future regressions):
+1. Register fresh account
+2. Verify ALL 15 storage keys exist (including bulk_session, upload_history, audit_log)
+3. Upload 20-row CSV in Review Mode
+4. Verify stats/table appear with correct numbers
+5. Approve all clean items
+6. Click Save → verify success message with correct counts
+7. Navigate to POS → search for a test medicine → verify it's in inventory
+8. Verify Upload History visible
+9. Refresh page → re-login → verify Upload History still visible with countdown
+10. Wait 10+ minutes → verify history still visible with reduced countdown
+11. Register second account → verify zero cross-contamination
+12. Repeat steps 3-10 on second account
