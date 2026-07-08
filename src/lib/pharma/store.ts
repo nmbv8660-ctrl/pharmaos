@@ -703,6 +703,70 @@ export function getBatchesForMedicine(medicineId: string): Inventory[] {
       return aDate - bDate;
     });
 }
+
+// ============================================================
+// SHARED INVENTORY SUMMARY — single source of truth
+// Used by Dashboard, Medicines page, AI agents, Store Manager,
+// and any other UI that shows stock/alert/value numbers.
+// CRITICAL: Only counts medicines the account has ACTIVELY STOCKED
+// (has inventory batch records). Base catalog medicines with stock=0
+// by design are NOT counted as "out of stock" — they are reference items.
+// ============================================================
+
+export interface InventorySummary {
+  total_catalog: number;           // Total medicines in catalog (base + overrides)
+  actively_stocked: number;        // Medicines with real inventory batch records
+  untouched_catalog: number;       // Base catalog medicines never stocked (NOT discrepancies)
+  out_of_stock: number;            // Actively stocked medicines with stock=0
+  low_stock: number;               // Actively stocked medicines with stock <= reorder_level (>0)
+  in_stock: number;                // Actively stocked medicines with stock > 0
+  total_inventory_value: number;   // Sum of (quantity × purchase_price) for ALL inventory batches
+  expiring_soon: number;           // Inventory batches expiring within 90 days
+  low_stock_medicines: Medicine[]; // Actual medicine objects for display
+  expiring_batches: Inventory[];   // Actual inventory objects for display
+}
+
+export function getInventorySummary(): InventorySummary {
+  const meds = getMedicines();
+  const inventory = getInventory();
+  const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+
+  // Only medicines with inventory batch records are "actively stocked"
+  const activelyStockedMeds = meds.filter(m => inventoryMedIds.has(m.id));
+  const untouchedCount = meds.length - activelyStockedMeds.length;
+
+  const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
+  const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level);
+  const inStock = activelyStockedMeds.filter(m => m.total_stock > 0);
+
+  // Stock value = sum of (quantity × purchase_price) for ALL inventory batches
+  const totalValue = inventory.reduce((acc, inv) => acc + (inv.quantity * inv.purchase_price), 0);
+
+  // Expiring soon (within 90 days)
+  const now = Date.now();
+  const expiringBatches = inventory.filter(inv => {
+    const diff = new Date(inv.expiry_date).getTime() - now;
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    return days > 0 && days <= 90;
+  });
+
+  // Low stock medicines for display (sorted by stock ascending)
+  const lowStockMeds = [...lowStock, ...outOfStock].sort((a, b) => a.total_stock - b.total_stock);
+
+  return {
+    total_catalog: meds.length,
+    actively_stocked: activelyStockedMeds.length,
+    untouched_catalog: untouchedCount,
+    out_of_stock: outOfStock.length,
+    low_stock: lowStock.length,
+    in_stock: inStock.length,
+    total_inventory_value: totalValue,
+    expiring_soon: expiringBatches.length,
+    low_stock_medicines: lowStockMeds,
+    expiring_batches: expiringBatches,
+  };
+}
+
 export function saveInventory(data: Inventory[]): void { write(acctKey(DATA_KEYS.INVENTORY), data); }
 
 export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }

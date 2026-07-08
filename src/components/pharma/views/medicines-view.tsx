@@ -6,7 +6,7 @@ import {
   AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
   Sparkles, Loader2
 } from 'lucide-react';
-import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock } from '@/lib/pharma/store';
+import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummary } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
 import { logAuditEvent } from '@/lib/pharma/security';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
@@ -123,12 +123,16 @@ export function MedicinesView() {
   const totalPages = Math.ceil(filteredMeds.length / PAGE_SIZE);
   const paginatedMeds = filteredMeds.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  const stats = useMemo(() => ({
-    total: medicines.length,
-    lowStock: medicines.filter(m => m.total_stock <= m.reorder_level && m.total_stock > 0).length,
-    outOfStock: medicines.filter(m => m.total_stock === 0).length,
-    totalValue: medicines.reduce((acc, m) => acc + m.total_stock * m.purchase_price, 0),
-  }), [medicines]);
+  const stats = useMemo(() => {
+    // CRITICAL: Use shared getInventorySummary() — only counts actively stocked medicines.
+    const invSummary = getInventorySummary();
+    return {
+      total: medicines.length,
+      lowStock: invSummary.low_stock,
+      outOfStock: invSummary.out_of_stock,
+      totalValue: invSummary.total_inventory_value,
+    };
+  }, [medicines]);
 
   const profile = getProfile();
   const currency = profile.currency || 'PKR';

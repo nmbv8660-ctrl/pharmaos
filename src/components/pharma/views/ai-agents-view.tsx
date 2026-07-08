@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import {
   getMedicines, getInventory, getSales, getProfile,
-  getSuppliers, getExpenses, saveMedicines, bulkImportMedicines
+  getSuppliers, getExpenses, saveMedicines, bulkImportMedicines, getInventorySummary
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
@@ -240,31 +240,21 @@ export function AIAgentsView() {
   };
 
   const handleStockAnalysis = async () => {
-    // CRITICAL: Only include medicines the account has ACTIVELY STOCKED.
-    // Base catalog medicines have stock=0, price=0 by design — they are reference items,
-    // not "out of stock" items. A medicine is "actively stocked" if:
-    // - It has an inventory batch record (was purchased/received), OR
-    // - It has a non-default price (sale_price > 0, meaning owner set a price), OR
-    // - It has total_stock > 0
-    const inventory = getInventory();
-    const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
-    const activelyStockedMeds = getMedicines().filter(m =>
-      inventoryMedIds.has(m.id)
-    );
-
-    // Only flag medicines that the account has actively stocked but are now low/out
+    // CRITICAL: Use shared getInventorySummary() — single source of truth.
+    const invSummary = getInventorySummary();
+    const activelyStockedMeds = invSummary.low_stock_medicines;
     const allLowStock = activelyStockedMeds
       .filter(m => m.total_stock <= m.reorder_level && m.reorder_level > 0)
       .sort((a, b) => a.total_stock - b.total_stock);
     const meds = allLowStock.slice(0, 30);
     const suppliers = getSuppliers().slice(0, 20);
 
-    if (activelyStockedMeds.length === 0) {
+    if (invSummary.actively_stocked === 0) {
       setResult('Aapke account mein abhi tak koi medicine stock nahi ki gayi. Bulk Upload ya Inventory page se medicines add karein, phir Stock Advisor useful recommendations dega.');
       return;
     }
     if (meds.length === 0) {
-      setResult(`Aapke account mein ${activelyStockedMeds.length} medicines actively stocked hain. Sab well-stocked hain — abhi koi reorder zaroori nahi.`);
+      setResult(`Aapke account mein ${invSummary.actively_stocked} medicines actively stocked hain. Sab well-stocked hain — abhi koi reorder zaroori nahi.`);
       return;
     }
     const analysis = await callAI('stock', {
@@ -277,27 +267,22 @@ export function AIAgentsView() {
         supplier: m.manufacturer,
       })),
       total_low_stock_count: allLowStock.length,
-      total_actively_stocked: activelyStockedMeds.length,
+      total_actively_stocked: invSummary.actively_stocked,
       suppliers,
     });
     if (analysis) setResult(analysis);
   };
 
   const handleAuditAnalysis = async () => {
+    // CRITICAL: Use shared getInventorySummary() — single source of truth.
+    const invSummary = getInventorySummary();
     const meds = getMedicines();
-    const inventory = getInventory();
     const sales = getSales();
     const expenses = getExpenses();
+    const inventory = getInventory();
 
-    // CRITICAL: Distinguish "actively stocked" medicines from "never-stocked catalog items."
-    // Base catalog medicines have stock=0, price=0 by design — they are reference items,
-    // not discrepancies. Only medicines the account has actively interacted with should
-    // be checked for stock-related issues.
-    const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
-    const activelyStockedMeds = meds.filter(m =>
-      inventoryMedIds.has(m.id)
-    );
-    const untouchedCatalogCount = meds.length - activelyStockedMeds.length;
+    const activelyStockedMeds = invSummary.low_stock_medicines;
+    const untouchedCatalogCount = invSummary.untouched_catalog;
 
     // Build discrepancy list — ONLY from actively stocked medicines
     const today = new Date();
@@ -695,19 +680,16 @@ export function AIAgentsView() {
               <p className="text-xs text-slate-400">AI recommends optimal reorder quantities and supplier contacts for low-stock items.</p>
               <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1">
                 {(() => {
-                  const meds = getMedicines();
-                  const inv = getInventory();
-                  const invMedIds = new Set(inv.map(i => i.medicine_id));
-                  // Only count medicines the account has ACTIVELY STOCKED (has inventory batches)
-                  const activelyStocked = meds.filter(m => invMedIds.has(m.id));
-                  const low = activelyStocked.filter(m => m.total_stock <= m.reorder_level);
-                  if (activelyStocked.length === 0) {
+                  // CRITICAL: Use shared getInventorySummary() — single source of truth.
+                  const invSummary = getInventorySummary();
+                  if (invSummary.actively_stocked === 0) {
                     return <p className="text-xs text-slate-400">No medicines stocked yet. Use Bulk Upload to add inventory.</p>;
                   }
-                  if (low.length === 0) {
-                    return <p className="text-xs text-green-400">{activelyStocked.length} medicines actively stocked — all well-stocked ✓</p>;
+                  const lowCount = invSummary.low_stock + invSummary.out_of_stock;
+                  if (lowCount === 0) {
+                    return <p className="text-xs text-green-400">{invSummary.actively_stocked} medicines actively stocked — all well-stocked ✓</p>;
                   }
-                  return <p className="text-xs text-amber-400">Low stock: <span className="font-bold">{low.length}</span> of {activelyStocked.length} stocked medicines need attention</p>;
+                  return <p className="text-xs text-amber-400">Low stock: <span className="font-bold">{lowCount}</span> of {invSummary.actively_stocked} stocked medicines need attention</p>;
                 })()}
               </div>
               <button
@@ -729,16 +711,13 @@ export function AIAgentsView() {
               <p className="text-xs text-slate-400">AI reviews your entire inventory, sales, and expenses to identify discrepancies and opportunities.</p>
               <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1 text-xs">
                 {(() => {
-                  const meds = getMedicines();
-                  const inv = getInventory();
+                  const invSummary = getInventorySummary();
                   const sales = getSales();
                   const expenses = getExpenses();
-                  const invMedIds = new Set(inv.map(i => i.medicine_id));
-                  const activelyStocked = meds.filter(m => invMedIds.has(m.id)).length;
                   return (
                     <>
-                      <p className="text-slate-400">Catalog: <span className="text-slate-200 font-bold">{meds.length}</span> <span className="text-slate-600">({activelyStocked} actively stocked)</span></p>
-                      <p className="text-slate-400">Inventory batches: <span className="text-slate-200 font-bold">{inv.length}</span></p>
+                      <p className="text-slate-400">Catalog: <span className="text-slate-200 font-bold">{invSummary.total_catalog}</span> <span className="text-slate-600">({invSummary.actively_stocked} actively stocked)</span></p>
+                      <p className="text-slate-400">Inventory batches: <span className="text-slate-200 font-bold">{invSummary.total_catalog > 0 ? invSummary.actively_stocked : 0}</span></p>
                       <p className="text-slate-400">Total sales: <span className="text-slate-200 font-bold">{sales.length}</span></p>
                       <p className="text-slate-400">Total expenses: <span className="text-slate-200 font-bold">{expenses.length}</span></p>
                     </>

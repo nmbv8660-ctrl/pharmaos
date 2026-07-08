@@ -78,9 +78,14 @@ function buildBusinessContext(store: StoreData): string {
   }
 
   if (Array.isArray(store.medicines) && store.medicines.length > 0) {
-    const inStock = store.medicines.filter(m => Number(m.total_stock) > 0).length;
-    const lowStock = store.medicines.filter(m => Number(m.total_stock) > 0 && Number(m.total_stock) <= (Number(m.reorder_level) || 10)).length;
-    lines.push(`Medicines: ${store.medicines.length} SKUs, ${inStock} in stock, ${lowStock} low-stock`);
+    // CRITICAL: Only count actively stocked medicines (those with inventory batch records).
+    // Base catalog medicines with stock=0 by design are NOT "out of stock."
+    const inventory = Array.isArray(store.inventory) ? store.inventory : [];
+    const invMedIds = new Set(inventory.map((i: any) => i.medicine_id));
+    const activelyStocked = store.medicines.filter((m: any) => invMedIds.has(m.id));
+    const inStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0).length;
+    const lowStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0 && Number(m.total_stock) <= (Number(m.reorder_level) || 10)).length;
+    lines.push(`Medicines: ${store.medicines.length} in catalog, ${activelyStocked.length} actively stocked, ${inStock} in stock, ${lowStock} low-stock`);
   }
 
   if (Array.isArray(store.expenses) && store.expenses.length > 0) {

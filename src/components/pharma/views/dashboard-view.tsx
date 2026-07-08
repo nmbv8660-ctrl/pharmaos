@@ -6,7 +6,7 @@ import {
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
   Clock, DollarSign, Activity, Download, Monitor
 } from 'lucide-react';
-import { getSales, getMedicines, getInventory, getExpenses, getProfile } from '@/lib/pharma/store';
+import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary } from '@/lib/pharma/store';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
 
@@ -22,6 +22,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const { isInstalled, promptInstall } = usePWAInstall();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSales(getSales());
     setMedicines(getMedicines());
     setInventory(getInventory());
@@ -32,28 +33,22 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
     const todaySales = sales.filter(s => s.sale_date.split('T')[0] === todayStr);
     const totalSalesToday = todaySales.reduce((acc, s) => acc + s.total_amount, 0);
 
-    const lowStockMeds = medicines.filter(m => m.total_stock <= m.reorder_level);
-    const outOfStockCount = medicines.filter(m => m.total_stock === 0).length;
-
-    const expiringCount = inventory.filter(inv => {
-      const diff = new Date(inv.expiry_date).getTime() - Date.now();
-      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-      return days > 0 && days <= 90;
-    }).length;
+    // CRITICAL: Use shared getInventorySummary() — only counts actively stocked medicines.
+    // Base catalog medicines with stock=0 by design are NOT counted as out-of-stock.
+    const invSummary = getInventorySummary();
 
     const recentSales = sales.slice(0, 6);
     const totalRevenue = sales.reduce((acc, s) => acc + s.total_amount, 0);
-    const totalInventoryValue = inventory.reduce((acc, inv) => acc + (inv.quantity * inv.purchase_price), 0);
 
     return {
       todaySalesCount: todaySales.length,
       totalSalesToday,
-      lowStockMeds,
-      outOfStockCount,
-      expiringCount,
+      lowStockMeds: invSummary.low_stock_medicines,
+      outOfStockCount: invSummary.out_of_stock,
+      expiringCount: invSummary.expiring_soon,
       recentSales,
       totalRevenue,
-      totalInventoryValue,
+      totalInventoryValue: invSummary.total_inventory_value,
     };
   }, [sales, medicines, inventory]);
 

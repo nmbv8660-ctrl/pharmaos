@@ -14,7 +14,7 @@ import {
 } from '@/lib/pharma/security';
 import {
   getMedicines, getSales, getExpiryAlerts,
-  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile
+  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary
 } from '@/lib/pharma/store';
 
 // ============================================================
@@ -318,7 +318,9 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
 
     const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
     const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    const inStockCount = medicines.filter(m => m.total_stock > 0).length;
+    // CRITICAL: Use shared getInventorySummary() — only counts actively stocked medicines.
+    const invSummary = getInventorySummary();
+    const inStockCount = invSummary.in_stock;
 
     // Top selling medicines (aggregate from sale items)
     const medicineSales: Record<string, number> = {};
@@ -345,7 +347,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       topMedicines,
       medicinesCount: medicines.length,
       inStockCount,
-      lowStockCount: medicines.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level).length,
+      lowStockCount: invSummary.low_stock,
       totalExpenses,
       sellers: sellers.map(s => `${s.full_name} (${s.seller_code})`),
       returnsCount: returns.length,
@@ -418,9 +420,12 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setPOMode(mode);
     const meds = getMedicines();
     const sales = getSales();
-    // Get ALL out-of-stock and low-stock items
-    const outOfStock = meds.filter(m => m.total_stock === 0);
-    const lowStock = meds.filter(m => m.total_stock > 0 && m.total_stock <= (m.reorder_level || 10));
+    // CRITICAL: Only include actively stocked medicines (has inventory batch records).
+    // Base catalog medicines with stock=0 by design are NOT "out of stock."
+    const invSummary = getInventorySummary();
+    const activelyStockedMeds = meds.filter(m => invSummary.low_stock_medicines.some(lsm => lsm.id === m.id));
+    const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
+    const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= (m.reorder_level || 10));
 
     // Send medicines with ACTUAL data: name, stock, sale_price, manufacturer, sub_category
     // Send top 50 out-of-stock (sorted by name for consistency) + all low-stock
