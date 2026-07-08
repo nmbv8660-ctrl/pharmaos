@@ -53,6 +53,12 @@ interface BulkEditRequest {
   message: string;
   batchMedicines: BatchMedicine[];
   conversationHistory?: Array<{ role: string; content: string }>;
+  sessionStatus?: {
+    savedCount: number;
+    updatedCount: number;
+    changesApplied: number;
+    batchMedicineNames: string[];
+  };
 }
 
 interface BulkEditResponse {
@@ -69,7 +75,7 @@ interface BulkEditResponse {
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const body: BulkEditRequest = await req.json();
-    const { message, batchMedicines, conversationHistory } = body;
+    const { message, batchMedicines, conversationHistory, sessionStatus } = body;
 
     if (!message || !batchMedicines || batchMedicines.length === 0) {
       return NextResponse.json(
@@ -79,11 +85,37 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // Build the system prompt
-    const batchList = batchMedicines.map(m =>
+    // Truncate batch list if too large (prevents AI timeout on 300+ item batches)
+    // For large batches, only list first 50 medicines + note the total count
+    const maxBatchListSize = 50;
+    const batchListItems = batchMedicines.slice(0, maxBatchListSize).map(m =>
       `- ID: ${m.medicine_id} | Name: "${m.medicine_name}" | Price: Rs.${m.post_save.price} | Stock: ${m.post_save.stock} | Expiry: ${m.post_save.expiry}`
-    ).join('\n');
+    );
+    if (batchMedicines.length > maxBatchListSize) {
+      batchListItems.push(`... and ${batchMedicines.length - maxBatchListSize} more medicines (use SESSION STATUS for full list)`);
+    }
+    const batchList = batchListItems.join('\n');
+
+    // Session status info — so agent can answer "what was approved" accurately
+    // Truncate medicine names list to prevent AI timeout on large batches
+    const maxNamesInStatus = 30;
+    const allNames = sessionStatus?.batchMedicineNames || batchMedicines.map(m => m.medicine_name);
+    const displayNames = allNames.length > maxNamesInStatus
+      ? allNames.slice(0, maxNamesInStatus).join(', ') + `, ... and ${allNames.length - maxNamesInStatus} more`
+      : allNames.join(', ');
+    const statusInfo = `
+SESSION STATUS (CURRENT — use this to answer questions about what was approved/saved):
+- Total medicines in this batch: ${allNames.length}
+- Already saved to inventory: ${sessionStatus?.savedCount || 0} new + ${sessionStatus?.updatedCount || 0} updated
+- Changes applied via chat so far: ${sessionStatus?.changesApplied || 0}
+- Batch medicine names (first ${maxNamesInStatus}): ${displayNames}
+
+CRITICAL: These medicines have ALREADY BEEN SAVED to inventory. They are NOT "pending."
+If the user asks "what was approved" or "kaunse products approve hue hain", tell them ${allNames.length} medicines were saved (${sessionStatus?.savedCount || 0} new + ${sessionStatus?.updatedCount || 0} updated), and list the first few names from above.
+Do NOT say items are "pending" or "need approval" — they are already saved.`;
 
     const systemPrompt = `You are a pharmacy bulk-edit assistant. The user just uploaded a batch of medicines and has a 30-minute edit window to make corrections via natural language.
+${statusInfo}
 
 CRITICAL RULES:
 1. You can ONLY edit medicines that are in THIS batch. If the user mentions a medicine NOT in the batch, respond: type="out_of_batch" and explain they must edit via inventory page.
@@ -91,11 +123,13 @@ CRITICAL RULES:
 3. You MUST extract the field to change (price, stock, or expiry) and the new value.
 4. You MUST NEVER apply the change yourself — return a "propose_change" with the details, and the user will confirm.
 5. Respond in Roman Urdu (Hindi/Urdu in Roman script).
+6. If the user asks about what was approved/saved, use the SESSION STATUS above to answer accurately. Do NOT contradict the UI by saying items are "pending" when they are already saved.
 
 BATCH MEDICINES (only these can be edited):
 ${batchList}
 
 INSTRUCTIONS:
+- If the user asks "kaunse products approve hue hain" or "what was approved", respond with type="info" and list the batch medicine names from SESSION STATUS.
 - Parse the user's message to identify: which medicine, which field, what new value.
 - If the user says "Panadol ka price Rs.500 kar do" → medicine=Panadol, field=price, new_value=500
 - If the user says "Gravinate ki expiry 2028-06-25 kar do" → medicine=Gravinate, field=expiry, new_value=2028-06-25
@@ -105,7 +139,7 @@ RESPONSE FORMAT (return ONLY valid JSON, no markdown):
 - For a clear single match: {"type":"propose_change","medicine_id":"...","medicine_name":"...","field":"price|stock|expiry","old_value":"...","new_value":"...","message":"Roman Urdu confirmation request"}
 - For multiple matches: {"type":"clarify","message":"Roman Urdu asking which one","candidates":[{"medicine_id":"...","medicine_name":"..."}]}
 - For out-of-batch: {"type":"out_of_batch","message":"Roman Urdu explaining medicine not in this batch"}
-- For general info: {"type":"info","message":"Roman Urdu response"}
+- For general info (including what was approved): {"type":"info","message":"Roman Urdu response with accurate info from SESSION STATUS"}
 
 Return ONLY the JSON object, no other text.`;
 

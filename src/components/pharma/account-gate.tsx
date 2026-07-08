@@ -10,7 +10,7 @@ import {
 import {
   initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
-  findStoresByPin, loginWithStorePin, loginSeller
+  findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData
 } from '@/lib/pharma/store';
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
@@ -187,6 +187,8 @@ function AccountAuthScreen({
         }
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('po_active_account', account.id);
+          // Migrate old account data to new schema (non-destructive)
+          try { migrateAccountData(account.id); } catch (e) { console.warn('[migration] failed:', e); }
           const token = createSessionToken({ account_id: account.id, role: 'owner' });
           setSessionToken(token);
         }
@@ -197,6 +199,8 @@ function AccountAuthScreen({
         // Set active account first so getSellers() reads from the right store
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('po_active_account', selectedStoreId);
+          // Migrate old account data to new schema (non-destructive)
+          try { migrateAccountData(selectedStoreId); } catch (e) { console.warn('[migration] failed:', e); }
         }
         const res = await loginSeller(sellerCode, sellerPin);
         setLoading(false);

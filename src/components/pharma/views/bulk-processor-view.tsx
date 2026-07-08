@@ -587,6 +587,12 @@ export function BulkProcessorView() {
           message: userMsg,
           batchMedicines: editSession.batch_medicines,
           conversationHistory: newMessages.slice(-6).map(m => ({ role: m.role, content: m.content })),
+          sessionStatus: {
+            savedCount: editSession.batch_medicines.filter(m => m.match_type === 'new').length,
+            updatedCount: editSession.batch_medicines.filter(m => m.match_type === 'update').length,
+            changesApplied: editSession.changes.length,
+            batchMedicineNames: editSession.batch_medicines.map(m => m.medicine_name),
+          },
         }),
       });
 

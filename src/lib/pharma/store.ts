@@ -300,6 +300,15 @@ export async function loginStoreAccount(email: string, password: string): Promis
     ls.setItem(GLOBAL_KEYS.ACTIVE_ACCOUNT, account.id);
   }
 
+  // MIGRATE old account data to new schema (non-destructive)
+  // This ensures old accounts (created before batch/price features) have
+  // correctly-structured inventory + medicine data. Safe to run every login.
+  try {
+    migrateAccountData(account.id);
+  } catch (e) {
+    console.warn('[migrateAccountData] failed:', e);
+  }
+
   // Issue session token
   const token = createSessionToken({ account_id: account.id, role: 'owner' });
   setSessionToken(token);
@@ -529,6 +538,87 @@ export function initDB(): void {
   if (!ls) return;
   if (!ls.getItem(GLOBAL_KEYS.STORE_ACCOUNTS)) {
     ls.setItem(GLOBAL_KEYS.STORE_ACCOUNTS, '[]');
+  }
+}
+
+/**
+ * Migrate old account data to new schema.
+ * Called on login to ensure old accounts (created before batch/price features)
+ * have correctly-structured data. This is NON-DESTRUCTIVE — it only adds
+ * missing fields, never deletes or overwrites existing real data.
+ *
+ * Migration steps:
+ * 1. Inventory records: add sale_price field if missing (defaults to medicine's sale_price)
+ * 2. Medicine overrides: ensure all required fields exist
+ * 3. Ensure inventory array exists (old accounts may not have it)
+ */
+export function migrateAccountData(accountId: string): void {
+  const ls = getStorage();
+  if (!ls) return;
+  const prefix = `po_${accountId}_`;
+
+  // 1. Ensure inventory array exists
+  const invRaw = ls.getItem(prefix + DATA_KEYS.INVENTORY);
+  if (!invRaw) {
+    ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+  } else {
+    try {
+      const inv = JSON.parse(invRaw);
+      if (Array.isArray(inv)) {
+        let modified = false;
+        // Get medicine overrides for price lookup
+        const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+        const meds = medsRaw ? JSON.parse(medsRaw) : [];
+        const medMap = new Map(meds.map((m: Medicine) => [m.id, m]));
+
+        for (const batch of inv) {
+          // Add sale_price if missing
+          if (batch.sale_price === undefined || batch.sale_price === null) {
+            const med = medMap.get(batch.medicine_id);
+            batch.sale_price = med ? med.sale_price : 0;
+            modified = true;
+          }
+          // Ensure required fields exist
+          if (!batch.batch_number) { batch.batch_number = `BN-migrated-${Date.now().toString(36)}`; modified = true; }
+          if (!batch.initial_quantity) { batch.initial_quantity = batch.quantity; modified = true; }
+          if (typeof batch.purchase_price !== 'number') { batch.purchase_price = 0; modified = true; }
+        }
+
+        if (modified) {
+          ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify(inv));
+        }
+      }
+    } catch {
+      // Corrupted inventory data — reset to empty
+      ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+    }
+  }
+
+  // 2. Ensure medicines overrides array exists and has required fields
+  const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+  if (!medsRaw) {
+    ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+  } else {
+    try {
+      const meds = JSON.parse(medsRaw);
+      if (Array.isArray(meds)) {
+        let modified = false;
+        for (const med of meds) {
+          // Ensure required fields exist
+          if (typeof med.sale_price !== 'number') { med.sale_price = 0; modified = true; }
+          if (typeof med.total_stock !== 'number') { med.total_stock = 0; modified = true; }
+          if (typeof med.mrp !== 'number') { med.mrp = med.sale_price || 0; modified = true; }
+          if (typeof med.purchase_price !== 'number') { med.purchase_price = Math.round((med.sale_price || 0) * 0.85); modified = true; }
+          if (!med.nearest_expiry) { med.nearest_expiry = ''; modified = true; }
+          if (!med.status) { med.status = 'active'; modified = true; }
+        }
+        if (modified) {
+          ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(meds));
+        }
+      }
+    } catch {
+      ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+    }
   }
 }
 

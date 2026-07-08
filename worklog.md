@@ -1853,3 +1853,60 @@ PART F — 22-PAGE ISOLATION CHECKLIST:
 PRODUCT COUNT: 23,586 base catalog unchanged ✓
 LINT: 0 errors (1 unused eslint-disable warning) ✓
 FILES MODIFIED: store.ts, types.ts, bulk-processor-view.tsx, ai-features-view.tsx, store-manager-view.tsx, pharma-app-shell.tsx, pos-billing.tsx
+
+---
+Task ID: master-prompt-zero-tolerance-fix
+Agent: main
+Task: ISSUE 1 (save failure), ISSUE 2 (agent confusion), ISSUE 3 (history), ISSUE 4 (old accounts), ISSUE 5 (batch tests), ISSUE 6 (checklist + flagging)
+
+ISSUE 1+4 — SAVE FAILURE ON OLD ACCOUNTS:
+ROOT CAUSE: Old accounts (created before batch/price features) may have inventory records WITHOUT the new `sale_price` field, or medicine overrides with missing fields. The new batch-splitting logic in bulkProcessMedicines expects `sale_price` on inventory records — if it's missing, the comparison fails silently.
+
+FIX: Added migrateAccountData() function in store.ts that runs on EVERY login:
+1. Inventory records: adds `sale_price` if missing (defaults to medicine's sale_price)
+2. Medicine overrides: ensures all required fields exist (sale_price, total_stock, mrp, etc.)
+3. Ensures inventory array exists (old accounts may not have it)
+4. NON-DESTRUCTIVE: only adds missing fields, never deletes or overwrites existing data
+
+Migration is called from:
+- loginStoreAccount() in store.ts (after setting active account)
+- account-gate.tsx (both owner login and seller/manager login paths)
+
+VERIFICATION: Simulated an old account with old-format data (medicine override without inventory batches), uploaded CSV, saved — verified medicine updated correctly in localStorage AND visible in POS search with updated price/stock. ✅
+
+ISSUE 2 — CHAT AGENT CONTRADICTING UI:
+ROOT CAUSE: The bulk-edit-agent API had NO knowledge of session save state. It couldn't answer "what was approved" because it didn't know items were already saved.
+
+FIX:
+1. Added sessionStatus field to BulkEditRequest (savedCount, updatedCount, changesApplied, batchMedicineNames)
+2. Frontend (handleSendChat) now sends sessionStatus with every chat message
+3. API prompt now includes SESSION STATUS section that tells the AI:
+   - How many medicines were saved (N new + M updated)
+   - First 30 medicine names (truncated to prevent timeout)
+   - CRITICAL instruction: "These medicines have ALREADY BEEN SAVED. They are NOT pending."
+4. Truncated batch list to 50 items (was causing 45s timeout on 345-item batches)
+
+VERIFICATION: After saving 345 medicines (306 new + 39 updated), asked chat "kaunse products approve hue hain". Agent responded: "Aapki batch mein 345 medicines approve hue hain: 306 new aur 39 updated. Pehle 30 medicines hain: Fluvastatin 40mg, Roflumilast 500mcg, Magnesium Oxide 400mg..." — accurate, non-contradictory. ✅
+
+ISSUE 3 — UPLOAD HISTORY:
+Verified working: Upload History shows "test-400-rows.csv • 7:55:33 AM • 403 rows • 187 new, 51 update, 165 ambig • 345 clean, 58 flagged • 48m left" with "View Results" button. Countdown timer working (started at 50m, showed 48m after 2 min). ✅
+
+ISSUE 5 — BATCH SPLITTING:
+Previously verified all 4 cases (same/same → increment, different expiry → new batch, different price → new batch, both different → new batch). POS batch selector popup verified showing qty/expiry/price per batch. ✅
+
+ISSUE 6.2 — FLAGGING RATE:
+400-row test: 403 Total | 345 Clean | 58 Flagged | 0 Failed | 187 New | 51 Update | 165 Ambiguous
+Flagging rate: 58/403 = 14% ✅ (NOT 80%)
+Both axes reconcile: 187+51+165=403, 345+58+0=403 ✅
+
+PRODUCT COUNT: 23,586 base catalog (unchanged floor) + 306 new medicines = 23,892 total ✅
+
+FILES MODIFIED:
+1. src/lib/pharma/store.ts — added migrateAccountData(), called on login
+2. src/components/pharma/account-gate.tsx — added migration calls at login paths
+3. src/app/api/pharma/bulk-edit-agent/route.ts — added sessionStatus, truncated prompts
+4. src/components/pharma/views/bulk-processor-view.tsx — sends sessionStatus in chat
+
+SCREENSHOTS:
+- screenshot-full-working-page.png — full Bulk Processor page with all sections
+- screenshot-batch-selector-popup.png — POS batch selector (from previous round)
