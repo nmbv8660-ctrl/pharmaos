@@ -1541,3 +1541,84 @@ FILES MODIFIED:
    - handleSave: honest error handling (red error / yellow warning / green success)
    - handleReset: clears statFilter
    - Added "Clear Filter / Show All" button + filter indicator
+
+---
+Task ID: part-a-b-c-structural-fix-and-session-agent
+Agent: main
+Task: PART A (stat-card vs save-confirmation structural mismatch), PART B (horizontal stats layout), PART C (30-min editable session + conversational AI agent)
+
+PART A — ROOT CAUSE & FIX:
+- ROOT CAUSE: Stat-cards count "Total Detected This Upload" (summary.new_items from processBulkItems — ALL 403 items classified by match_type). Save-confirmation counts "Actually Saved This Action" (res.saved/updated from bulkProcessMedicines — only approved items). These are GENUINELY DIFFERENT concepts but were labeled the same ("New"/"Update"), causing confusion.
+- FIX: Clear labeling — stat cards now have "Detected" sublabel, save banner says "Auto-saved: X new + Y updated (of Z clean items — flagged items not saved)". This makes it clear that stat-cards = detected, banner = saved.
+- No single-source-of-truth forced because these ARE different metrics (detected vs saved). Labeling resolves the confusion.
+
+PART B — HORIZONTAL LAYOUT FIX:
+- Changed container from `flex gap-2 overflow-x-auto` to `flex flex-nowrap gap-2 overflow-x-auto min-w-0`
+- Added `min-w-[140px]` to each StatCard (was 110px) — prevents squeeze
+- Added `sublabel` prop to StatCard (shows "Detected", "No flags", etc.)
+- DOM verified: display=flex, flexWrap=nowrap, 7 button children ✓
+- Screenshot saved: screenshot-horizontal-stats-final.png
+
+PART C — 30-MINUTE EDITABLE SESSION + AI AGENT:
+
+C.1 Session Store (src/lib/pharma/bulk-session.ts — NEW):
+- createBulkSession(): creates session with batch_medicines (IDs + names + pre/post save data), 30-min expiry
+- getActiveSession(): returns session if not expired, null if expired
+- getSessionInfo(): returns session + minutesRemaining + isExpired
+- applySessionChange(): applies change to medicine + records in audit trail
+- Storage: localStorage key `po_bulk_session_{accountId}`
+- Session auto-expires after 30 minutes (timestamp-based)
+
+C.2 Conversational AI Agent (src/app/api/pharma/bulk-edit-agent/route.ts — NEW):
+- Uses ZAI to parse natural Roman Urdu messages
+- STRICTLY SCOPED to batch medicines — if medicine not in batch, returns type="out_of_batch"
+- If multiple matches, returns type="clarify" with candidates
+- If clear single match, returns type="propose_change" with medicine_id, field, old_value, new_value
+- NEVER applies changes directly — frontend must confirm first
+- Response format: { type, medicine_id?, field?, old_value?, new_value?, message, candidates? }
+
+C.3 Chat UI (bulk-processor-view.tsx):
+- Session panel appears after save: "5. Quick Edit Assistant (30-min window)"
+- Shows countdown: "29 min remaining — 174 medicines in batch"
+- Chat input with Roman Urdu placeholder
+- AI responses show with Confirm & Apply / Reject buttons for proposed changes
+- On expiry: "Edit window closed — Yeh edit-window band ho chuki hai. Changes ke liye inventory page par jayein."
+- Audit trail: all changes recorded in session.changes array
+
+BUGS FOUND & FIXED DURING TESTING:
+1. Price parsing: "Rs.999" → regex /[^0-9.]/g kept the dot → ".999" → Number(".999")=0.999 (wrong!)
+   FIX: Added .replace(/^\.+/, '') to remove leading dots, and split/join to handle multiple dots
+2. Session not loading on page reload: editSession state was null after reload
+   FIX: Added useEffect on mount that loads session from localStorage via getSessionInfo()
+
+RUNTIME TEST RESULTS:
+
+Test 1 — Chat edit + confirm + verify (3-row CSV: Panadol, Augmentin, Brufen):
+- Uploaded in Fast Mode → session created with 3 medicines
+- Chat: "Panadol ka price Rs.999 kar do"
+- AI response: "kya aap Panadol ka price Rs.999 karwana chahte hain?" + Confirm/Reject buttons
+- Clicked Confirm & Apply → localStorage verified: Panadol price = 999 ✓ (was 5.50)
+- Chat showed: "✅ Applied: Panadol — price: 5.5 → Rs.999"
+
+Test 2 — Out-of-batch medicine:
+- Chat: "Aspirin ka stock 500 kar do" (Aspirin NOT in batch)
+- AI response: "Aspirin is batch mein nahi hai. Inventory page se edit karna hoga." ✓
+
+Test 3 — Session expiry:
+- Manually set expires_at to 1 minute ago in localStorage
+- Reloaded page
+- Session panel shows: "Edit window closed — Yeh edit-window band ho chuki hai. Changes ke liye inventory page par jayein." ✓
+- Chat input disabled
+
+PART A STATS (400-row test, Fast Mode):
+- Stat cards: Total=403 (Detected), Clean=345, Flagged=58, New=187 (Detected), Update=51 (Detected), Ambiguous=165 (Detected)
+- Banner: "Auto-saved: 166 new + 39 updated (of 205 clean items — flagged items not saved)"
+- Relationship is now CLEAR: 187 detected New → 166 saved (21 flagged new items not saved)
+- 51 detected Update → 39 saved (12 flagged update items not saved)
+
+NON-NEGOTIABLE SAFETY:
+- Product count: 23,586 unchanged ✓
+- Other AI agents: untouched ✓
+- Files modified: 2 existing (bulk-processor-view.tsx, store.ts already committed) + 2 NEW (bulk-session.ts, bulk-edit-agent/route.ts)
+- Lint: 0 errors ✓
+- Owner-only access: session panel only shows for logged-in owner ✓

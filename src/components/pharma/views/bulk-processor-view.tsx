@@ -8,12 +8,12 @@
  * a save section that commits approved items via bulkProcessMedicines().
  */
 
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import {
   Upload, FileText, Image as ImageIcon, Clipboard, Zap, Eye,
   CheckCircle, AlertTriangle, XCircle, Loader2, Save, Rocket,
   FileSpreadsheet, Check, RefreshCw, Info, X, Layers, Package,
-  AlertCircle, ChevronRight, Database, Tag
+  AlertCircle, ChevronRight, Database, Tag, MessageSquare, Send, Clock, History
 } from 'lucide-react';
 import {
   parseCSVText, parseRawText, parseDate,
@@ -22,7 +22,12 @@ import {
 import type {
   BulkItem, ProcessedItem, ProcessingSummary, ProcessingMode
 } from '@/lib/pharma/bulk-processor';
-import { bulkProcessMedicines, getMedicines } from '@/lib/pharma/store';
+import { bulkProcessMedicines, getMedicines, getCurrentAccountId } from '@/lib/pharma/store';
+import {
+  createBulkSession, getActiveSession, getSessionInfo, applySessionChange, clearSession,
+  type BulkEditSession, type BatchMedicineRecord
+} from '@/lib/pharma/bulk-session';
+import { authFetch } from '@/lib/pharma/api-client';
 
 type InputTab = 'paste' | 'csv' | 'image';
 type PasteFormat = 'csv' | 'raw';
@@ -83,8 +88,48 @@ export function BulkProcessorView() {
   type StatFilter = 'new' | 'update' | 'ambiguous' | 'clean' | 'flagged' | 'failed' | null;
   const [statFilter, setStatFilter] = useState<StatFilter>(null);
 
+  // --- 30-minute edit session state ---
+  const [editSession, setEditSession] = useState<BulkEditSession | null>(null);
+  const [sessionMinutesLeft, setSessionMinutesLeft] = useState(0);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [chatMessages, setChatMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string; pendingChange?: any }>>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+
+  // ============================================================
+  // 30-Minute Session Timer — check expiry every 30 seconds
+  // ============================================================
+
+  // On mount: load any existing session from localStorage (so it survives page reloads)
+  useEffect(() => {
+    const accountId = getCurrentAccountId();
+    if (!accountId) return;
+    const info = getSessionInfo(accountId);
+    if (info.session && !info.isExpired) {
+      setEditSession(info.session);
+      setSessionMinutesLeft(info.minutesRemaining);
+    } else if (info.session && info.isExpired) {
+      setSessionExpired(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!editSession) return;
+    const checkExpiry = () => {
+      const info = getSessionInfo(editSession.account_id);
+      setSessionMinutesLeft(info.minutesRemaining);
+      if (info.isExpired) {
+        setSessionExpired(true);
+        setEditSession(null);
+      }
+    };
+    checkExpiry(); // Check immediately
+    const interval = setInterval(checkExpiry, 30000); // Check every 30s
+    return () => clearInterval(interval);
+  }, [editSession]);
 
   // ============================================================
   // Handlers
@@ -281,6 +326,8 @@ export function BulkProcessorView() {
         if (cleanPayloads.length > 0) {
           const res = bulkProcessMedicines(cleanPayloads);
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
+          // Create 30-minute edit session for the saved batch
+          createEditSessionFromBatch(result.items, cleanPayloads);
         } else {
           // No items were auto-saved (all clean items were ambiguous)
           setFastAutoSaved({ saved: 0, updated: 0 });
@@ -376,6 +423,10 @@ export function BulkProcessorView() {
         // FULL success
         setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye!`);
       }
+      // Create 30-minute edit session for the saved batch
+      if (totalSucceeded > 0) {
+        createEditSessionFromBatch(summary.items, toSave);
+      }
       setSelectedIndices(new Set());
     } catch (e: any) {
       setError(`Save error: ${e?.message || e}`);
@@ -399,6 +450,171 @@ export function BulkProcessorView() {
     setNotice(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (imageInputRef.current) imageInputRef.current.value = '';
+  };
+
+  // ============================================================
+  // 30-Minute Edit Session — create + chat handlers
+  // ============================================================
+
+  /**
+   * Create an edit session record after a successful save.
+   * Maps saved items to BatchMedicineRecord format with pre/post save data.
+   */
+  const createEditSessionFromBatch = (allItems: ProcessedItem[], savedPayloads: ReturnType<typeof toSavePayload>[]) => {
+    const accountId = getCurrentAccountId();
+    if (!accountId) return;
+
+    // Clear any previous session
+    clearSession(accountId);
+
+    // Build batch medicine records
+    // We need to match savedPayloads back to the original items to get pre-save data.
+    // For 'new' items, pre-save is null (didn't exist). For 'update', pre-save is the old values.
+    const batchMedicines: BatchMedicineRecord[] = [];
+
+    // Get fresh medicines list to find the newly created/updated IDs
+    const freshMeds = getMedicines();
+    const medByName = new Map(freshMeds.map(m => [m.name.toLowerCase().trim(), m]));
+
+    for (const payload of savedPayloads) {
+      // Find the medicine in the fresh list by name
+      const med = medByName.get(payload.medicine_name.toLowerCase().trim());
+      if (!med) continue;
+
+      const originalItem = allItems.find(it => it.medicine_name === payload.medicine_name);
+
+      batchMedicines.push({
+        medicine_id: med.id,
+        medicine_name: med.name,
+        match_type: payload.match_type,
+        pre_save: {
+          price: originalItem && payload.match_type === 'update' ? (originalItem.price ?? null) : null,
+          stock: originalItem && payload.match_type === 'update' ? (originalItem.stock_quantity ?? null) : null,
+          expiry: originalItem && payload.match_type === 'update' ? (originalItem.expiry_date ?? null) : null,
+        },
+        post_save: {
+          price: payload.price,
+          stock: payload.stock_quantity,
+          expiry: payload.expiry_date,
+        },
+      });
+    }
+
+    if (batchMedicines.length === 0) return;
+
+    const session = createBulkSession(accountId, batchMedicines);
+    setEditSession(session);
+    setSessionExpired(false);
+    setSessionMinutesLeft(30);
+    setChatMessages([{
+      role: 'assistant',
+      content: `Batch save ho gaya! ${batchMedicines.length} medicines is session mein hain. Agle 30 minutes tak aap natural Urdu mein corrections kar sakte hain. Jaise: "Panadol 500mg ka price Rs.500 kar do"`,
+    }]);
+  };
+
+  /**
+   * Send a chat message to the AI agent and handle the response.
+   */
+  const handleSendChat = async () => {
+    if (!chatInput.trim() || !editSession || chatLoading) return;
+    const userMsg = chatInput.trim();
+    setChatInput('');
+    setChatLoading(true);
+
+    const newMessages = [...chatMessages, { role: 'user' as const, content: userMsg }];
+    setChatMessages(newMessages);
+
+    try {
+      const response = await authFetch('/api/pharma/bulk-edit-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userMsg,
+          batchMedicines: editSession.batch_medicines,
+          conversationHistory: newMessages.slice(-6).map(m => ({ role: m.role, content: m.content })),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Build the assistant message
+      let assistantMsg: { role: 'assistant'; content: string; pendingChange?: any };
+
+      if (data.type === 'propose_change') {
+        // Include pending change for user confirmation
+        assistantMsg = {
+          role: 'assistant',
+          content: data.message,
+          pendingChange: {
+            medicine_id: data.medicine_id,
+            medicine_name: data.medicine_name,
+            field: data.field,
+            old_value: data.old_value,
+            new_value: data.new_value,
+          },
+        };
+      } else {
+        assistantMsg = { role: 'assistant', content: data.message };
+      }
+
+      setChatMessages([...newMessages, assistantMsg]);
+    } catch (err: any) {
+      setChatMessages([...newMessages, {
+        role: 'assistant',
+        content: `Error: ${err.message || 'AI service unavailable. Dobara try karein.'}`,
+      }]);
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  /**
+   * Confirm and apply a pending change from the AI agent.
+   */
+  const handleConfirmChange = async (pendingChange: any, messageIndex: number) => {
+    if (!editSession) return;
+    const accountId = editSession.account_id;
+
+    const result = applySessionChange(
+      accountId,
+      pendingChange.medicine_id,
+      pendingChange.field,
+      pendingChange.new_value,
+      chatMessages.find(m => m.pendingChange === pendingChange)?.content || 'user request'
+    );
+
+    if (result.success) {
+      // Update the message to show it was applied
+      const updatedMessages = [...chatMessages];
+      updatedMessages[messageIndex] = {
+        ...updatedMessages[messageIndex],
+        content: `✅ Applied: ${pendingChange.medicine_name} — ${pendingChange.field}: ${result.oldValue} → ${pendingChange.new_value}`,
+        pendingChange: undefined,
+      };
+      setChatMessages(updatedMessages);
+      // Refresh the session (to update changes audit trail)
+      const refreshed = getActiveSession(accountId);
+      if (refreshed) setEditSession(refreshed);
+    } else {
+      setError(`Change failed: ${result.error}`);
+    }
+  };
+
+  /**
+   * Reject a pending change.
+   */
+  const handleRejectChange = (messageIndex: number) => {
+    const updatedMessages = [...chatMessages];
+    updatedMessages[messageIndex] = {
+      ...updatedMessages[messageIndex],
+      content: `❌ Rejected by user. ${updatedMessages[messageIndex].content}`,
+      pendingChange: undefined,
+    };
+    setChatMessages(updatedMessages);
   };
 
   // ============================================================
@@ -740,29 +956,30 @@ export function BulkProcessorView() {
             {mode === 'fast' && fastAutoSaved && (
               <div className="text-xs text-brand bg-brand/10 border border-brand/30 rounded-lg px-3 py-1.5 flex items-center gap-2">
                 <Zap className="h-3 w-3" />
-                Auto-saved: {fastAutoSaved.saved} new + {fastAutoSaved.updated} updated (clean items)
+                Auto-saved: {fastAutoSaved.saved} new + {fastAutoSaved.updated} updated <span className="text-slate-500">(of {fastAutoSaved.saved + fastAutoSaved.updated} clean items — flagged items not saved)</span>
               </div>
             )}
           </div>
 
           {/* Summary stats — 7 clickable cards in ONE horizontal row.
-              Desktop: single row with horizontal scroll if needed (no wrap).
-              Mobile: 2-3 per row grid.
-              Click a card → filter the table below by that category. */}
-          <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-thin">
-            <StatCard label="Total" value={summary.total_rows} color="slate" icon={Database}
+              CRITICAL LAYOUT: flex flex-nowrap overflow-x-auto — NEVER wrap on desktop.
+              min-w-[140px] per card prevents squeeze. Mobile uses 2-per-row grid.
+              Click a card → filter the table below by that category.
+              Labels say "Detected" to distinguish from "Saved" in the confirmation banner. */}
+          <div className="flex flex-nowrap gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-thin min-w-0">
+            <StatCard label="Total" sublabel="Detected" value={summary.total_rows} color="slate" icon={Database}
               active={statFilter === null} onClick={() => setStatFilter(null)} />
-            <StatCard label="Clean" value={summary.clean_count} color="green" icon={CheckCircle}
+            <StatCard label="Clean" sublabel="No flags" value={summary.clean_count} color="green" icon={CheckCircle}
               active={statFilter === 'clean'} onClick={() => setStatFilter('clean')} />
-            <StatCard label="Flagged" value={summary.flagged_count} color="amber" icon={AlertTriangle}
+            <StatCard label="Flagged" sublabel="Needs review" value={summary.flagged_count} color="amber" icon={AlertTriangle}
               active={statFilter === 'flagged'} onClick={() => setStatFilter('flagged')} />
-            <StatCard label="Failed" value={summary.failed_count} color="red" icon={XCircle}
+            <StatCard label="Failed" sublabel="Cannot save" value={summary.failed_count} color="red" icon={XCircle}
               active={statFilter === 'failed'} onClick={() => setStatFilter('failed')} />
-            <StatCard label="New" value={summary.new_items} color="teal" icon={Package}
+            <StatCard label="New" sublabel="Detected" value={summary.new_items} color="teal" icon={Package}
               active={statFilter === 'new'} onClick={() => setStatFilter('new')} />
-            <StatCard label="Update" value={summary.update_items} color="blue" icon={Tag}
+            <StatCard label="Update" sublabel="Detected" value={summary.update_items} color="blue" icon={Tag}
               active={statFilter === 'update'} onClick={() => setStatFilter('update')} />
-            <StatCard label="Ambiguous" value={summary.ambiguous_items} color="purple" icon={AlertCircle}
+            <StatCard label="Ambiguous" sublabel="Detected" value={summary.ambiguous_items} color="purple" icon={AlertCircle}
               active={statFilter === 'ambiguous'} onClick={() => setStatFilter('ambiguous')} />
           </div>
 
@@ -897,6 +1114,117 @@ export function BulkProcessorView() {
           )}
         </div>
       )}
+
+      {/* ============================================================ */}
+      {/* 30-MINUTE EDIT SESSION + CONVERSATIONAL AI CHAT              */}
+      {/* ============================================================ */}
+      {(editSession || sessionExpired) && (
+        <div className="immersive-card rounded-xl p-5 space-y-4 animate-fade-in border-brand/30">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-brand" /> 5. Quick Edit Assistant
+              <span className="text-xs text-slate-500 font-normal">(30-min window)</span>
+            </h3>
+            {editSession && !sessionExpired && (
+              <div className="flex items-center gap-2 text-xs text-brand bg-brand/10 border border-brand/30 rounded-lg px-3 py-1.5">
+                <Clock className="h-3 w-3" />
+                {sessionMinutesLeft > 0
+                  ? `${sessionMinutesLeft} min remaining — ${editSession.batch_medicines.length} medicines in batch`
+                  : 'Expiring...'}
+              </div>
+            )}
+            {sessionExpired && (
+              <div className="flex items-center gap-2 text-xs text-red-400 bg-red-950/30 border border-red-500/30 rounded-lg px-3 py-1.5">
+                <XCircle className="h-3 w-3" /> Edit window closed
+              </div>
+            )}
+          </div>
+
+          {sessionExpired ? (
+            <div className="text-center py-6 text-slate-400 text-sm">
+              Yeh edit-window band ho chuki hai. Changes ke liye inventory page par jayein.
+              {editSession?.changes && editSession.changes.length > 0 && (
+                <div className="mt-3 text-xs text-slate-500">
+                  <History className="h-3 w-3 inline mr-1" />
+                  {editSession.changes.length} changes were made during this session (saved in audit log)
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Chat messages */}
+              <div className="max-h-64 overflow-y-auto space-y-2 bg-slate-950/40 rounded-lg p-3 border border-slate-700/40 scrollbar-thin">
+                {chatMessages.map((msg, idx) => (
+                  <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[80%] rounded-lg px-3 py-2 text-xs ${
+                      msg.role === 'user'
+                        ? 'bg-brand/15 text-slate-200 border border-brand/30'
+                        : 'bg-slate-800/60 text-slate-300 border border-slate-700/40'
+                    }`}>
+                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                      {msg.pendingChange && (
+                        <div className="mt-2 pt-2 border-t border-slate-600/40 space-y-2">
+                          <div className="text-[11px] text-slate-400">
+                            <span className="font-semibold">{msg.pendingChange.medicine_name}</span> — {msg.pendingChange.field}:{' '}
+                            <span className="text-red-300">{msg.pendingChange.old_value}</span> →{' '}
+                            <span className="text-green-300">{msg.pendingChange.new_value}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => handleConfirmChange(msg.pendingChange, idx)}
+                              className="px-3 py-1 rounded text-[11px] bg-green-600/30 text-green-300 border border-green-500/40 hover:bg-green-600/50 flex items-center gap-1"
+                            >
+                              <Check className="h-3 w-3" /> Confirm & Apply
+                            </button>
+                            <button
+                              onClick={() => handleRejectChange(idx)}
+                              className="px-3 py-1 rounded text-[11px] bg-red-600/20 text-red-300 border border-red-500/30 hover:bg-red-600/40 flex items-center gap-1"
+                            >
+                              <X className="h-3 w-3" /> Reject
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {chatLoading && (
+                  <div className="flex justify-start">
+                    <div className="bg-slate-800/60 border border-slate-700/40 rounded-lg px-3 py-2 text-xs text-slate-400 flex items-center gap-2">
+                      <Loader2 className="h-3 w-3 animate-spin" /> AI soch raha hai...
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Chat input */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendChat(); } }}
+                  placeholder='Roman Urdu mein likhein: "Panadol 500mg ka price Rs.500 kar do"'
+                  className="flex-1 bg-slate-950/70 border border-slate-700/50 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/30"
+                  disabled={chatLoading || !editSession}
+                />
+                <button
+                  onClick={handleSendChat}
+                  disabled={!chatInput.trim() || chatLoading || !editSession}
+                  className="glow-btn px-4 py-2 rounded-lg text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {chatLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  Send
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Agent sirf is batch ke {editSession?.batch_medicines.length || 0} medicines par corrections kar sakta hai.
+                Batch ke bahar ki medicine ke liye inventory page use karein.
+              </p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -966,9 +1294,10 @@ function ModeCard({
 }
 
 function StatCard({
-  label, value, color, icon: Icon, active, onClick
+  label, sublabel, value, color, icon: Icon, active, onClick
 }: {
   label: string;
+  sublabel?: string;
   value: number;
   color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue' | 'purple';
   icon: React.ComponentType<{ className?: string }>;
@@ -998,12 +1327,13 @@ function StatCard({
   return (
     <button
       onClick={onClick}
-      className={`rounded-lg border p-3 flex items-center gap-2 transition-all duration-150 cursor-pointer flex-shrink-0 min-w-[110px] ${colorClasses[color]} ${activeRing}`}
+      className={`rounded-lg border p-3 flex items-center gap-2 transition-all duration-150 cursor-pointer flex-shrink-0 min-w-[140px] ${colorClasses[color]} ${activeRing}`}
     >
       <Icon className={`h-4 w-4 flex-shrink-0 ${iconColor[color]}`} />
       <div className="text-left">
         <div className="text-lg font-bold leading-none">{value}</div>
         <div className="text-[10px] uppercase tracking-wide opacity-70 mt-0.5">{label}</div>
+        {sublabel && <div className="text-[9px] opacity-50 mt-0.5">{sublabel}</div>}
       </div>
     </button>
   );
