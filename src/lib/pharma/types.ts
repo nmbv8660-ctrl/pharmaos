@@ -49,15 +49,17 @@ export interface Medicine {
   strength?: string;
   pack_size: number;
   unit: PackUnit;
+  units_per_pack?: number; // How many individual units (tablets/capsules/ml) in one pack. e.g., 10 tablets per strip. Default 1 if not set.
   purchase_price: number;
-  sale_price: number;
+  sale_price: number; // Price per PACK (full strip/box)
+  per_unit_price?: number; // Price per individual UNIT (tablet/capsule). If not set, calculated as sale_price / units_per_pack.
   mrp: number;
   tax_percentage: number;
   reorder_level: number;
   is_prescription_required: boolean;
   is_controlled_substance: boolean;
   storage_conditions?: string;
-  total_stock: number;
+  total_stock: number; // Total stock in PACKS (for backward compat). Individual units = total_stock * units_per_pack.
   nearest_expiry?: string;
   status: 'active' | 'discontinued' | 'archived';
 }
@@ -71,6 +73,9 @@ export interface SaleItem {
   total: number;
   batch_id?: string; // For multi-batch medicines — tracks which specific batch was sold
   batch_expiry?: string; // Expiry of the sold batch (for receipt/audit)
+  sale_mode?: 'pack' | 'unit'; // Whether sold as full pack or individual units
+  units_sold?: number; // If sale_mode='unit', how many individual units were sold
+  units_per_pack?: number; // Units per pack at time of sale (for audit)
 }
 
 export interface Sale {
@@ -116,8 +121,8 @@ export interface Inventory {
   medicine_name: string;
   batch_number: string;
   expiry_date: string;
-  quantity: number;
-  initial_quantity: number;
+  quantity: number; // Quantity in PACKS
+  initial_quantity: number; // Initial quantity in PACKS
   location?: string;
   supplier_id?: string;
   supplier_name?: string;
@@ -125,6 +130,8 @@ export interface Inventory {
   purchase_price: number;
   purchase_invoice_number?: string;
   sale_price?: number; // Per-batch sale price (for multi-batch medicines with different prices)
+  units_per_pack?: number; // How many individual units per pack (for unit-level selling)
+  loose_units?: number; // Partial pack units available (e.g., 5 tablets from a broken strip of 10)
 }
 
 export type SellerRole = 'seller' | 'senior_seller' | 'manager' | 'admin';

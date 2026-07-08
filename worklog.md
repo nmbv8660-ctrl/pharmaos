@@ -1979,3 +1979,64 @@ AFTER FIX (specific detection):
 PRODUCT COUNT: 23,586 base + 3 new = 23,589 ✅ (floor maintained)
 LINT: 0 errors ✅
 OTHER AGENTS: untouched ✅
+
+---
+Task ID: audit-502-fix-and-per-unit-selling
+Agent: main
+Task: PART A (502 Bad Gateway on Audit), PART B (Per-Unit/Tablet Selling)
+
+PART A — 502 BAD GATEWAY ROOT CAUSE & FIX:
+ROOT CAUSE: The Audit Analysis sent the FULL audit data (including up to 60 discrepancy records with full details) as JSON.stringify(data.audit) to the AI. With 23,586+ medicines, this payload was too large, causing the ZAI API to timeout, and the proxy returned a 502 Bad Gateway HTML page directly to the user.
+
+FIX (2 changes):
+1. API route (ai/route.ts): Truncated audit payload — sends only SUMMARY + top 30 discrepancies + 5 recent sales (was sending ALL data)
+2. Frontend (ai-agents-view.tsx): Added friendly error handling — detects HTML/502/503/504 errors and shows user-friendly message "Audit abhi generate nahi ho saka — server temporary unavailable. Dobara try karein." instead of raw HTML
+
+PART B — PER-UNIT (TABLET/CAPSULE) SELLING:
+NEW FIELDS ADDED:
+- Medicine: units_per_pack (default 1), per_unit_price (auto-calculated as sale_price / units_per_pack)
+- Inventory: units_per_pack, loose_units (tracks partial packs — e.g., 5 tablets from a broken strip of 10)
+- SaleItem: sale_mode ('pack' | 'unit'), units_sold, units_per_pack
+
+BULK PROCESSOR INTEGRATION:
+- bulkProcessMedicines auto-detects units_per_pack from medicine name (regex: /(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i)
+- Example: "UnitTestMed 10 tablets" → units_per_pack=10, sale_price=100, per_unit_price=10
+
+POS SELL-MODE POPUP:
+- When seller clicks a medicine with units_per_pack > 1, popup appears with 2 options:
+  1. "Full Pack" — sell 1 complete pack at sale_price
+  2. "Individual Units" — sell N individual units at per_unit_price, with +/- quantity selector
+- Shows: Pack Price, Per Unit Price, Stock (packs + units), live total calculation
+
+STOCK DEDUCTION (processSale in store.ts):
+- UNIT-LEVEL SALE: Uses loose_units first (FEFO), then breaks a full pack if needed
+  - Example: Sell 5 tablets from 10-pack → breaks 1 pack, 5 become loose_units
+  - Next sale of 5 → uses the 5 loose_units (no new pack broken)
+- PACK-LEVEL SALE: Original logic (deduct full packs from inventory, FEFO order)
+
+RUNTIME VERIFICATION:
+Test medicine: "UnitTestMed 10 tablets" (10 tablets per strip, Rs.100/strip, Rs.10/tablet)
+
+TEST 1: Sell 5 individual tablets
+- Before: 10 packs, 0 loose = 100 units total
+- Cart: 5 units × Rs.10 = Rs.50 ✓
+- After sale: 9 packs, 5 loose_units = 95 units total ✓
+- Stock correctly deducted: 1 pack broken, 5 remaining tablets tracked as loose_units ✓
+
+TEST 2: Sell remaining 5 loose units
+- Before: 9 packs, 5 loose = 95 units total
+- Cart: 5 units × Rs.10 = Rs.50 ✓
+- After sale: 9 packs, 0 loose = 90 units total ✓
+- No new pack broken — used existing loose_units ✓
+
+BACKWARD COMPATIBILITY:
+- Medicines without units_per_pack (or =1) skip the popup and use original pack-level selling
+- All existing functionality (batch selector, batch splitting, FEFO) preserved
+
+SCREENSHOTS:
+- screenshot-unit-sale-5.png — cart with 5 units at Rs.50
+- screenshot-unit-sale-complete.png — after completing both sales
+
+PRODUCT COUNT: 23,586 base + 1 new = 23,587 (floor maintained) ✓
+LINT: 0 errors ✓
+OTHER AGENTS: untouched ✓

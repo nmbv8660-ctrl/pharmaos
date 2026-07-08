@@ -74,6 +74,15 @@ export function AIAgentsView() {
 
       if (!res.ok || !res.body) {
         const errText = await res.text().catch(() => 'Unknown error');
+        // Check if the error is HTML (like a 502 Bad Gateway page)
+        const isHtmlError = errText.includes('<html') || errText.includes('<!DOCTYPE') || errText.includes('Bad Gateway');
+        if (isHtmlError) {
+          throw new Error('Audit abhi generate nahi ho saka — server temporary unavailable. Dobara try karein.');
+        }
+        // Check for common server errors
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          throw new Error('Server temporary unavailable. Dobara try karein.');
+        }
         throw new Error(errText.substring(0, 200) || `Server error ${res.status}`);
       }
 

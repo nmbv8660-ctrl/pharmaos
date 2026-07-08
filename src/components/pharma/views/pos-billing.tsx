@@ -36,6 +36,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   // Batch selector popup state — for multi-batch medicines (different expiry/price)
   const [batchSelectorMed, setBatchSelectorMed] = useState<Medicine | null>(null);
   const [batchSelectorBatches, setBatchSelectorBatches] = useState<Inventory[]>([]);
+  // Per-unit selling popup state — for selling individual tablets/capsules
+  const [unitSellMed, setUnitSellMed] = useState<Medicine | null>(null);
+  const [unitSellQty, setUnitSellQty] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -112,9 +115,18 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       return;
     }
 
-    // Single batch (or no batches) — add directly with medicine's default price
+    // Check if this medicine supports per-unit selling (units_per_pack > 1)
+    const upp = med.units_per_pack || 1;
+    if (upp > 1) {
+      // Show sell-mode popup: Full Pack vs Individual Units
+      setUnitSellMed(med);
+      setUnitSellQty(1);
+      return;
+    }
+
+    // Single batch, no per-unit support — add directly with medicine's default price
     setCart(prev => {
-      const existing = prev.find(i => i.medicine_id === med.id && !i.batch_id);
+      const existing = prev.find(i => i.medicine_id === med.id && !i.batch_id && i.sale_mode !== 'unit');
       if (existing) {
         if (existing.quantity >= med.total_stock) {
           setToast(`Only ${med.total_stock} units available`);
@@ -122,7 +134,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
           return prev;
         }
         return prev.map(i =>
-          i.medicine_id === med.id && !i.batch_id
+          i.medicine_id === med.id && !i.batch_id && i.sale_mode !== 'unit'
             ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
             : i
         );
@@ -134,8 +146,92 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
         unit_price: med.sale_price,
         discount: 0,
         total: med.sale_price,
+        sale_mode: 'pack' as const,
       }];
     });
+  };
+
+  // Add full pack to cart (from sell-mode popup)
+  const addFullPackToCart = () => {
+    if (!unitSellMed) return;
+    const med = unitSellMed;
+    setCart(prev => {
+      const existing = prev.find(i => i.medicine_id === med.id && i.sale_mode === 'pack');
+      if (existing) {
+        if (existing.quantity >= med.total_stock) {
+          setToast(`Only ${med.total_stock} packs available`);
+          setTimeout(() => setToast(null), 3000);
+          return prev;
+        }
+        return prev.map(i =>
+          i.medicine_id === med.id && i.sale_mode === 'pack'
+            ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
+            : i
+        );
+      }
+      return [...prev, {
+        medicine_id: med.id,
+        medicine_name: med.name,
+        quantity: 1,
+        unit_price: med.sale_price,
+        discount: 0,
+        total: med.sale_price,
+        sale_mode: 'pack' as const,
+      }];
+    });
+    setUnitSellMed(null);
+    setUnitSellQty(1);
+  };
+
+  // Add individual units to cart (from sell-mode popup)
+  const addUnitsToCart = () => {
+    if (!unitSellMed || unitSellQty < 1) return;
+    const med = unitSellMed;
+    const upp = med.units_per_pack || 1;
+    const perUnitPrice = med.per_unit_price || (med.sale_price / upp);
+
+    // Check if enough units available
+    // total_stock is in PACKS. Total units available = total_stock * upp + any loose_units from inventory
+    const batches = getBatchesForMedicine(med.id);
+    const looseUnits = batches.length > 0 ? (batches[0].loose_units || 0) : 0;
+    const fullPackUnits = med.total_stock * upp;
+    const totalUnitsAvailable = fullPackUnits + looseUnits;
+
+    if (unitSellQty > totalUnitsAvailable) {
+      setToast(`Only ${totalUnitsAvailable} units available (${fullPackUnits} in packs + ${looseUnits} loose)`);
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+
+    setCart(prev => {
+      const existing = prev.find(i => i.medicine_id === med.id && i.sale_mode === 'unit');
+      if (existing) {
+        const newTotal = existing.units_sold! + unitSellQty;
+        if (newTotal > totalUnitsAvailable) {
+          setToast(`Only ${totalUnitsAvailable} units available`);
+          setTimeout(() => setToast(null), 3000);
+          return prev;
+        }
+        return prev.map(i =>
+          i.medicine_id === med.id && i.sale_mode === 'unit'
+            ? { ...i, units_sold: newTotal, total: newTotal * perUnitPrice, quantity: 1 }
+            : i
+        );
+      }
+      return [...prev, {
+        medicine_id: med.id,
+        medicine_name: med.name,
+        quantity: 1, // quantity=1 for unit sales (represents 1 "line item")
+        unit_price: perUnitPrice,
+        discount: 0,
+        total: unitSellQty * perUnitPrice,
+        sale_mode: 'unit' as const,
+        units_sold: unitSellQty,
+        units_per_pack: upp,
+      }];
+    });
+    setUnitSellMed(null);
+    setUnitSellQty(1);
   };
 
   // Add a specific batch to cart (from batch selector popup)
@@ -608,6 +704,97 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                   </button>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* SELL-MODE POPUP — Full Pack vs Individual Units              */}
+      {/* Shows when a medicine has units_per_pack > 1 (e.g., 10 tabs  */}
+      {/* per strip). Seller chooses: sell full pack or individual    */}
+      {/* tablets/capsules with proportional pricing.                  */}
+      {/* ============================================================ */}
+      {unitSellMed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => { setUnitSellMed(null); setUnitSellQty(1); }}>
+          <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-100">Sell Mode</h3>
+              <button onClick={() => { setUnitSellMed(null); setUnitSellQty(1); }} className="text-slate-400 hover:text-slate-200">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="bg-slate-950/40 border border-slate-700/50 rounded-lg p-3 space-y-1 text-xs">
+              <div className="text-slate-200 font-semibold">{unitSellMed.name}</div>
+              <div className="text-slate-400">
+                Pack Price: <span className="text-brand font-semibold">Rs.{unitSellMed.sale_price.toFixed(2)}</span>
+                {' '}({unitSellMed.units_per_pack} units per pack)
+              </div>
+              <div className="text-slate-400">
+                Per Unit: <span className="text-brand font-semibold">Rs.{(unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1)).toFixed(2)}</span>
+              </div>
+              <div className="text-slate-400">
+                Stock: {unitSellMed.total_stock} packs ({unitSellMed.total_stock * (unitSellMed.units_per_pack || 1)} units)
+              </div>
+            </div>
+
+            {/* Full Pack option */}
+            <button
+              onClick={addFullPackToCart}
+              className="w-full text-left rounded-lg border border-brand/30 bg-brand/5 p-3 hover:bg-brand/10 transition-all"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-semibold text-slate-100">Full Pack</div>
+                  <div className="text-xs text-slate-400">1 pack ({unitSellMed.units_per_pack} units)</div>
+                </div>
+                <div className="text-brand font-bold">Rs.{unitSellMed.sale_price.toFixed(2)}</div>
+              </div>
+            </button>
+
+            {/* Individual Units option */}
+            <div className="rounded-lg border border-slate-700/50 bg-slate-950/40 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-semibold text-slate-100">Individual Units</div>
+                  <div className="text-xs text-slate-400">Sell individual tablets/capsules</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setUnitSellQty(Math.max(1, unitSellQty - 1))}
+                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+                  >
+                    <Minus className="h-3 w-3 mx-auto" />
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    value={unitSellQty}
+                    onChange={e => setUnitSellQty(Math.max(1, parseInt(e.target.value) || 1))}
+                    className="w-16 bg-slate-900 border border-slate-700 text-slate-200 text-center rounded px-2 py-1 text-sm"
+                  />
+                  <button
+                    onClick={() => setUnitSellQty(unitSellQty + 1)}
+                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+                  >
+                    <Plus className="h-3 w-3 mx-auto" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <div className="text-xs text-slate-400">
+                  {unitSellQty} × Rs.{(unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1)).toFixed(2)}
+                </div>
+                <div className="text-brand font-bold">
+                  Rs.{(unitSellQty * (unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1))).toFixed(2)}
+                </div>
+              </div>
+              <button
+                onClick={addUnitsToCart}
+                className="w-full glow-btn py-2 rounded-lg text-sm font-bold"
+              >
+                Add {unitSellQty} Units to Cart
+              </button>
             </div>
           </div>
         </div>

@@ -744,33 +744,79 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
     sale_date,
   };
 
-  // Decrement stock
+  // Decrement stock — supports both PACK-level and UNIT-level selling
   saleData.items.forEach(item => {
     const medIdx = medicines.findIndex(m => m.id === item.medicine_id);
-    if (medIdx !== -1) {
-      medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - item.quantity);
-    }
+    const med = medIdx !== -1 ? medicines[medIdx] : null;
+    const upp = med?.units_per_pack || item.units_per_pack || 1;
 
-    // Decrement inventory batches (nearest expiry first)
-    const batches = inventory
-      .filter(inv => inv.medicine_id === item.medicine_id)
-      .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
-    let qtyToDeduct = item.quantity;
+    if (item.sale_mode === 'unit' && item.units_sold) {
+      // UNIT-LEVEL SALE: deduct individual units from inventory
+      // total_stock is in PACKS. We need to track partial packs.
+      let unitsToDeduct = item.units_sold;
 
-    for (const batch of batches) {
-      if (qtyToDeduct <= 0) break;
-      const batchRef = inventory.find(inv => inv.id === batch.id);
-      if (batchRef) {
-        if (batchRef.quantity >= qtyToDeduct) {
-          batchRef.quantity -= qtyToDeduct;
-          qtyToDeduct = 0;
-        } else {
-          qtyToDeduct -= batchRef.quantity;
-          batchRef.quantity = 0;
+      // First, use any loose_units from batches (FEFO order)
+      const batches = inventory
+        .filter(inv => inv.medicine_id === item.medicine_id)
+        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+
+      for (const batch of batches) {
+        if (unitsToDeduct <= 0) break;
+        const batchRef = inventory.find(inv => inv.id === batch.id);
+        if (!batchRef) continue;
+
+        // Use loose units first
+        const loose = batchRef.loose_units || 0;
+        if (loose > 0) {
+          const deduct = Math.min(loose, unitsToDeduct);
+          batchRef.loose_units = loose - deduct;
+          unitsToDeduct -= deduct;
+        }
+
+        // If still need more, break a full pack
+        if (unitsToDeduct > 0 && batchRef.quantity > 0) {
+          batchRef.quantity -= 1; // Break one pack
+          const remainingUnits = upp - unitsToDeduct;
+          if (remainingUnits > 0) {
+            batchRef.loose_units = (batchRef.loose_units || 0) + remainingUnits;
+          }
+          unitsToDeduct = 0;
+        }
+      }
+
+      // Update medicine total_stock (in packs)
+      if (med) {
+        const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id);
+        med.total_stock = remainingBatches.reduce((sum, b) => sum + b.quantity, 0);
+      }
+    } else {
+      // PACK-LEVEL SALE (original logic)
+      if (medIdx !== -1) {
+        medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - item.quantity);
+      }
+
+      // Decrement inventory batches (nearest expiry first)
+      const batches = inventory
+        .filter(inv => inv.medicine_id === item.medicine_id)
+        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+      let qtyToDeduct = item.quantity;
+
+      for (const batch of batches) {
+        if (qtyToDeduct <= 0) break;
+        const batchRef = inventory.find(inv => inv.id === batch.id);
+        if (batchRef) {
+          if (batchRef.quantity >= qtyToDeduct) {
+            batchRef.quantity -= qtyToDeduct;
+            qtyToDeduct = 0;
+          } else {
+            qtyToDeduct -= batchRef.quantity;
+            batchRef.quantity = 0;
+          }
         }
       }
     }
 
+    // Update nearest_expiry on medicine
     if (medIdx !== -1) {
       const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id && inv.quantity > 0);
       if (remainingBatches.length > 0) {
@@ -1052,6 +1098,11 @@ export function bulkProcessMedicines(items: Array<{
         // Create new medicine — ONLY for explicit 'new' match_type.
         // 'ambiguous' items must NEVER be auto-saved (they need user review).
         const medId = `med-bulk-${generateId()}`;
+        // Auto-detect units_per_pack from medicine name (e.g., "Panadol 500mg (1 strip = 10 tablets)")
+        const packMatch = item.medicine_name.match(/(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i);
+        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : 1; // Default 1 if not detected
+        const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
+
         medicines.push({
           id: medId,
           name: item.medicine_name,
@@ -1064,8 +1115,10 @@ export function bulkProcessMedicines(items: Array<{
           strength: '',
           pack_size: 1,
           unit: 'Strip',
+          units_per_pack: unitsPerPack, // NEW: per-unit selling support
           purchase_price: Math.round(item.price * 0.85),
-          sale_price: item.price,
+          sale_price: item.price, // Price per PACK
+          per_unit_price: perUnitPrice, // NEW: price per individual unit
           mrp: item.price,
           tax_percentage: 0,
           reorder_level: 10,

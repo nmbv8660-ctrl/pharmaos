@@ -64,7 +64,15 @@ Format your response in clear markdown with tables where appropriate. Be specifi
 3. Financial impact assessment
 4. Recommendations to prevent future issues
 Format in clear markdown with sections. Be thorough but concise.${langInstruction}`;
-        userPrompt = `Analyze this pharmacy audit data:\n\n${JSON.stringify(data.audit || [], null, 2)}`;
+        // Truncate audit data to prevent 502/timeout — send SUMMARY + top discrepancies only
+        {
+          const audit = data.audit || {};
+          const summary = audit.summary || {};
+          const discrepancies = (audit.discrepancies || []).slice(0, 30); // Top 30 discrepancies only
+          const recentSales = (audit.recent_sales || []).slice(0, 5); // Last 5 sales
+          const truncatedAudit = { summary, discrepancies, recent_sales: recentSales };
+          userPrompt = `Analyze this pharmacy audit data (showing top ${discrepancies.length} discrepancies of ${summary.total_medicines || 0} total medicines):\n\n${JSON.stringify(truncatedAudit, null, 2)}`;
+        }
         break;
 
       case 'oracle':
