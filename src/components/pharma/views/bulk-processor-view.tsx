@@ -75,7 +75,7 @@ export function BulkProcessorView() {
 
   // --- Save state ---
   const [saving, setSaving] = useState(false);
-  const [saveResult, setSaveResult] = useState<{ saved: number; updated: number; errors: string[] } | null>(null);
+  const [saveResult, setSaveResult] = useState<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] } | null>(null);
   const [fastAutoSaved, setFastAutoSaved] = useState<{ saved: number; updated: number } | null>(null);
 
   // --- UI state ---
@@ -327,7 +327,7 @@ export function BulkProcessorView() {
           const res = bulkProcessMedicines(cleanPayloads);
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
           // Create 30-minute edit session for the saved batch
-          createEditSessionFromBatch(result.items, cleanPayloads);
+          createEditSessionFromBatch(result.items, cleanPayloads, { savedIds: res.savedIds, updatedIds: res.updatedIds });
         } else {
           // No items were auto-saved (all clean items were ambiguous)
           setFastAutoSaved({ saved: 0, updated: 0 });
@@ -425,7 +425,7 @@ export function BulkProcessorView() {
       }
       // Create 30-minute edit session for the saved batch
       if (totalSucceeded > 0) {
-        createEditSessionFromBatch(summary.items, toSave);
+        createEditSessionFromBatch(summary.items, toSave, { savedIds: res.savedIds, updatedIds: res.updatedIds });
       }
       setSelectedIndices(new Set());
     } catch (e: any) {
@@ -458,44 +458,65 @@ export function BulkProcessorView() {
 
   /**
    * Create an edit session record after a successful save.
-   * Maps saved items to BatchMedicineRecord format with pre/post save data.
+   * Uses the savedIds/updatedIds returned by bulkProcessMedicines to reliably
+   * find each medicine — NO name-based lookup (which fails when uploaded name
+   * differs from inventory name, e.g., "Panadol" uploaded vs "Panadol Liquid" in catalog).
    */
-  const createEditSessionFromBatch = (allItems: ProcessedItem[], savedPayloads: ReturnType<typeof toSavePayload>[]) => {
+  const createEditSessionFromBatch = (
+    allItems: ProcessedItem[],
+    savedPayloads: ReturnType<typeof toSavePayload>[],
+    saveResult: { savedIds: string[]; updatedIds: string[] }
+  ) => {
     const accountId = getCurrentAccountId();
     if (!accountId) return;
 
     // Clear any previous session
     clearSession(accountId);
 
-    // Build batch medicine records
-    // We need to match savedPayloads back to the original items to get pre-save data.
-    // For 'new' items, pre-save is null (didn't exist). For 'update', pre-save is the old values.
+    // Build batch medicine records using DIRECT ID lookup (not name-based)
     const batchMedicines: BatchMedicineRecord[] = [];
-
-    // Get fresh medicines list to find the newly created/updated IDs
     const freshMeds = getMedicines();
-    const medByName = new Map(freshMeds.map(m => [m.name.toLowerCase().trim(), m]));
+    const medById = new Map(freshMeds.map(m => [m.id, m]));
 
-    for (const payload of savedPayloads) {
-      // Find the medicine in the fresh list by name
-      const med = medByName.get(payload.medicine_name.toLowerCase().trim());
+    // Process NEW items — use savedIds
+    for (const medId of saveResult.savedIds) {
+      const med = medById.get(medId);
       if (!med) continue;
-
-      const originalItem = allItems.find(it => it.medicine_name === payload.medicine_name);
+      const originalItem = allItems.find(it => it.medicine_name === med.name);
 
       batchMedicines.push({
         medicine_id: med.id,
         medicine_name: med.name,
-        match_type: payload.match_type,
+        match_type: 'new',
+        pre_save: { price: null, stock: null, expiry: null },
+        post_save: {
+          price: med.sale_price,
+          stock: med.total_stock,
+          expiry: med.nearest_expiry || '',
+        },
+      });
+    }
+
+    // Process UPDATE items — use updatedIds
+    for (const medId of saveResult.updatedIds) {
+      const med = medById.get(medId);
+      if (!med) continue;
+      // Find the original ProcessedItem that matched this medicine
+      const originalItem = allItems.find(it => it.matched_medicine_id === medId);
+
+      batchMedicines.push({
+        medicine_id: med.id,
+        medicine_name: med.name,
+        match_type: 'update',
         pre_save: {
-          price: originalItem && payload.match_type === 'update' ? (originalItem.price ?? null) : null,
-          stock: originalItem && payload.match_type === 'update' ? (originalItem.stock_quantity ?? null) : null,
-          expiry: originalItem && payload.match_type === 'update' ? (originalItem.expiry_date ?? null) : null,
+          price: originalItem ? (originalItem.price ?? null) : null,
+          stock: originalItem ? (originalItem.stock_quantity ?? null) : null,
+          expiry: originalItem ? (originalItem.expiry_date ?? null) : null,
         },
         post_save: {
-          price: payload.price,
-          stock: payload.stock_quantity,
-          expiry: payload.expiry_date,
+          price: med.sale_price,
+          stock: med.total_stock,
+          expiry: med.nearest_expiry || '',
         },
       });
     }

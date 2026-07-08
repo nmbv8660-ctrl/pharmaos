@@ -860,12 +860,14 @@ export function bulkProcessMedicines(items: Array<{
   expiry_date: string;
   match_type: 'new' | 'update';
   matched_medicine_id?: string;
-}>): { saved: number; updated: number; errors: string[] } {
+}>): { saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] } {
   const medicines = getMedicines();
   const inventory = getInventory();
   const errors: string[] = [];
   let saved = 0;
   let updated = 0;
+  const savedIds: string[] = [];
+  const updatedIds: string[] = [];
 
   for (const item of items) {
     try {
@@ -877,6 +879,7 @@ export function bulkProcessMedicines(items: Array<{
           medicines[idx].total_stock = item.stock_quantity;
           if (item.expiry_date) medicines[idx].nearest_expiry = item.expiry_date;
           updated++;
+          updatedIds.push(medicines[idx].id);
         }
       } else if (item.match_type === 'new') {
         // Create new medicine — ONLY for explicit 'new' match_type.
@@ -919,6 +922,7 @@ export function bulkProcessMedicines(items: Array<{
           });
         }
         saved++;
+        savedIds.push(medId);
       } else {
         // match_type is 'ambiguous' or unknown — reject (must not be auto-saved)
         errors.push(`Row "${item.medicine_name}": ambiguous match — requires user review before saving`);
@@ -941,7 +945,7 @@ export function bulkProcessMedicines(items: Array<{
     notes: `Bulk processed: ${saved} new, ${updated} updated, ${errors.length} errors`,
   });
 
-  return { saved, updated, errors };
+  return { saved, updated, errors, savedIds, updatedIds };
 }
 
 export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status' | 'total_stock'>>): { success: boolean; count: number } {

@@ -1622,3 +1622,54 @@ NON-NEGOTIABLE SAFETY:
 - Files modified: 2 existing (bulk-processor-view.tsx, store.ts already committed) + 2 NEW (bulk-session.ts, bulk-edit-agent/route.ts)
 - Lint: 0 errors ✓
 - Owner-only access: session panel only shows for logged-in owner ✓
+
+---
+Task ID: session-count-31-item-gap-fix
+Agent: main
+Task: Fix 31-item gap between banner (205 saved) and session (174 medicines)
+
+ROOT CAUSE (EXACT):
+- createEditSessionFromBatch used NAME-BASED lookup: medByName.get(payload.medicine_name.toLowerCase().trim())
+- For UPDATE items: payload.medicine_name = UPLOADED name (e.g., "Panadol"), but inventory medicine has DIFFERENT name (e.g., "Panadol Liquid"). bulkProcessMedicines updates by matched_medicine_id, but session creation looked up by name → 31 update items where uploaded name ≠ inventory name were NOT FOUND → `if (!med) continue` → dropped
+- For NEW items: medByName Map collapsed duplicate names (if catalog had same name, only last one kept) — minor issue but could cause drops
+
+WHY EXACTLY 31?
+- 39 update items saved total
+- 8 of them had uploaded name = inventory name (found by name lookup)
+- 31 had uploaded name ≠ inventory name (dropped by name lookup)
+- 166 new items + 8 found updates = 174 (the session count before fix)
+- After fix: 166 new + 39 update = 205 (all items tracked via ID)
+
+FIX (structural, not patch):
+1. bulkProcessMedicines (store.ts) now returns savedIds: string[] + updatedIds: string[]
+   - NEW items: medId pushed to savedIds after creation
+   - UPDATE items: medicines[idx].id pushed to updatedIds after update
+2. createEditSessionFromBatch (bulk-processor-view.tsx) now uses ID-BASED lookup:
+   - medById = new Map(freshMeds.map(m => [m.id, m])) — lookup by ID, not name
+   - For NEW: iterate saveResult.savedIds → medById.get(medId) → always found
+   - For UPDATE: iterate saveResult.updatedIds → medById.get(medId) → always found
+   - NO name-based lookup at all — eliminates the entire class of name-mismatch bugs
+
+VERIFICATION (400-row test, Fast Mode):
+BEFORE FIX:
+  Banner: 166 new + 39 updated = 205 saved
+  Session: 174 medicines in batch
+  Gap: 31 items dropped (31 update items where uploaded name ≠ inventory name)
+
+AFTER FIX:
+  Banner: 166 new + 39 updated = 205 saved
+  Session: 205 medicines in batch
+  Gap: 0 ✓ (exact match)
+
+CHAT TEST:
+- Sent "Brufen ka price Rs.100 kar do" (Brufen was previously dropped in old session)
+- AI found Brufen in session (ID-based lookup works)
+- AI proposed: "Brufen — price: Rs.12 → Rs.100"
+- User confirmed → localStorage verified: Brufen price = 100 ✓
+
+FILES MODIFIED:
+1. src/lib/pharma/store.ts — bulkProcessMedicines returns savedIds/updatedIds
+2. src/components/pharma/views/bulk-processor-view.tsx — createEditSessionFromBatch uses ID lookup
+
+PRODUCT COUNT: 23,586 unchanged ✓
+LINT: 0 errors ✓
