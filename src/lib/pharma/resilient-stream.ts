@@ -40,7 +40,16 @@ export interface StreamCallbacks {
 }
 
 function generateCacheKey(body: any): string {
+  // CRITICAL: Include accountId in cache key to prevent cross-account data leakage.
+  // Without this, Account 1's cached AI response (containing Account 1's sales/inventory data)
+  // could be served to Account 2 when they ask the same question.
+  // We try to get accountId from body first (passed by caller), then fall back to localStorage.
+  let accountId = body.accountId || '';
+  if (!accountId && typeof window !== 'undefined') {
+    accountId = window.localStorage.getItem('po_active_account') || 'no-account';
+  }
   const keyFields = {
+    accountId, // <-- CRITICAL: scope cache per-account
     agentType: body.agentType,
     role: body.role,
     language: body.language,
@@ -105,6 +114,39 @@ export function clearCheckpoint(sessionId: string): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(CHECKPOINT_PREFIX + sessionId);
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Clear ALL AI agent cache entries for a specific account.
+ * Called on logout to prevent any cached AI responses (which may contain
+ * account-specific business data) from being served to a different account
+ * that logs in next on the same browser.
+ *
+ * This is CRITICAL for multi-tenant data isolation.
+ */
+export function clearAgentCacheForAccount(accountId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith(CACHE_PREFIX)) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => window.localStorage.removeItem(k));
+    // Also clear all checkpoints (session-scoped, not account-scoped, but safe to clear on logout)
+    const checkpointsToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith(CHECKPOINT_PREFIX)) {
+        checkpointsToRemove.push(key);
+      }
+    }
+    checkpointsToRemove.forEach(k => window.localStorage.removeItem(k));
   } catch {
     // ignore
   }

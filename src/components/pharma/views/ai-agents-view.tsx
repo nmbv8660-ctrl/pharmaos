@@ -422,7 +422,22 @@ export function AIAgentsView() {
         })}
       </div>
 
-      {/* Agent Content */}
+      {/* Selected Agent Indicator — centered below the row of agents */}
+      <div className="flex items-center justify-center gap-2 py-2">
+        <span className="text-xs text-slate-500">Active Agent:</span>
+        <span className="text-sm font-bold text-brand bg-brand/10 border border-brand/30 rounded-lg px-3 py-1">
+          {tabs.find(t => t.id === activeTab)?.label || 'Unknown'}
+        </span>
+      </div>
+
+      {/* Agent Content — Bulk Upload gets FULL WIDTH; other agents use 2-column layout */}
+      {activeTab === 'bulk' && (
+        <div className="w-full">
+          <BulkProcessorView />
+        </div>
+      )}
+
+      {activeTab !== 'bulk' && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
         {/* Input Panel */}
@@ -561,10 +576,6 @@ export function AIAgentsView() {
               </button>
               <p className="text-[10px] text-slate-500">Tip: Paste raw text from supplier emails, PDFs, or order sheets.</p>
             </>
-          )}
-
-          {activeTab === 'bulk' && (
-            <BulkProcessorView />
           )}
 
           {activeTab === 'expiry' && (
@@ -766,6 +777,7 @@ export function AIAgentsView() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

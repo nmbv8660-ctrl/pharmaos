@@ -27,6 +27,10 @@ import {
   createBulkSession, getActiveSession, getSessionInfo, applySessionChange, clearSession,
   type BulkEditSession, type BatchMedicineRecord
 } from '@/lib/pharma/bulk-session';
+import {
+  addUploadHistory, getUploadHistory, getHistoryMinutesRemaining, deleteUploadHistory, clearUploadHistory,
+  type UploadHistoryEntry
+} from '@/lib/pharma/upload-history';
 import { authFetch } from '@/lib/pharma/api-client';
 
 type InputTab = 'paste' | 'csv' | 'image';
@@ -96,6 +100,12 @@ export function BulkProcessorView() {
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
 
+  // --- 50-minute upload history state ---
+  // Each upload has its own independent 50-min timer.
+  // History expiry ONLY removes the UI record — it does NOT delete saved medicines.
+  const [uploadHistory, setUploadHistory] = useState<UploadHistoryEntry[]>([]);
+  const [viewingHistoryId, setViewingHistoryId] = useState<string | null>(null); // when set, show that history's full results
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
@@ -114,6 +124,18 @@ export function BulkProcessorView() {
     } else if (info.session && info.isExpired) {
       setSessionExpired(true);
     }
+    // Load upload history (50-min window, independent per upload)
+    setUploadHistory(getUploadHistory(accountId));
+  }, []);
+
+  // Refresh upload history every 60 seconds (to update countdowns + remove expired)
+  useEffect(() => {
+    const accountId = getCurrentAccountId();
+    if (!accountId) return;
+    const interval = setInterval(() => {
+      setUploadHistory(getUploadHistory(accountId));
+    }, 60000); // refresh every 60s
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -310,6 +332,15 @@ export function BulkProcessorView() {
       });
       setSummary(result);
       setProgress(null);
+
+      // Add to 50-minute upload history (each upload has its own independent timer)
+      // CRITICAL: History expiry (after 50 min) ONLY removes this UI record.
+      // It does NOT delete or revert any medicines saved to inventory.
+      const acctId = getCurrentAccountId();
+      if (acctId) {
+        addUploadHistory(acctId, result, fileName);
+        setUploadHistory(getUploadHistory(acctId));
+      }
 
       if (mode === 'fast' && result.clean_count > 0) {
         // Auto-save only clean items with match_type 'new' or 'update'.
@@ -1243,6 +1274,141 @@ export function BulkProcessorView() {
                 Batch ke bahar ki medicine ke liye inventory page use karein.
               </p>
             </>
+          )}
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 50-MINUTE UPLOAD HISTORY                                     */}
+      {/* Each upload has its own independent 50-min countdown.        */}
+      {/* CRITICAL: History expiry ONLY removes the UI record.         */}
+      {/* It does NOT delete medicines saved to inventory.             */}
+      {/* ============================================================ */}
+      {uploadHistory.length > 0 && (
+        <div className="immersive-card rounded-xl p-5 space-y-3 animate-fade-in">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <History className="h-4 w-4 text-brand" /> Upload History
+              <span className="text-xs text-slate-500 font-normal">(last 50 minutes)</span>
+            </h3>
+            <button
+              onClick={() => setViewingHistoryId(null)}
+              className="text-xs text-slate-400 hover:text-brand"
+            >
+              {viewingHistoryId ? '← Back to current' : ''}
+            </button>
+          </div>
+
+          {/* History entries list */}
+          {viewingHistoryId === null ? (
+            <div className="space-y-2">
+              {uploadHistory.map(entry => {
+                const minsLeft = getHistoryMinutesRemaining(entry);
+                const s = entry.summary;
+                return (
+                  <div key={entry.history_id} className="flex items-center gap-3 bg-slate-950/40 border border-slate-700/40 rounded-lg p-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm text-slate-200 font-medium truncate">
+                        {entry.file_name || 'Pasted text'}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {new Date(entry.uploaded_at).toLocaleTimeString()} • {entry.total_rows} rows •
+                        {' '}{s.new_items} new, {s.update_items} update, {s.ambiguous_items} ambig
+                        {' '}• {s.clean_count} clean, {s.flagged_count} flagged
+                      </div>
+                    </div>
+                    <div className="text-xs text-brand bg-brand/10 border border-brand/30 rounded px-2 py-1 flex-shrink-0">
+                      {minsLeft}m left
+                    </div>
+                    <button
+                      onClick={() => setViewingHistoryId(entry.history_id)}
+                      className="text-xs text-slate-300 hover:text-brand border border-slate-600/50 hover:border-brand/30 rounded px-2 py-1 flex-shrink-0"
+                    >
+                      View Results
+                    </button>
+                    <button
+                      onClick={() => {
+                        const acctId = getCurrentAccountId();
+                        if (acctId) {
+                          // CRITICAL: This ONLY removes the history/UI record.
+                          // It does NOT delete medicines saved to inventory.
+                          deleteUploadHistory(acctId, entry.history_id);
+                          setUploadHistory(getUploadHistory(acctId));
+                        }
+                      }}
+                      className="text-xs text-red-400/70 hover:text-red-400 border border-red-500/20 hover:border-red-500/40 rounded px-2 py-1 flex-shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* Viewing a specific history entry's full results */
+            (() => {
+              const entry = uploadHistory.find(e => e.history_id === viewingHistoryId);
+              if (!entry) return <div className="text-xs text-slate-500">History entry not found or expired.</div>;
+              const s = entry.summary;
+              return (
+                <div className="space-y-3">
+                  <div className="text-xs text-slate-400">
+                    Showing results for: <span className="text-slate-200 font-medium">{entry.file_name || 'Pasted text'}</span>
+                    {' '}— uploaded {new Date(entry.uploaded_at).toLocaleTimeString()}
+                    {' '}({getHistoryMinutesRemaining(entry)}m ago)
+                  </div>
+                  <div className="flex flex-nowrap gap-2 overflow-x-auto pb-2 scrollbar-thin min-w-0">
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-slate-700/40 text-slate-300 bg-slate-900/40 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.total_rows}</div><div className="text-[10px] uppercase opacity-70">Total</div></div>
+                    </div>
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-green-500/40 text-green-300 bg-green-950/20 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.clean_count}</div><div className="text-[10px] uppercase opacity-70">Clean</div></div>
+                    </div>
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-amber-500/40 text-amber-300 bg-amber-950/20 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.flagged_count}</div><div className="text-[10px] uppercase opacity-70">Flagged</div></div>
+                    </div>
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-brand/40 text-brand bg-brand/5 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.new_items}</div><div className="text-[10px] uppercase opacity-70">New</div></div>
+                    </div>
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-blue-500/40 text-blue-300 bg-blue-950/20 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.update_items}</div><div className="text-[10px] uppercase opacity-70">Update</div></div>
+                    </div>
+                    <div className="rounded-lg border p-3 flex items-center gap-2 border-purple-500/40 text-purple-300 bg-purple-950/20 flex-shrink-0 min-w-[120px]">
+                      <div><div className="text-lg font-bold">{s.ambiguous_items}</div><div className="text-[10px] uppercase opacity-70">Ambiguous</div></div>
+                    </div>
+                  </div>
+                  <div className="border border-slate-700/40 rounded-lg overflow-hidden">
+                    <div className="max-h-64 overflow-y-auto">
+                      <table className="w-full text-xs">
+                        <thead className="bg-slate-900/80 sticky top-0 z-10">
+                          <tr className="text-left text-slate-400 border-b border-slate-700/40">
+                            <th className="px-2 py-2">Name</th>
+                            <th className="px-2 py-2 text-right">Price</th>
+                            <th className="px-2 py-2 text-right">Stock</th>
+                            <th className="px-2 py-2">Match</th>
+                            <th className="px-2 py-2">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {s.items.slice(0, 50).map((item, i) => (
+                            <tr key={i} className="border-b border-slate-800/60">
+                              <td className="px-2 py-1.5 text-slate-200">{item.medicine_name || '—'}</td>
+                              <td className="px-2 py-1.5 text-right font-mono text-slate-300">{item.price !== null ? `Rs.${item.price.toFixed(2)}` : '—'}</td>
+                              <td className="px-2 py-1.5 text-right font-mono text-slate-300">{item.stock_quantity ?? '—'}</td>
+                              <td className="px-2 py-1.5">{item.match_type === 'new' ? 'NEW' : item.match_type === 'update' ? `UPD (${item.match_confidence}%)` : `AMB (${item.match_confidence}%)`}</td>
+                              <td className="px-2 py-1.5">{item.status}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  {s.items.length > 50 && (
+                    <div className="text-xs text-slate-500 text-center">Showing first 50 of {s.items.length} items</div>
+                  )}
+                </div>
+              );
+            })()
           )}
         </div>
       )}

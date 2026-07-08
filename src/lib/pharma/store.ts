@@ -443,6 +443,22 @@ export async function loginWithStorePin(
 export function logoutStoreAccount(): void {
   const ls = getStorage();
   if (!ls) return;
+  // Clear the bulk edit session for this account (30-min edit window)
+  const acctId = ls.getItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+  if (acctId) {
+    try {
+      ls.removeItem(`po_bulk_session_${acctId}`);
+    } catch {
+      // ignore
+    }
+  }
+  // Clear AI agent cache + checkpoints (prevents cross-account data leakage)
+  // Import dynamically to avoid circular dependency
+  import('./resilient-stream').then(mod => {
+    mod.clearAgentCacheForAccount(acctId || '');
+  }).catch(() => {
+    // ignore — cache clearing is best-effort
+  });
   ls.removeItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
   ls.removeItem(GLOBAL_KEYS.SELLER_ID);
   ls.removeItem(GLOBAL_KEYS.SESSION_ID);

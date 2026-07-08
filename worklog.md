@@ -1673,3 +1673,74 @@ FILES MODIFIED:
 
 PRODUCT COUNT: 23,586 unchanged ✓
 LINT: 0 errors ✓
+
+---
+Task ID: part-a-b-c-d-isolation-layout-history-restructure
+Agent: main
+Task: PART A (data isolation), PART B (full-width stats), PART C (50-min upload history), PART D (AI Agents Hub restructure)
+
+PART A — DATA ISOLATION BUG (FIXED):
+ROOT CAUSE: AI agent cache key (po_agent_cache_{hash}) did NOT include accountId.
+- generateCacheKey() used only {agentType, role, language, query} — no accountId
+- If Account 1 asked "show my sales" → response cached under shared key
+- Account 2 asking same question → gets Account 1's cached response (containing Account 1's data)
+- Also: logoutStoreAccount() did NOT clear bulk session or AI cache
+
+FIX (3 changes):
+1. resilient-stream.ts generateCacheKey(): now includes accountId from body or localStorage
+2. resilient-stream.ts: added clearAgentCacheForAccount() function — clears all po_agent_cache_* and po_agent_checkpoint_* keys
+3. store.ts logoutStoreAccount(): now clears bulk session (po_bulk_session_{acctId}) + calls clearAgentCacheForAccount()
+
+VERIFICATION (2 separate accounts):
+- Account 1 (Alpha Pharmacy): uploaded file, created session, generated AI cache
+- Account 2 (Beta Pharmacy): registered fresh, navigated to Bulk Upload
+- Result: Account 2 sees NO Account 1 data — no session panel, no upload history, no AI cache ✓
+- localStorage confirmed: Account 1's data under acct-jvbh38qb7axla keys, Account 2 reads from acct-kpwnrez9zffy9 keys
+
+PART B — FULL-WIDTH STATS LAYOUT (FIXED):
+ROOT CAUSE: BulkProcessorView was rendered inside lg:col-span-5 (5/12 width) in AI Agents Hub's 2-column layout. Stats were cramped into narrow left column while right column (AI Output) sat empty.
+
+FIX: ai-agents-view.tsx — when activeTab === 'bulk', render BulkProcessorView in full-width <div className="w-full">, bypassing the 2-column grid. Other agents keep the 2-column layout.
+- Added "Active Agent" indicator centered below the 5-agent row
+- Screenshot saved: screenshot-full-width-bulk.png
+
+PART C — 50-MINUTE UPLOAD HISTORY (NEW FEATURE):
+NEW FILE: src/lib/pharma/upload-history.ts
+- addUploadHistory(): creates entry with timestamp + 50-min expiry + full results snapshot
+- getUploadHistory(): returns non-expired entries (auto-removes expired)
+- Each upload has INDEPENDENT 50-min timer (not shared)
+- deleteUploadHistory(): removes specific entry
+- clearUploadHistory(): clears all (for logout)
+- STORAGE: localStorage key po_upload_history_{accountId} (account-scoped)
+
+CRITICAL SAFETY: History expiry ONLY removes the UI record. It does NOT delete, revert, or modify any medicines saved to inventory. This is documented in code comments and the deleteUploadHistory function only touches the history array, never the medicines array.
+
+UI: Upload History section appears after processing, showing:
+- File name, upload time, row count, match-type breakdown
+- Independent countdown ("50m left")
+- "View Results" button → shows full stats + results table
+- "✕" button to manually delete entry
+
+VERIFICATION: Uploaded chat-test.csv → history appeared with "50m left" countdown. Account 2 could NOT see Account 1's history (isolation confirmed).
+
+PART D — AI AGENTS HUB RESTRUCTURE (FIXED):
+1. 5 agents at top in bold row (grid grid-cols-2 md:grid-cols-5) — already existed
+2. "Active Agent: [name]" indicator centered below — NEW
+3. Bulk Upload: full-width working area (not 2-column) — FIXED
+4. Other agents: keep 2-column layout (input left, output right) — preserved
+5. Chat visible on same page (in Bulk Upload's session panel) — already existed
+6. Upload history with "View Results" for detailed data — NEW
+
+BUGS FIXED DURING IMPLEMENTATION:
+1. agentTabs vs tabs variable name mismatch → runtime error "agentTabs is not defined"
+2. Ternary JSX caused Turbopack parser error → changed to && conditionals
+3. Input field indices in registration form were wrong → fixed mapping
+
+NON-NEGOTIABLE SAFETY (all preserved):
+- Product count: 23,586 unchanged ✓
+- Other AI agents (Oracle, Manager, Doctor, Researcher, Pharmacist): untouched ✓
+- Validation rules, matching logic, 2-tier confidence: unchanged ✓
+- Fast/Review mode behavior: unchanged ✓
+- Conversational AI edit agent: core logic unchanged (only placement changed) ✓
+- Files modified: 4 existing + 1 NEW (upload-history.ts) ✓
+- Lint: 0 errors ✓
