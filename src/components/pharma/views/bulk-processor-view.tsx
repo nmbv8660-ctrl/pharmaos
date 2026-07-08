@@ -105,6 +105,9 @@ export function BulkProcessorView() {
   // History expiry ONLY removes the UI record — it does NOT delete saved medicines.
   const [uploadHistory, setUploadHistory] = useState<UploadHistoryEntry[]>([]);
   const [viewingHistoryId, setViewingHistoryId] = useState<string | null>(null); // when set, show that history's full results
+  const [historyPage, setHistoryPage] = useState(0); // pagination for history results table
+  const [historyFilter, setHistoryFilter] = useState<'new' | 'update' | 'ambiguous' | 'clean' | 'flagged' | 'failed' | null>(null); // filter for history results
+  const HISTORY_PAGE_SIZE = 50;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -1345,43 +1348,97 @@ export function BulkProcessorView() {
               })}
             </div>
           ) : (
-            /* Viewing a specific history entry's full results */
+            /* Viewing a specific history entry's full results — with clickable stat cards + pagination */
             (() => {
               const entry = uploadHistory.find(e => e.history_id === viewingHistoryId);
               if (!entry) return <div className="text-xs text-slate-500">History entry not found or expired.</div>;
               const s = entry.summary;
+
+              // Apply filter to items
+              const filteredItems = s.items.filter(item => {
+                if (!historyFilter) return true;
+                if (historyFilter === 'new') return item.match_type === 'new';
+                if (historyFilter === 'update') return item.match_type === 'update';
+                if (historyFilter === 'ambiguous') return item.match_type === 'ambiguous';
+                if (historyFilter === 'clean') return item.status === 'clean';
+                if (historyFilter === 'flagged') return item.status === 'flagged';
+                if (historyFilter === 'failed') return item.status === 'failed';
+                return true;
+              });
+
+              // Pagination
+              const totalPages = Math.ceil(filteredItems.length / HISTORY_PAGE_SIZE);
+              const currentPage = Math.min(historyPage, totalPages > 0 ? totalPages - 1 : 0);
+              const pageStart = currentPage * HISTORY_PAGE_SIZE;
+              const pageEnd = pageStart + HISTORY_PAGE_SIZE;
+              const pageItems = filteredItems.slice(pageStart, pageEnd);
+
               return (
                 <div className="space-y-3">
-                  <div className="text-xs text-slate-400">
-                    Showing results for: <span className="text-slate-200 font-medium">{entry.file_name || 'Pasted text'}</span>
-                    {' '}— uploaded {new Date(entry.uploaded_at).toLocaleTimeString()}
-                    {' '}({getHistoryMinutesRemaining(entry)}m ago)
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-xs text-slate-400">
+                      Showing results for: <span className="text-slate-200 font-medium">{entry.file_name || 'Pasted text'}</span>
+                      {' '}— uploaded {new Date(entry.uploaded_at).toLocaleTimeString()}
+                      {' '}({getHistoryMinutesRemaining(entry)}m ago)
+                    </div>
+                    <button
+                      onClick={() => { setViewingHistoryId(null); setHistoryPage(0); setHistoryFilter(null); }}
+                      className="text-xs text-brand hover:text-brand/80 border border-brand/30 rounded px-3 py-1"
+                    >
+                      ← Back to current
+                    </button>
                   </div>
+
+                  {/* Clickable stat cards — same as main results view */}
                   <div className="flex flex-nowrap gap-2 overflow-x-auto pb-2 scrollbar-thin min-w-0">
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-slate-700/40 text-slate-300 bg-slate-900/40 flex-shrink-0 min-w-[120px]">
+                    <button onClick={() => { setHistoryFilter(null); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-slate-700/40 text-slate-300 bg-slate-900/40 ${historyFilter === null ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.total_rows}</div><div className="text-[10px] uppercase opacity-70">Total</div></div>
-                    </div>
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-green-500/40 text-green-300 bg-green-950/20 flex-shrink-0 min-w-[120px]">
+                    </button>
+                    <button onClick={() => { setHistoryFilter('clean'); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-green-500/40 text-green-300 bg-green-950/20 ${historyFilter === 'clean' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.clean_count}</div><div className="text-[10px] uppercase opacity-70">Clean</div></div>
-                    </div>
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-amber-500/40 text-amber-300 bg-amber-950/20 flex-shrink-0 min-w-[120px]">
+                    </button>
+                    <button onClick={() => { setHistoryFilter('flagged'); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-amber-500/40 text-amber-300 bg-amber-950/20 ${historyFilter === 'flagged' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.flagged_count}</div><div className="text-[10px] uppercase opacity-70">Flagged</div></div>
-                    </div>
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-brand/40 text-brand bg-brand/5 flex-shrink-0 min-w-[120px]">
+                    </button>
+                    <button onClick={() => { setHistoryFilter('new'); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-brand/40 text-brand bg-brand/5 ${historyFilter === 'new' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.new_items}</div><div className="text-[10px] uppercase opacity-70">New</div></div>
-                    </div>
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-blue-500/40 text-blue-300 bg-blue-950/20 flex-shrink-0 min-w-[120px]">
+                    </button>
+                    <button onClick={() => { setHistoryFilter('update'); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-blue-500/40 text-blue-300 bg-blue-950/20 ${historyFilter === 'update' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.update_items}</div><div className="text-[10px] uppercase opacity-70">Update</div></div>
-                    </div>
-                    <div className="rounded-lg border p-3 flex items-center gap-2 border-purple-500/40 text-purple-300 bg-purple-950/20 flex-shrink-0 min-w-[120px]">
+                    </button>
+                    <button onClick={() => { setHistoryFilter('ambiguous'); setHistoryPage(0); }}
+                      className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-purple-500/40 text-purple-300 bg-purple-950/20 ${historyFilter === 'ambiguous' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
                       <div><div className="text-lg font-bold">{s.ambiguous_items}</div><div className="text-[10px] uppercase opacity-70">Ambiguous</div></div>
-                    </div>
+                    </button>
                   </div>
+
+                  {/* Filter indicator */}
+                  {historyFilter && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-slate-400">
+                        Filtered by: <span className="text-brand font-semibold capitalize">{historyFilter}</span>
+                        {' '}({filteredItems.length} items)
+                      </span>
+                      <button onClick={() => { setHistoryFilter(null); setHistoryPage(0); }}
+                        className="px-2 py-1 rounded border border-slate-600/50 text-slate-300 hover:bg-slate-800/40"
+                      >
+                        <X className="h-3 w-3 inline" /> Clear Filter
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Results table with pagination */}
                   <div className="border border-slate-700/40 rounded-lg overflow-hidden">
                     <div className="max-h-64 overflow-y-auto">
                       <table className="w-full text-xs">
                         <thead className="bg-slate-900/80 sticky top-0 z-10">
                           <tr className="text-left text-slate-400 border-b border-slate-700/40">
+                            <th className="px-2 py-2">#</th>
                             <th className="px-2 py-2">Name</th>
                             <th className="px-2 py-2 text-right">Price</th>
                             <th className="px-2 py-2 text-right">Stock</th>
@@ -1390,8 +1447,9 @@ export function BulkProcessorView() {
                           </tr>
                         </thead>
                         <tbody>
-                          {s.items.slice(0, 50).map((item, i) => (
-                            <tr key={i} className="border-b border-slate-800/60">
+                          {pageItems.map((item, i) => (
+                            <tr key={pageStart + i} className="border-b border-slate-800/60">
+                              <td className="px-2 py-1.5 text-slate-500">{pageStart + i + 1}</td>
                               <td className="px-2 py-1.5 text-slate-200">{item.medicine_name || '—'}</td>
                               <td className="px-2 py-1.5 text-right font-mono text-slate-300">{item.price !== null ? `Rs.${item.price.toFixed(2)}` : '—'}</td>
                               <td className="px-2 py-1.5 text-right font-mono text-slate-300">{item.stock_quantity ?? '—'}</td>
@@ -1403,8 +1461,47 @@ export function BulkProcessorView() {
                       </table>
                     </div>
                   </div>
-                  {s.items.length > 50 && (
-                    <div className="text-xs text-slate-500 text-center">Showing first 50 of {s.items.length} items</div>
+
+                  {/* Pagination controls */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-500">
+                        Page {currentPage + 1} of {totalPages} — Items {pageStart + 1}–{Math.min(pageEnd, filteredItems.length)} of {filteredItems.length}
+                      </span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => setHistoryPage(Math.max(0, currentPage - 1))}
+                          disabled={currentPage === 0}
+                          className="px-3 py-1 rounded border border-slate-600/50 text-slate-300 hover:bg-slate-800/40 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          ← Prev
+                        </button>
+                        {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
+                          const pageNum = i;
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => setHistoryPage(pageNum)}
+                              className={`px-2 py-1 rounded border text-xs ${
+                                currentPage === pageNum
+                                  ? 'border-brand/50 bg-brand/10 text-brand'
+                                  : 'border-slate-600/50 text-slate-400 hover:text-slate-200'
+                              }`}
+                            >
+                              {pageNum + 1}
+                            </button>
+                          );
+                        })}
+                        {totalPages > 10 && <span className="text-slate-500 px-1">...</span>}
+                        <button
+                          onClick={() => setHistoryPage(Math.min(totalPages - 1, currentPage + 1))}
+                          disabled={currentPage >= totalPages - 1}
+                          className="px-3 py-1 rounded border border-slate-600/50 text-slate-300 hover:bg-slate-800/40 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          Next →
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
               );

@@ -223,7 +223,9 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       };
     });
     if (typeof window !== 'undefined') {
-      localStorage.setItem('po_transient_bridge_cart', JSON.stringify(items));
+      // Account-scoped transient cart key (prevents any cross-account contamination)
+      const acctId = localStorage.getItem('po_active_account') || 'no-acct';
+      localStorage.setItem(`po_transient_bridge_cart_${acctId}`, JSON.stringify(items));
       window.dispatchEvent(new Event('po-bridge-cart-updated'));
     }
   };

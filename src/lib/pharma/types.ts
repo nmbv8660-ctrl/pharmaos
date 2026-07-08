@@ -69,6 +69,8 @@ export interface SaleItem {
   unit_price: number;
   discount: number;
   total: number;
+  batch_id?: string; // For multi-batch medicines — tracks which specific batch was sold
+  batch_expiry?: string; // Expiry of the sold batch (for receipt/audit)
 }
 
 export interface Sale {
@@ -122,6 +124,7 @@ export interface Inventory {
   purchase_date?: string;
   purchase_price: number;
   purchase_invoice_number?: string;
+  sale_price?: number; // Per-batch sale price (for multi-batch medicines with different prices)
 }
 
 export type SellerRole = 'seller' | 'senior_seller' | 'manager' | 'admin';

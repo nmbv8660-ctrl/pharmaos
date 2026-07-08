@@ -6,9 +6,9 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicine } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
-import type { Medicine, Sale, SaleItem, SellerRole } from '@/lib/pharma/types';
+import type { Medicine, Sale, SaleItem, SellerRole, Inventory } from '@/lib/pharma/types';
 
 interface POSBillingProps {
   currentSellerName: string;
@@ -32,21 +32,27 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [showInvoice, setShowInvoice] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Batch selector popup state — for multi-batch medicines (different expiry/price)
+  const [batchSelectorMed, setBatchSelectorMed] = useState<Medicine | null>(null);
+  const [batchSelectorBatches, setBatchSelectorBatches] = useState<Inventory[]>([]);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMedicines(getMedicines());
 
-    // Check for bridged prescription cart
+    // Check for bridged prescription cart (account-scoped)
     const checkBridge = () => {
       if (typeof window !== 'undefined') {
-        const bridge = localStorage.getItem('po_transient_bridge_cart');
+        const acctId = localStorage.getItem('po_active_account') || 'no-acct';
+        const bridgeKey = `po_transient_bridge_cart_${acctId}`;
+        const bridge = localStorage.getItem(bridgeKey);
         if (bridge) {
           try {
             const items = JSON.parse(bridge);
             setCart(items);
-            localStorage.removeItem('po_transient_bridge_cart');
+            localStorage.removeItem(bridgeKey);
             setToast('Prescription items loaded into cart');
             setTimeout(() => setToast(null), 3000);
           } catch { /* ignore */ }
@@ -96,8 +102,19 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       setTimeout(() => setToast(null), 3000);
       return;
     }
+
+    // Check if this medicine has multiple inventory batches (different expiry/price)
+    const batches = getBatchesForMedicine(med.id);
+    if (batches.length > 1) {
+      // Multi-batch medicine — show batch selector popup
+      setBatchSelectorMed(med);
+      setBatchSelectorBatches(batches);
+      return;
+    }
+
+    // Single batch (or no batches) — add directly with medicine's default price
     setCart(prev => {
-      const existing = prev.find(i => i.medicine_id === med.id);
+      const existing = prev.find(i => i.medicine_id === med.id && !i.batch_id);
       if (existing) {
         if (existing.quantity >= med.total_stock) {
           setToast(`Only ${med.total_stock} units available`);
@@ -105,7 +122,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
           return prev;
         }
         return prev.map(i =>
-          i.medicine_id === med.id
+          i.medicine_id === med.id && !i.batch_id
             ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
             : i
         );
@@ -119,6 +136,41 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
         total: med.sale_price,
       }];
     });
+  };
+
+  // Add a specific batch to cart (from batch selector popup)
+  const addBatchToCart = (batch: Inventory) => {
+    if (!batchSelectorMed) return;
+    const med = batchSelectorMed;
+    const batchPrice = batch.sale_price ?? med.sale_price;
+
+    setCart(prev => {
+      const existing = prev.find(i => i.medicine_id === med.id && i.batch_id === batch.id);
+      if (existing) {
+        if (existing.quantity >= batch.quantity) {
+          setToast(`Only ${batch.quantity} units in this batch`);
+          setTimeout(() => setToast(null), 3000);
+          return prev;
+        }
+        return prev.map(i =>
+          i.medicine_id === med.id && i.batch_id === batch.id
+            ? { ...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price }
+            : i
+        );
+      }
+      return [...prev, {
+        medicine_id: med.id,
+        medicine_name: med.name,
+        quantity: 1,
+        unit_price: batchPrice,
+        discount: 0,
+        total: batchPrice,
+        batch_id: batch.id,
+        batch_expiry: batch.expiry_date,
+      }];
+    });
+    setBatchSelectorMed(null);
+    setBatchSelectorBatches([]);
   };
 
   const updateQty = (id: string, delta: number) => {
@@ -491,6 +543,71 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               <button onClick={() => setShowInvoice(false)} className="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold cursor-pointer">
                 New Sale
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* BATCH SELECTOR POPUP — for multi-batch medicines             */}
+      {/* Shows when a medicine has multiple batches with different    */}
+      {/* expiry dates or prices. Seller selects which batch to sell.  */}
+      {/* ============================================================ */}
+      {batchSelectorMed && batchSelectorBatches.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => { setBatchSelectorMed(null); setBatchSelectorBatches([]); }}>
+          <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-100">Select Batch</h3>
+              <button onClick={() => { setBatchSelectorMed(null); setBatchSelectorBatches([]); }} className="text-slate-400 hover:text-slate-200">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">
+              <span className="font-semibold text-slate-200">{batchSelectorMed.name}</span> has {batchSelectorBatches.length} batches available.
+              Select the batch to sell from (FEFO — soonest expiry first):
+            </p>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {batchSelectorBatches.map((batch, i) => {
+                const batchPrice = batch.sale_price ?? batchSelectorMed.sale_price;
+                const expiryDate = new Date(batch.expiry_date);
+                const daysToExpiry = Math.ceil((expiryDate.getTime() - Date.now()) / 86400000);
+                const isExpiringSoon = daysToExpiry <= 90;
+                return (
+                  <button
+                    key={batch.id}
+                    onClick={() => addBatchToCart(batch)}
+                    className={`w-full text-left rounded-lg border p-3 transition-all hover:border-brand/40 hover:bg-brand/5 ${
+                      i === 0 ? 'border-brand/30 bg-brand/5' : 'border-slate-700/50 bg-slate-950/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${i === 0 ? 'bg-brand/20 text-brand' : 'bg-slate-800 text-slate-400'}`}>
+                          {i === 0 ? 'FEFO' : `Batch ${String.fromCharCode(65 + i)}`}
+                        </span>
+                        {isExpiringSoon && (
+                          <span className="text-[10px] text-amber-400">⚠ Expires in {daysToExpiry}d</span>
+                        )}
+                      </div>
+                      <span className="text-xs text-slate-500">{batch.batch_number}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
+                      <div>
+                        <div className="text-slate-500">Qty</div>
+                        <div className="text-slate-200 font-semibold">{batch.quantity}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Expiry</div>
+                        <div className="text-slate-200 font-semibold">{batch.expiry_date}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Price</div>
+                        <div className="text-slate-200 font-semibold">Rs.{batchPrice.toFixed(2)}</div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

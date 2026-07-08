@@ -491,10 +491,11 @@ function seedAccountData(account: StoreAccount): void {
   // Per-account medicine overrides (empty initially — store fills via AI)
   ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
-  // Seed demo staff (1 manager + 2 sellers) so the owner can test role-based login immediately
-  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify(
-    DEMO_STAFF.map(s => ({ ...s, id: `sel-${account.id}-${s.seller_code}` }))
-  ));
+  // CRITICAL: Do NOT seed demo staff. A fresh account must start with ZERO
+  // managers and ZERO sellers — the owner adds every staff member themselves.
+  // Previously this seeded DEMO_STAFF (Ahmed Khan, Imran Qureshi, Bilal Ahmed)
+  // which made every new account appear to "inherit" staff from another account.
+  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
   ls.setItem(prefix + DATA_KEYS.EXPENSES, JSON.stringify([]));
@@ -594,6 +595,24 @@ export function getSuppliers(): Supplier[] { return read<Supplier[]>(acctKey(DAT
 export function saveSuppliers(data: Supplier[]): void { write(acctKey(DATA_KEYS.SUPPLIERS), data); }
 
 export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
+
+/**
+ * Get all inventory batches for a specific medicine.
+ * A medicine can have multiple batches if it was uploaded with different
+ * expiry dates or prices (see bulkProcessMedicines batch-splitting logic).
+ * Batches are sorted by expiry date (FEFO — first-expiry-first-out).
+ */
+export function getBatchesForMedicine(medicineId: string): Inventory[] {
+  const inventory = getInventory();
+  return inventory
+    .filter(inv => inv.medicine_id === medicineId && inv.quantity > 0)
+    .sort((a, b) => {
+      // FEFO: soonest expiry first
+      const aDate = new Date(a.expiry_date).getTime() || 0;
+      const bDate = new Date(b.expiry_date).getTime() || 0;
+      return aDate - bDate;
+    });
+}
 export function saveInventory(data: Inventory[]): void { write(acctKey(DATA_KEYS.INVENTORY), data); }
 
 export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }
@@ -888,14 +907,56 @@ export function bulkProcessMedicines(items: Array<{
   for (const item of items) {
     try {
       if (item.match_type === 'update' && item.matched_medicine_id) {
-        // Update existing medicine
+        // Update existing medicine — with batch/expiry/price-aware logic
         const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
         if (idx !== -1) {
-          medicines[idx].sale_price = item.price;
-          medicines[idx].total_stock = item.stock_quantity;
-          if (item.expiry_date) medicines[idx].nearest_expiry = item.expiry_date;
+          const med = medicines[idx];
+          const newExpiry = item.expiry_date || '';
+          const oldExpiry = med.nearest_expiry || '';
+          const newPrice = item.price;
+          const oldPrice = med.sale_price;
+
+          // Check if there's an existing inventory batch with SAME expiry AND SAME price
+          const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
+          const matchingBatch = existingBatches.find(b =>
+            b.expiry_date === newExpiry &&
+            (b.sale_price ?? oldPrice) === newPrice
+          );
+
+          if (matchingBatch) {
+            // SAME expiry AND SAME price → increment quantity on existing batch
+            matchingBatch.quantity += item.stock_quantity;
+            matchingBatch.initial_quantity += item.stock_quantity;
+            // Update medicine total_stock (sum of all batches)
+            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+          } else {
+            // DIFFERENT expiry OR DIFFERENT price → create a NEW batch record
+            // Do NOT overwrite the medicine's existing price/expiry
+            // Only update total_stock (sum of all batches)
+            inventory.push({
+              id: `inv-bulk-${generateId()}`,
+              medicine_id: med.id,
+              medicine_name: med.name,
+              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+              expiry_date: newExpiry,
+              quantity: item.stock_quantity,
+              initial_quantity: item.stock_quantity,
+              purchase_price: Math.round(newPrice * 0.85),
+              sale_price: newPrice, // Per-batch sale price
+            });
+            // Update medicine total_stock to include the new batch
+            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+            // If this is the first batch (no existing batches), update medicine's price/expiry
+            if (existingBatches.length === 0) {
+              med.sale_price = newPrice;
+              med.mrp = newPrice;
+              med.nearest_expiry = newExpiry;
+            }
+            // If multiple batches exist, keep the medicine's price/expiry as the first batch's
+            // (the POS will show all batches with their individual prices)
+          }
           updated++;
-          updatedIds.push(medicines[idx].id);
+          updatedIds.push(med.id);
         }
       } else if (item.match_type === 'new') {
         // Create new medicine — ONLY for explicit 'new' match_type.
@@ -935,6 +996,7 @@ export function bulkProcessMedicines(items: Array<{
             quantity: item.stock_quantity,
             initial_quantity: item.stock_quantity,
             purchase_price: Math.round(item.price * 0.85),
+            sale_price: item.price, // Per-batch sale price
           });
         }
         saved++;

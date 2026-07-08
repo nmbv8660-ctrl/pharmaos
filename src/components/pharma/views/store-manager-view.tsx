@@ -136,7 +136,10 @@ function buildStoreData() {
 function saveDraftPO(po: any): void {
   if (typeof window === 'undefined') return;
   try {
-    const existing = JSON.parse(window.localStorage.getItem('po_draft_purchase_orders') || '[]');
+    // CRITICAL: Account-scoped key to prevent cross-account PO leakage
+    const acctId = window.localStorage.getItem('po_active_account') || 'no-acct';
+    const storageKey = `po_draft_purchase_orders_${acctId}`;
+    const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
     const entry = {
       id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       created_at: new Date().toISOString(),
@@ -144,7 +147,7 @@ function saveDraftPO(po: any): void {
       po,
     };
     existing.unshift(entry);
-    window.localStorage.setItem('po_draft_purchase_orders', JSON.stringify(existing));
+    window.localStorage.setItem(storageKey, JSON.stringify(existing));
     window.dispatchEvent(new Event('po-draft-po-updated'));
   } catch (e) {
     console.error('Failed to save draft PO', e);

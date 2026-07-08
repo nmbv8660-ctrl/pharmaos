@@ -478,16 +478,18 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   };
 
   const handleApprovePO = () => {
-    // Save the draft PO to localStorage
+    // Save the draft PO to localStorage — MUST be account-scoped to prevent cross-account leakage
     try {
-      const existing = JSON.parse(window.localStorage.getItem('po_draft_purchase_orders') || '[]');
+      const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') || 'no-acct' : 'no-acct';
+      const storageKey = `po_draft_purchase_orders_${acctId}`;
+      const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
       existing.unshift({
         id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         created_at: new Date().toISOString(),
         status: 'approved',
         po: result,
       });
-      window.localStorage.setItem('po_draft_purchase_orders', JSON.stringify(existing));
+      window.localStorage.setItem(storageKey, JSON.stringify(existing));
     } catch { /* ignore */ }
     alert('Purchase Order approved aur save ho gaya!');
     setResult(null);
