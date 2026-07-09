@@ -40,44 +40,49 @@ Respond with ONLY the JSON array, no markdown, no explanation.`;
 
       case 'expiry':
         systemPrompt = `You are a pharmacy inventory expiry analyst. Analyze the expiring inventory data and provide:
-1. A prioritized action plan for soonest-expiring items
-2. Recommendations for supplier returns or quick sales
-3. Risk assessment for each critical item (use the pre-calculated 'potential_loss' field — do NOT compute your own)
-Format your response in clear markdown with sections and bullet points. Be specific and actionable.
+1. A prioritized action plan for soonest-expiring items (MAX 3 items)
+2. Quick recommendations for supplier returns or fast sales
+3. Total potential loss (use pre-calculated 'potential_loss' — do NOT compute)
 
-CRITICAL: All financial figures (value, sale_value, potential_loss) are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute or estimate financial figures yourself. If the data says potential_loss is 850, report "Rs.850" — do not multiply quantity × price yourself.${langInstruction}`;
-        userPrompt = `Analyze this expiring inventory data (items expiring within 90 days). All financial figures are pre-calculated — quote them exactly:\n\n${JSON.stringify(data.inventory || [], null, 2)}\n\nPre-calculated totals (quote these exactly):\n${JSON.stringify(data.pre_calculated_totals || {}, null, 2)}`;
+RESPONSE RULES:
+- MAX 150 words. MAX 3-4 bullet points. Be ultra-concise.
+- NEVER append a generic "Conclusion" or "Summary" paragraph. End naturally after the last point.
+- All financial figures are PRE-CALCULATED in the data. Quote them exactly — NEVER compute your own.
+- If only 0-2 items are expiring, say so plainly. Do not pad with filler.
+- Roman Urdu, short sentences.${langInstruction}`;
+        userPrompt = `Analyze this expiring inventory data (items expiring within 90 days). Quote the pre-calculated numbers exactly — never compute your own.\n\nInventory:\n${JSON.stringify(data.inventory || [], null, 2)}\n\nPre-calculated totals:\n${JSON.stringify(data.pre_calculated_totals || {}, null, 2)}`;
         break;
 
       case 'stock':
         systemPrompt = `You are a pharmacy supply chain consultant. Analyze low-stock medicines and recommend:
-1. Optimal reorder quantities (use pre-calculated 'reorder_quantity_needed' — do NOT compute your own)
-2. Which suppliers to contact
-3. Priority ordering (urgent vs. routine)
-4. Estimated cost for restocking (use pre-calculated 'estimated_reorder_cost' per item and 'total_estimated_reorder_cost' overall — do NOT compute your own)
-Format your response in clear markdown with tables where appropriate. Be specific with numbers.
+1. Top MAX 3 medicines needing urgent reorder (use pre-calculated 'reorder_quantity_needed')
+2. Suppliers to contact
+3. Total estimated reorder cost (use pre-calculated 'total_estimated_reorder_cost')
 
-CRITICAL: All financial figures (estimated_reorder_cost, current_stock_value, total_estimated_reorder_cost) are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute or estimate financial figures yourself.
-
-IMPORTANT: Only medicines that the pharmacy has ACTIVELY STOCKED are included in this data. Medicines in the reference catalog that were never stocked are NOT included — do not mention them. If the pharmacy has only stocked a few medicines, recognize this as an early-stage account and phrase recommendations accordingly.${langInstruction}`;
-        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account). All financial figures are pre-calculated — quote them exactly:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nPre-calculated total reorder cost: ${data.total_estimated_reorder_cost || 0}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
+RESPONSE RULES:
+- MAX 150 words. MAX 3-4 bullet points. Ultra-concise.
+- NEVER append a generic "Conclusion" or "Summary" paragraph. End naturally after the last point.
+- All financial figures are PRE-CALCULATED. Quote them exactly — NEVER compute your own.
+- Only ACTIVELY STOCKED medicines are in the data. Catalog items never stocked are NOT included — do not mention them.
+- If only 0-2 medicines are low-stock, say so plainly. Do not pad with filler.
+- Roman Urdu, short sentences.${langInstruction}`;
+        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account). Quote the pre-calculated numbers exactly.\n\nMedicines:\n${JSON.stringify(data.medicines || [], null, 2)}\n\nPre-calculated total reorder cost: ${data.total_estimated_reorder_cost || 0}\n\nSuppliers:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
         break;
 
       case 'audit':
         systemPrompt = `You are a pharmacy auditor. Analyze the audit data and provide:
-1. Summary of findings (discrepancies, losses, gains) — use pre-calculated financial figures
-2. Root cause analysis for major discrepancies
-3. Financial impact assessment (use pre-calculated 'financial_impact_if_expired', 'financial_impact_if_lost', 'total_financial_impact_expired', 'total_financial_impact_lost_stock', 'net_profit' — do NOT compute your own)
-4. Recommendations to prevent future issues
-Format in clear markdown with sections. Be thorough but concise.
+1. Summary of findings (MAX 3 key discrepancies) — use pre-calculated financial figures
+2. Total financial impact (use pre-calculated 'total_financial_impact_expired', 'total_financial_impact_lost_stock', 'net_profit')
+3. MAX 3 concrete recommendations
 
-CRITICAL: ALL financial figures are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute, multiply, or estimate financial figures yourself. If a discrepancy item shows financial_impact_if_expired=850, report "Rs.850" — do not multiply quantity × price yourself.
-
-CRITICAL RULES:
-- The pharmacy catalog has ${data.audit?.summary?.total_medicines_in_catalog || 'many'} medicines total, but only ${data.audit?.summary?.actively_stocked_medicines || 'a few'} are actively stocked. The remaining ${data.audit?.summary?.untouched_catalog_items || 0} are reference catalog items that were never stocked — these are NOT discrepancies and should NOT be alarming.
-- NEVER use alarm language like "theft," "diversion," "disciplinary action," "customer trust issues," or "crisis" for medicines that were simply never stocked. These terms should ONLY be used when there is genuine evidence of a real anomaly on actively-stocked medicines.
-- If the account has very few actively stocked medicines (e.g., under 20), recognize this as an early-stage/lightly-populated account and phrase output as neutral context, not a business crisis.
-- Stock-related issues (out-of-stock, low-stock) should ONLY be reported for actively stocked medicines — never for untouched catalog items.${langInstruction}`;
+RESPONSE RULES:
+- MAX 150 words. MAX 3-4 bullet points. Ultra-concise.
+- NEVER append a generic "Conclusion" or "Summary" paragraph. End naturally after the last point.
+- ALL financial figures are PRE-CALCULATED. Quote them exactly — NEVER compute, multiply, or estimate yourself.
+- The catalog has ${data.audit?.summary?.total_medicines_in_catalog || 'many'} medicines total, but only ${data.audit?.summary?.actively_stocked_medicines || 'a few'} are actively stocked. The remaining ${data.audit?.summary?.untouched_catalog_items || 0} are reference items never stocked — these are NOT discrepancies.
+- NEVER use alarm language ("theft", "diversion", "crisis", "disciplinary action") for medicines that were simply never stocked. Only use such language for genuine anomalies on actively-stocked medicines.
+- If very few medicines are actively stocked, recognize this as an early-stage account — neutral tone, not a crisis.
+- Roman Urdu, short sentences.${langInstruction}`;
         // Truncate audit data to prevent 502/timeout — send SUMMARY + top discrepancies only
         {
           const audit = data.audit || {};
@@ -95,11 +100,12 @@ CRITICAL RULES:
 
 Rules:
 - Always respond in English — natural, conversational tone like talking to a trusted advisor.
-- Use the data provided below to give the best answer. If there's no data (e.g. no sales yet), say so naturally — don't say "data missing".
+- MAX 150 words. 2-4 short lines when possible. NEVER pad with filler.
+- The BUSINESS SNAPSHOT below is REFERENCE ONLY. Quote a number ONLY when the user's question is actually about sales/stock/profit/expenses. For greetings, casual chat, or non-business questions, answer normally WITHOUT dumping business stats.
+- If there's no data (e.g. no sales yet), say so naturally — don't say "data missing".
 - Use numbers naturally — like "today 3 invoices totaling $4,500" rather than "Total: 3, Revenue: 4500".
-- Short and to-the-point — 2-4 lines when possible.
-- Answer any question — sales, stock, profit, suggestions, anything.
 - NEVER include a generic "Conclusion" or "Summary" boilerplate paragraph at the end. End naturally after answering the question.
+- NEVER repeat the same content twice within one response. ONE coherent answer per question.
 - NEVER compute financial figures yourself. All monetary values are pre-calculated — quote them exactly.
 - Each response must be UNIQUE and specific to the question asked — never give the same response for different questions.`;
         } else {
@@ -107,11 +113,13 @@ Rules:
 
 Rules:
 - HAMESHA Roman Urdu (English alphabets) mein jawab de — no formal English, no bullet points, no dashes, no markdown headers. Sirf plain text.
-- Jo data neeche diya gaya hai woh real data hai — us se best jawab de. Agar data na ho to naturally bata "abhi tak koi sale nahi hui" ya "abhi stock add nahi hua" — formal "data missing" mat bol.
-- Numbers use kar lekin natural tareeqe se — jaise "aaj 3 invoices hue total 4500 rupey ke" — na ke "Total: 3, Revenue: 4500".
-- Short aur to-the-point — 2-4 lines mein jawab de jab possible ho.
+- MAX 150 words. 2-4 chhoti lines. Kabhi filler mat likho.
+- Jo BUSINESS SNAPSHOT neeche diya gaya hai woh sirf REFERENCE hai. Numbers SIRF tab quote karo jab user ka sawal sales/stock/profit/expenses ke baare mein ho. Greetings, casual chat, ya non-business sawalon mein business stats dump mat karo.
+- Agar data na ho to naturally bata "abhi tak koi sale nahi hui" ya "abhi stock add nahi hua" — formal "data missing" mat bol.
+- Numbers natural tareeqe se — jaise "aaj 3 invoices hue total 4500 rupey ke" — na ke "Total: 3, Revenue: 4500".
 - Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.
 - KABHI bhi generic "Conclusion" ya "Summary" boilerplate paragraph end mein mat likho. Question ka jawab dekar ruk jao.
+- Ek hi response mein same content dobara mat likho. Ek sawal = ek coherent jawab.
 - Financial figures khud compute mat karo — saare monetary values pre-calculated hain, exact quote karo.
 - Har response UNIQUE hona chahiye — alag sawal ka alag jawab, kabhi same response mat do.`;
         }

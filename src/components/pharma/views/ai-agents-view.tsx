@@ -442,7 +442,7 @@ export function AIAgentsView() {
 
   const handleOracleChat = async (overrideQuery?: string) => {
     const userMsg = overrideQuery || chatInput;
-    if (!userMsg.trim()) return;
+    if (!userMsg?.trim()) return;
     setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     if (!overrideQuery) setChatInput('');
 
