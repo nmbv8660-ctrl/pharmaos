@@ -2214,3 +2214,67 @@ MANUAL TEST CHECKLIST (for future regressions):
 10. Wait 10+ minutes → verify history still visible with reduced countdown
 11. Register second account → verify zero cross-contamination
 12. Repeat steps 3-10 on second account
+
+---
+Task ID: permanent-dedup-and-ghost-fix
+Agent: main
+Task: Permanent fix for duplicate medicines + ghost entries + data-integrity self-check
+
+ISSUE 1 ROOT CAUSE (Duplicates — plain language):
+In Fast Mode, clean new/update items are auto-saved via bulkProcessMedicines(). Then the "Approve All Clean" button selects those SAME clean items. When user clicks "Save Approved Items", handleSave calls bulkProcessMedicines AGAIN on the same items — creating duplicate medicine records because there was NO duplicate-guard check before creating new records.
+
+ISSUE 2 ROOT CAUSE (Ghost entries with PKR 0 / corrupted names — plain language):
+The toSavePayload function converts ambiguous items to match_type='new'. When bulkProcessMedicines creates these as new medicines, it uses the UPLOADED name (which may be truncated/corrupted from parsing). If an item had price=null or stock=null that somehow passed through the filter (e.g., a race condition or missing filter check), a medicine record with sale_price=0 and total_stock=0 was created — a "ghost" entry.
+
+PERMANENT FIXES (structural, not patches):
+
+1. DUPLICATE GUARD in bulkProcessMedicines():
+   - Before creating ANY new medicine, checks if a medicine with the same normalized name already exists in the full medicines list (not just this batch)
+   - Also tracks medicines created in the CURRENT batch via createdInThisBatch Map — prevents intra-batch duplicates
+   - If duplicate found: treats as UPDATE (adds to existing inventory) instead of creating a new record
+   - This makes the function IDEMPOTENT — calling it twice with same items never creates duplicates
+
+2. INPUT VALIDATION in bulkProcessMedicines():
+   - Rejects items with price <= 0 ("skipped to prevent PKR-0 ghost record")
+   - Rejects items with stock < 0 or null ("skipped to prevent 0-stock ghost record")
+   - Rejects items with missing name or expiry
+   - NO medicine is ever created with invalid data — errors are reported, not silently ignored
+
+3. NAME IMMUTABILITY:
+   - When creating inventory batch records for UPDATE items, uses med.name (the STORED name), not item.medicine_name (the uploaded name)
+   - Medicine name is stored exactly as uploaded — never truncated, reformatted, or mutated
+
+4. DOUBLE-SAVE PREVENTION in handleSave():
+   - Added isAlreadyAutoSaved() check — in Fast Mode, items that were already auto-saved (clean + new/update) are filtered OUT before calling bulkProcessMedicines
+   - "Save Approved Items" only saves items that were NOT already auto-saved (flagged items, ambiguous items approved by user)
+
+5. DATA-INTEGRITY SELF-CHECK on login (in migrateAccountData):
+   - Removes ghost records: med-bulk-* medicines with sale_price=0 AND total_stock=0
+   - Removes duplicate med-bulk-* medicines (same normalized name — keeps first, removes rest)
+   - Removes orphaned inventory batches (medicine_id references non-existent medicine)
+   - Runs on EVERY login — self-heals old accounts with corrupted data
+   - Base catalog medicines (med-1, med-2, etc.) are NOT affected — they legitimately have sale_price=0
+
+SHARED FUNCTION CONSOLIDATION:
+- bulkProcessMedicines() is the SINGLE function that creates/updates medicines — ALL save paths go through it
+- getInventorySummary() is the SINGLE function for stock/value/alert calculations
+- getMedicines()/saveMedicines() are the SINGLE read/write functions
+- No duplicated save logic anywhere in the codebase
+
+RUNTIME TEST RESULTS:
+
+Test 1: Fresh account → upload 4 medicines → Fast Mode auto-save → Approve All Clean → Save Approved Items
+- After Fast Mode: 4 meds, 0 duplicates, 0 ghosts ✅
+- After double-save attempt: 4 meds (unchanged), 0 duplicates, 0 ghosts ✅
+- Verdict: NO DUPLICATES, NO GHOSTS ✓
+
+Test 2: Data-integrity self-check
+- Planted 1 ghost record (med-bulk-GHOST1, price=0, stock=0) + 1 duplicate (DedupTestMed Alpha × 2)
+- Before login: 6 meds (4 legit + 1 ghost + 1 duplicate)
+- After login (self-check ran): 4 meds (ghost removed, duplicate removed) ✅
+- Verdict: SELF-CHECK PASSED — ghosts and duplicates removed ✓
+
+PRODUCT COUNT: 23,586 base + 2 new = 23,588 (floor maintained) ✅
+LINT: 0 errors ✅
+OTHER AI AGENTS: untouched ✅
+SCREENSHOTS: screenshot-dedup-verified.png

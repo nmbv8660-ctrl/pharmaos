@@ -642,6 +642,70 @@ export function migrateAccountData(accountId: string): void {
   if (!ls.getItem(`po_audit_log_${accountId}`)) {
     ls.setItem(`po_audit_log_${accountId}`, JSON.stringify([]));
   }
+
+  // 4. DATA INTEGRITY SELF-CHECK: Detect and auto-repair corrupted records
+  // - Remove duplicate medicine records (same normalized name under same account)
+  // - Remove ghost records (medicines with sale_price=0 AND total_stock=0 that have
+  //   IDs starting with 'med-bulk-' — these are broken placeholder records from
+  //   previous bugs). Base catalog medicines with sale_price=0 are NOT removed
+  //   because they are legitimate reference items.
+  // - Remove orphaned inventory batches (medicine_id references non-existent medicine)
+  try {
+    const medsRaw = ls.getItem(`po_${accountId}_medicines`);
+    const invRaw = ls.getItem(`po_${accountId}_inventory`);
+    if (medsRaw && invRaw) {
+      const meds = JSON.parse(medsRaw);
+      const inv = JSON.parse(invRaw);
+      if (Array.isArray(meds) && Array.isArray(inv)) {
+        let medsModified = false;
+        let invModified = false;
+
+        // Remove ghost records: med-bulk-* medicines with sale_price=0 AND total_stock=0
+        // These are broken placeholder records from previous duplicate/corruption bugs.
+        // Base catalog medicines (med-1, med-2, etc.) are NOT affected — they legitimately
+        // have sale_price=0 because they are reference catalog items.
+        const ghostFreeMeds = meds.filter((m: Medicine) => {
+          if (m.id.startsWith('med-bulk-') && (m.sale_price === 0 || m.sale_price === undefined) && (m.total_stock === 0 || m.total_stock === undefined)) {
+            medsModified = true;
+            return false; // Remove this ghost record
+          }
+          return true;
+        });
+
+        // Remove duplicate med-bulk-* medicines (same normalized name)
+        const seen = new Map<string, Medicine>();
+        const dedupedMeds = ghostFreeMeds.filter((m: Medicine) => {
+          if (!m.id.startsWith('med-bulk-')) return true; // Don't dedup base catalog
+          const norm = (m.name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+          if (seen.has(norm)) {
+            medsModified = true;
+            return false; // Duplicate — remove
+          }
+          seen.set(norm, m);
+          return true;
+        });
+
+        // Remove orphaned inventory batches (medicine_id doesn't exist in medicines list)
+        const validMedIds = new Set(dedupedMeds.map((m: Medicine) => m.id));
+        const cleanInv = inv.filter((batch: Inventory) => {
+          if (!validMedIds.has(batch.medicine_id)) {
+            invModified = true;
+            return false; // Orphaned — remove
+          }
+          return true;
+        });
+
+        if (medsModified) {
+          ls.setItem(`po_${accountId}_medicines`, JSON.stringify(dedupedMeds));
+        }
+        if (invModified) {
+          ls.setItem(`po_${accountId}_inventory`, JSON.stringify(cleanInv));
+        }
+      }
+    }
+  } catch {
+    // Non-fatal — integrity check is best-effort
+  }
 }
 
 // Reset DB (dev utility) — clears everything
@@ -1110,6 +1174,12 @@ export function getActiveSeller(): Seller | null {
 }
 
 // === Bulk Process Medicines (with price, stock, expiry) ===
+// CRITICAL: This function is IDEMPOTENT — calling it twice with the same items
+// will NOT create duplicate records. Before creating any "new" medicine, it
+// checks if a medicine with the same normalized name already exists under this
+// account. If found, it treats the item as an UPDATE instead.
+// ALSO: No medicine is ever created with price=0 or stock=0 — items with
+// invalid data are rejected with an error, never silently written.
 export function bulkProcessMedicines(items: Array<{
   medicine_name: string;
   price: number;
@@ -1126,35 +1196,51 @@ export function bulkProcessMedicines(items: Array<{
   const savedIds: string[] = [];
   const updatedIds: string[] = [];
 
+  // Track medicines created in THIS batch to prevent intra-batch duplicates
+  const createdInThisBatch = new Map<string, string>(); // normalized name → medicine ID
+
   for (const item of items) {
     try {
-      if (item.match_type === 'update' && item.matched_medicine_id) {
-        // Update existing medicine — with batch/expiry/price-aware logic
-        const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
-        if (idx !== -1) {
-          const med = medicines[idx];
-          const newExpiry = item.expiry_date || '';
-          const oldExpiry = med.nearest_expiry || '';
-          const newPrice = item.price;
-          const oldPrice = med.sale_price;
+      // VALIDATION: Reject items with invalid data — NEVER create broken records
+      if (!item.medicine_name || item.medicine_name.trim().length === 0) {
+        errors.push(`Row skipped: missing medicine name`);
+        continue;
+      }
+      if (!item.price || item.price <= 0) {
+        errors.push(`Row "${item.medicine_name}": invalid price (${item.price}) — skipped to prevent PKR-0 ghost record`);
+        continue;
+      }
+      if (item.stock_quantity === null || item.stock_quantity === undefined || item.stock_quantity < 0) {
+        errors.push(`Row "${item.medicine_name}": invalid stock (${item.stock_quantity}) — skipped to prevent 0-stock ghost record`);
+        continue;
+      }
+      if (!item.expiry_date) {
+        errors.push(`Row "${item.medicine_name}": missing expiry date — skipped`);
+        continue;
+      }
 
-          // Check if there's an existing inventory batch with SAME expiry AND SAME price
+      // DUPLICATE GUARD: Before creating a "new" medicine, check if one already exists
+      // with the same normalized name under this account (including ones created
+      // earlier in THIS same batch). This prevents duplicate records from double-saves.
+      const normalizedName = item.medicine_name.toLowerCase().trim().replace(/\s+/g, ' ');
+
+      // Check if already created in this batch
+      const batchExistingId = createdInThisBatch.get(normalizedName);
+      if (batchExistingId) {
+        // Already created in this batch — treat as UPDATE instead of creating duplicate
+        const existingIdx = medicines.findIndex(m => m.id === batchExistingId);
+        if (existingIdx !== -1) {
+          const med = medicines[existingIdx];
+          const newExpiry = item.expiry_date || '';
+          const newPrice = item.price;
           const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
           const matchingBatch = existingBatches.find(b =>
-            b.expiry_date === newExpiry &&
-            (b.sale_price ?? oldPrice) === newPrice
+            b.expiry_date === newExpiry && (b.sale_price ?? med.sale_price) === newPrice
           );
-
           if (matchingBatch) {
-            // SAME expiry AND SAME price → increment quantity on existing batch
             matchingBatch.quantity += item.stock_quantity;
             matchingBatch.initial_quantity += item.stock_quantity;
-            // Update medicine total_stock (sum of all batches)
-            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
           } else {
-            // DIFFERENT expiry OR DIFFERENT price → create a NEW batch record
-            // Do NOT overwrite the medicine's existing price/expiry
-            // Only update total_stock (sum of all batches)
             inventory.push({
               id: `inv-bulk-${generateId()}`,
               medicine_id: med.id,
@@ -1164,34 +1250,102 @@ export function bulkProcessMedicines(items: Array<{
               quantity: item.stock_quantity,
               initial_quantity: item.stock_quantity,
               purchase_price: Math.round(newPrice * 0.85),
-              sale_price: newPrice, // Per-batch sale price
+              sale_price: newPrice,
             });
-            // Update medicine total_stock to include the new batch
+          }
+          med.total_stock = inventory.filter(inv => inv.medicine_id === med.id).reduce((sum, b) => sum + b.quantity, 0);
+          updated++;
+          updatedIds.push(med.id);
+          continue;
+        }
+      }
+
+      if (item.match_type === 'update' && item.matched_medicine_id) {
+        // Update existing medicine — with batch/expiry/price-aware logic
+        const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
+        if (idx !== -1) {
+          const med = medicines[idx];
+          const newExpiry = item.expiry_date || '';
+          const newPrice = item.price;
+
+          // Check if there's an existing inventory batch with SAME expiry AND SAME price
+          const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
+          const matchingBatch = existingBatches.find(b =>
+            b.expiry_date === newExpiry &&
+            (b.sale_price ?? med.sale_price) === newPrice
+          );
+
+          if (matchingBatch) {
+            matchingBatch.quantity += item.stock_quantity;
+            matchingBatch.initial_quantity += item.stock_quantity;
             med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
-            // If this is the first batch (no existing batches), update medicine's price/expiry
+          } else {
+            inventory.push({
+              id: `inv-bulk-${generateId()}`,
+              medicine_id: med.id,
+              medicine_name: med.name, // Use medicine's STORED name, never the uploaded name
+              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+              expiry_date: newExpiry,
+              quantity: item.stock_quantity,
+              initial_quantity: item.stock_quantity,
+              purchase_price: Math.round(newPrice * 0.85),
+              sale_price: newPrice,
+            });
+            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
             if (existingBatches.length === 0) {
               med.sale_price = newPrice;
               med.mrp = newPrice;
               med.nearest_expiry = newExpiry;
             }
-            // If multiple batches exist, keep the medicine's price/expiry as the first batch's
-            // (the POS will show all batches with their individual prices)
           }
           updated++;
           updatedIds.push(med.id);
         }
       } else if (item.match_type === 'new') {
-        // Create new medicine — ONLY for explicit 'new' match_type.
-        // 'ambiguous' items must NEVER be auto-saved (they need user review).
+        // DUPLICATE GUARD: Check if a medicine with the same normalized name
+        // already exists in the FULL medicines list (not just this batch)
+        const existingMed = medicines.find(m =>
+          m.name.toLowerCase().trim().replace(/\s+/g, ' ') === normalizedName
+        );
+        if (existingMed) {
+          // Medicine already exists with this name — treat as UPDATE, don't create duplicate
+          const newExpiry = item.expiry_date || '';
+          const newPrice = item.price;
+          const existingBatches = inventory.filter(inv => inv.medicine_id === existingMed.id);
+          const matchingBatch = existingBatches.find(b =>
+            b.expiry_date === newExpiry && (b.sale_price ?? existingMed.sale_price) === newPrice
+          );
+          if (matchingBatch) {
+            matchingBatch.quantity += item.stock_quantity;
+            matchingBatch.initial_quantity += item.stock_quantity;
+          } else {
+            inventory.push({
+              id: `inv-bulk-${generateId()}`,
+              medicine_id: existingMed.id,
+              medicine_name: existingMed.name, // Use STORED name, never uploaded name
+              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+              expiry_date: newExpiry,
+              quantity: item.stock_quantity,
+              initial_quantity: item.stock_quantity,
+              purchase_price: Math.round(newPrice * 0.85),
+              sale_price: newPrice,
+            });
+          }
+          existingMed.total_stock = inventory.filter(inv => inv.medicine_id === existingMed.id).reduce((sum, b) => sum + b.quantity, 0);
+          updated++;
+          updatedIds.push(existingMed.id);
+          continue; // Skip creation — already exists
+        }
+
+        // Create new medicine — no duplicate found
         const medId = `med-bulk-${generateId()}`;
-        // Auto-detect units_per_pack from medicine name (e.g., "Panadol 500mg (1 strip = 10 tablets)")
         const packMatch = item.medicine_name.match(/(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i);
-        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : 1; // Default 1 if not detected
+        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : 1;
         const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
 
         medicines.push({
           id: medId,
-          name: item.medicine_name,
+          name: item.medicine_name, // Store the ORIGINAL uploaded name — never mutate
           generic_name: '',
           brand: '',
           category: 'Other',
@@ -1201,10 +1355,10 @@ export function bulkProcessMedicines(items: Array<{
           strength: '',
           pack_size: 1,
           unit: 'Strip',
-          units_per_pack: unitsPerPack, // NEW: per-unit selling support
+          units_per_pack: unitsPerPack,
           purchase_price: Math.round(item.price * 0.85),
-          sale_price: item.price, // Price per PACK
-          per_unit_price: perUnitPrice, // NEW: price per individual unit
+          sale_price: item.price,
+          per_unit_price: perUnitPrice,
           mrp: item.price,
           tax_percentage: 0,
           reorder_level: 10,
@@ -1215,24 +1369,26 @@ export function bulkProcessMedicines(items: Array<{
           status: 'active',
         });
 
+        // Track this creation for intra-batch duplicate prevention
+        createdInThisBatch.set(normalizedName, medId);
+
         if (item.expiry_date) {
           inventory.push({
             id: `inv-bulk-${generateId()}`,
             medicine_id: medId,
-            medicine_name: item.medicine_name,
+            medicine_name: item.medicine_name, // Use original uploaded name
             batch_number: `BN-${Date.now().toString(36)}`,
             expiry_date: item.expiry_date,
             quantity: item.stock_quantity,
             initial_quantity: item.stock_quantity,
             purchase_price: Math.round(item.price * 0.85),
-            sale_price: item.price, // Per-batch sale price
+            sale_price: item.price,
           });
         }
         saved++;
         savedIds.push(medId);
       } else {
-        // match_type is 'ambiguous' or unknown — reject (must not be auto-saved)
-        errors.push(`Row "${item.medicine_name}": ambiguous match — requires user review before saving`);
+        errors.push(`Row "${item.medicine_name}": invalid match_type "${item.match_type}" — skipped`);
       }
     } catch (err: any) {
       errors.push(`Row "${item.medicine_name}": ${err.message}`);

@@ -425,8 +425,18 @@ export function BulkProcessorView() {
     setSaving(true);
 
     try {
+      // CRITICAL: In Fast Mode, clean new/update items were ALREADY auto-saved.
+      // The Save Approved Items button must NOT re-save them — that causes duplicates.
+      // Filter out items that were already auto-saved (clean + new/update in Fast Mode).
+      const isAlreadyAutoSaved = (item: ProcessedItem): boolean => {
+        return mode === 'fast' && fastAutoSaved !== null &&
+               item.status === 'clean' &&
+               (item.match_type === 'new' || item.match_type === 'update');
+      };
+
       const toSave = summary.items
         .filter((_, idx) => selectedIndices.has(idx))
+        .filter(it => !isAlreadyAutoSaved(it)) // Prevent double-save
         .filter(it => it.price !== null && it.stock_quantity !== null && it.expiry_date && it.medicine_name)
         .map(toSavePayload);
 
