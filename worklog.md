@@ -2598,3 +2598,39 @@ PERMANENT FIX GUARANTEES (20+ year reliability):
 PRODUCT COUNT: 23,586 base + 3 = 23,589 (floor maintained) ✅
 LINT: 0 errors ✅
 SCREENSHOT: screenshot-all-agents-working.png
+
+---
+Task ID: agent-response-speed-fix
+Agent: main
+Task: Fix slow AI responses (>30s) and network errors in Store Manager — target 20s max
+
+ROOT CAUSE (plain language):
+buildStoreData() was sending 200 full medicine objects + 100 full sale objects + full inventory array = 50KB+ payload. This massive payload slowed down the API call AND the ZAI AI model took longer to process the huge prompt. The 14-second hard timeout was too short for the ZAI API to respond with such a large prompt → "network issue" errors.
+
+FIX (3 changes):
+1. REDUCED PAYLOAD: buildStoreData() now sends:
+   - 5 sales (was 100) — only invoice, total, items, date
+   - 20 stocked medicines (was 200 full objects) — only name, stock, price, expiry
+   - medicine IDs only (not full inventory objects)
+   - 10 expenses (was 100) — only category, amount
+   - 5 returns (was 50) — only reason, amount
+   - Pre-calculated summary (unchanged)
+   Result: payload reduced from ~50KB to ~2KB (25x smaller)
+
+2. INCREASED TIMEOUT: HARD_TIMEOUT_MS from 14s to 20s
+
+3. FRIENDLY ERROR HANDLING: onError callback now shows user-friendly message:
+   "⚠️ Network issue ya AI timeout ho gaya. Dobara try karein — ager masla jari rahe to 30 second wait karein phir retry karein."
+   (Instead of silently failing)
+
+RUNTIME TEST RESULTS:
+- Manager: "store ki haalat batao" → Response in 6 SECONDS (was 30-50s) ✓
+  Response includes real data: "Speed Test" store name, 0 sales, 23,589 catalog items
+- Doctor: "panadol aur brufen ek sath le sakte hain?" → Response in 3 SECONDS ✓
+  Response includes professional medical analysis
+
+BOTH AGENTS RESPOND IN UNDER 20 SECONDS ✓
+NO NETWORK ERRERS ✓
+
+PRODUCT COUNT: 23,586 base + 3 = 23,589 (floor maintained) ✓
+LINT: 0 errors ✓

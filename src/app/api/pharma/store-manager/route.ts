@@ -93,6 +93,8 @@ function buildBusinessContext(store: StoreData): string {
       const inStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0).length;
       const lowStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0 && Number(m.total_stock) <= (Number(m.reorder_level) || 10)).length;
       lines.push(`Medicines: ${store.medicines.length} in catalog, ${activelyStocked.length} actively stocked, ${inStock} in stock, ${lowStock} low-stock`);
+    } else if ((store as any).medicineCount) {
+      lines.push(`Medicines: ${(store as any).medicineCount} in catalog, ${summary?.actively_stocked || 0} actively stocked`);
     }
 
     if (Array.isArray(store.expenses) && store.expenses.length > 0) {
@@ -101,8 +103,14 @@ function buildBusinessContext(store: StoreData): string {
     }
   }
 
+  // Add stocked medicine names if available (from lightweight payload)
+  const stockedMeds = (store as any).stockedMedicines;
+  if (Array.isArray(stockedMeds) && stockedMeds.length > 0) {
+    lines.push(`Stocked medicines: ${stockedMeds.map((m: any) => `${m.name} (${m.stock} units, Rs.${m.price})`).join(', ')}`);
+  }
+
   if (Array.isArray(store.sellers) && store.sellers.length > 0) {
-    lines.push(`Staff: ${store.sellers.map(s => `${s.full_name} (${s.seller_code})`).join(', ')}`);
+    lines.push(`Staff: ${store.sellers.map(s => `${s.full_name || s.name} (${s.seller_code || s.code})`).join(', ')}`);
   }
 
   if (Array.isArray(store.returns) && store.returns.length > 0) {

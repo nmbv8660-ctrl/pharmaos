@@ -20,7 +20,7 @@ const CACHE_PREFIX = 'po_agent_cache_v3_'; // v2: bumped to invalidate ALL stale
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
-const HARD_TIMEOUT_MS = 14000; // 14s — allows 10-15s per spec
+const HARD_TIMEOUT_MS = 20000; // 20s — maximum wait for AI response
 const MAX_CONTINUATIONS = 3; // 3 continuations for 8000+ char responses
 const MIN_COMPLETE_LENGTH = 3000; // Minimum length to consider complete (lowered from 8000 for shorter questions)
 

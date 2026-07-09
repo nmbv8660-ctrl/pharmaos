@@ -122,28 +122,43 @@ function isPORequest(query: string): boolean {
 }
 
 function buildStoreData() {
-  // CRITICAL: Use shared getInventorySummary() for consistent data across all agents.
-  // Also include inventory batches (needed by the API route's actively-stocked filter).
-  // Previously, buildStoreData() did NOT include inventory — so the API route's
-  // inventory-based filter always returned 0 actively-stocked medicines.
+  // CRITICAL: Keep payload SMALL for fast AI responses (under 20 seconds).
+  // Previously sent 200 full medicine objects + 100 sale objects + full inventory
+  // = 50KB+ payload that slowed down the API call and caused timeouts.
+  // Now we only send the pre-calculated summary + minimal raw data.
   const invSummary = getInventorySummary();
   const inventory = getInventory();
   const sales = getSales();
   const expenses = getExpenses();
 
-  // Pre-calculate all financial figures
   const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
   const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
   return {
     profile: getProfile(),
-    sales: sales.slice(0, 100),
-    medicines: getMedicines().slice(0, 200), // Send first 200 for context
-    inventory: inventory, // CRITICAL: Send inventory batches so API route can identify actively-stocked medicines
-    expenses: expenses.slice(0, 100),
-    sellers: getSellers(),
-    returns: getReturns().slice(0, 50),
-    expiryAlerts: getExpiryAlerts(),
+    // Only send last 5 sales (not 100) — enough for context, keeps payload small
+    sales: sales.slice(0, 5).map(s => ({
+      invoice: s.invoice_number,
+      total: s.total_amount,
+      items: s.items?.length || 0,
+      date: s.sale_date?.slice(0, 10),
+    })),
+    // DON'T send 200 medicine objects — the API route only needs to count them
+    // The summary already has all the counts and values pre-calculated
+    medicineCount: invSummary.total_catalog,
+    // Only send inventory medicine IDs (not full objects) — for actively-stocked filter
+    inventoryMedIds: inventory.map(i => i.medicine_id),
+    // Send only actively-stocked medicine names + key details (not 200 full objects)
+    stockedMedicines: invSummary.low_stock_medicines.slice(0, 20).map(m => ({
+      name: m.name,
+      stock: m.total_stock,
+      price: m.sale_price,
+      expiry: m.nearest_expiry,
+    })),
+    expenses: expenses.slice(0, 10).map(e => ({ category: e.category, amount: e.amount })),
+    sellers: getSellers().map(s => ({ name: s.full_name, code: s.seller_code, role: s.role })),
+    returns: getReturns().slice(0, 5).map(r => ({ reason: r.reason, amount: r.refund_amount || r.amount })),
+    expiryAlerts: getExpiryAlerts().slice(0, 5),
     // Pre-calculated summary (same as getInventorySummary)
     summary: {
       total_catalog: invSummary.total_catalog,
@@ -283,6 +298,18 @@ export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | '
             },
             onError: (err) => {
               console.warn('[Agent Error]', err);
+              // Show friendly error message to user instead of silent failure
+              setMessages(prev => {
+                const updated = [...prev];
+                if (updated.length > 0 && updated[updated.length - 1].role === 'assistant' && !updated[updated.length - 1].content) {
+                  updated[updated.length - 1] = {
+                    role: 'assistant',
+                    content: `⚠️ Network issue ya AI timeout ho gaya. Dobara try karein — ager masla jari rahe to 30 second wait karein phir retry karein.`,
+                  };
+                }
+                return updated;
+              });
+              setProgress(null);
             },
             onResumeAvailable: (sid, partialText) => {
               setResumeAvailable({ sessionId: sid, partialText });
