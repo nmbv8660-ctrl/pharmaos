@@ -236,7 +236,10 @@ export function AIAgentsView() {
       batch: inv.batch_number,
       expiry: inv.expiry_date,
       quantity: inv.quantity,
-      value: inv.quantity * inv.purchase_price,
+      purchase_price: inv.purchase_price,
+      value: inv.quantity * inv.purchase_price, // PRE-CALCULATED — AI must quote this, not recompute
+      sale_value: inv.quantity * (inv.sale_price || inv.purchase_price), // PRE-CALCULATED potential revenue loss
+      potential_loss: inv.quantity * inv.purchase_price, // PRE-CALCULATED — exact financial impact if expired
       supplier: inv.supplier_name,
       days_until_expiry: Math.ceil((new Date(inv.expiry_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
     }));
@@ -260,7 +263,10 @@ export function AIAgentsView() {
         batch: 'N/A (medicine-level)',
         expiry: m.nearest_expiry,
         quantity: m.total_stock,
-        value: m.total_stock * m.purchase_price,
+        purchase_price: m.purchase_price,
+        value: m.total_stock * m.purchase_price, // PRE-CALCULATED
+        sale_value: m.total_stock * m.sale_price, // PRE-CALCULATED
+        potential_loss: m.total_stock * m.purchase_price, // PRE-CALCULATED
         supplier: m.manufacturer,
         days_until_expiry: Math.ceil((new Date(m.nearest_expiry).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
       }));
@@ -268,11 +274,22 @@ export function AIAgentsView() {
     const expiring = [...expiringFromBatches, ...expiringFromMeds]
       .sort((a, b) => a.days_until_expiry - b.days_until_expiry);
 
+    // Pre-calculate TOTAL potential loss across all expiring items
+    const totalPotentialLoss = expiring.reduce((sum, e) => sum + e.potential_loss, 0);
+    const totalSaleValueAtRisk = expiring.reduce((sum, e) => sum + e.sale_value, 0);
+
     if (expiring.length === 0) {
       setResult('No items expiring within 90 days. Your inventory is healthy!');
       return;
     }
-    const analysis = await callAI('expiry', { inventory: expiring });
+    const analysis = await callAI('expiry', {
+      inventory: expiring,
+      pre_calculated_totals: {
+        total_potential_loss: totalPotentialLoss,
+        total_sale_value_at_risk: totalSaleValueAtRisk,
+        total_items_expiring: expiring.length,
+      },
+    });
     if (analysis) setResult(analysis);
   };
 
@@ -295,16 +312,28 @@ export function AIAgentsView() {
       return;
     }
     const analysis = await callAI('stock', {
-      medicines: meds.map(m => ({
-        name: m.name,
-        current_stock: m.total_stock,
-        reorder_level: m.reorder_level,
-        daily_usage: Math.ceil(m.total_stock / 30),
-        purchase_price: m.purchase_price,
-        supplier: m.manufacturer,
-      })),
+      medicines: meds.map(m => {
+        // PRE-CALCULATE all financial figures — AI must quote these, never compute its own
+        const reorderQty = Math.max(0, m.reorder_level - m.total_stock);
+        const reorderCost = reorderQty * m.purchase_price;
+        const currentStockValue = m.total_stock * m.purchase_price;
+        return {
+          name: m.name,
+          current_stock: m.total_stock,
+          reorder_level: m.reorder_level,
+          daily_usage: Math.ceil(m.total_stock / 30),
+          purchase_price: m.purchase_price,
+          supplier: m.manufacturer,
+          // PRE-CALCULATED financial figures — AI must quote these exactly
+          reorder_quantity_needed: reorderQty,
+          estimated_reorder_cost: reorderCost,
+          current_stock_value: currentStockValue,
+        };
+      }),
       total_low_stock_count: allLowStock.length,
       total_actively_stocked: invSummary.actively_stocked,
+      // PRE-CALCULATED total reorder cost across all low-stock items
+      total_estimated_reorder_cost: meds.reduce((sum, m) => sum + Math.max(0, m.reorder_level - m.total_stock) * m.purchase_price, 0),
       suppliers,
     });
     if (analysis) setResult(analysis);
@@ -341,6 +370,12 @@ export function AIAgentsView() {
           batch_total_quantity: batches.reduce((a, b) => a + b.quantity, 0),
           nearest_expiry: m.nearest_expiry || 'N/A',
           sale_price: m.sale_price,
+          purchase_price: m.purchase_price,
+          // PRE-CALCULATED financial figures — AI must quote these exactly, never recompute
+          stock_value_at_cost: m.total_stock * m.purchase_price,
+          stock_value_at_sale: m.total_stock * m.sale_price,
+          financial_impact_if_expired: isExpired ? m.total_stock * m.purchase_price : 0,
+          financial_impact_if_lost: (isOutOfStock || isNegativeStock) ? Math.abs(m.total_stock) * m.purchase_price : 0,
           status: isNegativeStock ? 'NEGATIVE_STOCK_ANOMALY' : isExpired ? 'EXPIRED' : isOutOfStock ? 'OUT_OF_STOCK' : isLowStock ? 'LOW_STOCK' : hasPriceAnomaly ? 'PRICE_ANOMALY' : hasBatchMismatch ? 'BATCH_MISMATCH' : 'OK',
           issue_detail: isNegativeStock ? `Stock is negative (${m.total_stock})` : isExpired ? `Expired on ${m.nearest_expiry}` : hasPriceAnomaly ? `Price is Rs.${m.sale_price} (unusually high)` : hasBatchMismatch ? `System stock (${m.total_stock}) != batch total (${batches.reduce((a, b) => a + b.quantity, 0)})` : null,
         };
@@ -358,6 +393,16 @@ export function AIAgentsView() {
     // Previously this was correct but the "out_of_stock" count was wrong (included all 23,586 base catalog items),
     // making it look like a contradiction (high stock value + near-total zero stock).
     const totalStockValue = inventory.reduce((a, i) => a + (i.quantity * i.purchase_price), 0);
+    const totalStockValueAtSale = inventory.reduce((a, i) => a + (i.quantity * (i.sale_price || i.purchase_price)), 0);
+
+    // Pre-calculate total financial impact from discrepancies
+    const totalExpiredImpact = discrepancyMeds
+      .filter(d => d.status === 'EXPIRED')
+      .reduce((sum, d) => sum + (d.financial_impact_if_expired || 0), 0);
+    const totalLostStockImpact = discrepancyMeds
+      .filter(d => d.status === 'OUT_OF_STOCK' || d.status === 'NEGATIVE_STOCK_ANOMALY')
+      .reduce((sum, d) => sum + (d.financial_impact_if_lost || 0), 0);
+    const netProfit = sales.reduce((a, s) => a + s.total_amount, 0) - expenses.reduce((a, e) => a + e.amount, 0);
 
     const auditData = {
       summary: {
@@ -365,10 +410,15 @@ export function AIAgentsView() {
         actively_stocked_medicines: activelyStockedMeds.length,
         untouched_catalog_items: untouchedCatalogCount,
         total_inventory_batches: inventory.length,
-        total_stock_value: totalStockValue,
+        // PRE-CALCULATED financial totals — AI must quote these exactly
+        total_stock_value_at_cost: totalStockValue,
+        total_stock_value_at_sale: totalStockValueAtSale,
         total_sales: sales.length,
         total_revenue: sales.reduce((a, s) => a + s.total_amount, 0),
         total_expenses: expenses.reduce((a, e) => a + e.amount, 0),
+        net_profit: netProfit,
+        total_financial_impact_expired: totalExpiredImpact,
+        total_financial_impact_lost_stock: totalLostStockImpact,
         // These counts now ONLY apply to actively stocked medicines
         out_of_stock: activelyStockedMeds.filter(m => m.total_stock === 0).length,
         low_stock: activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level).length,

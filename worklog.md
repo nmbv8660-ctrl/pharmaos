@@ -2324,3 +2324,51 @@ LINT: 0 errors ✓
 
 SCREENSHOTS:
 - screenshot-per-unit-sale-verified.png — POS with sell-mode popup + per-unit sale
+
+---
+Task ID: ai-financial-figures-pre-calculated
+Agent: main
+Task: Fix AI-generated financial numbers — pre-calculate all monetary figures in backend, pass as facts to AI
+
+ROOT CAUSE (plain language):
+AI agents were given raw data (quantity, price, stock) and their prompts asked them to compute financial figures like "estimated cost for restocking," "financial impact assessment," and "risk assessment." Language models are unreliable for precise arithmetic — they estimate rather than calculate, producing numbers that don't match the correct quantity × price result.
+
+FIX — Pre-calculate ALL financial figures in frontend code, pass as explicit facts to AI:
+1. Expiry Analysis: Each item now includes pre-calculated `value`, `sale_value`, `potential_loss`. Totals include `total_potential_loss`, `total_sale_value_at_risk`.
+2. Stock Advisor: Each item now includes `reorder_quantity_needed`, `estimated_reorder_cost`, `current_stock_value`. Overall includes `total_estimated_reorder_cost`.
+3. Audit Analysis: Each discrepancy includes `stock_value_at_cost`, `stock_value_at_sale`, `financial_impact_if_expired`, `financial_impact_if_lost`. Summary includes `total_stock_value_at_cost`, `total_stock_value_at_sale`, `net_profit`, `total_financial_impact_expired`, `total_financial_impact_lost_stock`.
+
+AI PROMPT UPDATES:
+All 3 agent prompts now include: "CRITICAL: All financial figures are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute, multiply, or estimate financial figures yourself."
+
+CROSS-CHECK TEST RESULTS:
+
+Expiry Analysis:
+- Manual: potential_loss = 100 × 9 = Rs.900
+- AI reported: "Total potential loss: Rs.900" ✅ EXACT MATCH
+- Manual: sale_value_at_risk = 100 × 10 = Rs.1000
+- AI reported: "Total sale value at risk: Rs.1000" ✅ EXACT MATCH
+
+Audit Analysis:
+- Manual: stock_value_at_cost = (100×9) + (3×17) + (200×26) = 900 + 51 + 5200 = Rs.6,151
+- AI reported: "Stock value: Rs.6,151 at cost" ✅ EXACT MATCH
+- Manual: stock_value_at_sale = (100×10) + (3×20) + (200×30) = 1000 + 60 + 6000 = Rs.7,060
+- AI reported: "Rs.7,060 at sale" ✅ EXACT MATCH
+- Manual: net_profit = 0 (no sales/expenses)
+- AI reported: "Rs.0 net profit" ✅ EXACT MATCH
+- Manual: financial_impact_expired = Rs.0 (no expired meds)
+- AI reported: "Expired impact: Rs.0" ✅ EXACT MATCH
+
+NO REGRESSIONS:
+- Duplicate prevention: unchanged ✅
+- Ghost record prevention: unchanged ✅
+- Data isolation: unchanged ✅
+- 50-minute history: unchanged ✅
+- 2-tier matching: unchanged ✅
+- 7 validation rules: unchanged ✅
+- Batch/price/expiry splitting: unchanged ✅
+- Per-unit selling: unchanged ✅
+- Other AI agents: unchanged ✅
+
+PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✅
+LINT: 0 errors ✅

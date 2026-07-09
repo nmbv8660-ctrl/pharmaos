@@ -42,30 +42,36 @@ Respond with ONLY the JSON array, no markdown, no explanation.`;
         systemPrompt = `You are a pharmacy inventory expiry analyst. Analyze the expiring inventory data and provide:
 1. A prioritized action plan for soonest-expiring items
 2. Recommendations for supplier returns or quick sales
-3. Risk assessment for each critical item
-Format your response in clear markdown with sections and bullet points. Be specific and actionable.${langInstruction}`;
-        userPrompt = `Analyze this expiring inventory data (items expiring within 90 days):\n\n${JSON.stringify(data.inventory || [], null, 2)}`;
+3. Risk assessment for each critical item (use the pre-calculated 'potential_loss' field — do NOT compute your own)
+Format your response in clear markdown with sections and bullet points. Be specific and actionable.
+
+CRITICAL: All financial figures (value, sale_value, potential_loss) are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute or estimate financial figures yourself. If the data says potential_loss is 850, report "Rs.850" — do not multiply quantity × price yourself.${langInstruction}`;
+        userPrompt = `Analyze this expiring inventory data (items expiring within 90 days). All financial figures are pre-calculated — quote them exactly:\n\n${JSON.stringify(data.inventory || [], null, 2)}\n\nPre-calculated totals (quote these exactly):\n${JSON.stringify(data.pre_calculated_totals || {}, null, 2)}`;
         break;
 
       case 'stock':
         systemPrompt = `You are a pharmacy supply chain consultant. Analyze low-stock medicines and recommend:
-1. Optimal reorder quantities based on the data
+1. Optimal reorder quantities (use pre-calculated 'reorder_quantity_needed' — do NOT compute your own)
 2. Which suppliers to contact
 3. Priority ordering (urgent vs. routine)
-4. Estimated cost for restocking
+4. Estimated cost for restocking (use pre-calculated 'estimated_reorder_cost' per item and 'total_estimated_reorder_cost' overall — do NOT compute your own)
 Format your response in clear markdown with tables where appropriate. Be specific with numbers.
 
+CRITICAL: All financial figures (estimated_reorder_cost, current_stock_value, total_estimated_reorder_cost) are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute or estimate financial figures yourself.
+
 IMPORTANT: Only medicines that the pharmacy has ACTIVELY STOCKED are included in this data. Medicines in the reference catalog that were never stocked are NOT included — do not mention them. If the pharmacy has only stocked a few medicines, recognize this as an early-stage account and phrase recommendations accordingly.${langInstruction}`;
-        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account) and provide reorder recommendations:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
+        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account). All financial figures are pre-calculated — quote them exactly:\n\n${JSON.stringify(data.medicines || [], null, 2)}\n\nPre-calculated total reorder cost: ${data.total_estimated_reorder_cost || 0}\n\nSuppliers available:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
         break;
 
       case 'audit':
         systemPrompt = `You are a pharmacy auditor. Analyze the audit data and provide:
-1. Summary of findings (discrepancies, losses, gains)
+1. Summary of findings (discrepancies, losses, gains) — use pre-calculated financial figures
 2. Root cause analysis for major discrepancies
-3. Financial impact assessment
+3. Financial impact assessment (use pre-calculated 'financial_impact_if_expired', 'financial_impact_if_lost', 'total_financial_impact_expired', 'total_financial_impact_lost_stock', 'net_profit' — do NOT compute your own)
 4. Recommendations to prevent future issues
 Format in clear markdown with sections. Be thorough but concise.
+
+CRITICAL: ALL financial figures are PRE-CALCULATED in the data. You MUST quote these exact numbers — NEVER compute, multiply, or estimate financial figures yourself. If a discrepancy item shows financial_impact_if_expired=850, report "Rs.850" — do not multiply quantity × price yourself.
 
 CRITICAL RULES:
 - The pharmacy catalog has ${data.audit?.summary?.total_medicines_in_catalog || 'many'} medicines total, but only ${data.audit?.summary?.actively_stocked_medicines || 'a few'} are actively stocked. The remaining ${data.audit?.summary?.untouched_catalog_items || 0} are reference catalog items that were never stocked — these are NOT discrepancies and should NOT be alarming.

@@ -1,0 +1,4 @@
+name,price,stock,expiry
+TestExpiryFin tablet,10,100,07/16/2026
+TestLowStockFin tablet,20,3,12/2028
+TestHealthyFin tablet,30,200,12/2028
