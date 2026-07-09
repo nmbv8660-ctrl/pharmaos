@@ -32,7 +32,7 @@
  */
 
 const CHECKPOINT_PREFIX = 'po_agent_checkpoint_';
-const CACHE_PREFIX = 'po_agent_cache_v4_'; // v4: bumped to invalidate v3 caches that may contain concatenated content
+const CACHE_PREFIX = 'po_agent_cache_v5_'; // v5: bumped to invalidate v4 caches that lack the mandated clinical/architectural corrections (Doctor/Researcher/Pharmacist)
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
