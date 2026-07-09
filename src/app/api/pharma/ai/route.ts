@@ -98,7 +98,10 @@ Rules:
 - Use the data provided below to give the best answer. If there's no data (e.g. no sales yet), say so naturally — don't say "data missing".
 - Use numbers naturally — like "today 3 invoices totaling $4,500" rather than "Total: 3, Revenue: 4500".
 - Short and to-the-point — 2-4 lines when possible.
-- Answer any question — sales, stock, profit, suggestions, anything.`;
+- Answer any question — sales, stock, profit, suggestions, anything.
+- NEVER include a generic "Conclusion" or "Summary" boilerplate paragraph at the end. End naturally after answering the question.
+- NEVER compute financial figures yourself. All monetary values are pre-calculated — quote them exactly.
+- Each response must be UNIQUE and specific to the question asked — never give the same response for different questions.`;
         } else {
           systemPrompt = `Tu PharmaOS Oracle hai — pharmacy owner ka AI business partner. Roman Urdu mein jawab de, bilkul natural aur simple, jaise WhatsApp pe dost se baat ho rahi ho.
 
@@ -107,14 +110,18 @@ Rules:
 - Jo data neeche diya gaya hai woh real data hai — us se best jawab de. Agar data na ho to naturally bata "abhi tak koi sale nahi hui" ya "abhi stock add nahi hua" — formal "data missing" mat bol.
 - Numbers use kar lekin natural tareeqe se — jaise "aaj 3 invoices hue total 4500 rupey ke" — na ke "Total: 3, Revenue: 4500".
 - Short aur to-the-point — 2-4 lines mein jawab de jab possible ho.
-- Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.`;
+- Koi bhi sawal — sales, stock, profit, suggestions — sab ka jawab de.
+- KABHI bhi generic "Conclusion" ya "Summary" boilerplate paragraph end mein mat likho. Question ka jawab dekar ruk jao.
+- Financial figures khud compute mat karo — saare monetary values pre-calculated hain, exact quote karo.
+- Har response UNIQUE hona chahiye — alag sawal ka alag jawab, kabhi same response mat do.`;
         }
         {
-          // Build CONCISE text context (not raw JSON) to keep prompt small and fast
+          // Build CONCISE text context from REAL account data
           let ctx = '\n\n=== BUSINESS SNAPSHOT ===';
-          // Sales summary
+
+          // Sales summary (pre-calculated)
           if (data.salesCount > 0) {
-            ctx += `\n- Sales: ${data.salesCount} invoices, total revenue PKR ${data.totalRevenue || 0}`;
+            ctx += `\n- Sales: ${data.salesCount} invoices, total revenue PKR ${data.totalRevenue || 0}, net profit PKR ${data.netProfit || 0}`;
             if (data.recentSales && data.recentSales.length > 0) {
               ctx += `\n- Recent ${data.recentSales.length} sales: ${data.recentSales.map((s: any) => `${s.invoice || '?'} (${s.total || 0} rs, ${s.items || 0} items)`).join('; ')}`;
             }
@@ -124,18 +131,28 @@ Rules:
           } else {
             ctx += '\n- Sales: Abhi tak koi sale nahi hui.';
           }
-          // Stock summary
-          ctx += `\n- Medicines: ${data.medicinesCount || 0} in catalog, ${data.inStockCount || 0} with stock, ${data.lowStockCount || 0} low-stock`;
-          // Expenses summary
+
+          // Stock summary — uses shared getInventorySummary() data (actively stocked only)
+          ctx += `\n- Medicines: ${data.medicinesCount || 0} in catalog, ${data.activelyStockedCount || 0} actively stocked, ${data.inStockCount || 0} in stock, ${data.lowStockCount || 0} low/out of stock`;
+          ctx += `\n- Stock value: PKR ${data.totalStockValueAtCost || 0} at cost, PKR ${data.totalStockValueAtSale || 0} at sale price`;
+          ctx += `\n- Expiring soon (90 days): ${data.expiringSoonCount || 0}`;
+          if (data.stockedMedicineNames && data.stockedMedicineNames.length > 0) {
+            ctx += `\n- Actively stocked medicines: ${data.stockedMedicineNames.join(', ')}`;
+          }
+
+          // Expenses summary (pre-calculated)
           if (data.totalExpenses > 0) {
             ctx += `\n- Expenses: PKR ${data.totalExpenses}`;
           }
+
           // Sellers
           if (data.sellers && data.sellers.length > 0) {
             ctx += `\n- Staff: ${data.sellers.join(', ')}`;
           }
+
           // Returns
           ctx += `\n- Returns: ${data.returnsCount || 0}`;
+
           systemPrompt += ctx;
         }
         userPrompt = query || data.query || 'Mere store ki haalat kaisi hai?';

@@ -302,9 +302,20 @@ function forceComplete(text: string, agentRole?: string, originalQuery?: string)
     return trimmed;
   }
 
+  // ── ORACLE: NO forced conclusion — Oracle responses should end naturally ──
+  // The Oracle is a conversational assistant, not a report generator.
+  // Forced boilerplate conclusions make all Oracle responses look identical.
+  if (!agentRole || agentRole === 'oracle') {
+    if (!/[.!?]\s*$/.test(trimmed)) {
+      return trimmed + '.';
+    }
+    return trimmed;
+  }
+
   // ── AGENT-SPECIFIC GENERIC CONCLUSIONS ──
   // These are GENERIC — they don't force specific clinical content.
   // They just ensure a proper ending.
+  // NOTE: Oracle is EXCLUDED from this — it ends naturally.
   const conclusions: Record<string, string> = {
     manager: `\n\n## Conclusion\n\nThis comprehensive strategy addresses all critical aspects of the situation. The systematic approach ensures optimal resource allocation, risk mitigation, and stakeholder communication. All decisions are guided by ethical principles and evidence-based practice.\n\nThis concludes the complete response.`,
 

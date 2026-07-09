@@ -2372,3 +2372,69 @@ NO REGRESSIONS:
 
 PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✅
 LINT: 0 errors ✅
+
+---
+Task ID: oracle-data-source-and-boilerplate-fix
+Agent: main
+Task: Fix Oracle Assistant wrong data source + identical responses + boilerplate conclusion
+
+PROBLEM 1 ROOT CAUSE (wrong data — "0 medicines stocked"):
+Oracle handler sent ONLY { query: userMsg } to the API — NO business data at all.
+The API route expected data.salesCount, data.medicinesCount, data.inStockCount, etc.
+but received undefined for all fields → Oracle saw "0 medicines, 0 sales, 0 stock."
+Other agents (Audit, Stock, Expiry) were already fixed to use getInventorySummary(),
+but Oracle was missed during the consolidation.
+
+FIX: handleOracleChat() now builds a full business context using shared functions:
+- getInventorySummary() for stock counts + values
+- getSales() for sales/revenue
+- getExpenses() for expenses
+- getSellers() for staff
+- getReturns() for returns
+All financial figures pre-calculated (totalRevenue, netProfit, stockValueAtCost, etc.)
+
+PROBLEM 2 ROOT CAUSE (identical responses to different queries):
+Two issues:
+1. Quick-prompt buttons only called setChatInput(q) — put text in input but didn't submit.
+   User had to manually click "Ask Oracle" — but even then, the AI had no business data
+   (Problem 1), so all responses were generic/identical.
+2. forceComplete() in resilient-stream.ts appended the same "## Conclusion" boilerplate
+   ("This comprehensive strategy addresses all critical aspects...") to every Oracle
+   response, making them all end identically.
+
+FIX:
+1. Quick-prompt buttons now auto-submit: onClick={() => { setChatInput(q); setTimeout(() => handleOracleChat(), 100); }}
+2. forceComplete() now EXCLUDES Oracle from boilerplate conclusions — Oracle responses
+   end naturally after answering the question.
+3. AI prompt updated: "NEVER include a generic Conclusion or Summary boilerplate paragraph.
+   Each response must be UNIQUE and specific to the question asked."
+
+RUNTIME TEST:
+- Uploaded 3 medicines (OracleMed Alpha/Beta/Gamma) + made 1 sale (Rs.10)
+- Asked "Optimize inventory" via quick prompt
+- Response included REAL data: "3 medicines hain stock mein", "Stock value 3691 rupey",
+  "Top selling OracleMed Alpha", "1 invoice hue total 10 rs ke"
+- NO boilerplate: no "comprehensive strategy", no "This concludes"
+- Verdict: NO BOILERPLATE + HAS REAL DATA ✓
+
+CONSOLIDATION CONFIRMED:
+Oracle now uses the same shared functions as all other agents:
+- getInventorySummary() for stock/value/alerts
+- getSales() for sales data
+- getExpenses() for expense data
+No separate/stale data source remains.
+
+NO REGRESSIONS:
+- Other AI agents: unchanged ✅
+- Duplicate prevention: unchanged ✅
+- Ghost record prevention: unchanged ✅
+- Data isolation: unchanged ✅
+- 50-minute history: unchanged ✅
+- 2-tier matching: unchanged ✅
+- 7 validation rules: unchanged ✅
+- Batch/price/expiry splitting: unchanged ✅
+- Per-unit selling: unchanged ✅
+- Pre-calculated financial figures: unchanged ✅
+
+PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✅
+LINT: 0 errors ✅

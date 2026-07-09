@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import {
   getMedicines, getInventory, getSales, getProfile,
-  getSuppliers, getExpenses, saveMedicines, bulkImportMedicines, getInventorySummary
+  getSuppliers, getExpenses, saveMedicines, bulkImportMedicines, getInventorySummary,
+  getSellers, getReturns
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
@@ -454,9 +455,64 @@ export function AIAgentsView() {
     // Add empty assistant message, update it as chunks arrive
     setChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
 
+    // CRITICAL: Build business context from REAL account data using shared functions.
+    // Previously, Oracle sent ONLY { query: userMsg } with no business data —
+    // so the AI had no context and gave generic/identical responses regardless of query.
+    // Now we send the same shared data that other agents use.
+    const invSummary = getInventorySummary();
+    const sales = getSales();
+    const expenses = getExpenses();
+    const sellers = getSellers();
+    const returns = getReturns();
+    const inventory = getInventory();
+
+    // Build top-selling medicines from sales
+    const medicineSales: Record<string, number> = {};
+    sales.forEach(s => {
+      (s.items || []).forEach((it: any) => {
+        medicineSales[it.medicine_name] = (medicineSales[it.medicine_name] || 0) + (it.quantity || 0);
+      });
+    });
+    const topMedicines = Object.entries(medicineSales)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name]) => name);
+
+    // Pre-calculate ALL financial figures — AI must quote these, never compute its own
+    const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
+    const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+    // Build actively stocked medicine names for context
+    const stockedMedNames = invSummary.low_stock_medicines.map(m => m.name).slice(0, 10);
+
+    const oracleData = {
+      query: userMsg,
+      salesCount: sales.length,
+      totalRevenue,
+      totalExpenses,
+      netProfit: totalRevenue - totalExpenses,
+      recentSales: sales.slice(0, 5).map(s => ({
+        invoice: s.invoice_number,
+        total: s.total_amount,
+        items: s.items?.length || 0,
+        date: s.sale_date?.slice(0, 10),
+      })),
+      topMedicines,
+      medicinesCount: invSummary.total_catalog,
+      activelyStockedCount: invSummary.actively_stocked,
+      inStockCount: invSummary.in_stock,
+      lowStockCount: invSummary.low_stock + invSummary.out_of_stock,
+      totalStockValueAtCost: invSummary.total_inventory_value,
+      totalStockValueAtSale: inventory.reduce((s, i) => s + i.quantity * (i.sale_price || i.purchase_price), 0),
+      expiringSoonCount: invSummary.expiring_soon,
+      stockedMedicineNames: stockedMedNames,
+      sellers: sellers.map(s => `${s.full_name} (${s.seller_code})`),
+      returnsCount: returns.length,
+    };
+
     await resilientStream(
       '/api/pharma/ai',
-      { agentType: 'oracle', data: { query: userMsg }, query: userMsg, language },
+      { agentType: 'oracle', data: oracleData, query: userMsg, language },
       sessionId,
       {
         onChunk: (accumulated) => {
@@ -637,7 +693,7 @@ export function AIAgentsView() {
                 {['Optimize inventory', 'Pricing strategy', 'Reduce expiry losses', 'Bestsellers analysis'].map(q => (
                   <button
                     key={q}
-                    onClick={() => setChatInput(q)}
+                    onClick={() => { setChatInput(q); setTimeout(() => handleOracleChat(), 100); }}
                     className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer transition-colors"
                   >
                     {q}
