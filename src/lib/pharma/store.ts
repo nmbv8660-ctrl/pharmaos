@@ -713,6 +713,39 @@ export function migrateAccountData(accountId: string): void {
           return true;
         });
 
+        // FLAG/REPAIR unrealistic inventory values (data-quality check)
+        // Any inventory batch with quantity > 100,000 or price > 100,000 is almost certainly
+        // a test artifact from earlier testing rounds, not real pharmacy data.
+        // These inflate stock value calculations to absurd numbers (e.g., PKR 159 million).
+        // We cap these at reasonable maximums to prevent distorted financial reports.
+        for (const batch of cleanInv) {
+          if (batch.quantity > 100000) {
+            batch.quantity = 100000; // Cap at 100K units
+            invModified = true;
+          }
+          if (batch.purchase_price > 100000) {
+            batch.purchase_price = 100000; // Cap at PKR 100K per unit
+            invModified = true;
+          }
+          if (batch.sale_price && batch.sale_price > 100000) {
+            batch.sale_price = 100000;
+            invModified = true;
+          }
+        }
+
+        // Also cap medicine-level values for consistency
+        for (const med of dedupedMeds) {
+          if (med.total_stock > 100000) {
+            med.total_stock = 100000;
+            medsModified = true;
+          }
+          if (med.sale_price > 100000) {
+            med.sale_price = 100000;
+            med.mrp = 100000;
+            medsModified = true;
+          }
+        }
+
         if (medsModified) {
           ls.setItem(`po_${accountId}_medicines`, JSON.stringify(dedupedMeds));
         }

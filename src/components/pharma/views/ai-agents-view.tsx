@@ -440,11 +440,11 @@ export function AIAgentsView() {
     if (analysis) setResult(analysis);
   };
 
-  const handleOracleChat = async () => {
-    if (!chatInput.trim()) return;
-    const userMsg = chatInput;
+  const handleOracleChat = async (overrideQuery?: string) => {
+    const userMsg = overrideQuery || chatInput;
+    if (!userMsg.trim()) return;
     setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
-    setChatInput('');
+    if (!overrideQuery) setChatInput('');
 
     // Resilient streaming: auto-save, auto-retry, resume from checkpoint
     setLoading(true);
@@ -485,8 +485,24 @@ export function AIAgentsView() {
     // Build actively stocked medicine names for context
     const stockedMedNames = invSummary.low_stock_medicines.map(m => m.name).slice(0, 10);
 
+    // Build TOPIC-SPECIFIC instruction based on the query
+    // This ensures each quick-prompt produces a substantively different response
+    // focused on the specific business area asked about.
+    const queryLower = userMsg.toLowerCase();
+    let topicInstruction = '';
+    if (queryLower.includes('optimize inventory') || queryLower.includes('inventory optim')) {
+      topicInstruction = '\n\nTOPIC FOCUS: The user asked about INVENTORY OPTIMIZATION. Focus your response on: which medicines to reorder, optimal stock levels, overstock/understock analysis, reorder timing, and stock turnover. Do NOT give a generic overview — focus specifically on inventory optimization strategies using the data provided.';
+    } else if (queryLower.includes('pricing strategy') || queryLower.includes('pricing')) {
+      topicInstruction = '\n\nTOPIC FOCUS: The user asked about PRICING STRATEGY. Focus your response on: profit margins per medicine, competitive pricing recommendations, discount strategies, price elasticity considerations, and which medicines have the best/worst margins. Do NOT give a generic overview — focus specifically on pricing using the data provided.';
+    } else if (queryLower.includes('expiry') || queryLower.includes('reduce expiry')) {
+      topicInstruction = '\n\nTOPIC FOCUS: The user asked about REDUCING EXPIRY LOSSES. Focus your response on: which medicines are expiring soon, potential financial loss from expiry, strategies to sell expiring stock before it expires (discounts, promotions), and how to prevent overstocking medicines with short shelf life. Do NOT give a generic overview — focus specifically on expiry loss reduction using the data provided.';
+    } else if (queryLower.includes('bestseller') || queryLower.includes('top selling') || queryLower.includes('best seller')) {
+      topicInstruction = '\n\nTOPIC FOCUS: The user asked about BESTSELLERS ANALYSIS. Focus your response on: which medicines are selling the most (use the topMedicines data if available), sales velocity, revenue contribution of top sellers, and recommendations for capitalizing on bestsellers. If there are no sales yet, say so specifically in the context of bestseller analysis. Do NOT give a generic overview — focus specifically on bestseller analysis using the data provided.';
+    }
+
     const oracleData = {
       query: userMsg,
+      topicInstruction,
       salesCount: sales.length,
       totalRevenue,
       totalExpenses,
@@ -498,6 +514,10 @@ export function AIAgentsView() {
         date: s.sale_date?.slice(0, 10),
       })),
       topMedicines,
+      topMedicineDetails: topMedicines.length > 0 ? topMedicines.map(name => {
+        const med = invSummary.low_stock_medicines.find(m => m.name === name);
+        return med ? { name: med.name, stock: med.total_stock, price: med.sale_price } : { name, stock: 'unknown', price: 'unknown' };
+      }) : [],
       medicinesCount: invSummary.total_catalog,
       activelyStockedCount: invSummary.actively_stocked,
       inStockCount: invSummary.in_stock,
@@ -506,6 +526,9 @@ export function AIAgentsView() {
       totalStockValueAtSale: inventory.reduce((s, i) => s + i.quantity * (i.sale_price || i.purchase_price), 0),
       expiringSoonCount: invSummary.expiring_soon,
       stockedMedicineNames: stockedMedNames,
+      stockedMedicineDetails: invSummary.low_stock_medicines.slice(0, 10).map(m => ({
+        name: m.name, stock: m.total_stock, sale_price: m.sale_price, purchase_price: m.purchase_price, expiry: m.nearest_expiry
+      })),
       sellers: sellers.map(s => `${s.full_name} (${s.seller_code})`),
       returnsCount: returns.length,
     };
@@ -693,7 +716,7 @@ export function AIAgentsView() {
                 {['Optimize inventory', 'Pricing strategy', 'Reduce expiry losses', 'Bestsellers analysis'].map(q => (
                   <button
                     key={q}
-                    onClick={() => { setChatInput(q); setTimeout(() => handleOracleChat(), 100); }}
+                    onClick={() => handleOracleChat(q)}
                     className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 hover:text-brand hover:border-brand/30 px-2 py-1 rounded cursor-pointer transition-colors"
                   >
                     {q}

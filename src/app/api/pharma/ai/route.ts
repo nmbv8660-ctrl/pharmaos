@@ -154,8 +154,15 @@ Rules:
           ctx += `\n- Returns: ${data.returnsCount || 0}`;
 
           systemPrompt += ctx;
+
+          // Add topic-specific instruction if provided (shapes AI response focus)
+          if (data.topicInstruction) {
+            systemPrompt += data.topicInstruction;
+          }
         }
-        userPrompt = query || data.query || 'Mere store ki haalat kaisi hai?';
+        // CRITICAL: Include topic instruction in USER PROMPT too (not just system prompt)
+        // This ensures the AI differentiates between different quick-prompt questions
+        userPrompt = (query || data.query || 'Mere store ki haalat kaisi hai?') + (data.topicInstruction || '');
         break;
 
       default:

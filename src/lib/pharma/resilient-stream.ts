@@ -16,7 +16,7 @@
  */
 
 const CHECKPOINT_PREFIX = 'po_agent_checkpoint_';
-const CACHE_PREFIX = 'po_agent_cache_v2_'; // v2: bumped to invalidate ALL stale cached responses from before Oracle data-injection fix
+const CACHE_PREFIX = 'po_agent_cache_v3_'; // v2: bumped to invalidate ALL stale cached responses from before Oracle data-injection fix
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
@@ -55,7 +55,7 @@ function generateCacheKey(body: any): string {
     language: body.language,
     query: (body.query || '').toLowerCase().trim().substring(0, 500), // Full query for unique cache
   };
-  return CACHE_PREFIX + btoa(JSON.stringify(keyFields)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 100);
+  return CACHE_PREFIX + btoa(JSON.stringify(keyFields)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 256); // Increased from 100 to 256 to prevent query truncation
 }
 
 function getCachedResponse(body: any): string | null {
