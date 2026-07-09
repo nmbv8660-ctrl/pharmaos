@@ -13,7 +13,7 @@ import { resilientStream } from '@/lib/pharma/resilient-stream';
 import { isAMCActive } from '@/lib/pharma/security';
 import {
   getSales, getMedicines, getExpenses, getSellers,
-  getReturns, getExpiryAlerts, getProfile
+  getReturns, getExpiryAlerts, getProfile, getInventory, getInventorySummary
 } from '@/lib/pharma/store';
 
 interface ChatMessage {
@@ -122,14 +122,42 @@ function isPORequest(query: string): boolean {
 }
 
 function buildStoreData() {
+  // CRITICAL: Use shared getInventorySummary() for consistent data across all agents.
+  // Also include inventory batches (needed by the API route's actively-stocked filter).
+  // Previously, buildStoreData() did NOT include inventory — so the API route's
+  // inventory-based filter always returned 0 actively-stocked medicines.
+  const invSummary = getInventorySummary();
+  const inventory = getInventory();
+  const sales = getSales();
+  const expenses = getExpenses();
+
+  // Pre-calculate all financial figures
+  const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
+  const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
   return {
     profile: getProfile(),
-    sales: getSales().slice(0, 100),
-    medicines: getMedicines().slice(0, 100),
-    expenses: getExpenses().slice(0, 100),
+    sales: sales.slice(0, 100),
+    medicines: getMedicines().slice(0, 200), // Send first 200 for context
+    inventory: inventory, // CRITICAL: Send inventory batches so API route can identify actively-stocked medicines
+    expenses: expenses.slice(0, 100),
     sellers: getSellers(),
     returns: getReturns().slice(0, 50),
     expiryAlerts: getExpiryAlerts(),
+    // Pre-calculated summary (same as getInventorySummary)
+    summary: {
+      total_catalog: invSummary.total_catalog,
+      actively_stocked: invSummary.actively_stocked,
+      in_stock: invSummary.in_stock,
+      low_stock: invSummary.low_stock,
+      out_of_stock: invSummary.out_of_stock,
+      total_stock_value_at_cost: invSummary.total_inventory_value,
+      expiring_soon: invSummary.expiring_soon,
+      total_revenue: totalRevenue,
+      total_expenses: totalExpenses,
+      net_profit: totalRevenue - totalExpenses,
+      total_sales: sales.length,
+    },
   };
 }
 

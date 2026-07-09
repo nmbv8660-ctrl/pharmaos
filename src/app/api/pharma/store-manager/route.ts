@@ -61,8 +61,8 @@ interface StoreData {
 }
 
 // CONCISE business context — text summary only (NOT raw JSON dumps).
-// Keeping this small is CRITICAL for fast AI response times.
-// Large JSON payloads (5000+ chars) make ZAI take 60-120s; this summary keeps it under 10s.
+// Keeping this small is CRITICAL for fast AI response times (under 30-40 seconds).
+// Uses pre-calculated summary from getInventorySummary() if available.
 function buildBusinessContext(store: StoreData): string {
   const lines: string[] = [];
 
@@ -70,27 +70,35 @@ function buildBusinessContext(store: StoreData): string {
     lines.push(`Store: ${store.profile.pharmacy_name || 'Unknown'} | Owner: ${store.profile.owner_name || 'N/A'} | Currency: ${store.profile.currency || 'PKR'}`);
   }
 
-  if (Array.isArray(store.sales) && store.sales.length > 0) {
-    const rev = store.sales.reduce((s, x) => s + (Number(x.total_amount) || 0), 0);
-    lines.push(`Sales: ${store.sales.length} invoices, revenue ${rev.toLocaleString()}`);
+  // Use pre-calculated summary if available (from getInventorySummary)
+  const summary = (store as any).summary;
+  if (summary) {
+    lines.push(`Sales: ${summary.total_sales || 0} invoices, revenue ${Number(summary.total_revenue || 0).toLocaleString()}, expenses ${Number(summary.total_expenses || 0).toLocaleString()}, net profit ${Number(summary.net_profit || 0).toLocaleString()}`);
+    lines.push(`Medicines: ${summary.total_catalog || 0} in catalog, ${summary.actively_stocked || 0} actively stocked, ${summary.in_stock || 0} in stock, ${summary.low_stock || 0} low-stock, ${summary.out_of_stock || 0} out-of-stock`);
+    lines.push(`Stock value: ${Number(summary.total_stock_value_at_cost || 0).toLocaleString()} at cost`);
+    lines.push(`Expiring soon (90 days): ${summary.expiring_soon || 0}`);
   } else {
-    lines.push(`Sales: 0 invoices`);
-  }
+    // Fallback: calculate from raw data
+    if (Array.isArray(store.sales) && store.sales.length > 0) {
+      const rev = store.sales.reduce((s, x) => s + (Number(x.total_amount) || 0), 0);
+      lines.push(`Sales: ${store.sales.length} invoices, revenue ${rev.toLocaleString()}`);
+    } else {
+      lines.push(`Sales: 0 invoices`);
+    }
 
-  if (Array.isArray(store.medicines) && store.medicines.length > 0) {
-    // CRITICAL: Only count actively stocked medicines (those with inventory batch records).
-    // Base catalog medicines with stock=0 by design are NOT "out of stock."
-    const inventory = Array.isArray(store.inventory) ? store.inventory : [];
-    const invMedIds = new Set(inventory.map((i: any) => i.medicine_id));
-    const activelyStocked = store.medicines.filter((m: any) => invMedIds.has(m.id));
-    const inStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0).length;
-    const lowStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0 && Number(m.total_stock) <= (Number(m.reorder_level) || 10)).length;
-    lines.push(`Medicines: ${store.medicines.length} in catalog, ${activelyStocked.length} actively stocked, ${inStock} in stock, ${lowStock} low-stock`);
-  }
+    if (Array.isArray(store.medicines) && store.medicines.length > 0) {
+      const inventory = Array.isArray(store.inventory) ? store.inventory : [];
+      const invMedIds = new Set(inventory.map((i: any) => i.medicine_id));
+      const activelyStocked = store.medicines.filter((m: any) => invMedIds.has(m.id));
+      const inStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0).length;
+      const lowStock = activelyStocked.filter((m: any) => Number(m.total_stock) > 0 && Number(m.total_stock) <= (Number(m.reorder_level) || 10)).length;
+      lines.push(`Medicines: ${store.medicines.length} in catalog, ${activelyStocked.length} actively stocked, ${inStock} in stock, ${lowStock} low-stock`);
+    }
 
-  if (Array.isArray(store.expenses) && store.expenses.length > 0) {
-    const exp = store.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-    lines.push(`Expenses: ${exp.toLocaleString()}`);
+    if (Array.isArray(store.expenses) && store.expenses.length > 0) {
+      const exp = store.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      lines.push(`Expenses: ${exp.toLocaleString()}`);
+    }
   }
 
   if (Array.isArray(store.sellers) && store.sellers.length > 0) {
