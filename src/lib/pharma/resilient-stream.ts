@@ -16,7 +16,7 @@
  */
 
 const CHECKPOINT_PREFIX = 'po_agent_checkpoint_';
-const CACHE_PREFIX = 'po_agent_cache_';
+const CACHE_PREFIX = 'po_agent_cache_v2_'; // v2: bumped to invalidate ALL stale cached responses from before Oracle data-injection fix
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
@@ -133,7 +133,8 @@ export function clearAgentCacheForAccount(accountId: string): void {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith(CACHE_PREFIX)) {
+      // Clear BOTH old (v1) and new (v2) cache prefixes
+      if (key && (key.startsWith(CACHE_PREFIX) || key.startsWith('po_agent_cache_'))) {
         keysToRemove.push(key);
       }
     }

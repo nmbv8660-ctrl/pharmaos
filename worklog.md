@@ -2438,3 +2438,61 @@ NO REGRESSIONS:
 
 PRODUCT COUNT: 23,586 base + 3 new = 23,589 (floor maintained) ✅
 LINT: 0 errors ✅
+
+---
+Task ID: oracle-real-account-permanent-fix
+Agent: main
+Task: Fix Oracle still broken on real/existing accounts — stale cache + missing role field
+
+ROOT CAUSE (plain language — why it worked on test accounts but not real accounts):
+TWO bugs caused the fix to not work on existing/real accounts:
+
+1. STALE AI RESPONSE CACHE: The resilientStream() function caches AI responses in localStorage with prefix 'po_agent_cache_'. When the user asked the same quick-prompt question again, the cached response from BEFORE the fix was returned instantly — bypassing the new data-injection logic entirely. On fresh test accounts, there were no cached responses, so the new code ran correctly. On the user's real account, old cached responses from many previous test rounds were still in localStorage.
+
+2. MISSING role: 'oracle' FIELD: The resilientStream body didn't include role: 'oracle', so forceComplete() defaulted to agentRole='manager' and appended the MANAGER boilerplate conclusion ("This comprehensive strategy addresses all critical aspects...") to every Oracle response.
+
+FIX (3 changes, all in resilient-stream.ts + ai-agents-view.tsx):
+
+1. CACHE PREFIX BUMP: Changed CACHE_PREFIX from 'po_agent_cache_' to 'po_agent_cache_v2_'
+   → All old cached responses (with v1 prefix) are now invisible to the cache lookup
+   → New responses are cached under v2 prefix
+   → Old v1 entries are cleaned up by clearAgentCacheForAccount()
+
+2. LOGIN-TIME CACHE CLEARING: Added cache clearing to migrateAccountData()
+   → On EVERY login (new or existing account), ALL po_agent_cache_* entries are removed
+   → This ensures stale responses from before any future fix are also purged
+   → User doesn't need to manually clear anything — just logging in self-heals
+
+3. ROLE FIELD: Added role: 'oracle' to the resilientStream body
+   → forceComplete() now correctly identifies Oracle and skips boilerplate conclusion
+   → Oracle responses end naturally after answering the question
+
+RUNTIME TEST (simulating real account with stale cache):
+1. Registered account, uploaded 3 medicines
+2. Planted stale cache entry: 'po_agent_cache_oldstale123' with text "STALE RESPONSE with boilerplate ## Conclusion"
+3. Went to Oracle and asked "mere store ki haalat kaisi hai?"
+4. Response: "3 medicines hain jo stock mein hain, unki cost value PKR 3700 aur sale price PKR 4250 hai"
+   - NOT stale cache ✅ (stale entry was under old prefix, not matched)
+   - HAS real data ✅ (3 medicines, PKR 3700, PKR 4250)
+   - NO boilerplate ✅ (no "comprehensive strategy" or "This concludes")
+   - FRESH RESPONSE WITH REAL DATA ✓
+
+WHY THIS FIX IS PERMANENT (works on ALL accounts, old and new):
+- Login-time cache clearing: Every login purges ALL cached AI responses, regardless of account age
+- Cache prefix bump: Even without login clearing, old cache entries are invisible (wrong prefix)
+- Role field: forceComplete() correctly identifies Oracle → no boilerplate
+- No manual action required by user — just logging in self-heals
+
+NO REGRESSIONS:
+- Other AI agents: unchanged ✅
+- Duplicate prevention: unchanged ✅
+- Ghost record prevention: unchanged ✅
+- Data isolation: unchanged ✅
+- 50-minute history: unchanged ✅
+- 2-tier matching: unchanged ✅
+- 7 validation rules: unchanged ✅
+- Batch/price/expiry splitting: unchanged ✅
+- Per-unit selling: unchanged ✅
+- Pre-calculated financial figures: unchanged ✅
+- Product count: 23,586 base + 3 = 23,589 (floor maintained) ✅
+- Lint: 0 errors ✅

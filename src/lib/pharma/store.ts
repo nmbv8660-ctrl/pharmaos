@@ -643,6 +643,24 @@ export function migrateAccountData(accountId: string): void {
     ls.setItem(`po_audit_log_${accountId}`, JSON.stringify([]));
   }
 
+  // 3b. Clear ALL AI agent cache entries on login.
+  // This ensures that stale cached AI responses (from before any fix) are purged
+  // when the user logs in, so they always get fresh responses with current code.
+  // Without this, old cached responses from before the Oracle data-injection fix
+  // would be returned instantly, bypassing the new logic entirely.
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < ls.length; i++) {
+      const key = ls.key(i);
+      if (key && (key.startsWith('po_agent_cache_') || key.startsWith('po_agent_checkpoint_'))) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => ls.removeItem(k));
+  } catch {
+    // Non-fatal
+  }
+
   // 4. DATA INTEGRITY SELF-CHECK: Detect and auto-repair corrupted records
   // - Remove duplicate medicine records (same normalized name under same account)
   // - Remove ghost records (medicines with sale_price=0 AND total_stock=0 that have

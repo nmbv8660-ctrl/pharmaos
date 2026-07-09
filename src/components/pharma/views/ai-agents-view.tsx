@@ -512,7 +512,7 @@ export function AIAgentsView() {
 
     await resilientStream(
       '/api/pharma/ai',
-      { agentType: 'oracle', data: oracleData, query: userMsg, language },
+      { agentType: 'oracle', data: oracleData, query: userMsg, language, role: 'oracle' },
       sessionId,
       {
         onChunk: (accumulated) => {
