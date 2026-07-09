@@ -217,11 +217,20 @@ export function AIAgentsView() {
   };
 
   const handleExpiryAnalysis = async () => {
+    // CRITICAL: Read expiry data from BOTH inventory batches AND medicine records.
+    // Previously only read from getInventory() (batch records), which meant medicines
+    // whose expiry was edited via the Medicine Formulary (which updates medicines[].nearest_expiry
+    // but NOT inventory batches[].expiry_date) were invisible to this analysis.
     const inventory = getInventory();
-    const expiring = inventory.filter(inv => {
-      const diff = new Date(inv.expiry_date).getTime() - Date.now();
+    const medicines = getMedicines();
+    const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+    const today = new Date();
+
+    // Build expiry list from inventory batches (primary source — has batch-level granularity)
+    const expiringFromBatches = inventory.filter(inv => {
+      const diff = new Date(inv.expiry_date).getTime() - today.getTime();
       const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-      return days <= 90;
+      return days <= 90; // Within 90 days (includes already-expired items with days < 0)
     }).map(inv => ({
       medicine: inv.medicine_name,
       batch: inv.batch_number,
@@ -229,7 +238,35 @@ export function AIAgentsView() {
       quantity: inv.quantity,
       value: inv.quantity * inv.purchase_price,
       supplier: inv.supplier_name,
+      days_until_expiry: Math.ceil((new Date(inv.expiry_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
     }));
+
+    // ALSO check medicine records that have nearest_expiry set but NO inventory batch
+    // (e.g., medicines whose expiry was edited via Formulary but batch wasn't updated)
+    const expiringFromMeds = medicines
+      .filter(m => {
+        if (!m.nearest_expiry) return false;
+        // Only include medicines that are actively stocked (have inventory batches)
+        if (!inventoryMedIds.has(m.id)) return false;
+        // Check if already covered by a batch entry
+        const hasBatchEntry = expiringFromBatches.some(b => b.medicine === m.name);
+        if (hasBatchEntry) return false; // Already included from batch data
+        const diff = new Date(m.nearest_expiry).getTime() - today.getTime();
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        return days <= 90;
+      })
+      .map(m => ({
+        medicine: m.name,
+        batch: 'N/A (medicine-level)',
+        expiry: m.nearest_expiry,
+        quantity: m.total_stock,
+        value: m.total_stock * m.purchase_price,
+        supplier: m.manufacturer,
+        days_until_expiry: Math.ceil((new Date(m.nearest_expiry).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
+      }));
+
+    const expiring = [...expiringFromBatches, ...expiringFromMeds]
+      .sort((a, b) => a.days_until_expiry - b.days_until_expiry);
 
     if (expiring.length === 0) {
       setResult('No items expiring within 90 days. Your inventory is healthy!');

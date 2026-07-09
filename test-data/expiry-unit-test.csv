@@ -1,0 +1,6 @@
+name,price,stock,expiry
+TestExpiry 7days,10,100,07/16/2026
+TestExpiry 30days,20,50,08/08/2026
+TestExpiry 85days,30,75,10/02/2026
+TestExpiry 120days,40,60,11/06/2026
+TestUnitMed tablet,50,10,12/2028

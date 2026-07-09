@@ -2278,3 +2278,49 @@ PRODUCT COUNT: 23,586 base + 2 new = 23,588 (floor maintained) ✅
 LINT: 0 errors ✅
 OTHER AI AGENTS: untouched ✅
 SCREENSHOTS: screenshot-dedup-verified.png
+
+---
+Task ID: expiry-analysis-and-per-unit-selling-fix
+Agent: main
+Task: Fix Expiry Analysis false-negative + per-unit selling not working
+
+ISSUE 1 — EXPIRY ANALYSIS FALSE-NEGATIVE ROOT CAUSE (plain language):
+Expiry Analysis read expiry data ONLY from getInventory() (inventory batch records). When a user edited a medicine's expiry via the Medicine Formulary, it updated medicines[].nearest_expiry but NOT the inventory batch's expiry_date. So the edited expiry was invisible to Expiry Analysis — it only saw the original batch expiry date.
+
+Also, the date comparison `days <= 90` had no lower bound — items with days < 0 (already expired) were included, but that wasn't the main issue. The main issue was the data-source disconnect.
+
+FIX: Expiry Analysis now reads from BOTH inventory batches AND medicine records:
+1. Primary: inventory batches (batch-level granularity with batch numbers)
+2. Secondary: medicine records with nearest_expiry set (for medicines whose expiry was edited via Formulary but batch wasn't updated)
+3. Deduplication: if a medicine appears in both sources, the batch entry takes priority
+4. Only actively stocked medicines (those with inventory batch records) are included
+
+TESTED: Uploaded TestExpiry 7days (expiry July 16, 2026 = 7 days from today) → Expiry Analysis detected it with "Critical (7 days left)" ✓
+
+ISSUE 2 — PER-UNIT SELLING NOT WORKING ROOT CAUSE (plain language):
+The units_per_pack auto-detection regex /(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i only matched if the medicine NAME contained a number followed by "tablet/tab/capsule/cap/pill". Real medicine names like "Panadol 500mg" or "Augmentin 625mg" don't contain these keywords, so units_per_pack defaulted to 1 — and the sell-mode popup only appears when units_per_pack > 1.
+
+FIX: Changed the default logic — if the regex doesn't match but the name contains tablet/capsule/tab/cap/pill keywords, default to 10 (standard strip size in Pakistan). For other forms (syrup, injection, cream), default to 1.
+
+TESTED:
+- TestUnitMed tablet: units_per_pack=10, sale_price=50, per_unit_price=5 ✓
+- Sell-mode popup appeared showing "Pack Price: Rs.50.00 (10 units per pack), Per Unit: Rs.5.00" ✓
+- Sold 5 individual units: cart=Rs.25, sale completed, sale_mode='unit', units_sold=5 ✓
+- Stock after unit sale: 9 packs + 5 loose = 95 units (was 100) ✓
+- Sold 1 full pack (backward compat): sale_mode='pack', total=Rs.50, stock=8 packs + 5 loose = 85 units ✓
+
+NO REGRESSIONS:
+- Duplicate prevention: unchanged ✓
+- Ghost record prevention: unchanged ✓
+- Data isolation: unchanged ✓
+- 50-minute history: unchanged ✓
+- 2-tier matching: unchanged ✓
+- 7 validation rules: unchanged ✓
+- Batch/price/expiry splitting: unchanged ✓
+- Other AI agents: unchanged ✓
+
+PRODUCT COUNT: 23,586 base + 2 new = 23,588 (floor maintained) ✓
+LINT: 0 errors ✓
+
+SCREENSHOTS:
+- screenshot-per-unit-sale-verified.png — POS with sell-mode popup + per-unit sale

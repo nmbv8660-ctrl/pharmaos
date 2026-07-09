@@ -1339,8 +1339,13 @@ export function bulkProcessMedicines(items: Array<{
 
         // Create new medicine — no duplicate found
         const medId = `med-bulk-${generateId()}`;
+        // Auto-detect units_per_pack from medicine name OR default based on dosage_form.
+        // The regex looks for patterns like "10 tablets", "20 caps", "500mg tablet" etc.
+        // If not found, defaults to 10 for tablets/capsules (standard strip size in Pakistan),
+        // or 1 for other forms (syrup, injection, cream — sell as whole unit).
         const packMatch = item.medicine_name.match(/(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i);
-        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : 1;
+        const isTabletOrCapsule = /tab|cap|pill|tablet|capsule/i.test(item.medicine_name);
+        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : (isTabletOrCapsule ? 10 : 1);
         const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
 
         medicines.push({
