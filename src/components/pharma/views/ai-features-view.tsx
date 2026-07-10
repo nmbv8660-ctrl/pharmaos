@@ -14,7 +14,7 @@ import {
 } from '@/lib/pharma/security';
 import {
   getMedicines, getSales, getExpiryAlerts,
-  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary
+  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary, getInventory
 } from '@/lib/pharma/store';
 
 // ============================================================
@@ -285,8 +285,37 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   // ---- Demand Forecast ----
   const handleRunForecast = async () => {
     const sales = getSales();
-    // LIMIT to top 30 medicines by stock to keep prompt manageable
-    const medicines = getMedicines().slice(0, 10);
+    if (sales.length === 0) {
+      setError('Koi sales data nahi hai. Pehle POS se kuch sales karein, phir forecast generate karein.');
+      return;
+    }
+    // CRITICAL FIX: Only forecast medicines that ACTUALLY HAVE sales history
+    // (not the first 10 of the 23,586 global catalog). getMedicines() returns
+    // the merged 23,586 base + account overrides — slice(0,10) grabbed
+    // alphabetical 'A' medicines that have zero sales, causing the AI to
+    // forecast medicines the user doesn't even stock.
+    // Instead: extract medicine IDs from actual sales, then fetch only those.
+    const soldMedIds = new Set<string>();
+    sales.forEach(s => {
+      (s.items || []).forEach((it: any) => {
+        if (it.medicine_id) soldMedIds.add(it.medicine_id);
+      });
+    });
+    const allMeds = getMedicines();
+    const soldMeds = allMeds.filter(m => soldMedIds.has(m.id));
+    // If we have fewer than 3 sold medicines, also include low-stock medicines
+    // (actively stocked only) so the user gets a meaningful forecast
+    if (soldMeds.length < 3) {
+      const invSummary = getInventorySummary();
+      const lowStockIds = new Set(invSummary.low_stock_medicines.map(m => m.id));
+      const lowStockMeds = allMeds.filter(m => lowStockIds.has(m.id) && !soldMedIds.has(m.id));
+      soldMeds.push(...lowStockMeds.slice(0, 10 - soldMeds.length));
+    }
+    const medicines = soldMeds.slice(0, 10);
+    if (medicines.length === 0) {
+      setError('Koi actively-stocked medicines nahi mile. Pehle inventory add karein.');
+      return;
+    }
     const salesHistory = sales.flatMap(s =>
       (s.items || []).map((it: any) => ({
         medicine_id: it.medicine_id,
@@ -518,37 +547,40 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setPOMode(mode);
     const meds = getMedicines();
     const sales = getSales();
-    // CRITICAL: Only include actively stocked medicines (has inventory batch records).
-    // Base catalog medicines with stock=0 by design are NOT "out of stock."
-    const invSummary = getInventorySummary();
-    const activelyStockedMeds = meds.filter(m => invSummary.low_stock_medicines.some(lsm => lsm.id === m.id));
+    // CRITICAL FIX: Get ALL actively-stocked medicines (those with inventory batch records),
+    // NOT just low-stock ones. Previous version used invSummary.low_stock_medicines which
+    // only contained low/out-of-stock items — sending just 1 medicine to the AI, which
+    // then invented 14+ fake medicines to satisfy the old "15-20 items" prompt demand.
+    // Now we use getInventory() to find ALL medicine IDs that have batch records.
+    const inventory = getInventory();
+    const stockedMedIds = new Set(inventory.map(inv => inv.medicine_id));
+    const activelyStockedMeds = meds.filter(m => stockedMedIds.has(m.id));
     const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
     const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= (m.reorder_level || 10));
 
-    // Send medicines with ACTUAL data: name, stock, sale_price, manufacturer, sub_category
-    // Send top 50 out-of-stock (sorted by name for consistency) + all low-stock
-    const poMedicines = [
-      ...outOfStock.slice(0, 50).map(m => ({
-        name: m.name,
-        total_stock: m.total_stock,
-        sale_price: m.sale_price,
-        purchase_price: m.purchase_price,
-        manufacturer: m.manufacturer,
-        sub_category: m.sub_category,
-        dosage_form: m.dosage_form,
-        unit: m.unit,
-      })),
-      ...lowStock.slice(0, 20).map(m => ({
-        name: m.name,
-        total_stock: m.total_stock,
-        sale_price: m.sale_price,
-        purchase_price: m.purchase_price,
-        manufacturer: m.manufacturer,
-        sub_category: m.sub_category,
-        dosage_form: m.dosage_form,
-        unit: m.unit,
-      })),
-    ];
+    // Send ALL actively-stocked medicines (not just out-of-stock/low-stock) so the
+    // AI has real data to work with and doesn't invent medicines.
+    // CRITICAL FIX: Previous version sent only out-of-stock + low-stock (often just
+    // 1 medicine), then the prompt demanded "kam se kam 15-20 items" — forcing the
+    // AI to hallucinate 14+ fake medicines to satisfy the count. Now we send ALL
+    // actively-stocked medicines and tell the AI to only include REAL ones.
+    const poMedicines = activelyStockedMeds.slice(0, 50).map(m => ({
+      name: m.name,
+      total_stock: m.total_stock,
+      sale_price: m.sale_price,
+      purchase_price: m.purchase_price,
+      manufacturer: m.manufacturer,
+      sub_category: m.sub_category,
+      dosage_form: m.dosage_form,
+      unit: m.unit,
+      reorder_level: m.reorder_level,
+    }));
+
+    if (poMedicines.length === 0) {
+      setError('Koi actively-stocked medicines nahi mile. Pehle inventory add karein, phir PO generate karein.');
+      setPOMode(null);
+      return;
+    }
 
     // For recent mode, filter sales by date range
     let recentSales = sales;
@@ -557,9 +589,13 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       recentSales = sales.filter(s => new Date(s.sale_date).getTime() > cutoff);
     }
 
+    // CRITICAL FIX: Removed "kam se kam 15-20 items" demand — this forced the AI
+    // to invent medicines when fewer than 15 actually exist. Now we tell the AI
+    // to ONLY include medicines from the provided list (no inventing) and that
+    // the count should match the actual data.
     const query = mode === 'overall'
-      ? `Poore catalog se comprehensive purchase order banao. ${outOfStock.length} medicines completely out-of-stock hain (stock = 0). ${lowStock.length} low-stock hain. Neeche di gayi medicines list mein se HAR item ke liye quantity aur cost calculate karo. Sirf 5 nahi — kam se kam 15-20 items include karo.`
-      : `Last ${days || 7} din ki sales dekh kar PO banao. ${recentSales.length} sales hui is period mein. ${outOfStock.length} medicines out-of-stock hain. Jo items bik rahe hain unka stock refill karo.`;
+      ? `Poore catalog se purchase order banao. Sirf aur sirf neeche di gayi medicines list ke items include karo — KABHI koi aisi medicine mat add karo jo list mein nahi hai (no inventing). Out-of-stock aur low-stock items ko priority do. Har item ka quantity aur estimated_cost calculate karo (estimated_cost = suggested_quantity × purchase_price). Grand total = sab items ka estimated_cost sum.`
+      : `Last ${days || 7} din ki sales dekh kar PO banao. Sirf aur sirf neeche di gayi medicines list ke items include karo — KABHI koi aisi medicine mat add karo jo list mein nahi hai. Jo items bik rahe hain unka stock refill karo. Grand total = sab items ka estimated_cost sum.`;
 
     const r = await callAPI('/api/pharma/store-manager', {
       query,

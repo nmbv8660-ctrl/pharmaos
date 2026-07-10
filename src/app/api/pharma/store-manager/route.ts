@@ -330,12 +330,15 @@ export async function POST(req: NextRequest) {
     // ----- Mode 2: Draft Purchase Order -----
     const systemPrompt = `You are PharmaOS Procurement Assistant. The pharmacy owner has asked you to draft a purchase order (PO).
 
-CRITICAL RULES:
-1. Jo medicines data mein diye gaye hain — un SAB ke liye PO items banao. Sirf 5 nahi, kam se kam 15-20 items.
-2. Har item ka quantity DIFFERENT hona chahiye — sab ko 100 mat do. Tablets ke liye 50-100, syrups ke liye 10-20, creams ke liye 20-30.
-3. estimated_cost = suggested_quantity * sale_price. Agar sale_price 0 hai to 50 rupey per unit assume karo (100 nahi).
-4. Out-of-stock items (total_stock = 0) ko priority do.
-5. "No items" ya "data not available" KABHI mat likhna — data hai, us se PO banao.
+CRITICAL RULES (VIOLATION = SYSTEM FAILURE):
+1. Sirf aur sirf jo medicines BUSINESS CONTEXT / medicines list mein diye gaye hain — SIRF unhi ke liye PO items banao. KABHI koi aisi medicine mat add karo jo list mein nahi hai. NO INVENTING medicine names.
+2. Agar list mein kam medicines hain (e.g., 5), to PO mein bhi 5 hi items honge — koi fake items add mat karo.
+3. Har item ka quantity DIFFERENT ho sakta hai — tablets ke liye 50-100, syrups ke liye 10-20, creams ke liye 20-30. Lekin quantity reasonable honi chahiye (reorder_level ka 5-10x).
+4. estimated_cost = suggested_quantity × purchase_price. purchase_price list mein diya gaya hai — us hi use karo.
+5. estimated_grand_total = sab items ka estimated_cost SUM — khud calculate karo, kabhi approximate mat do.
+6. po_date = aaj ki date (YYYY-MM-DD format). expected_delivery_date = 7 din baad.
+7. Out-of-stock (total_stock = 0) aur low-stock items ko priority do.
+8. "No items" KABHI mat likhna — data hai, us se PO banao.
 
 Return JSON:
 {
@@ -343,7 +346,7 @@ Return JSON:
   "supplier_name": null,
   "expected_delivery_date": "YYYY-MM-DD",
   "items": [
-    { "medicine_name": "string", "current_stock": number, "suggested_quantity": number, "estimated_cost": number, "reason": "string" }
+    { "medicine_name": "string (MUST match a name from the medicines list)", "current_stock": number, "suggested_quantity": number, "estimated_cost": number, "reason": "string" }
   ],
   "estimated_grand_total": number,
   "notes": "string"
@@ -351,7 +354,7 @@ Return JSON:
 
 Return ONLY valid JSON.
 
-BUSINESS CONTEXT (live store data):
+BUSINESS CONTEXT (live store data — use ONLY these medicines, do NOT invent):
 ${businessContext}`;
 
     const userPrompt = `OWNER REQUEST:\n${query}`;
@@ -369,6 +372,39 @@ ${businessContext}`;
         .replace(/```/g, '')
         .trim();
       const parsed = JSON.parse(cleaned);
+
+      // ============================================================
+      // SERVER-SIDE VALIDATION — reject invented medicines + fix grand total
+      // ============================================================
+      // CRITICAL: The AI may still invent medicines despite the prompt. We
+      // validate the response and:
+      //   1. Filter OUT any item whose medicine_name doesn't match a real
+      //      medicine from the storeData
+      //   2. Recalculate estimated_grand_total = SUM of estimated_cost
+      //      (AI arithmetic is unreliable — we do it ourselves)
+      //   3. Fix po_date to today's date if AI used a stale date
+      if (parsed && Array.isArray(parsed.items)) {
+        const realMedNames = new Set(
+          (storeData?.medicines || []).map((m: any) => (m.name || '').toLowerCase().trim())
+        );
+        const filteredItems = parsed.items.filter((it: any) => {
+          const name = (it.medicine_name || '').toLowerCase().trim();
+          return name && realMedNames.has(name);
+        });
+        parsed.items = filteredItems;
+        // Recalculate grand total ourselves (never trust AI arithmetic)
+        parsed.estimated_grand_total = filteredItems.reduce(
+          (sum: number, it: any) => sum + (Number(it.estimated_cost) || 0), 0
+        );
+        // Fix stale dates
+        const today = new Date().toISOString().slice(0, 10);
+        parsed.po_date = today;
+        const delivery = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+        parsed.expected_delivery_date = delivery;
+        if (filteredItems.length === 0) {
+          parsed.notes = 'No valid items — AI may have invented medicine names. Only medicines from your actual inventory are included.';
+        }
+      }
 
       return NextResponse.json({
         success: true,
