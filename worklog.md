@@ -5093,3 +5093,79 @@ Server-side validation test: Submit "Pakistan" via direct API call
 
 LINT: 0 errors ✅
 DEV SERVER: restarted, HTTP 200 ✅
+
+---
+Task ID: license-countdown-renewal-reminder-lock
+Agent: main
+Task: Monthly countdown after approval + 2-day dashboard reminder + software lock when expired + Platform Admin stores overview
+
+WHAT WAS BUILT:
+
+1. src/lib/pharma/pricing.ts — Added 2 new functions:
+   - getLicenseDaysRemaining(): Returns days left on active plan (0 if trial/expired, 999 for dev account)
+   - isLicenseExpiringSoon(): Returns true if ≤2 days remaining (triggers dashboard reminder)
+
+2. src/components/pharma/views/dashboard-view.tsx — Added LicenseBanner component:
+   - TRIAL status: Shows "Free Trial: X days left" (green/amber/red based on days)
+     - ≤2 days: amber warning "Trial jald khatam ho raha hai" + "Renew Plan →" button
+   - ACTIVE status: Shows "License Active" (green) or "⚠️ Renewal Reminder" (amber, pulsing)
+     - ≤2 days: "Aapka plan sirf X days mein expire ho jayega. Abhi renew karein." + "Renew Now →" button
+   - Dev account: no banner (unlimited)
+   - Placed at top of dashboard, before the welcome banner
+
+3. src/app/api/payments/stores-status/route.ts — NEW endpoint (Platform Admin only):
+   - Returns ALL stores with their plan/license status
+   - Summary: total_stores, active, expiring_soon, expired/locked, trial, pending_payments
+   - Per store: store_name, owner_email, plan_tier, status, days_remaining, pending_payments, plan_end
+   - SECURITY: Only Platform Admin (acct-dev-john-0001) can access — 403 for everyone else
+
+4. src/app/api/payments/sync-account/route.ts — NEW endpoint:
+   - Syncs localStorage store accounts to the Prisma DB
+   - Needed so Platform Admin can see all stores in the Stores Overview
+
+5. src/components/pharma/views/payment-requests-panel.tsx — Added StoresStatusSection:
+   - Platform Admin only (shows when isPlatformAdmin=true)
+   - Summary stats: Total / Active / Expiring ≤2d / Locked / Trial
+   - Table: Store name, Plan, Status badge, Days Left, Pending Payments, Expiry Date
+   - Status badges: Active (green), Expiring Soon (amber), LOCKED (red), Trial (sky), No Plan (slate)
+
+6. prisma/schema.prisma — Added is_dev_account + is_platform_admin to StoreAccount model
+
+VERIFICATION:
+
+Test 1: Dashboard trial countdown banner
+- Fresh account "License Test Store" registered
+- Dashboard shows: "Free Trial: 3 days left" ✅
+Screenshot: license-03-dashboard-trial-banner.png
+
+Test 2: 2-day renewal reminder
+- Forced trial end to 2 days from now
+- Dashboard shows: "Free Trial: 2 days left" (amber warning) ✅
+Screenshot: license-04-2day-reminder.png
+
+Test 3: Software lock when license expires
+- Forced trial to expired (1 minute ago)
+- After login: full-screen overlay appears ✅
+- Overlay text: "Aapka 3-din free trial khatam ho gaya hai" ✅
+- Pricing table visible (Choose Starter/Pro/Enterprise) ✅
+- Easypaisa payment option available ✅
+- Software is LOCKED — cannot access dashboard until renew ✅
+Screenshot: license-05-expiry-lock.png
+
+Test 4: Platform Admin Stores Overview
+- Logged in as Dev John (Platform Admin)
+- Navigated to Payment Requests panel
+- "Stores Overview — License Status" section appears ✅
+- Summary: 6 Total, 3 Active, 0 Expiring ≤2d, 0 Locked, 0 Trial ✅
+- Table shows all stores with: Store name, Plan, Status, Days Left, Pending Pmts, Expiry Date ✅
+Screenshot: license-02-stores-overview.png
+
+RENEW FLOW (already verified in previous rounds):
+1. Expired store clicks "Choose [Plan]" → Easypaisa payment form
+2. Store submits Transaction ID + screenshot → status "pending"
+3. Platform Admin sees request in Payment Requests panel → clicks "Approve"
+4. API extends license (+30 days monthly / +365 yearly) + resets AI cap
+5. Store's next login syncs from DB → overlay clears → software unlocks
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

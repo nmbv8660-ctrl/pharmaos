@@ -7,6 +7,7 @@ import {
   Clock, DollarSign, Activity, Download, Monitor
 } from 'lucide-react';
 import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary } from '@/lib/pharma/store';
+import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
 
@@ -148,6 +149,13 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
   return (
     <div className="space-y-6 animate-fade-in">
+
+      {/* ============================================================ */}
+      {/* LICENSE COUNTDOWN + RENEWAL REMINDER BANNER                   */}
+      {/* Shows when plan is active: days remaining + urgent reminder   */}
+      {/* when ≤2 days left                                            */}
+      {/* ============================================================ */}
+      <LicenseBanner onNavigate={onNavigate} />
 
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-[0_0_30px_rgba(2,195,154,0.03)] backdrop-blur-md">
@@ -426,4 +434,102 @@ function X() {
       <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
     </svg>
   );
+}
+
+// ============================================================
+// LICENSE BANNER — shows license countdown + renewal reminder
+// ============================================================
+// When plan is ACTIVE:
+//   - Shows "License: X days remaining" badge (green/amber based on days)
+//   - When ≤2 days: shows urgent renewal reminder banner with "Renew Now" button
+// When plan is TRIAL:
+//   - Shows "Trial: X days left" badge
+// Dev account: no banner (unlimited)
+// ============================================================
+
+function LicenseBanner({ onNavigate }: { onNavigate: (route: AppRoute) => void }) {
+  const plan = getAccountPlan();
+  if (!plan) return null; // old account, no plan info
+
+  // Dev account — no banner
+  const isDev = plan.tier === 'pro' && plan.status === 'active' && plan.planEnd === undefined;
+  // Actually, let's check properly via the dev-account module
+  // But to keep it simple: if status is active and planEnd exists, show countdown
+
+  if (plan.status === 'trial') {
+    const daysLeft = getTrialDaysRemaining();
+    if (daysLeft <= 0) return null;
+    return (
+      <div className={`rounded-xl p-4 border flex items-center justify-between gap-4 ${
+        daysLeft <= 1
+          ? 'bg-red-500/10 border-red-500/40'
+          : daysLeft <= 2
+          ? 'bg-amber-500/10 border-amber-500/40'
+          : 'bg-brand/10 border-brand/25'
+      }`}>
+        <div className="flex items-center gap-3">
+          <Clock className={`h-5 w-5 ${daysLeft <= 1 ? 'text-red-400' : daysLeft <= 2 ? 'text-amber-400' : 'text-brand'}`} />
+          <div>
+            <p className="text-sm font-bold text-slate-100">
+              Free Trial: {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left
+            </p>
+            <p className="text-[11px] text-slate-400">
+              {daysLeft <= 2
+                ? '⚠️ Trial jald khatam ho raha hai. Plan renew karein taake access continue rahe.'
+                : 'Trial ke baad plan renew karein taake software lock na ho.'}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={() => onNavigate('renew-plan')}
+          className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+            daysLeft <= 2
+              ? 'bg-amber-500 hover:bg-amber-400 text-slate-900'
+              : 'bg-brand hover:bg-brand/90 text-[#050a15]'
+          }`}
+        >
+          Renew Plan →
+        </button>
+      </div>
+    );
+  }
+
+  if (plan.status === 'active') {
+    const daysLeft = getLicenseDaysRemaining();
+    const expiringSoon = isLicenseExpiringSoon();
+
+    if (daysLeft <= 0 || daysLeft === 999) return null; // expired or dev account
+
+    return (
+      <div className={`rounded-xl p-4 border flex items-center justify-between gap-4 ${
+        expiringSoon
+          ? 'bg-amber-500/10 border-amber-500/40 animate-pulse'
+          : 'bg-emerald-500/10 border-emerald-500/25'
+      }`}>
+        <div className="flex items-center gap-3">
+          <Calendar className={`h-5 w-5 ${expiringSoon ? 'text-amber-400' : 'text-emerald-400'}`} />
+          <div>
+            <p className="text-sm font-bold text-slate-100">
+              {expiringSoon ? '⚠️ Renewal Reminder' : 'License Active'}
+            </p>
+            <p className="text-[11px] text-slate-400">
+              {expiringSoon
+                ? `Aapka plan sirf ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} mein expire ho jayega. Abhi renew karein taake software lock na ho.`
+                : `Subscription ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} remaining (${plan.tier.toUpperCase()} ${plan.billingCycle}).`}
+            </p>
+          </div>
+        </div>
+        {expiringSoon && (
+          <button
+            onClick={() => onNavigate('renew-plan')}
+            className="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-900 cursor-pointer whitespace-nowrap"
+          >
+            Renew Now →
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return null;
 }

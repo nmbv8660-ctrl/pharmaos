@@ -276,6 +276,33 @@ export function getTrialDaysRemaining(): number {
   return Math.max(0, remaining);
 }
 
+/**
+ * Get days remaining on an ACTIVE plan (after payment approved).
+ * Returns 0 if plan is trial, read-only, or expired.
+ * Used for the dashboard countdown + 2-day renewal reminder.
+ */
+export function getLicenseDaysRemaining(): number {
+  // Dev account — unlimited
+  if (isDevAccount(getCurrentAccountId())) return 999;
+
+  const plan = getAccountPlan();
+  if (!plan || plan.status !== 'active') return 0;
+  if (!plan.planEnd) return 0;
+  const now = Date.now();
+  const planEnd = new Date(plan.planEnd).getTime();
+  const remaining = Math.ceil((planEnd - now) / (24 * 60 * 60 * 1000));
+  return Math.max(0, remaining);
+}
+
+/**
+ * Check if license is about to expire (≤2 days remaining).
+ * Used to show the dashboard renewal reminder banner.
+ */
+export function isLicenseExpiringSoon(): boolean {
+  const days = getLicenseDaysRemaining();
+  return days > 0 && days <= 2;
+}
+
 export function isTrialExpired(): boolean {
   // INTERNAL DEV ACCOUNT BYPASS — unlimited free access, no trial/license checks
   if (isDevAccount(getCurrentAccountId())) return false;

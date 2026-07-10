@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   CreditCard, Check, X, Clock, Eye, Loader2, AlertTriangle,
-  CheckCircle2, XCircle, ImageIcon, ExternalLink
+  CheckCircle2, XCircle, ImageIcon, ExternalLink, Building2
 } from 'lucide-react';
 
 interface PaymentRequest {
@@ -144,6 +144,12 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
         <StatCard label="Rejected" value={stats.rejected} color="red" active={filter === 'rejected'} onClick={() => setFilter('rejected')} />
         <StatCard label="All" value={stats.total} color="slate" active={filter === 'all'} onClick={() => setFilter('all')} />
       </div>
+
+      {/* ============================================================ */}
+      {/* STORES STATUS — Platform Admin only                          */}
+      {/* Shows all stores with license countdown + lock status         */}
+      {/* ============================================================ */}
+      {isPlatformAdmin && <StoresStatusSection accountId={accountId} />}
 
       {/* Table */}
       <div className="immersive-card rounded-xl overflow-hidden">
@@ -366,6 +372,167 @@ function StatusBadge({ status }: { status: string }) {
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${styles[status] || styles.pending}`}>
       {icons[status]}
       {status}
+    </span>
+  );
+}
+
+// ============================================================
+// STORES STATUS SECTION — Platform Admin only
+// Shows all stores with their license status + countdown
+// ============================================================
+
+function StoresStatusSection({ accountId }: { accountId: string }) {
+  const [stores, setStores] = useState<any[]>([]);
+  const [summary, setSummary] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`/api/payments/stores-status?account_id=${accountId}`);
+        const json = await res.json();
+        if (json.success) {
+          setStores(json.stores);
+          setSummary(json.summary);
+        }
+      } catch (err) {
+        console.error('Failed to fetch stores status:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [accountId]);
+
+  if (loading) {
+    return (
+      <div className="immersive-card rounded-xl p-6 text-center text-slate-400 text-sm flex items-center justify-center gap-2">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading stores status...
+      </div>
+    );
+  }
+
+  if (!summary || stores.length === 0) {
+    return (
+      <div className="immersive-card rounded-xl p-6 text-center text-slate-500 text-sm">
+        <Building2 className="h-8 w-8 mx-auto mb-2 opacity-40" />
+        No stores registered yet
+      </div>
+    );
+  }
+
+  return (
+    <div className="immersive-card rounded-xl overflow-hidden">
+      <h3 className="text-sm font-semibold text-slate-200 p-4 border-b border-slate-800 flex items-center gap-2">
+        <Building2 className="h-4 w-4 text-brand" />
+        Stores Overview — License Status
+      </h3>
+
+      {/* Summary stats */}
+      <div className="grid grid-cols-5 gap-2 p-4 border-b border-slate-800">
+        <div className="text-center">
+          <div className="text-lg font-bold text-slate-200">{summary.total_stores}</div>
+          <div className="text-[10px] text-slate-400 uppercase">Total</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-emerald-400">{summary.active}</div>
+          <div className="text-[10px] text-slate-400 uppercase">Active</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-amber-400">{summary.expiring_soon}</div>
+          <div className="text-[10px] text-slate-400 uppercase">Expiring ≤2d</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-red-400">{summary.expired}</div>
+          <div className="text-[10px] text-slate-400 uppercase">Locked</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-sky-400">{summary.trial}</div>
+          <div className="text-[10px] text-slate-400 uppercase">Trial</div>
+        </div>
+      </div>
+
+      {/* Stores table */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-slate-950/60 border-b border-slate-800">
+            <tr>
+              <th className="text-left p-3 text-slate-400 font-medium">Store</th>
+              <th className="text-left p-3 text-slate-400 font-medium">Plan</th>
+              <th className="text-left p-3 text-slate-400 font-medium">Status</th>
+              <th className="text-left p-3 text-slate-400 font-medium">Days Left</th>
+              <th className="text-left p-3 text-slate-400 font-medium">Pending Pmts</th>
+              <th className="text-left p-3 text-slate-400 font-medium">Expiry Date</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800/50">
+            {stores.map(store => (
+              <tr key={store.id} className="hover:bg-slate-900/30">
+                <td className="p-3">
+                  <div className="font-medium text-slate-200">{store.store_name}</div>
+                  <div className="text-[10px] text-slate-500">{store.owner_email}</div>
+                </td>
+                <td className="p-3">
+                  {store.plan_tier ? (
+                    <span className="text-brand font-medium uppercase">{store.plan_tier}</span>
+                  ) : (
+                    <span className="text-slate-600">—</span>
+                  )}
+                </td>
+                <td className="p-3">
+                  <StoreStatusBadge status={store.status} />
+                </td>
+                <td className="p-3">
+                  {store.days_remaining > 0 ? (
+                    <span className={`font-bold ${
+                      store.days_remaining <= 2 ? 'text-amber-400' : 'text-emerald-400'
+                    }`}>
+                      {store.days_remaining}d
+                    </span>
+                  ) : store.status === 'expired' || store.status === 'read-only' ? (
+                    <span className="text-red-400 font-bold">LOCKED</span>
+                  ) : (
+                    <span className="text-slate-600">—</span>
+                  )}
+                </td>
+                <td className="p-3">
+                  {store.pending_payments > 0 ? (
+                    <span className="text-amber-400 font-medium">{store.pending_payments} pending</span>
+                  ) : (
+                    <span className="text-slate-600">—</span>
+                  )}
+                </td>
+                <td className="p-3 text-slate-400">
+                  {store.plan_end ? new Date(store.plan_end).toLocaleDateString() : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function StoreStatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    expiring_soon: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    expired: 'bg-red-500/20 text-red-300 border-red-500/40',
+    'read-only': 'bg-red-500/20 text-red-300 border-red-500/40',
+    trial: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    no_plan: 'bg-slate-700/40 text-slate-400 border-slate-700/40',
+  };
+  const labels: Record<string, string> = {
+    active: 'Active',
+    expiring_soon: 'Expiring Soon',
+    expired: 'LOCKED',
+    'read-only': 'LOCKED',
+    trial: 'Trial',
+    no_plan: 'No Plan',
+  };
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${styles[status] || styles.no_plan}`}>
+      {labels[status] || status}
     </span>
   );
 }

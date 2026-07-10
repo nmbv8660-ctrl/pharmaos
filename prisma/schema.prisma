@@ -27,6 +27,8 @@ model StoreAccount {
   city          String?
   license_number String?
   created_at    DateTime @default(now())
+  is_dev_account     Boolean @default(false) // INTERNAL DEV — do not expose in production
+  is_platform_admin  Boolean @default(false) // Platform Admin (software owner)
 
   // Relations — every child table links back here via account_id
   medicines       Medicine[]
