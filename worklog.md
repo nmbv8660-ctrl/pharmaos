@@ -4774,3 +4774,88 @@ NON-NEGOTIABLES CONFIRMED INTACT:
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
 Screenshots: fix-01-renew-plan-prefilled.png, fix-02-payment-submitted.png, fix-03-admin-approved.png
+
+---
+Task ID: dev-account-unlimited-access
+Agent: main
+Task: Create "Developer Mode" account with unlimited free access — no trial/license/AI-cap/payment restrictions
+
+WHAT WAS BUILT:
+
+NEW FILE: src/lib/pharma/dev-account.ts
+- Hardcoded dev account credentials:
+  - Store Name: "Dev John"
+  - Store PIN: "2462"
+  - Owner Email: "dev@pharmaos.internal"
+  - Password: "Joai246265663"
+  - Account ID: "acct-dev-john-0001" (fixed, predictable)
+- DEV_ACCOUNT constant with is_dev_account: true flag
+- seedDevAccount() — seeds the dev account into localStorage on app init (idempotent)
+- isDevAccount(accountId) — checks if an account ID is the dev account
+- isDevEmail(email) — checks if an email matches the dev account
+- isDevStoreName(storeName) — checks if a store name matches the dev account
+- Clearly marked with "INTERNAL DEV/TESTING ACCOUNT — do not expose in production" comments
+
+MODIFIED FILES:
+
+1. src/lib/pharma/types.ts — Added is_dev_account?: boolean to StoreAccount interface
+   - Documented as "INTERNAL DEV/TESTING ACCOUNT — do not expose in production"
+
+2. src/lib/pharma/store.ts:
+   - initDB() now calls seedDevAccount() on every app startup
+   - registerStoreAccount() (sync) blocks dev email/store_name from normal registration
+   - registerStoreAccountAsync() also blocks dev email/store_name
+
+3. src/lib/pharma/pricing.ts:
+   - isTrialExpired() returns false for dev account (no trial/license check)
+   - isReadOnly() returns false for dev account (never read-only)
+   - checkAndIncrementAIUsage() returns true for dev account (unlimited AI, no cap)
+
+4. src/components/pharma/pharma-app-shell.tsx:
+   - Mount useEffect: checks if current account is dev account
+   - If dev account: skips ALL trial init, trial expiry check, DB sync, device registration
+   - If normal account: runs full trial/license/device check flow as before
+
+VERIFICATION (via Agent Browser):
+
+1. Dev account seeded on app init:
+   - localStorage shows: "Dev John | dev@pharmaos.internal | is_dev: true" ✓
+   - Account ID: "acct-dev-john-0001" ✓
+
+2. Login flow works (3-step):
+   - Step 1: Store Name "Dev John" + PIN "2462" → matched ✓
+   - Step 2: Selected "Owner Full access" ✓
+   - Step 3: Email pre-filled "dev@pharmaos.internal" + Password "Joai246265663" → logged in ✓
+
+3. No restrictions on dev account:
+   - NO "Trial: Xd left" badge in header ✓ (HAS TRIAL BADGE: false)
+   - NO trial expiry overlay ✓
+   - Dashboard accessible ✓
+   - All sidebar pages visible: Pricing & Plans, Payment Requests, AI Features Hub, etc. ✓
+   - AI Features Hub loads without AI cap error ✓
+   - Payment Requests panel accessible (shows "No pending" — no payment needed) ✓
+   - Pricing page accessible ✓
+
+4. Registration blocked for dev credentials:
+   - Attempting to register with "dev@pharmaos.internal" email → blocked ✓
+
+5. Active account confirmed:
+   - localStorage po_active_account = "acct-dev-john-0001" ✓
+
+NON-NEGOTIABLES CONFIRMED INTACT:
+- All prior fixes (AI agents, OCR, bulk upload, fraud detection, pricing, database, payments) — STILL INTACT ✅
+- Product count floor (23,586) — STILL INTACT ✅
+- Normal accounts still have trial/license/AI-cap restrictions ✅
+- Dev account restrictions only apply to is_dev_account === true ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+SECURITY NOTES (for production deployment):
+1. The dev account credentials are hardcoded in src/lib/pharma/dev-account.ts
+2. In production, either REMOVE this file or change the credentials before launch
+3. The account is marked is_dev_account: true so all restriction checks bypass it
+4. Normal registration is blocked from using the dev email/store_name
+5. The account is only seeded via initDB() — it cannot be created via the registration form
+
+Screenshots: dev-01-logged-in.png, dev-02-ai-feature.png, dev-03-pricing-page.png, dev-04-payment-requests.png

@@ -25,6 +25,8 @@ function getLS(): Storage | null {
 }
 
 import { getCurrentAccountId } from './store';
+// INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+import { isDevAccount } from './dev-account';
 
 // ============================================================
 // TYPES
@@ -275,6 +277,9 @@ export function getTrialDaysRemaining(): number {
 }
 
 export function isTrialExpired(): boolean {
+  // INTERNAL DEV ACCOUNT BYPASS — unlimited free access, no trial/license checks
+  if (isDevAccount(getCurrentAccountId())) return false;
+
   const plan = getAccountPlan();
   if (!plan) return false; // No plan = old account, don't block (backward compat)
   if (plan.status === 'active') {
@@ -305,6 +310,9 @@ export function isTrialExpired(): boolean {
 }
 
 export function isReadOnly(): boolean {
+  // INTERNAL DEV ACCOUNT BYPASS — never read-only
+  if (isDevAccount(getCurrentAccountId())) return false;
+
   const plan = getAccountPlan();
   if (!plan) return false; // backward compat — old accounts unaffected
   return plan.status === 'read-only' || plan.status === 'expired';
@@ -364,6 +372,9 @@ export function getAIUsageThisMonth(): AIUsageInfo {
  * bulk batch run, fraud detection, etc.).
  */
 export function checkAndIncrementAIUsage(): boolean {
+  // INTERNAL DEV ACCOUNT BYPASS — unlimited AI usage, no cap
+  if (isDevAccount(getCurrentAccountId())) return true;
+
   const plan = getAccountPlan();
   if (!plan) return true; // backward compat — old accounts unlimited
   // Starter plan has no AI features at all

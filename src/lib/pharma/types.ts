@@ -401,6 +401,12 @@ export interface StoreAccount {
   license_number?: string;
   created_at: string;
   is_active: boolean;
+  /**
+   * INTERNAL DEV/TESTING ACCOUNT — do not expose in production marketing or public signup.
+   * When true: bypasses trial/license expiry checks, AI usage cap, payment request flow.
+   * Seeded hardcoded account only — cannot be created via normal registration.
+   */
+  is_dev_account?: boolean;
 }
 
 export interface SellerStats {

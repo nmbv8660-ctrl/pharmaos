@@ -15,6 +15,8 @@ import {
   hashSecret, verifySecret, logAuditEvent, createSessionToken,
   setSessionToken, clearSessionToken, createTrialLicense, saveLicense
 } from './security';
+// INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
 
 // Global keys (not per-account)
 const GLOBAL_KEYS = {
@@ -137,6 +139,20 @@ export function registerStoreAccount(data: {
 }): { success: boolean; error?: string; account?: StoreAccount } {
   const accounts = getStoreAccounts();
 
+  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+  try {
+    
+    if (isDevEmail(data.owner_email)) {
+      return { success: false, error: 'Is email se account register nahi ho sakta' };
+    }
+    if (isDevStoreName(data.store_name)) {
+      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+    }
+  } catch {
+    // Non-fatal — continue with normal registration
+  }
+
   // Check if email already exists
   if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
     return { success: false, error: 'Is email se account already mojood hai' };
@@ -192,6 +208,20 @@ export async function registerStoreAccountAsync(data: {
   license_number?: string;
 }): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
   const accounts = getStoreAccounts();
+
+  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+  try {
+    
+    if (isDevEmail(data.owner_email)) {
+      return { success: false, error: 'Is email se account register nahi ho sakta' };
+    }
+    if (isDevStoreName(data.store_name)) {
+      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+    }
+  } catch {
+    // Non-fatal
+  }
 
   if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
     return { success: false, error: 'Is email se account already mojood hai' };
@@ -548,6 +578,13 @@ export function initDB(): void {
   if (!ls) return;
   if (!ls.getItem(GLOBAL_KEYS.STORE_ACCOUNTS)) {
     ls.setItem(GLOBAL_KEYS.STORE_ACCOUNTS, '[]');
+  }
+  // Seed the internal dev/testing account (unlimited free access)
+  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+  try {
+    seedDevAccount();
+  } catch (e) {
+    // Non-fatal — dev account is optional
   }
 }
 

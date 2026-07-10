@@ -142,67 +142,61 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     // ============================================================
     // PRICING SYSTEM — trial check + device registration
     // ============================================================
-    // Only run for owner role (sellers/managers don't have pricing)
-    if (initialRole === 'owner' || (!initialRole && currentRole === 'owner')) {
-      // Initialize trial if no plan exists (new account)
-      let plan = getAccountPlan();
-      if (!plan) {
-        plan = initTrial();
-        // Note: setAccountPlan is called inside initTrial via the store,
-        // but initTrial returns the plan object without saving. Save it:
-        import('@/lib/pharma/pricing').then(({ setAccountPlan }) => {
-          setAccountPlan(plan!);
-        });
+    // INTERNAL DEV ACCOUNT: skip ALL trial/license/payment/AI-cap checks
+    // Normal accounts: run trial init, expiry check, DB sync, device registration
+    const currentAcctId = getCurrentAccountId();
+    import('@/lib/pharma/dev-account').then(({ isDevAccount }) => {
+      if (isDevAccount(currentAcctId)) {
+        // Dev account — unlimited free access, no restrictions at all
+        return;
       }
+      // Normal account — run trial/license/device checks
+      if (initialRole === 'owner' || (!initialRole && currentRole === 'owner')) {
+        // Initialize trial if no plan exists (new account)
+        let plan = getAccountPlan();
+        if (!plan) {
+          plan = initTrial();
+          import('@/lib/pharma/pricing').then(({ setAccountPlan }) => {
+            setAccountPlan(plan!);
+          });
+        }
+        if (isTrialExpired()) {
+          setShowTrialExpiry(true);
+        } else if (plan.status === 'trial') {
+          setTrialDaysLeft(getTrialDaysRemaining());
+        }
 
-      // Check trial expiry
-      if (isTrialExpired()) {
-        setShowTrialExpiry(true);
-      } else if (plan.status === 'trial') {
-        const daysLeft = getTrialDaysRemaining();
-        setTrialDaysLeft(daysLeft);
-      }
-
-      // ============================================================
-      // DB-TO-LOCALSTORAGE SYNC — sync plan status from DB to localStorage
-      // ============================================================
-      // When admin approves a payment, the DB plan status changes to "active"
-      // but localStorage doesn't update until we sync. This fetches the DB
-      // plan and updates localStorage so the trial expiry overlay clears
-      // and the user gets access.
-      const acctIdSync = getCurrentAccountId();
-      if (acctIdSync) {
-        (async () => {
-          try {
-            const res = await fetch(`/api/payments/plan-status?account_id=${acctIdSync}`);
-            const json = await res.json();
-            if (json.success && json.plan) {
-              const dbPlan = json.plan;
-              const localPlan = getAccountPlan();
-              if (dbPlan.status === 'active' && localPlan && localPlan.status !== 'active') {
-                localPlan.tier = dbPlan.tier as any;
-                localPlan.status = 'active';
-                localPlan.planStart = dbPlan.plan_start;
-                localPlan.planEnd = dbPlan.plan_end;
-                const { setAccountPlan } = await import('@/lib/pharma/pricing');
-                setAccountPlan(localPlan);
-                setShowTrialExpiry(false);
-                setTrialDaysLeft(null);
+        // DB-TO-LOCALSTORAGE SYNC — sync plan status from DB
+        if (currentAcctId) {
+          (async () => {
+            try {
+              const res = await fetch(`/api/payments/plan-status?account_id=${currentAcctId}`);
+              const json = await res.json();
+              if (json.success && json.plan) {
+                const dbPlan = json.plan;
+                const localPlan = getAccountPlan();
+                if (dbPlan.status === 'active' && localPlan && localPlan.status !== 'active') {
+                  localPlan.tier = dbPlan.tier as any;
+                  localPlan.status = 'active';
+                  localPlan.planStart = dbPlan.plan_start;
+                  localPlan.planEnd = dbPlan.plan_end;
+                  const { setAccountPlan } = await import('@/lib/pharma/pricing');
+                  setAccountPlan(localPlan);
+                  setShowTrialExpiry(false);
+                  setTrialDaysLeft(null);
+                }
               }
-            }
-          } catch {
-            // Non-fatal — sync is best-effort
-          }
-        })();
-      }
+            } catch { /* non-fatal */ }
+          })();
+        }
 
-      // Register this device (check 5-device limit)
-      const deviceCheck = checkDeviceLimit();
-      const registered = registerDevice();
-      if (!registered) {
-        setDeviceBlocked(true);
+        // Register this device (check device limit)
+        const registered = registerDevice();
+        if (!registered) {
+          setDeviceBlocked(true);
+        }
       }
-    }
+    }).catch(() => { /* non-fatal */ });
 
     return () => clearInterval(timer);
   }, []);
