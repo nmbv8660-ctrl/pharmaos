@@ -26,7 +26,13 @@ import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, Onli
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
-import { ScrollText, History } from 'lucide-react';
+import { PricingView } from './views/pricing-view';
+import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
+import {
+  isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
+  isReadOnly, registerDevice, checkDeviceLimit
+} from '@/lib/pharma/pricing';
+import { ScrollText, History, CreditCard as CreditCardIcon } from 'lucide-react';
 
 interface PharmaAppShellProps {
   onLogout?: () => void;
@@ -70,6 +76,12 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
   // Current store account
   const [storeAccount, setStoreAccount] = useState<any>(null);
+
+  // Pricing / trial state
+  const [showTrialExpiry, setShowTrialExpiry] = useState(false);
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
+  const [showPricingRoute, setShowPricingRoute] = useState(false);
+  const [deviceBlocked, setDeviceBlocked] = useState(false);
 
   // Initialize DB on mount
   useEffect(() => {
@@ -122,6 +134,38 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     setAmcActive(isAMCActive());
     setAmcDays(getAMCDaysRemaining());
     setPendingSyncCount(getPendingSyncCount());
+
+    // ============================================================
+    // PRICING SYSTEM — trial check + device registration
+    // ============================================================
+    // Only run for owner role (sellers/managers don't have pricing)
+    if (initialRole === 'owner' || (!initialRole && currentRole === 'owner')) {
+      // Initialize trial if no plan exists (new account)
+      let plan = getAccountPlan();
+      if (!plan) {
+        plan = initTrial();
+        // Note: setAccountPlan is called inside initTrial via the store,
+        // but initTrial returns the plan object without saving. Save it:
+        import('@/lib/pharma/pricing').then(({ setAccountPlan }) => {
+          setAccountPlan(plan!);
+        });
+      }
+
+      // Check trial expiry
+      if (isTrialExpired()) {
+        setShowTrialExpiry(true);
+      } else if (plan.status === 'trial') {
+        const daysLeft = getTrialDaysRemaining();
+        setTrialDaysLeft(daysLeft);
+      }
+
+      // Register this device (check 5-device limit)
+      const deviceCheck = checkDeviceLimit();
+      const registered = registerDevice();
+      if (!registered) {
+        setDeviceBlocked(true);
+      }
+    }
 
     return () => clearInterval(timer);
   }, []);
@@ -279,6 +323,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
+      { route: 'pricing' as AppRoute, label: 'Pricing & Plans', icon: CreditCardIcon },
       { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
     ] : []),
   ];
@@ -339,6 +384,18 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
         {/* Right side */}
         <div className="flex items-center gap-2 md:gap-3">
+          {/* Trial Days Badge */}
+          {trialDaysLeft !== null && trialDaysLeft > 0 && currentRole === 'owner' && (
+            <button
+              onClick={() => setCurrentRoute('pricing')}
+              className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
+              title="Click to view pricing plans"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              Trial: {trialDaysLeft}d left
+            </button>
+          )}
+
           {/* AMC Badge */}
           {amcActive ? (
             <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
@@ -521,11 +578,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
 
               {currentRoute === 'audit-log' && currentRole !== 'seller' && (
-                <SecurityView />
+                <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
               )}
 
               {currentRoute === 'license' && currentRole !== 'seller' && (
-                <SecurityView />
+                <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
               )}
 
               {currentRoute === 'store-manager' && currentRole === 'owner' && (
@@ -576,10 +633,72 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                   currentRole={currentRole}
                 />
               )}
+
+              {currentRoute === 'pricing' && currentRole === 'owner' && (
+                <PricingView
+                  showCurrentPlan
+                  onSelectPlan={(tier, cycle) => {
+                    // Purchase and refresh
+                    import('@/lib/pharma/pricing').then(({ purchasePlan }) => {
+                      purchasePlan(tier, cycle);
+                      setShowTrialExpiry(false);
+                      setTrialDaysLeft(null);
+                      // Show success message
+                      alert(`✅ ${tier.toUpperCase()} plan activated successfully!`);
+                    });
+                  }}
+                  onContactSales={() => {
+                    alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567\n\nHamari team aapko custom Enterprise quote provide karegi.');
+                  }}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
         </main>
       </div>
+
+      {/* ============================================================ */}
+      {/* TRIAL EXPIRY OVERLAY — blocks access when trial/plan expires */}
+      {/* ============================================================ */}
+      {showTrialExpiry && currentRole === 'owner' && (
+        <TrialExpiryOverlay
+          onPlanPurchased={() => {
+            setShowTrialExpiry(false);
+            setTrialDaysLeft(null);
+            // Refresh the page to reload plan status
+            if (typeof window !== 'undefined') window.location.reload();
+          }}
+          onContactSales={() => {
+            alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567');
+          }}
+        />
+      )}
+
+      {/* ============================================================ */}
+      {/* DEVICE LIMIT BLOCK — blocks access when device limit reached  */}
+      {/* ============================================================ */}
+      {deviceBlocked && currentRole === 'owner' && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-red-500/40 rounded-xl p-6 max-w-md w-full text-center space-y-4">
+            <div className="inline-flex bg-red-500/10 p-4 rounded-full text-red-400 border border-red-500/20">
+              <Lock className="h-8 w-8" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-100">Device Limit Poori Ho Chuki Hai</h2>
+            <p className="text-sm text-slate-400">
+              Aapki plan ki device limit poori ho chuki hai. Koi purani device remove karein ya plan upgrade karein.
+            </p>
+            <button
+              onClick={() => {
+                setDeviceBlocked(false);
+                setCurrentRoute('pricing');
+              }}
+              className="bg-brand text-[#050a15] font-bold text-sm px-4 py-2 rounded-lg cursor-pointer"
+            >
+              View Plans / Manage Devices
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Seller PIN Login Modal */}
       {showSellerLogin && (

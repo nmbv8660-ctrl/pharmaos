@@ -361,7 +361,8 @@ export type AppRoute =
   | 'audit-log'
   | 'license'
   | 'store-manager'
-  | 'returns-history';
+  | 'returns-history'
+  | 'pricing';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

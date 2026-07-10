@@ -6,7 +6,8 @@ import {
   Shield, ShieldCheck, FileText, KeyRound, Fingerprint,
   Lock, Unlock, Activity, User, Clock, AlertTriangle,
   CheckCircle, Calendar, RefreshCw, Search, Filter,
-  ScrollText, Hash, BadgeCheck, Building2, Cpu, History
+  ScrollText, Hash, BadgeCheck, Building2, Cpu, History,
+  CreditCard
 } from 'lucide-react';
 import {
   readAuditLog, getAuditSummary, getLicense, isAMCActive,
@@ -62,7 +63,7 @@ function safeStringify(v: any): string {
   }
 }
 
-export function SecurityView() {
+export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') => void }) {
   const [activeTab, setActiveTab] = useState<SecurityTab>('audit-log');
   const [auditLog, setAuditLog] = useState<AuditEntry[]>([]);
   const [summary, setSummary] = useState<any>(null);
@@ -502,6 +503,13 @@ export function SecurityView() {
                     <ShieldCheck className="h-3.5 w-3.5" /> Upgrade License
                   </button>
                 )}
+                {/* View Pricing — Touchpoint #3: owner can upgrade/downgrade plan */}
+                <button
+                  onClick={() => onNavigate?.('pricing')}
+                  className="bg-brand/20 hover:bg-brand/30 text-brand border border-brand/40 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <CreditCard className="h-3.5 w-3.5" /> View Pricing / Upgrade Plan
+                </button>
               </div>
             </div>
 

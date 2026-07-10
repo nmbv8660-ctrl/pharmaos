@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, Lock, Key, Mail, User, Building2, Phone, MapPin,
   LogIn, UserPlus, LogOut, ChevronRight, Shield, CheckCircle,
-  Sparkles, Store, Users, ArrowRight, ArrowLeft, KeyRound
+  Sparkles, Store, Users, ArrowRight, ArrowLeft, KeyRound,
+  CreditCard, X
 } from 'lucide-react';
 import {
   initDB, getCurrentAccount, loginStoreAccount,
@@ -15,6 +16,7 @@ import {
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
 import { PharmaAppShell } from './pharma-app-shell';
+import { PricingView } from './views/pricing-view';
 
 export function AccountGate() {
   const [ready, setReady] = useState(false);
@@ -102,6 +104,7 @@ function AccountAuthScreen({
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPricingModal, setShowPricingModal] = useState(false);
 
   // Step 1: Verify Store Name + PIN (both must match)
   const handlePinSubmit = async (e: React.FormEvent) => {
@@ -303,6 +306,34 @@ function AccountAuthScreen({
             <UserPlus className="h-4 w-4" /> Register
           </button>
         </div>
+
+        {/* Pricing Link — Touchpoint #1: pre-signup visitor can view plans */}
+        <div className="text-center mb-4">
+          <button
+            onClick={() => setShowPricingModal(true)}
+            className="text-xs text-slate-400 hover:text-brand cursor-pointer inline-flex items-center gap-1 transition-colors"
+          >
+            <CreditCard className="h-3 w-3" />
+            Pricing Plans Dekhein
+          </button>
+        </div>
+
+        {/* Pricing Modal */}
+        {showPricingModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md overflow-y-auto" onClick={() => setShowPricingModal(false)}>
+            <div className="min-h-screen flex items-start justify-center p-4" >
+              <div className="w-full max-w-5xl bg-slate-900 rounded-xl p-6 relative" onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => setShowPricingModal(false)}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-200 cursor-pointer z-10"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <PricingView />
+              </div>
+            </div>
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           <motion.div
