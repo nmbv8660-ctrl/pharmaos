@@ -67,8 +67,8 @@ Rules:
 - Ignore greetings, pleasantries, and non-medicine words ("please", "dena", "chahiye", "assalam o alaikum").
 - Return ONLY a valid JSON array, no markdown, no explanation.`;
 
-    const userPrompt = `VOICE TRANSCRIPT:\n${transcript}\n\nAVAILABLE MEDICINES:\n${JSON.stringify(
-      stock.slice(0, 500),
+    const userPrompt = `VOICE TRANSCRIPT:\n${transcript}\n\nAVAILABLE MEDICINES (max 50 in-stock, slimmed):\n${JSON.stringify(
+      stock.slice(0, 50).map((m: any) => ({ id: m.id, name: m.name, generic_name: m.generic_name || '', strength: m.strength || '', dosage_form: m.dosage_form || '', total_stock: m.total_stock })),
       null,
       2
     )}`;

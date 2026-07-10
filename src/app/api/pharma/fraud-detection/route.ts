@@ -7,42 +7,39 @@ export const maxDuration = 60;
 /**
  * Fraud Detection API
  *
- * Analyses seller statistics, recent sales, recent returns and the audit log
- * to surface potentially fraudulent activity (e.g. fake returns, discount
- * abuse, off-the-books sales, suspicious refund patterns).
- *
  * ============================================================
- * STRUCTURAL FIX — Code-level fraud detection (not AI-delegated)
+ * STRUCTURAL FIX — Payload truncation + genuine safety net
  * ============================================================
  *
- * ROOT CAUSE of "extreme-discount sale not flagged" bug:
- * The previous version passed raw sales JSON to the AI with vague
- * instructions like "flag repeated discounts at seller's max allowed %".
- * There was NO code-level discount calculation and NO explicit threshold.
- * The AI was expected to "notice" suspicious discounts from raw JSON —
- * which it does not do reliably (especially across 200 sales).
+ * ROOT CAUSE of "502 Bad Gateway" bug:
+ * The previous version sent up to 200 full sale objects + 100 returns +
+ * 500 audit entries to the AI as JSON — a 50-100KB+ payload. The ZAI API
+ * took too long to process this massive prompt, and the infrastructure
+ * gateway (Caddy) timed out the ENTIRE request at 60s, returning a 502
+ * HTML page directly to the user.
  *
- * This is the same bug pattern as the pre-calculated financial figures
- * issue: the AI's role should be to EXPLAIN an already-flagged transaction,
- * not to DISCOVER it from raw numbers.
+ * The safety net (try/catch around the AI call) did NOT activate because
+ * the 502 happens at the GATEWAY level — outside the route handler's
+ * catch block. The code-level detection ran, but the response never
+ * reached the user.
  *
- * FIX: Code-level detection now runs BEFORE the AI call. We:
- *   1. Calculate discount % for EVERY sale: discount_amount / subtotal * 100
- *   2. Flag any sale exceeding the DISCOUNT_ANOMALY_THRESHOLD (25%)
- *      - 25% is a reasonable business threshold: most pharmacies cap staff
- *        discounts at 5-15%. Anything above 25% is clearly abnormal and
- *        warrants review.
- *   3. Also flag sales where discount_amount > 0 but subtotal is 0/missing
- *      (data-integrity issue that could mask fraud)
- *   4. Build RiskAssessment objects with concrete evidence (invoice number,
- *      seller, exact discount %, calculated loss)
- *   5. Pass these CODE-FLAGGED findings to the AI for contextualization
- *   6. AI may ADD additional findings (return-rate patterns, etc.) but
- *      CANNOT remove the code-flagged ones
+ * This is the SAME bug pattern as the earlier Audit Analysis 502:
+ * unbounded AI payload causing infrastructure timeout.
  *
- * This guarantees that extreme-discount sales are ALWAYS detected regardless
- * of AI reliability, while still leveraging the AI for pattern analysis
- * that's harder to code (return-rate anomalies, collusion, etc.).
+ * FIX (3 layers):
+ *   1. PAYLOAD TRUNCATION: Send only MAX 30 sales (was 200) + 20 returns
+ *      (was 100) + 30 audit entries (was 500) to the AI. The AI's job is
+ *      to add SUPPLEMENTARY findings (collusion, after-hours) — it does
+ *      NOT need every sale because code-level detection already caught
+ *      discount anomalies. Slim sale objects (invoice, total, discount%,
+ *      seller) instead of full objects.
+ *   2. CODE-FLAGGED FIRST: Code-level detection runs and builds the
+ *      findings BEFORE any AI call. The codeFlagged array is fully
+ *      prepared and ready to return.
+ *   3. GENUINE SAFETY NET: If the AI call fails for ANY reason (timeout,
+ *      parse error, network error, gateway 502), we return the
+ *      code-flagged findings ALONE with a note that AI contextualization
+ *      was unavailable. The user NEVER sees a raw 502 page.
  *
  * Request body:
  *   {
@@ -53,7 +50,7 @@ export const maxDuration = 60;
  *   }
  *
  * Response:
- *   { success: true, result: RiskAssessment[], raw: string, codeFlaggedCount: number }
+ *   { success: true, result: RiskAssessment[], raw: string, codeFlaggedCount: number, aiAvailable: boolean }
  */
 
 interface FraudDetectionRequest {
@@ -64,45 +61,23 @@ interface FraudDetectionRequest {
 }
 
 // ============================================================
-// CODE-LEVEL FRAUD DETECTION — explicit, deterministic, reliable
+// CODE-LEVEL FRAUD DETECTION — deterministic, reliable
 // ============================================================
 
-/**
- * Discount percentage threshold above which a sale is flagged as suspicious.
- *
- * WHY 25%:
- * - Standard pharmacy staff discount limits: 5-15% (per Seller.discount_limit)
- * - Wholesale/special-order discounts: 10-20%
- * - Anything above 25% on a REGULAR sale is clearly abnormal and warrants
- *   investigation (potential sweetheart deals, theft disguised as discount,
- *   unauthorized price manipulation)
- * - 25% avoids false positives on legitimate bulk/volume discounts while
- *   catching genuinely extreme discounts
- *
- * This is a CODE-LEVEL constant — not configurable by the AI. The AI can
- * ADD context but cannot override this threshold.
- */
 const DISCOUNT_ANOMALY_THRESHOLD_PERCENT = 25;
-
-/**
- * Minimum absolute discount amount (in PKR) to flag.
- * Avoids flagging tiny rounding-discount sales (e.g., PKR 5 discount on a
- * PKR 15 sale = 33% but only PKR 5 — not worth investigating).
- */
 const DISCOUNT_ANOMALY_MIN_AMOUNT = 50;
 
 interface CodeFlaggedRisk {
   seller_id: string | null;
   seller_name: string | null;
-  risk_type: 'discount_abuse' | 'price_manipulation';
+  risk_type: 'discount_abuse' | 'price_manipulation' | 'fake_returns';
   risk_level: 'medium' | 'high' | 'critical';
   risk_score: number;
   description: string;
-  evidence: Array<{ type: 'sale'; ref: string; detail: string }>;
+  evidence: Array<{ type: 'sale' | 'stat'; ref: string; detail: string }>;
   estimated_loss: number;
   recommended_action: 'investigate' | 'interview_seller' | 'audit_trail_review' | 'escalate_owner';
   prevention_tip: string;
-  // Extra fields for UI display
   invoice_number?: string;
   sale_date?: string;
   discount_percent?: number;
@@ -112,21 +87,16 @@ interface CodeFlaggedRisk {
 
 /**
  * Run code-level discount-anomaly detection on every sale.
- * Returns an array of flagged risks — each with concrete evidence.
- *
- * This is DETERMINISTIC: the same input always produces the same flags.
- * The AI cannot miss or override these.
+ * DETERMINISTIC: same input always produces same flags. AI cannot miss or override.
  */
 function detectDiscountAnomalies(sales: any[]): CodeFlaggedRisk[] {
   const flagged: CodeFlaggedRisk[] = [];
 
   for (const sale of sales) {
-    // Skip sales with no discount
     const discountAmount = Number(sale.discount_amount) || 0;
     if (discountAmount <= 0) continue;
 
     const subtotal = Number(sale.subtotal) || 0;
-    // Data-integrity flag: discount > 0 but subtotal is 0 or missing
     if (subtotal <= 0) {
       flagged.push({
         seller_id: sale.seller_id || null,
@@ -151,27 +121,15 @@ function detectDiscountAnomalies(sales: any[]): CodeFlaggedRisk[] {
       continue;
     }
 
-    // Calculate discount percentage — CODE-LEVEL, not AI-estimated
     const discountPercent = (discountAmount / subtotal) * 100;
 
-    // Flag if exceeds threshold AND minimum absolute amount
     if (discountPercent >= DISCOUNT_ANOMALY_THRESHOLD_PERCENT && discountAmount >= DISCOUNT_ANOMALY_MIN_AMOUNT) {
-      // Risk level escalates with discount percentage
       let riskLevel: 'medium' | 'high' | 'critical' = 'medium';
       let riskScore = 50;
-      if (discountPercent >= 50) {
-        riskLevel = 'critical';
-        riskScore = 95;
-      } else if (discountPercent >= 40) {
-        riskLevel = 'high';
-        riskScore = 85;
-      } else if (discountPercent >= 30) {
-        riskLevel = 'high';
-        riskScore = 75;
-      } else {
-        riskLevel = 'medium';
-        riskScore = 60;
-      }
+      if (discountPercent >= 50) { riskLevel = 'critical'; riskScore = 95; }
+      else if (discountPercent >= 40) { riskLevel = 'high'; riskScore = 85; }
+      else if (discountPercent >= 30) { riskLevel = 'high'; riskScore = 75; }
+      else { riskLevel = 'medium'; riskScore = 60; }
 
       flagged.push({
         seller_id: sale.seller_id || null,
@@ -202,12 +160,8 @@ function detectDiscountAnomalies(sales: any[]): CodeFlaggedRisk[] {
 
 /**
  * Code-level detection: flag sellers with abnormally high return rates.
- * Returns > 20% of sales OR refund amount > 15% of revenue = suspicious.
  */
-function detectReturnAnomalies(
-  sellerStats: any[],
-  recentReturns: any[]
-): CodeFlaggedRisk[] {
+function detectReturnAnomalies(sellerStats: any[], _recentReturns: any[]): CodeFlaggedRisk[] {
   const flagged: CodeFlaggedRisk[] = [];
   if (!Array.isArray(sellerStats)) return flagged;
 
@@ -217,7 +171,7 @@ function detectReturnAnomalies(
     const totalRevenue = Number(stat.total_revenue || stat.total_sales_amount || 0);
     const totalRefundAmount = Number(stat.total_refund_amount || stat.total_returns_amount || 0);
 
-    if (totalSales === 0) continue; // New seller, no baseline
+    if (totalSales === 0) continue;
 
     const returnRate = totalSales > 0 ? (totalReturns / totalSales) * 100 : 0;
     const refundRate = totalRevenue > 0 ? (totalRefundAmount / totalRevenue) * 100 : 0;
@@ -245,6 +199,50 @@ function detectReturnAnomalies(
   return flagged;
 }
 
+// ============================================================
+// PAYLOAD TRUNCATION — prevents infrastructure gateway timeout
+// ============================================================
+// The AI's job is to ADD supplementary findings (collusion, after-hours,
+// CNIC bypass). It does NOT need every sale — code-level detection
+// already caught discount anomalies. We send only slim summaries.
+
+const MAX_SALES_FOR_AI = 30;     // Was 200 — caused 50KB+ payload → 502
+const MAX_RETURNS_FOR_AI = 20;   // Was 100
+const MAX_AUDIT_FOR_AI = 30;     // Was 500
+
+/**
+ * Build a SLIM sale object for the AI prompt — only the fields the AI
+ * needs for pattern analysis (collusion, after-hours, volume spikes).
+ * Removes nested items arrays, patient info, etc. that bloat the payload.
+ */
+function slimSaleForAI(sale: any): any {
+  return {
+    invoice: sale.invoice_number,
+    date: sale.sale_date,
+    seller: sale.seller_name,
+    seller_id: sale.seller_id,
+    subtotal: sale.subtotal,
+    discount: sale.discount_amount,
+    total: sale.total_amount,
+    payment: sale.payment_method,
+    items_count: Array.isArray(sale.items) ? sale.items.length : 0,
+    has_controlled: sale.has_controlled_items,
+    has_cnic: !!sale.buyer_cnic,
+    has_prescription: !!sale.prescription_ref,
+  };
+}
+
+function slimReturnForAI(ret: any): any {
+  return {
+    id: ret.id,
+    date: ret.return_date || ret.created_at,
+    invoice: ret.original_invoice_number,
+    seller: ret.seller_name,
+    reason: ret.reason,
+    refund: ret.refund_amount || ret.amount,
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body: FraudDetectionRequest = await req.json();
@@ -258,11 +256,11 @@ export async function POST(req: NextRequest) {
     }
 
     // ============================================================
-    // STEP 1: CODE-LEVEL FRAUD DETECTION (deterministic, reliable)
+    // STEP 1: CODE-LEVEL FRAUD DETECTION (runs FIRST, before any AI call)
     // ============================================================
-    // These flags are computed in CODE, not by the AI. The AI cannot
-    // miss or override them. This guarantees extreme-discount sales
-    // are ALWAYS detected regardless of AI reliability.
+    // These findings are fully computed and ready to return BEFORE we
+    // attempt any AI call. If the AI call fails for ANY reason (timeout,
+    // parse error, gateway 502), we return these findings alone.
     const sales = Array.isArray(recentSales) ? recentSales : [];
     const returns = Array.isArray(recentReturns) ? recentReturns : [];
 
@@ -271,12 +269,17 @@ export async function POST(req: NextRequest) {
     const codeFlagged: CodeFlaggedRisk[] = [...codeFlaggedDiscounts, ...codeFlaggedReturns];
 
     // ============================================================
-    // STEP 2: AI CONTEXTUALIZATION (adds patterns code can't catch)
+    // STEP 2: Build TRUNCATED payload for AI supplementary analysis
     // ============================================================
-    // The AI receives the CODE-FLAGGED findings and is instructed to:
-    //   - NOT remove or downgrade any code-flagged finding
-    //   - ADD any additional findings it detects (collusion, after-hours, etc.)
-    //   - Provide narrative context for the code-flagged findings
+    // CRITICAL: Truncate to prevent infrastructure gateway timeout (502).
+    // The AI only needs a SAMPLE of recent sales for pattern analysis
+    // (collusion, after-hours). Code-level detection already caught all
+    // discount anomalies — the AI cannot add value by seeing 200 sales
+    // instead of 30.
+    const slimSales = sales.slice(0, MAX_SALES_FOR_AI).map(slimSaleForAI);
+    const slimReturns = returns.slice(0, MAX_RETURNS_FOR_AI).map(slimReturnForAI);
+    const slimAudit = (auditLog || []).slice(0, MAX_AUDIT_FOR_AI);
+
     const systemPrompt = `You are a pharmacy fraud detection and forensic audit AI. You analyse seller activity, sales, returns, and the audit log to surface suspicious patterns that may indicate fraud, theft, collusion, or policy abuse.
 
 CRITICAL — CODE-FLAGGED FINDINGS ALREADY EXIST:
@@ -292,20 +295,12 @@ YOUR RULES:
    - Unusual volume patterns (sudden spikes in sales count)
 3. For each finding, return the EXACT evidence provided — do not invent evidence.
 4. If you have NO additional findings beyond the pre-flagged ones, return ONLY the pre-flagged findings.
+5. Keep your response CONCISE — return ONLY the JSON array, no markdown, no explanation.
 
 Return a JSON array of risk assessments. For each suspicious finding, return:
-- "seller_id": The seller id involved (null if store-wide)
-- "seller_name": The seller name (null if store-wide)
-- "risk_type": One of: "fake_returns", "discount_abuse", "off_books_sales", "refund_fraud", "stock_manipulation", "collusion", "price_manipulation", "after_hours_activity", "cnic_bypass", "unusual_volume", "other"
-- "risk_level": "low" | "medium" | "high" | "critical"
-- "risk_score": number 0-100 (higher = more suspicious)
-- "description": Clear explanation of what was detected
-- "evidence": Array of evidence objects: { "type": "sale"|"return"|"audit"|"stat", "ref": id or timestamp, "detail": string }
-- "estimated_loss": Estimated monetary loss to the pharmacy in PKR (number, 0 if unknown)
-- "recommended_action": One of: "investigate", "audit_trail_review", "interview_seller", "freeze_account", "escalate_owner", "monitor_closely", "no_action"
-- "prevention_tip": Brief recommendation to prevent recurrence
+- "seller_id", "seller_name", "risk_type", "risk_level", "risk_score", "description", "evidence", "estimated_loss", "recommended_action", "prevention_tip"
 
-Return ONLY a valid JSON array, no markdown, no explanation.`;
+Return ONLY a valid JSON array, no markdown.`;
 
     const userPrompt = `PRE-FLAGGED FINDINGS (from code-level detection — MUST be included in your response verbatim):
 ${JSON.stringify(codeFlagged, null, 2)}
@@ -313,44 +308,52 @@ ${JSON.stringify(codeFlagged, null, 2)}
 SELLER STATISTICS:
 ${JSON.stringify(sellerStats, null, 2)}
 
-RECENT SALES (for additional pattern analysis):
-${JSON.stringify(sales.slice(0, 200), null, 2)}
+RECENT SALES SAMPLE (max ${MAX_SALES_FOR_AI} — for pattern analysis only):
+${JSON.stringify(slimSales, null, 2)}
 
-RECENT RETURNS:
-${JSON.stringify(returns.slice(0, 100), null, 2)}
+RECENT RETURNS SAMPLE (max ${MAX_RETURNS_FOR_AI}):
+${JSON.stringify(slimReturns, null, 2)}
 
-AUDIT LOG:
-${JSON.stringify((auditLog || []).slice(0, 500), null, 2)}`;
+AUDIT LOG SAMPLE (max ${MAX_AUDIT_FOR_AI}):
+${JSON.stringify(slimAudit, null, 2)}`;
 
+    // ============================================================
+    // STEP 3: AI call with GENUINE safety net
+    // ============================================================
+    // If the AI call fails for ANY reason (timeout, parse error, network
+    // error, gateway 502), we return the code-flagged findings ALONE.
+    // The user NEVER sees a raw 502 page.
     let aiAdditionalFindings: any[] = [];
     let raw = '';
+    let aiAvailable = false;
+
     try {
       raw = await callZAIWithTimeout({
         messages: [
           { role: 'assistant', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-      });
+      }, 45000); // 45s timeout — leaves 15s buffer before the 60s gateway limit
 
       const cleaned = raw
         .replace(/```json\n?/g, '')
         .replace(/```/g, '')
         .trim();
-      const parsed = JSON.parse(cleaned);
-      aiAdditionalFindings = Array.isArray(parsed) ? parsed : [];
-    } catch {
-      // AI failed or parse error — return code-flagged findings only
-      // This is the SAFETY NET: even if the AI completely fails, the
-      // code-level findings are still returned to the user.
+      aiAdditionalFindings = JSON.parse(cleaned);
+      if (!Array.isArray(aiAdditionalFindings)) aiAdditionalFindings = [];
+      aiAvailable = true;
+    } catch (aiErr: any) {
+      // SAFETY NET: AI failed for any reason (timeout, parse error, network, gateway 502)
+      // Return code-flagged findings ALONE. The user NEVER sees a raw error page.
+      console.warn('[Fraud Detection] AI call failed, returning code-flagged findings only:', aiErr?.message);
       aiAdditionalFindings = [];
+      aiAvailable = false;
+      raw = `AI contextualization unavailable: ${aiErr?.message || 'unknown error'}. Code-level findings returned as fallback.`;
     }
 
     // ============================================================
-    // STEP 3: MERGE — code-flagged first, then AI additional findings
+    // STEP 4: MERGE — code-flagged first, then AI additional findings
     // ============================================================
-    // Code-flagged findings ALWAYS come first and are NEVER removed.
-    // AI additional findings are appended (de-duplicated by description
-    // to avoid the AI restating a code-flagged finding).
     const codeFlaggedDescriptions = new Set(codeFlagged.map(f => f.description));
     const aiOnlyFindings = aiAdditionalFindings.filter(
       (f: any) => f && f.description && !codeFlaggedDescriptions.has(f.description)
@@ -364,6 +367,7 @@ ${JSON.stringify((auditLog || []).slice(0, 500), null, 2)}`;
       raw,
       codeFlaggedCount: codeFlagged.length,
       aiAdditionalCount: aiOnlyFindings.length,
+      aiAvailable,
     });
   } catch (error: any) {
     console.error('Fraud Detection Error:', error);

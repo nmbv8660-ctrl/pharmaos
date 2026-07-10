@@ -109,17 +109,42 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      // Guard against HTML error pages (server crash / gateway error)
+      // Guard against HTML error pages (server crash / gateway 502/504 error)
+      // This prevents raw HTML from leaking into the AI Output panel.
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         const text = await res.text();
-        throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+        // Detect common gateway error patterns and show friendly message
+        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+          throw new Error(`Server timeout (gateway ${res.status}). AI service load par hai. Thodi der baad try karein.`);
+        }
+        if (res.status === 500) {
+          throw new Error(`Server error (500). AI service mein issue hai. Thodi der baad try karein.`);
+        }
+        throw new Error(`Server returned non-JSON response (${res.status}). AI service temporarily unavailable. Thodi der baad try karein.`);
       }
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'AI request failed');
+
+      // FRAUD DETECTION SPECIAL CASE: if AI was unavailable but code-flagged
+      // findings exist, show them with a notice (not an error)
+      if (json.aiAvailable === false && json.codeFlaggedCount > 0) {
+        setNotice(`⚠️ AI contextualization unavailable — showing ${json.codeFlaggedCount} code-detected finding(s) only. AI service baad mein available ho ga.`);
+      }
+
       return json.result;
     } catch (err: any) {
-      setError(err.message || 'Failed to process request');
+      // Friendly error messages for common failure patterns
+      const msg = err.message || '';
+      if (msg.includes('timed out') || msg.includes('timeout')) {
+        setError(`⏱️ AI service timeout. Code-level detection ne findings compute kar liye hain. Dobara try karein ya thodi der baad attempt karein.`);
+      } else if (msg.includes('Failed to fetch') || msg.includes('Network error')) {
+        setError(`📡 Network error. Internet connection check karein aur dobara try karein.`);
+      } else if (msg.includes('502') || msg.includes('504') || msg.includes('Bad Gateway') || msg.includes('Gateway')) {
+        setError(`🚫 Server gateway timeout. AI service load par hai. Thodi der baad try karein (30-60 seconds).`);
+      } else {
+        setError(msg || 'Failed to process request');
+      }
       return null;
     } finally {
       setLoading(false);

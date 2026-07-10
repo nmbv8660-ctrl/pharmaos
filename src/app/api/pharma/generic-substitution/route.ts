@@ -45,6 +45,11 @@ export async function POST(req: NextRequest) {
 
     const stock = Array.isArray(availableMedicines) ? availableMedicines : [];
 
+    // DEFENSE-IN-DEPTH: Cap the in-stock medicines sent to the AI to prevent
+    // infrastructure gateway timeout (502). The frontend already slices to 40,
+    // but we cap server-side too in case a future caller sends more.
+    const stockCapped = stock.slice(0, 50);
+
     const systemPrompt = `You are a clinical pharmacist AI specialising in generic substitution. The patient has been prescribed a particular medicine. Your job is to recommend affordable, clinically-equivalent alternatives from the medicines currently in stock at the pharmacy.
 
 For each recommended alternative, return:
@@ -76,7 +81,7 @@ Rules:
       },
       null,
       2
-    )}\n\nIN-STOCK MEDICINES:\n${JSON.stringify(stock, null, 2)}`;
+    )}\n\nIN-STOCK MEDICINES (max 50):\n${JSON.stringify(stockCapped, null, 2)}`;
 
     const raw = await callZAIWithTimeout({
       messages: [
