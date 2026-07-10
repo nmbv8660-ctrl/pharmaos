@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPaymentRequestsDB } from '@/lib/pharma/db-store';
+import { getPaymentRequestsDB, getAllPaymentRequestsDB } from '@/lib/pharma/db-store';
 
 export const runtime = 'nodejs';
+
+// Platform Admin account ID — hardcoded for server-side verification.
+const PLATFORM_ADMIN_ACCOUNT_ID = 'acct-dev-john-0001';
 
 /**
  * GET /api/payments/requests?account_id=xxx&status=pending
  *
- * Returns all payment requests for an account (optionally filtered by status).
- * Used by the admin "Payment Requests" panel.
+ * Returns payment requests:
+ * - If account_id is the Platform Admin → returns ALL requests from ALL stores
+ * - If account_id is a regular store → returns ONLY that store's requests
+ *
+ * SECURITY: The Platform Admin check uses a hardcoded account ID comparison.
+ * Regular store owners can only see their own requests, never other stores'.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -19,13 +26,31 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'account_id is required' }, { status: 400 });
     }
 
-    const requests = await getPaymentRequestsDB(accountId, status);
+    const isPlatformAdmin = accountId === PLATFORM_ADMIN_ACCOUNT_ID;
+
+    // Platform Admin sees ALL payment requests across ALL stores
+    // Regular store owners see ONLY their own requests
+    const requests = isPlatformAdmin
+      ? await getAllPaymentRequestsDB(status)
+      : await getPaymentRequestsDB(accountId, status);
+
+    // Fetch store names for each request (so platform admin can see which store submitted)
+    let storeNameMap: Record<string, string> = {};
+    if (isPlatformAdmin) {
+      const { db } = await import('@/lib/db');
+      const accounts = await db.storeAccount.findMany({
+        select: { id: true, store_name: true },
+      });
+      storeNameMap = Object.fromEntries(accounts.map(a => [a.id, a.store_name]));
+    }
 
     return NextResponse.json({
       success: true,
+      is_platform_admin: isPlatformAdmin,
       requests: requests.map(r => ({
         id: r.id,
         account_id: r.account_id,
+        store_name: storeNameMap[r.account_id] || 'Unknown Store',
         customer_name: r.customer_name,
         customer_email: r.customer_email,
         customer_phone: r.customer_phone,

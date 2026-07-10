@@ -10,6 +10,7 @@ import {
 interface PaymentRequest {
   id: string;
   account_id: string;
+  store_name?: string; // Only populated for Platform Admin view
   customer_name: string;
   customer_email: string | null;
   customer_phone: string | null;
@@ -27,7 +28,7 @@ interface PaymentRequest {
   created_at: string;
 }
 
-export function PaymentRequestsPanel({ accountId }: { accountId: string }) {
+export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId: string; isPlatformAdmin?: boolean }) {
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
@@ -62,7 +63,8 @@ export function PaymentRequestsPanel({ accountId }: { accountId: string }) {
       const res = await fetch('/api/payments/approve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request_id: requestId, reviewed_by: 'owner' }),
+        // SECURITY: Pass reviewer_account_id — API verifies this is the Platform Admin
+        body: JSON.stringify({ request_id: requestId, reviewer_account_id: accountId }),
       });
       const json = await res.json();
       if (json.success) {
@@ -92,7 +94,8 @@ export function PaymentRequestsPanel({ accountId }: { accountId: string }) {
         body: JSON.stringify({
           request_id: showRejectModal.id,
           reject_reason: rejectReason,
-          reviewed_by: 'owner',
+          // SECURITY: Pass reviewer_account_id — API verifies this is the Platform Admin
+          reviewer_account_id: accountId,
         }),
       });
       const json = await res.json();
@@ -158,6 +161,9 @@ export function PaymentRequestsPanel({ accountId }: { accountId: string }) {
             <table className="w-full text-xs">
               <thead className="bg-slate-950/60 border-b border-slate-800">
                 <tr>
+                  {isPlatformAdmin && (
+                    <th className="text-left p-3 text-slate-400 font-medium">Store</th>
+                  )}
                   <th className="text-left p-3 text-slate-400 font-medium">Customer</th>
                   <th className="text-left p-3 text-slate-400 font-medium">Plan</th>
                   <th className="text-left p-3 text-slate-400 font-medium">Amount</th>
@@ -171,6 +177,12 @@ export function PaymentRequestsPanel({ accountId }: { accountId: string }) {
               <tbody className="divide-y divide-slate-800/50">
                 {requests.map(req => (
                   <tr key={req.id} className="hover:bg-slate-900/30">
+                    {isPlatformAdmin && (
+                      <td className="p-3">
+                        <div className="font-medium text-slate-200">{req.store_name || 'Unknown'}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">{req.account_id?.slice(0, 12)}</div>
+                      </td>
+                    )}
                     <td className="p-3">
                       <div className="font-medium text-slate-200">{req.customer_name}</div>
                       {req.customer_email && <div className="text-[10px] text-slate-500">{req.customer_email}</div>}

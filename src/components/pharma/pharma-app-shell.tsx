@@ -34,7 +34,7 @@ import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
   isReadOnly, registerDevice, checkDeviceLimit, setAccountPlan
 } from '@/lib/pharma/pricing';
-import { isDevAccount } from '@/lib/pharma/dev-account';
+import { isDevAccount, isPlatformAdmin } from '@/lib/pharma/dev-account';
 import { ScrollText, History, CreditCard as CreditCardIcon } from 'lucide-react';
 
 interface PharmaAppShellProps {
@@ -348,6 +348,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     ] : []),
 
     // === OWNER PAGES (Owner sees ONLY these — per user's exact list) ===
+    // SECURITY: "Payment Requests" panel is ONLY for Platform Admin (software owner).
+    // Regular store owners see "Renew Plan" instead (to submit their own payments).
+    // Platform Admin is determined by isPlatformAdmin(accountId) — a hardcoded
+    // account ID check, NOT a role that any client can set.
     ...(currentRole === 'owner' ? [
       { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
@@ -362,7 +366,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
       { route: 'pricing' as AppRoute, label: 'Pricing & Plans', icon: CreditCardIcon },
-      { route: 'payment-requests' as AppRoute, label: 'Payment Requests', icon: CreditCard },
+      // PLATFORM ADMIN ONLY: Payment Requests panel (approve/reject client payments)
+      ...(isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
+        ? [{ route: 'payment-requests' as AppRoute, label: 'Payment Requests', icon: CreditCard }]
+        : []),
+      // STORE OWNER ONLY: Renew Plan (submit their own Easypaisa payment)
+      ...(!isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
+        ? [{ route: 'renew-plan' as AppRoute, label: 'Renew Plan', icon: CreditCard }]
+        : []),
       { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
     ] : []),
   ];
@@ -689,7 +700,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 />
               )}
 
-              {currentRoute === 'renew-plan' && currentRole === 'owner' && storeAccount?.id && (
+              {currentRoute === 'renew-plan' && currentRole === 'owner' && storeAccount?.id && !isPlatformAdmin(storeAccount.id) && (
                 <PaymentRequestView
                   accountId={storeAccount.id}
                   initialTier={pendingPlanSelection?.tier}
@@ -702,8 +713,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 />
               )}
 
-              {currentRoute === 'payment-requests' && currentRole === 'owner' && storeAccount?.id && (
-                <PaymentRequestsPanel accountId={storeAccount.id} />
+              {currentRoute === 'payment-requests' && currentRole === 'owner' && storeAccount?.id && isPlatformAdmin(storeAccount.id) && (
+                <PaymentRequestsPanel accountId={storeAccount.id} isPlatformAdmin />
               )}
             </motion.div>
           </AnimatePresence>

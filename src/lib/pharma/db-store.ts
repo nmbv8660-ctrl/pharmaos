@@ -446,6 +446,18 @@ export async function getPaymentRequestsDB(accountId: string, status?: string) {
   });
 }
 
+/**
+ * Get ALL payment requests across ALL accounts.
+ * ONLY the Platform Admin should call this — it returns every payment
+ * request from every store, not filtered by account_id.
+ */
+export async function getAllPaymentRequestsDB(status?: string) {
+  return db.paymentRequest.findMany({
+    where: status ? { status } : {},
+    orderBy: { created_at: 'desc' },
+  });
+}
+
 export async function updatePaymentRequestStatusDB(
   requestId: string,
   status: 'approved' | 'rejected',

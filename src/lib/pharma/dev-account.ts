@@ -70,6 +70,7 @@ export const DEV_ACCOUNT: StoreAccount = {
   created_at: new Date('2024-01-01T00:00:00.000Z').toISOString(),
   is_active: true,
   is_dev_account: true,
+  is_platform_admin: true, // ONLY this account can approve/reject payment requests
 };
 
 /**
@@ -122,4 +123,26 @@ export function isDevEmail(email: string): boolean {
 export function isDevStoreName(storeName: string): boolean {
   if (!storeName) return false;
   return storeName.toLowerCase().trim() === DEV_STORE_NAME.toLowerCase();
+}
+
+/**
+ * Check if the given account ID is a Platform Admin.
+ * Platform Admin = the software owner (Dev John) who can approve/reject payments.
+ * Regular store owners NEVER have this permission, even though their role is "owner".
+ *
+ * SECURITY: This is the ONLY function that grants payment-approval permission.
+ * It checks against a hardcoded account ID — not a role, not a flag that could
+ * be set by a client. Regular store accounts can NEVER get this permission.
+ */
+export function isPlatformAdmin(accountId: string | null | undefined): boolean {
+  if (!accountId) return false;
+  return accountId === DEV_ACCOUNT_ID;
+}
+
+/**
+ * Get the Platform Admin account ID (for API route verification).
+ * API routes use this to verify the requester is authorized to approve/reject.
+ */
+export function getPlatformAdminId(): string {
+  return DEV_ACCOUNT_ID;
 }

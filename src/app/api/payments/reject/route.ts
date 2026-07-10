@@ -3,18 +3,32 @@ import { updatePaymentRequestStatusDB } from '@/lib/pharma/db-store';
 
 export const runtime = 'nodejs';
 
+// Platform Admin account ID — hardcoded for server-side verification.
+const PLATFORM_ADMIN_ACCOUNT_ID = 'acct-dev-john-0001';
+
 /**
  * POST /api/payments/reject
  *
- * Admin rejects a payment request with a reason.
+ * PLATFORM ADMIN ONLY — rejects a payment request with a reason.
  * The customer will see the rejection reason in their Renew Plan page.
  *
- * Body: { request_id, reject_reason, reviewed_by }
+ * SECURITY: This endpoint verifies that the requester is the Platform Admin.
+ * Regular store owners CANNOT reject payments.
+ *
+ * Body: { request_id, reject_reason, reviewer_account_id }
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { request_id, reject_reason, reviewed_by } = body;
+    const { request_id, reject_reason, reviewer_account_id } = body;
+
+    // SECURITY CHECK: Only Platform Admin can reject payments
+    if (!reviewer_account_id || reviewer_account_id !== PLATFORM_ADMIN_ACCOUNT_ID) {
+      return NextResponse.json(
+        { success: false, error: 'FORBIDDEN — only Platform Admin can reject payments. Store owners cannot reject their own requests.' },
+        { status: 403 }
+      );
+    }
 
     if (!request_id) {
       return NextResponse.json({ success: false, error: 'request_id is required' }, { status: 400 });
@@ -25,7 +39,7 @@ export async function POST(req: NextRequest) {
 
     await updatePaymentRequestStatusDB(request_id, 'rejected', {
       reject_reason: reject_reason.trim(),
-      reviewed_by: reviewed_by || 'admin',
+      reviewed_by: PLATFORM_ADMIN_ACCOUNT_ID,
     });
 
     return NextResponse.json({

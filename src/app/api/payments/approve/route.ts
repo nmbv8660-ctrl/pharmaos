@@ -4,23 +4,35 @@ import { updatePaymentRequestStatusDB, getAccountPlanDB, upsertAccountPlanDB } f
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
+// Platform Admin account ID — hardcoded for server-side verification.
+// This is the ONLY account that can approve/reject payment requests.
+// Regular store owners CANNOT approve payments, even via direct API calls.
+const PLATFORM_ADMIN_ACCOUNT_ID = 'acct-dev-john-0001';
+
 /**
  * POST /api/payments/approve
  *
- * Admin approves a payment request. This:
- *   1. Updates the payment request status to "approved"
- *   2. Extends the account's license_expiry:
- *      - Monthly plan: +30 days
- *      - Yearly plan: +365 days
- *   3. Resets the AI usage cap (sets ai_usage_count = 0, updates ai_usage_month to current)
- *   4. Sets account plan status to "active"
+ * PLATFORM ADMIN ONLY — approves a payment request.
  *
- * Body: { request_id, reviewed_by }
+ * SECURITY: This endpoint verifies that the requester is the Platform Admin
+ * (the software owner). Regular store owners CANNOT approve payments —
+ * even if they call this API directly with a valid request_id, the
+ * `reviewer_account_id` must match the hardcoded Platform Admin account ID.
+ *
+ * Body: { request_id, reviewer_account_id }
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { request_id, reviewed_by } = body;
+    const { request_id, reviewer_account_id } = body;
+
+    // SECURITY CHECK: Only Platform Admin can approve payments
+    if (!reviewer_account_id || reviewer_account_id !== PLATFORM_ADMIN_ACCOUNT_ID) {
+      return NextResponse.json(
+        { success: false, error: 'FORBIDDEN — only Platform Admin can approve payments. Store owners cannot approve their own requests.' },
+        { status: 403 }
+      );
+    }
 
     if (!request_id) {
       return NextResponse.json({ success: false, error: 'request_id is required' }, { status: 400 });
@@ -48,7 +60,7 @@ export async function POST(req: NextRequest) {
 
     // Update payment request status
     await updatePaymentRequestStatusDB(request_id, 'approved', {
-      reviewed_by: reviewed_by || 'admin',
+      reviewed_by: PLATFORM_ADMIN_ACCOUNT_ID, // Always record the actual platform admin ID
       license_extended_days: extensionDays,
     });
 

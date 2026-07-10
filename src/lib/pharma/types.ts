@@ -407,6 +407,13 @@ export interface StoreAccount {
    * Seeded hardcoded account only — cannot be created via normal registration.
    */
   is_dev_account?: boolean;
+  /**
+   * PLATFORM ADMIN — the software owner (not a client pharmacy owner).
+   * When true: can see Payment Requests panel, approve/reject payments.
+   * Regular store accounts NEVER have this flag, even their "Owner" role login.
+   * Only the Dev John / Platform Admin seeded account has this.
+   */
+  is_platform_admin?: boolean;
 }
 
 export interface SellerStats {
