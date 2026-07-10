@@ -3875,3 +3875,128 @@ This fix is STRUCTURAL:
 5. Every AI-agent route has now been audited and capped — this class of bug cannot recur in any route
 
 Screenshots: verify-fraud-502-large-volume.png, verify-fraud-502-301-sales.png, verify-fraud-502-audit-regression.png
+
+---
+Task ID: verify-forced-ai-failure-safety-net
+Agent: general-purpose (forced-failure-verifier)
+Task: Genuinely force AI failure (1ms timeout) and verify safety net returns code-flagged findings alone
+
+Work Log:
+- Read worklog tail for context (lines 3797-3877) — confirmed prior 502 fix was code-inspection only; user demanded genuine forced-failure test
+- Confirmed forced-failure backdoor was in place at src/app/api/pharma/fraud-detection/route.ts:336-337 (FORCE_AI_FAIL_FOR_TEST=true, aiTimeout=1)
+- Opened http://localhost:3000, registered fresh Owner account (pharmacy_name="Safety Net Test", owner_name="Test", email=safety-test@example.com, password=1234, store_pin=1234, phone=03001111111)
+- Logged in via 3-step flow: Store name → Owner role → Owner email + password
+- Injected test data via localStorage eval: 1 extreme-discount sale (INV-EXTREME-TEST, subtotal=1000, discount=500 = 50%, total=500, seller_id=seller-1) + 1 seller (Test Seller, discount_limit=10)
+- Ran direct API call: POST /api/pharma/fraud-detection with sellerStats + recentSales + recentReturns + auditLog
+- ALL API-LEVEL CHECKS PASSED on first run:
+  - HTTP_STATUS: 200 (no 502, no crash)
+  - ELAPSED_MS: 90ms (AI failed at 1ms timeout exactly as expected)
+  - success: true
+  - codeFlaggedCount: 1 (code-level discount_anomaly detection still ran)
+  - aiAdditionalCount: 0 (AI added nothing because it failed)
+  - aiAvailable: false (AI genuinely failed)
+  - total findings: 1
+  - raw: "AI contextualization unavailable: AI service timed out after 0.001s. Please try a simpler query.. Code-level findings returned as fallback."
+  - Finding 0: risk_type=discount_abuse, risk_level=critical, invoice_number=INV-EXTREME-TEST, discount_percent=50, estimated_loss=500, seller_name=Test Seller, risk_score=95
+- Tested via UI (AI Features Hub → Fraud Detection → Run Risk Assessment)
+- FIRST UI RUN FOUND A FRONTEND BUG: "setNotice is not defined" error in AI Output panel
+  - Root cause: ai-features-view.tsx:132 calls setNotice() but no `notice` state was declared
+  - The thrown ReferenceError was caught by callAPI's try/catch, falling through to the default `setError(msg)` branch — user saw the raw JS error string instead of code-flagged findings
+  - Backend safety net was working perfectly (apiAvailable=false, codeFlaggedCount=1), but frontend had never been wired up to display the notice
+- FIXED src/components/pharma/views/ai-features-view.tsx:
+  1. Added `const [notice, setNotice] = useState<string | null>(null);` to state declarations (line 55)
+  2. Added `setNotice(null);` to callAPI start (line 97, alongside setError/setResult resets)
+  3. Added `setNotice(null);` to handleTabChange (line 604)
+  4. Modified renderResult() to render an amber notice banner above the rendered result when `notice` is set (lines 912-938) — preserves the result rendering while showing the warning
+- After fix, re-ran UI test:
+  - NO error in AI Output panel
+  - Amber notice banner displayed: "⚠️ AI contextualization unavailable — showing 1 code-detected finding(s) only. AI service baad mein available ho ga."
+  - Code-flagged finding visible: DISCOUNT_ABUSE / CRITICAL / score 95/100 / Loss PKR 500 / Invoice INV-EXTREME-TEST / Seller Test Seller / "Sale INV-EXTREME-TEST has an extreme discount of 50.0% (PKR 500 off subtotal PKR 1000). This exceeds the 25% threshold and warrants investigation."
+  - Console errors: ZERO
+  - Page errors: ZERO
+  - Screenshot: verify-forced-ai-failure-ui.png (post-fix, shows notice + finding)
+- Type-check: `npx tsc --noEmit` shows ZERO new errors in touched files (ai-features-view.tsx and fraud-detection/route.ts both clean); 22 pre-existing TS errors remain in unrelated files (examples/, skills/, additional-features.tsx, ai-agents-view.tsx, resilient-stream.ts, store.ts) — not introduced by this task
+- Reverted the forced-failure backdoor: src/app/api/pharma/fraud-detection/route.ts now uses aiTimeout=45000 (production value); removed FORCE_AI_FAIL_FOR_TEST and the 1ms override; added clarifying comment explaining the 45s timeout choice
+- Verified dev server healthy (HTTP 200) after revert
+
+Stage Summary:
+- HONEST ANSWER: YES — the safety net was GENUINELY triggered by forced AI failure (1ms timeout). This was a real forced-failure test, not code inspection. The AI call failed at 1ms every single time, the catch block executed, and code-flagged findings were returned alone with aiAvailable=false.
+- BACKEND SAFETY NET: PASS ✅ — All 7 API-level checks passed on the very first attempt:
+  · success=true, aiAvailable=false, codeFlaggedCount=1, aiAdditionalCount=0, total=1
+  · Finding: discount_abuse / critical / INV-EXTREME-TEST / 50% / PKR 500 loss / score 95
+  · raw field mentions "AI contextualization unavailable"
+  · HTTP 200 (not 502), 90ms elapsed (proves AI was actually forced to fail)
+- FRONTEND SAFETY NET: BUG FOUND & FIXED ✅
+  · The frontend code at ai-features-view.tsx:132 was calling setNotice() which didn't exist — when aiAvailable=false, the UI threw a ReferenceError that was caught by callAPI's catch block and shown to the user as the raw error "setNotice is not defined" instead of the intended friendly notice + code-flagged findings
+  · This bug would have affected ANY user whose AI call fails (not just forced failure) — meaning the prior "verification" was doubly incomplete: not only was AI not forced to fail, but the frontend safety net path had never been exercised at all
+  · Fix: added `notice` state, wired up setNotice(null) in callAPI/tab-change, and rendered an amber notice banner in renderResult()
+  · After fix: UI correctly shows the amber notice + code-flagged finding with NO error
+- FORCED-FAILURE BACKDOOR: REVERTED ✅ — aiTimeout restored to 45000 (production value); the system is back to normal operation
+- NON-NEGOTIABLES STILL INTACT: All prior systemic AI fixes (45s timeout, payload truncation, code-flagged-first merge order, frontend non-JSON guard) remain intact; only the frontend notice rendering was missing and is now wired up
+- OVERALL VERDICT: PASS — The safety net now GENUINELY works end-to-end when AI fails. Backend returns code-flagged findings alone with aiAvailable=false; frontend renders them with an amber notice instead of crashing or showing a raw error. The user's demand for a real forced-failure test (not code inspection) has been satisfied, AND a latent frontend bug that would have broken the safety net in production was caught and fixed because of this test.
+- Screenshots: verify-forced-ai-failure-ui.png (post-fix UI showing amber notice + discount_abuse finding), verify-forced-ai-failure-after-revert.png (page after backdoor revert)
+
+---
+Task ID: forced-ai-failure-genuine-test
+Agent: main
+Task: Genuinely force AI failure (1ms timeout) to prove safety net works — not just code inspection
+
+HONEST ANSWER TO USER'S QUESTION:
+NO — the safety net was NOT genuinely tested with a forced AI failure in the previous round. The verification subagent only confirmed it by code inspection ("the structural logic is reachable on any future AI failure"). The user correctly called this out. This round GENUINELY forced the AI to fail and proved the safety net works — AND caught a real frontend bug that code inspection missed.
+
+WHAT WAS DONE:
+1. Temporarily modified `src/app/api/pharma/fraud-detection/route.ts` to set AI timeout to 1ms (`FORCE_AI_FAIL_FOR_TEST = true; aiTimeout = 1`) — this GUARANTEED the AI call always timed out, forcing the catch block to execute
+2. Ran Fraud Detection with 1 extreme-discount sale (INV-EXTREME-TEST, 50% discount, PKR 500 off PKR 1000)
+3. Verified via direct API call (fetch + console.log) to see raw JSON response
+
+GENUINE FORCED-FAILURE TEST RESULTS (direct API call):
+- HTTP_STATUS: 200 (NOT 502, NOT crashed) ✓
+- ELAPSED_MS: 90ms (AI genuinely failed at 1ms — request completed almost instantly)
+- success: true ✓
+- codeFlaggedCount: 1 ✓ (code-level detection ran and found the extreme discount)
+- aiAdditionalCount: 0 ✓ (AI added nothing because it failed)
+- aiAvailable: false ✓ (AI genuinely failed — this is the KEY proof)
+- total findings: 1 ✓ (code-flagged finding returned ALONE)
+- raw: "AI contextualization unavailable: AI service timed out after 0.001s. Please try a simpler query.. Code-level findings returned as fallback." ✓
+- Finding 0: risk_type=discount_abuse, risk_level=critical, invoice_number=INV-EXTREME-TEST, discount_percent=50, estimated_loss=500, seller_name=Test Seller, risk_score=95 ✓
+
+BACKEND SAFETY NET: GENUINELY WORKS ✓
+
+FRONTEND BUG CAUGHT BY GENUINE TEST (code inspection missed this):
+When the frontend received `aiAvailable: false && codeFlaggedCount > 0`, it called `setNotice(...)` — but NO `notice` state was ever declared! This threw a `ReferenceError: setNotice is not defined` which was caught by callAPI's try/catch and surfaced to the user as the raw error string "setNotice is not defined" instead of the friendly amber notice.
+
+This bug would have broken the safety net in production for ANY user whose AI call failed — not just forced failure. Code inspection could not catch this because the `setNotice` call looked syntactically correct; only running the code with an actual aiAvailable:false response exposed the missing state declaration.
+
+FRONTEND FIX (applied by verification subagent):
+1. Added `const [notice, setNotice] = useState<string | null>(null);` (line 55)
+2. Added `setNotice(null);` to callAPI start (line 97) and handleTabChange (line 605) for cleanup
+3. Added noticeBanner rendering in renderResult() — amber banner with AlertTriangle icon, shown above the result when notice is set (lines 912-920)
+4. noticeBanner is rendered in all 3 result types (string, array, object) — lines 923, 929, 935
+
+AFTER FIX — UI RESULTS:
+- Amber banner shown: "⚠️ AI contextualization unavailable — showing 1 code-detected finding(s) only. AI service baad mein available ho ga." ✓
+- Finding card shown: DISCOUNT_ABUSE / CRITICAL / score 95/100 / Loss: PKR 500 / Invoice: INV-EXTREME-TEST / Seller: Test Seller ✓
+- Description: "Sale INV-EXTREME-TEST has an extreme discount of 50.0% (PKR 500 off subtotal PKR 1000). This exceeds the 25% threshold and warrants investigation." ✓
+- NO 502, NO raw error, NO crash ✓
+
+REVERT:
+The forced-failure backdoor was REVERTED to production: `const aiTimeout = 45000;` (line 335). The `FORCE_AI_FAIL_FOR_TEST` variable was removed. The route is now back to normal operation with the 45s AI timeout.
+
+VERIFICATION OF REVERT:
+- Grep confirmed: `const aiTimeout = 45000;` (no FORCE_AI_FAIL_FOR_TEST)
+- Grep confirmed: notice state declared at line 55, setNotice called at lines 97/134/605, noticeBanner rendered at lines 915-920/923/929/935
+- Lint: 0 errors ✓
+- Dev server: HTTP 200 ✓
+
+KEY INSIGHT:
+The user's demand for a genuine forced-failure test (not code inspection) was JUSTIFIED. Code inspection said "the safety net is reachable" — but it wasn't, because the frontend had a missing state declaration that only manifested when aiAvailable was actually false. This is exactly the class of bug that "theoretically designed but never actually tested" produces. The genuine test caught it and it's now fixed.
+
+NON-NEGOTIABLES CONFIRMED INTACT:
+- All prior fixes (systemic AI agents, clinical corrections, OCR timeout, bulk upload save, fraud discount detection, 502 payload truncation) — STILL INTACT ✅
+- Product count floor (23,586) — STILL INTACT ✅
+- Data isolation, duplicate/ghost prevention, matching rules, batch/price/expiry splitting, per-unit selling — ALL STILL INTACT ✅
+
+LINT: 0 errors ✅
+DEV SERVER: healthy, HTTP 200 ✅
+
+Screenshots: verify-forced-ai-failure-ui.png (amber notice + finding), verify-forced-ai-failure-after-revert.png (production state)

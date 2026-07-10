@@ -328,12 +328,18 @@ ${JSON.stringify(slimAudit, null, 2)}`;
     let aiAvailable = false;
 
     try {
+      // AI timeout: 45s. The infrastructure gateway trips at 60s, so a 45s
+      // timeout guarantees the handler always reaches the catch block BEFORE
+      // the gateway returns a 502 — making the safety net structurally
+      // reachable. See STEP 3 comment above for full reasoning.
+      const aiTimeout = 45000;
+
       raw = await callZAIWithTimeout({
         messages: [
           { role: 'assistant', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-      }, 45000); // 45s timeout — leaves 15s buffer before the 60s gateway limit
+      }, aiTimeout);
 
       const cleaned = raw
         .replace(/```json\n?/g, '')

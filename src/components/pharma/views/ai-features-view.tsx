@@ -52,6 +52,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [amcLocked, setAmcLocked] = useState(false);
 
   // Prescription OCR state
@@ -93,6 +94,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setLoading(true);
     setError(null);
     setResult(null);
+    setNotice(null);
     try {
       const license = getLicense();
       logAuditEvent({
@@ -600,6 +602,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setActiveTab(tab);
     setResult(null);
     setError(null);
+    setNotice(null);
   };
 
   // ============================================================
@@ -906,9 +909,33 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         </div>
       );
     }
-    if (typeof result === 'string') return renderStringResult(result);
-    if (Array.isArray(result)) return renderArrayResult(result);
-    return renderObjectResult(result);
+    // FRAUD DETECTION SAFETY NET NOTICE: when AI was unavailable but code-flagged
+    // findings exist, show an amber notice above the rendered result so the user
+    // understands why no AI-added findings are present.
+    const noticeBanner = notice ? (
+      <div className="mb-3 bg-amber-500/10 border border-amber-500/40 rounded-lg p-3 flex items-start gap-2">
+        <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
+        <p className="text-xs text-amber-300 font-medium leading-relaxed">{notice}</p>
+      </div>
+    ) : null;
+    if (typeof result === 'string') return (
+      <div>
+        {noticeBanner}
+        {renderStringResult(result)}
+      </div>
+    );
+    if (Array.isArray(result)) return (
+      <div>
+        {noticeBanner}
+        {renderArrayResult(result)}
+      </div>
+    );
+    return (
+      <div>
+        {noticeBanner}
+        {renderObjectResult(result)}
+      </div>
+    );
   };
 
   // ============================================================
