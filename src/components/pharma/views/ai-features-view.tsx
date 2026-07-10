@@ -603,7 +603,67 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   const renderArrayResult = (arr: any[]) => (
     <div className="space-y-2 max-h-[500px] overflow-y-auto">
       <p className="text-xs text-brand font-semibold mb-2">{arr.length} items returned</p>
-      {arr.map((item, i) => (
+      {arr.map((item, i) => {
+        // ── FRAUD DETECTION renderer — displays rich evidence fields ──
+        // Triggered when the item has risk_type or risk_level (fraud findings)
+        if (item.risk_type || item.risk_level) {
+          const riskColor = item.risk_level === 'critical' ? 'red'
+            : item.risk_level === 'high' ? 'orange'
+            : item.risk_level === 'medium' ? 'amber'
+            : 'slate';
+          const riskClasses: Record<string, string> = {
+            red: 'border-red-500/50 bg-red-950/30 text-red-300',
+            orange: 'border-orange-500/50 bg-orange-950/30 text-orange-300',
+            amber: 'border-amber-500/50 bg-amber-950/30 text-amber-300',
+            slate: 'border-slate-700/50 bg-slate-900/30 text-slate-300',
+          };
+          return (
+            <div key={i} className={`border rounded-lg p-3 text-xs ${riskClasses[riskColor]}`}>
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <span className="font-bold uppercase tracking-wide">{item.risk_type || 'unknown'}</span>
+                  <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-black/30">
+                    {item.risk_level || 'unknown'}
+                  </span>
+                  {item.risk_score != null && (
+                    <span className="ml-2 text-[10px] font-mono opacity-70">score: {item.risk_score}/100</span>
+                  )}
+                </div>
+                {item.estimated_loss != null && item.estimated_loss > 0 && (
+                  <span className="font-mono font-bold">Loss: PKR {item.estimated_loss}</span>
+                )}
+              </div>
+              <p className="text-slate-200 mb-2">{item.description}</p>
+              {/* Concrete evidence for the flagged transaction */}
+              <div className="grid grid-cols-2 gap-1 text-[10px] mb-2 opacity-90">
+                {item.invoice_number && <span>Invoice: <span className="font-mono font-bold">{item.invoice_number}</span></span>}
+                {item.seller_name && <span>Seller: {item.seller_name}</span>}
+                {item.discount_percent != null && <span>Discount: <span className="font-bold">{item.discount_percent}%</span></span>}
+                {item.discount_amount != null && <span>Discount Amt: PKR {item.discount_amount}</span>}
+                {item.subtotal != null && <span>Subtotal: PKR {item.subtotal}</span>}
+                {item.sale_date && <span>Date: {item.sale_date?.slice(0, 10)}</span>}
+              </div>
+              {Array.isArray(item.evidence) && item.evidence.length > 0 && (
+                <div className="bg-black/20 rounded p-2 mb-2">
+                  <p className="text-[9px] uppercase opacity-60 mb-1">Evidence:</p>
+                  {item.evidence.map((ev: any, j: number) => (
+                    <p key={j} className="text-[10px] font-mono opacity-80">• [{ev.type}] {ev.ref}: {ev.detail}</p>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2 text-[10px]">
+                {item.recommended_action && (
+                  <span className="px-2 py-0.5 rounded bg-brand/20 text-brand">Action: {item.recommended_action}</span>
+                )}
+              </div>
+              {item.prevention_tip && (
+                <p className="mt-2 text-[10px] text-slate-400 italic">💡 {item.prevention_tip}</p>
+              )}
+            </div>
+          );
+        }
+        // ── DEFAULT renderer for non-fraud results (medicines, substitutions, etc.) ──
+        return (
         <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 text-xs">
           <div className="flex justify-between items-start mb-1">
             <p className="font-semibold text-slate-200">
@@ -640,7 +700,8 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
             <p className="mt-1 text-[10px] text-slate-500 italic">{item.note}</p>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 

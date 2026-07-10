@@ -3515,3 +3515,193 @@ This fix is STRUCTURAL, not a patch:
 - Future code that tries to show a "success" status for unsaved items would have to actively bypass the split stats AND the read-back verification — both are now structural
 
 Screenshots: verify-bulk-fix-account1-stats.png, verify-bulk-fix-account1-search.png, verify-bulk-fix-account2-stats.png, verify-bulk-fix-account2-search.png
+
+---
+Task ID: verify-fraud-discount-fix
+Agent: general-purpose (fraud-verifier)
+Task: Verify code-level discount-anomaly detection in Fraud Detection
+
+Work Log:
+- Read last ~150 lines of worklog.md for context (previous task: bulk-upload-clean-items-not-persisting-fix, verified on 2 fresh registrations — data isolation intact).
+- Confirmed dev server healthy (HTTP 200 on http://localhost:3000).
+- Reviewed the applied fix in src/app/api/pharma/fraud-detection/route.ts:
+  - DISCOUNT_ANOMALY_THRESHOLD_PERCENT = 25 (constant)
+  - DISCOUNT_ANOMALY_MIN_AMOUNT = 50 PKR (avoids flagging tiny rounding discounts)
+  - detectDiscountAnomalies(): iterates ALL sales, calculates discount_amount / subtotal * 100, flags if both >=25% AND >=PKR 50
+  - Risk tiers: 25-30%=medium(60), 30-40%=high(75), 40-50%=high(85), 50%+=critical(95)
+  - Data-integrity flag: discount > 0 but subtotal = 0 (risk_type: price_manipulation, risk_level: high, score 75)
+  - detectReturnAnomalies(): flags sellers with return rate >=20% OR refund rate >=15%
+  - AI is now instructed to NOT remove pre-flagged findings; only ADD additional patterns (collusion, after-hours, etc.)
+  - Safety net: if AI fails or returns nothing, code-flagged findings are STILL returned
+  - Response includes codeFlaggedCount and aiAdditionalCount fields
+- Opened app at http://localhost:3000 (PharmaOS login page).
+- Registered a fresh owner account (account_id: acct-qn2443a4ud44w, pharmacy_name: "Fraud Test Pharmacy", email: fraud-test@example.com, phone: 03009999999 to avoid collision with existing accounts).
+- Confirmed Owner sidebar (Dashboard, AI Features Hub, etc.) visible — logged in successfully.
+- Injected 3 test sales via localStorage (po_<acctId>_sales) with distinct discount levels:
+  - INV-SMALL-001: subtotal=200, discount=10 → 5.0% (should NOT be flagged)
+  - INV-BORDER-002: subtotal=100, discount=22 → 22.0% (should NOT be flagged — below 25% threshold)
+  - INV-EXTREME-003: subtotal=1000, discount=500 → 50.0% (SHOULD be flagged as critical)
+- Added test seller via localStorage (po_<acctId>_sellers): id=seller-1, full_name="Test Seller", discount_limit=10.
+- Navigated to AI Features Hub → clicked "Fraud Detection" tab → clicked "Run Risk Assessment" button.
+- Waited ~25s for AI processing, took screenshot: /home/z/my-project/verify-fraud-fix-result.png.
+- UI showed: "Sellers analysed: 1 | Recent sales: 3 | 1 items returned | Item 1 | Risk: critical" — exactly ONE finding at critical level (the extreme-discount sale). 5% and 22% sales correctly NOT flagged.
+- Verified via direct API call (POST /api/pharma/fraud-detection with Bearer session token from po_session_token):
+  - Response: success=true, codeFlaggedCount=1, aiAdditionalCount=0, totalFindings=1
+  - Finding details: risk_type="discount_abuse", risk_level="critical", risk_score=95, seller_name="Test Seller", invoice_number="INV-EXTREME-003", discount_percent=50, discount_amount=500, subtotal=1000, estimated_loss=500, recommended_action="interview_seller", description="Sale INV-EXTREME-003 has an extreme discount of 50.0% (PKR 500 off subtotal PKR 1000). This exceeds the 25% threshold and warrants investigation.", evidence=[{ type:"sale", ref:"INV-EXTREME-003", detail:"Invoice INV-EXTREME-003 | Seller: Test Seller | Date: ... | Subtotal: PKR 1000 | Discount: PKR 500 (50.0%) | Total: PKR 500" }]
+  - AI returned NO additional findings (aiAdditionalCount=0) — code-level detection did all the work, AI served as supplementary analyzer with no false removals.
+- False-positive check: removed the extreme-discount sale (filter out id='sale-test-extreme'), leaving only 5% and 22% sales.
+- Re-ran Fraud Detection (both via UI button click AND direct API call).
+- UI result: only the input-stats card visible ("Sellers analysed: 1, Recent sales: 2, Recent returns: 0"); NO "items returned" section (zero findings → renderer hides empty array).
+- Direct API response: success=true, codeFlaggedCount=0, aiAdditionalCount=0, totalFindings=0, findings=[]
+- Confirmed: 5% (INV-SMALL-001) and 22% (INV-BORDER-002) sales correctly NOT flagged — no false positives.
+- Screenshot: /home/z/my-project/verify-fraud-no-false-positive.png
+- Console: ZERO errors, ZERO warnings related to fraud detection. Only benign HMR/PWA/Registration logs.
+- Browser errors: ZERO.
+
+THRESHOLD VERIFICATION TABLE:
+| Test Sale       | Subtotal | Discount | Discount % | Expected             | Actual (flagged?)                       |
+|-----------------|----------|----------|------------|----------------------|------------------------------------------|
+| INV-SMALL-001   | 200      | 10       | 5.0%       | NOT flagged          | NOT flagged ✓                            |
+| INV-BORDER-002  | 100      | 22       | 22.0%      | NOT flagged          | NOT flagged ✓                            |
+| INV-EXTREME-003 | 1000     | 500      | 50.0%      | FLAGGED (critical)   | FLAGGED — critical, score 95, loss 500 ✓ |
+
+Stage Summary:
+- ROOT CAUSE CONFIRMATION: This was a MISSING FEATURE (not a broken threshold). The previous version had ZERO code-level discount calculation — it delegated entirely to the AI with vague instructions like "flag repeated discounts at seller's max allowed %". There was no explicit threshold, no per-sale percentage computation, no concrete evidence assembly. The AI was expected to "notice" suspicious discounts from raw JSON across up to 200 sales, which it does not do reliably. Same bug pattern as the pre-calculated financial figures issue: delegating deterministic math to a non-deterministic LLM. The fix adds the missing deterministic code-level detection layer that should always have existed.
+- THRESHOLD VERIFICATION: ALL 3 test cases passed exactly as expected. 5% and 22% (both below 25% threshold) were NOT flagged; 50% (above 50% threshold) WAS flagged as critical with risk_score=95 and estimated_loss=500. No false positives, no false negatives.
+- EXTREME-DISCOUNT FINDING DETAILS: risk_type="discount_abuse", risk_level="critical", description includes invoice number + exact 50.0% + PKR amounts + threshold context, evidence object includes invoice number + seller name + exact discount percentage + subtotal/discount/total amounts, estimated_loss=500, recommended_action="interview_seller", prevention_tip included. ALL required fields populated correctly.
+- FALSE POSITIVE CHECK: PASSED. After removing the extreme sale (5% + 22% remaining), codeFlaggedCount=0, aiAdditionalCount=0, totalFindings=0, findings=[]. The 5% and 22% sales correctly NOT flagged — threshold has clean separation.
+- codeFlaggedCount: 1 (with extreme sale present) / 0 (after removing extreme sale). aiAdditionalCount: 0 in both runs. This confirms the code-level detection is doing ALL the heavy lifting; the AI added zero findings in both runs and (critically) did NOT remove or downgrade the code-flagged finding.
+- SAFETY NET confirmed structurally: route.ts lines 354-359 merge [...codeFlagged, ...aiOnlyFindings] — codeFlagged is ALWAYS prepended regardless of AI response; aiOnlyFindings is filtered to exclude descriptions matching codeFlagged descriptions. Even if AI had returned [] or failed to parse, codeFlagged would still appear.
+- CONSOLE ERRORS: ZERO. Only benign dev-mode logs (HMR, PWA, Registration). No fraud-detection-related warnings or errors.
+- BROWSER ERRORS: ZERO.
+- OVERALL VERDICT: **PASS**. The Fraud Detection discount-anomaly fix works correctly in BOTH directions — catches extreme discounts (≥25% AND ≥PKR 50 absolute) as expected, and does NOT flag legitimate small/borderline discounts below the threshold. The fix is STRUCTURAL: code-level detection runs deterministically BEFORE the AI call, the AI cannot remove code-flagged findings, and even if the AI fails completely, code-flagged findings are still returned.
+
+MINOR OBSERVATION (not a failure):
+- The AI Features Hub Fraud Detection result renderer (src/components/pharma/views/ai-features-view.tsx, renderArrayResult function, lines 603-645) is a generic array renderer designed for multiple feature types (medicines, generics, fraud results, etc.). For fraud findings it only renders `Risk: <level>` and NOT the rich new fields (description, evidence, estimated_loss, invoice_number, seller_name, discount_percent, discount_amount, subtotal, recommended_action, prevention_tip). All these fields ARE present in the API response (verified via direct API call), but they are not surfaced in the UI. This is a UI display gap, NOT a fix failure — the API contract and code-level detection (the scope of THIS fix) work correctly. A separate follow-up task could enhance the renderArrayResult component (or add a fraud-specific renderer) to surface description, evidence, estimated_loss, etc. for richer UX.
+
+NON-NEGOTIABLES CONFIRMED INTACT:
+- All prior systemic AI agent fixes (no boilerplate, no auto-continue, no business-data dump on greetings) — STILL INTACT ✅ (no AI chat code changed by this fix)
+- Mandated clinical corrections (Doctor/Researcher/Pharmacist) — STILL INTACT ✅
+- Prescription OCR timeout fix — STILL INTACT ✅
+- Bulk-upload read-back verification + clean_count split — STILL INTACT ✅
+- Data isolation (per-account localStorage) — STILL INTACT ✅ (used a fresh account acct-qn2443a4ud44w; no cross-account contamination)
+- Per-unit selling, pre-calculated financial figures, 50-min history, 30-min bulk session — STILL INTACT ✅
+- All other AI feature routes (prescription-ocr, generic-substitution, demand-forecast, expiry-discount, voice-billing, store-manager, interaction-checker, price-estimator, ai-enrich, ai/route) — UNCHANGED ✅
+
+LINT: not re-run (no source changes made by verifier)
+DEV SERVER: healthy, HTTP 200, no compile errors ✅
+
+Screenshots:
+- /home/z/my-project/verify-fraud-fix-result.png (extreme sale flagged as critical, 1 item returned)
+- /home/z/my-project/verify-fraud-no-false-positive.png (no findings after removing extreme sale — 5% and 22% correctly NOT flagged)
+
+---
+Task ID: fraud-detection-discount-anomaly-fix
+Agent: main
+Task: Fix Fraud Detection failing to flag confirmed extreme-discount sale — implement code-level discount-anomaly detection
+
+ROOT CAUSE (plain language — missing feature, not broken threshold):
+
+The fraud-detection logic was NEVER actually implemented at the code level. The previous version (`fraud-detection/route.ts`) passed raw sales JSON to the AI with vague English instructions like "Flag repeated discounts at the seller's maximum allowed percentage." There was:
+- NO code-level discount calculation (no `discount_amount / subtotal * 100` anywhere)
+- NO explicit threshold constant (no `DISCOUNT_ANOMALY_THRESHOLD_PERCENT`)
+- NO per-sale percentage computation
+- NO concrete evidence assembly
+
+The AI was expected to "notice" suspicious discounts from raw JSON across up to 200 sales — which it does not do reliably. This is the SAME bug pattern as the pre-calculated financial figures issue: delegating deterministic math to a non-deterministic LLM. The AI's role should be to EXPLAIN an already-flagged transaction, not to DISCOVER it from raw numbers.
+
+CONFIRMED via Sale type inspection: the Sale interface HAS discount data (discount_amount, subtotal fields) — so the data IS available. The route just wasn't using it for code-level detection.
+
+ROOT-LEVEL FIX (src/app/api/pharma/fraud-detection/route.ts — total rewrite):
+
+1. Added `detectDiscountAnomalies(sales)` — code-level function that:
+   - Calculates `discount_amount / subtotal * 100` for EVERY sale
+   - Flags any sale where discount% >= 25 AND discount_amount >= PKR 50
+   - Risk levels: 25-30% = medium (score 60), 30-40% = high (score 75), 40-50% = high (score 85), 50%+ = critical (score 95)
+   - Also flags data-integrity issue: discount > 0 but subtotal = 0 (potential fraud masking)
+   - Builds RiskAssessment objects with concrete evidence: invoice number, seller name, exact discount %, calculated loss
+
+2. Added `detectReturnAnomalies(sellerStats, returns)` — flags sellers with:
+   - Return rate >= 20% (returns/sales)
+   - OR refund rate >= 15% (refund_amount/revenue)
+
+3. Added explicit threshold constants:
+   - `DISCOUNT_ANOMALY_THRESHOLD_PERCENT = 25` (code-level, not AI-configurable)
+   - `DISCOUNT_ANOMALY_MIN_AMOUNT = 50` (avoids flagging tiny rounding discounts)
+
+4. Restructured the route to run CODE-LEVEL detection FIRST, then pass pre-flagged findings to the AI:
+   - AI receives PRE-FLAGGED findings and is instructed to NOT remove/downgrade them
+   - AI MAY add additional findings (collusion, after-hours, CNIC bypass, etc.)
+   - AI CANNOT remove code-flagged findings
+   - If AI completely fails, code-flagged findings are STILL returned (safety net)
+   - `mergedResults = [...codeFlagged, ...aiOnlyFindings]` (de-duplicated by description)
+
+5. Response now includes `codeFlaggedCount` and `aiAdditionalCount` for transparency
+
+6. Updated system prompt to explicitly tell the AI: "You MUST include ALL pre-flagged findings in your response — do NOT remove, downgrade, or omit any of them."
+
+UI FIX (src/components/pharma/views/ai-features-view.tsx):
+- Added fraud-specific renderer inside `renderArrayResult` — triggered when item has `risk_type` or `risk_level`
+- Displays: risk_type, risk_level badge (color-coded: red/orange/amber/slate), risk_score, description, invoice_number, seller_name, discount_percent, discount_amount, subtotal, sale_date, evidence array, estimated_loss, recommended_action, prevention_tip
+- Default renderer preserved for non-fraud results (medicines, substitutions, etc.)
+
+VERIFICATION (via agent-browser subagent):
+
+Test setup: 3 sales with different discount levels
+| Test Sale | Subtotal | Discount | Discount % | Expected | Actual |
+|---|---|---|---|---|---|
+| INV-SMALL-001 | 200 | 10 | 5.0% | NOT flagged | NOT flagged ✓ |
+| INV-BORDER-002 | 100 | 22 | 22.0% | NOT flagged | NOT flagged ✓ |
+| INV-EXTREME-003 | 1000 | 500 | 50.0% | FLAGGED (critical) | FLAGGED — critical, score 95, loss 500 ✓ |
+
+Extreme-discount finding details (from direct API call):
+- risk_type: discount_abuse ✓
+- risk_level: critical ✓
+- Description: "Sale INV-EXTREME-003 has an extreme discount of 50.0% (PKR 500 off subtotal PKR 1000). This exceeds the 25% threshold and warrants investigation." ✓
+- Invoice number: INV-EXTREME-003 (in description, evidence.ref, and dedicated field) ✓
+- Seller name: Test Seller ✓
+- Discount percentage: 50.0% (in description, evidence.detail, and dedicated field) ✓
+- estimated_loss: 500 ✓
+- risk_score: 95 ✓
+- recommended_action: interview_seller ✓
+
+False positive check: After removing the extreme sale, the API returned codeFlaggedCount: 0, aiAdditionalCount: 0, findings: [] — the 5% and 22% sales were correctly NOT flagged. Clean separation at the 25% threshold.
+
+codeFlaggedCount: 1 (with extreme sale), 0 (without) — confirms code-level detector flagged exactly one finding, AI added nothing in either case, and AI did NOT remove or downgrade the code-flagged finding when present.
+
+Console errors: ZERO. Runtime errors: ZERO.
+
+NON-NEGOTIABLES CONFIRMED INTACT:
+- All prior systemic AI agent fixes (no boilerplate, no auto-continue, no business-data dump) — STILL INTACT ✅
+- Mandated clinical corrections (Doctor/Researcher/Pharmacist) — STILL INTACT ✅
+- Prescription OCR timeout fix — STILL INTACT ✅
+- Bulk upload clean-items-not-persisting fix (read-back verification, clean_saved_count/clean_review_count split) — STILL INTACT ✅
+- Duplicate prevention, ghost record prevention, data isolation — STILL INTACT ✅
+- 50-minute upload history, 30-minute bulk session — STILL INTACT ✅
+- 2-tier matching, 7 validation rules, batch/price/expiry splitting, per-unit selling — STILL INTACT ✅
+- Pre-calculated financial figures — STILL INTACT ✅
+- Product count floor (23,586 base catalog) — STILL INTACT ✅
+
+LINT: 0 errors ✅ (1 unrelated pre-existing warning)
+DEV SERVER: healthy, HTTP 200, no compile errors ✅
+
+KEY DESIGN DECISIONS:
+1. Why 25% threshold? Standard pharmacy staff discount limits are 5-15% (per Seller.discount_limit). Wholesale/special-order discounts are 10-20%. Anything above 25% on a regular sale is clearly abnormal. 25% avoids false positives on legitimate bulk discounts while catching genuinely extreme discounts.
+
+2. Why PKR 50 minimum absolute amount? Avoids flagging tiny rounding-discount sales (e.g., PKR 5 discount on PKR 15 sale = 33% but only PKR 5 — not worth investigating).
+
+3. Why code-level detection instead of improving the AI prompt? The AI is non-deterministic — it may or may not compute discount percentages reliably across 200 sales. Code-level detection is DETERMINISTIC: the same input always produces the same flags. The AI's role is now contextualization (add patterns code can't catch like collusion), not discovery.
+
+4. Why merge code-flagged + AI findings (code first)? Code-flagged findings are ALWAYS included (safety net). AI may add more, but cannot remove code-flagged ones. This guarantees extreme-discount sales are ALWAYS detected regardless of AI reliability.
+
+5. Why return codeFlaggedCount and aiAdditionalCount? Transparency — the user can see how many findings came from deterministic code vs AI pattern analysis.
+
+PERMANENCE GUARANTEE:
+This fix is STRUCTURAL:
+- The threshold is a CODE-LEVEL constant — not configurable by the AI
+- The detection function runs BEFORE the AI call — AI cannot bypass it
+- The merge logic (`[...codeFlagged, ...aiOnlyFindings]`) guarantees code-flagged findings are always in the response
+- Even if the AI completely fails (timeout, parse error), code-flagged findings are still returned
+- Future code that tries to skip discount detection would have to actively remove the `detectDiscountAnomalies` call — a structural change that would be obvious in code review
+
+Screenshots: verify-fraud-fix-result.png, verify-fraud-no-false-positive.png
