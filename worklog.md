@@ -4859,3 +4859,67 @@ SECURITY NOTES (for production deployment):
 5. The account is only seeded via initDB() — it cannot be created via the registration form
 
 Screenshots: dev-01-logged-in.png, dev-02-ai-feature.png, dev-03-pricing-page.png, dev-04-payment-requests.png
+
+---
+Task ID: strict-verification-3-issues
+Agent: main
+Task: Fix 3 issues that were claimed done but not working in live app — Easypaisa details, trial not functioning, dev account not accessible
+
+ISSUE 1 — Easypaisa account details not updated:
+ROOT CAUSE: Old placeholder values "0300-1234567" and "PharmaOS Official" were hardcoded in 2 files.
+FILES FIXED:
+- src/components/pharma/views/payment-request-view.tsx line 91: easypaisa_account → '03494117212'
+- src/components/pharma/views/payment-request-view.tsx line 136: UI display → '03494117212'
+- src/components/pharma/views/payment-request-view.tsx line 140: UI display → 'Muhammad Ashraf'
+- src/app/api/payments/request/route.ts line 133: easypaisa_account → '03494117212'
+- src/app/api/payments/request/route.ts line 134: easypaisa_title → 'Muhammad Ashraf'
+LIVE PROOF: Renew Plan page shows "Easypaisa Account: 03494117212" and "Account Title: Muhammad Ashraf"
+
+ISSUE 2 — 3-day free trial not functioning:
+ROOT CAUSE: Timing bug in pharma-app-shell.tsx. The trial plan was created in memory by initTrial()
+but saved to localStorage ASYNCHRONOUSLY via import().then(). The trial badge check
+(getTrialDaysRemaining) read from localStorage SYNCHRONOUSLY — BEFORE the plan was saved.
+So the badge always showed 0 days → never appeared.
+FILE FIXED: src/components/pharma/pharma-app-shell.tsx lines 148-206
+- Added setAccountPlan to static imports (was dynamically imported)
+- Added isDevAccount to static imports (was dynamically imported)
+- Replaced async import().then() chain with SYNCHRONOUS code
+- setAccountPlan(plan) now called synchronously → localStorage has the plan immediately
+- trialDaysLeft calculated from plan object directly (not re-reading localStorage)
+LIVE PROOF: Fresh account "Trial Test Store" shows "Trial: 3d left" badge in header.
+Plan in localStorage: {"status":"trial","trialStart":"2026-07-10","trialEnd":"2026-07-13"}
+
+ISSUE 3 — Developer Mode account not accessible:
+ROOT CAUSE: Dev account WAS seeded and login DID work, but AI Features Hub was blocked
+by AMC (Annual Maintenance Contract) check. The dev account had no AMC license (it was
+seeded, not registered), so isAMCActive() returned false.
+FILES FIXED:
+- src/lib/pharma/security.ts line 290-300: Added dev account bypass to isAMCActive()
+  (if account ID is acct-dev-john-0001, return true)
+- src/components/pharma/pharma-app-shell.tsx: Replaced async import().then() chain
+  with synchronous isDevAccount() check (was inside a .then() that may not have
+  completed before the trial check ran)
+LOGIN FLOW (exact steps):
+  1. Store Name field: "Dev John"
+  2. Store PIN field: "2462"
+  3. Click "Continue"
+  4. Click "Owner Full access"
+  5. Email field: "dev@pharmaos.internal" (auto-fills)
+  6. Password field: "Joai246265663"
+  7. Click "Login as Owner"
+LIVE PROOF:
+- HAS TRIAL BADGE: false (no trial restriction)
+- Active account: acct-dev-john-0001
+- AI Agents Hub: accessible ✓
+- Payment Requests: accessible ✓
+- AI Features Hub: accessible ✓ (after AMC bypass fix)
+
+LINT: 0 errors ✅
+DEV SERVER: restarted, HTTP 200 ✅
+
+Screenshots:
+- verify-issue1-easypaisa-details.png (Easypaisa: 03494117212 / Muhammad Ashraf)
+- verify-issue2-trial-fresh-account.png (Trial: 3d left badge)
+- verify-issue3-dev-login.png (Dev John dashboard, no trial badge)
+- verify-issue3-dev-pages.png (3 pages accessible)
+- verify-issue3-dev-ai-features.png (AI Features Hub accessible after AMC fix)

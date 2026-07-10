@@ -288,6 +288,12 @@ export function saveLicense(license: LicenseInfo): void {
 }
 
 export function isAMCActive(): boolean {
+  // INTERNAL DEV ACCOUNT BYPASS — unlimited AI access, no AMC restriction
+  try {
+    const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') : null;
+    if (acctId === 'acct-dev-john-0001') return true;
+  } catch { /* non-fatal */ }
+
   const license = getLicense();
   if (!license) return false;
   return new Date(license.amc_expires_at).getTime() > Date.now();

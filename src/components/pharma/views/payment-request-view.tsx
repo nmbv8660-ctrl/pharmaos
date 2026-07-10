@@ -88,7 +88,7 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
           customer_phone: customerPhone,
           plan_tier: selectedTier,
           billing_cycle: billingCycle,
-          easypaisa_account: '0300-1234567',
+          easypaisa_account: '03494117212',
           transaction_id: transactionId,
           screenshot_data: screenshotData,
         }),
@@ -133,11 +133,11 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
         <div className="bg-brand/10 border border-brand/30 rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-xs text-slate-400">Easypaisa Account:</span>
-            <span className="text-lg font-bold text-brand font-mono">0300-1234567</span>
+            <span className="text-lg font-bold text-brand font-mono">03494117212</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-xs text-slate-400">Account Title:</span>
-            <span className="text-sm text-slate-200">PharmaOS Official</span>
+            <span className="text-sm text-slate-200">Muhammad Ashraf</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-xs text-slate-400">Amount to Send:</span>

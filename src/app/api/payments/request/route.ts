@@ -130,8 +130,8 @@ export async function GET(req: NextRequest) {
   // Return Easypaisa account info + plan pricing
   return NextResponse.json({
     success: true,
-    easypaisa_account: '0300-1234567', // PharmaOS official Easypaisa account
-    easypaisa_title: 'PharmaOS Official',
+    easypaisa_account: '03494117212', // Muhammad Ashraf Easypaisa account
+    easypaisa_title: 'Muhammad Ashraf',
     plans: Object.entries(PLAN_PRICING).map(([tier, p]) => ({
       tier,
       name: tier.charAt(0).toUpperCase() + tier.slice(1),
