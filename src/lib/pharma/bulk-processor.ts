@@ -40,6 +40,21 @@ export interface ProcessedItem extends BulkItem {
 export interface ProcessingSummary {
   total_rows: number;
   clean_count: number;
+  /**
+   * clean_saved_count: items that are BOTH status==='clean' AND
+   * match_type==='new'||'update'. These are the items that Fast Mode
+   * actually auto-saves to inventory. This is the ONLY "clean" number
+   * the UI should display as "saved / auto-saved".
+   */
+  clean_saved_count: number;
+  /**
+   * clean_review_count: items that are status==='clean' (passed all
+   * validation) BUT match_type==='ambiguous'. These are NOT auto-saved
+   * in Fast Mode — they need manual review. The UI must label these
+   * explicitly as "Needs Review — NOT saved" so the user is never
+   * misled into thinking they're already in inventory.
+   */
+  clean_review_count: number;
   flagged_count: number;
   failed_count: number;
   new_items: number;
@@ -506,12 +521,20 @@ export async function processBulkItems(
   }
 
   const clean_count = processed.filter(p => p.status === 'clean').length;
+  // SPLIT clean_count into two semantically-distinct buckets:
+  // - clean_saved_count: items Fast Mode actually auto-saves (new/update + clean)
+  // - clean_review_count: items that pass validation but are ambiguous → NOT auto-saved
+  // This prevents the UI from showing "80 Clean" when only 50 were actually saved.
+  const clean_saved_count = processed.filter(p => p.status === 'clean' && (p.match_type === 'new' || p.match_type === 'update')).length;
+  const clean_review_count = processed.filter(p => p.status === 'clean' && p.match_type === 'ambiguous').length;
   const flagged_count = processed.filter(p => p.status === 'flagged').length;
   const failed_count = processed.filter(p => p.status === 'failed').length;
 
   return {
     total_rows: processed.length,
     clean_count,
+    clean_saved_count,
+    clean_review_count,
     flagged_count,
     failed_count,
     new_items: processed.filter(p => p.match_type === 'new').length,

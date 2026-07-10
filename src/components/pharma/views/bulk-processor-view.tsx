@@ -346,11 +346,17 @@ export function BulkProcessorView() {
       }
 
       if (mode === 'fast' && result.clean_count > 0) {
-        // Auto-save only clean items with match_type 'new' or 'update'.
+        // Auto-save ONLY clean items with match_type 'new' or 'update'.
         // AMBIGUOUS items are NEVER auto-saved — they need user review even if
         // they have no validation flags (e.g., valid price/stock/expiry but
         // the medicine name only partially matched an existing entry).
         // This prevents silent creation of duplicate medicines.
+        //
+        // STRUCTURAL FIX: The `clean_count` stat includes ambiguous-clean items
+        // that are NOT saved here. We now split the stat into `clean_saved_count`
+        // (actually auto-saved) vs `clean_review_count` (needs review, NOT saved).
+        // The UI must use these split numbers so it never shows "80 Clean" when
+        // only 50 were actually saved.
         const cleanPayloads = result.items
           .filter(it => it.status === 'clean')
           .filter(it => it.match_type === 'new' || it.match_type === 'update')
@@ -359,12 +365,32 @@ export function BulkProcessorView() {
 
         if (cleanPayloads.length > 0) {
           const res = bulkProcessMedicines(cleanPayloads);
+          // READ-BACK VERIFICATION: bulkProcessMedicines now re-reads from
+          // localStorage and only returns VERIFIED saved/updated counts.
+          // If res.saved < cleanPayloads.length, some items failed to persist
+          // and the errors array will contain "READ-BACK VERIFICATION FAILED"
+          // messages. We surface these honestly to the user.
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
-          // Create 30-minute edit session for the saved batch
+
+          // HONEST ERROR REPORTING: if verification found silent failures,
+          // show them immediately (don't hide behind a "success" message)
+          if (res.errors.length > 0) {
+            const verificationFailures = res.errors.filter(e => e.includes('READ-BACK VERIFICATION FAILED'));
+            if (verificationFailures.length > 0) {
+              setError(`⚠️ SAVE VERIFICATION FAILED: ${verificationFailures.length} of ${cleanPayloads.length} items were reported as saved but could NOT be read back from storage. They are NOT in your inventory. Errors: ${verificationFailures.slice(0, 2).join('; ')}${verificationFailures.length > 2 ? ` (+${verificationFailures.length - 2} more)` : ''}`);
+            }
+          }
+
+          // Create 30-minute edit session for the saved batch — uses VERIFIED IDs only
           createEditSessionFromBatch(result.items, cleanPayloads, { savedIds: res.savedIds, updatedIds: res.updatedIds });
         } else {
           // No items were auto-saved (all clean items were ambiguous)
           setFastAutoSaved({ saved: 0, updated: 0 });
+          // SURFACE the ambiguous-clean items explicitly so the user knows
+          // they need manual review — they are NOT saved
+          if (result.clean_review_count > 0) {
+            setNotice(`ℹ️ ${result.clean_review_count} items passed validation but have ambiguous matches — they need manual review and are NOT auto-saved. Switch to Review Mode to process them.`);
+          }
         }
       } else if (mode === 'review') {
         // Pre-select all clean items for convenience
@@ -453,10 +479,20 @@ export function BulkProcessorView() {
       const res = bulkProcessMedicines(toSave);
       setSaveResult(res);
 
-      // HONEST error handling: if ALL items failed, show red error, not green success
+      // HONEST error handling: bulkProcessMedicines now returns VERIFIED counts
+      // (read-back verification). res.saved/res.updated only count items that
+      // were confirmed to actually exist in the data store after saving.
+      // res.errors may contain "READ-BACK VERIFICATION FAILED" entries for
+      // items that were reported as saved but couldn't be read back.
       const totalAttempted = toSave.length;
       const totalSucceeded = res.saved + res.updated;
-      if (totalSucceeded === 0 && totalAttempted > 0) {
+      const verificationFailures = res.errors.filter(e => e.includes('READ-BACK VERIFICATION FAILED'));
+
+      if (verificationFailures.length > 0) {
+        // SILENT SAVE FAILURE detected by read-back verification
+        setError(`⚠️ SAVE VERIFICATION FAILED: ${verificationFailures.length} of ${totalAttempted} items were reported as saved but could NOT be read back from storage. They are NOT in your inventory. Errors: ${verificationFailures.slice(0, 2).join('; ')}${verificationFailures.length > 2 ? ` (+${verificationFailures.length - 2} more)` : ''}`);
+        setNotice(null);
+      } else if (totalSucceeded === 0 && totalAttempted > 0) {
         // ALL items failed — show honest error
         setError(`❌ Save FAILED: 0 of ${totalAttempted} items saved. ${res.errors.length} errors: ${res.errors.slice(0, 3).join('; ')}${res.errors.length > 3 ? ` (+${res.errors.length - 3} more)` : ''}`);
         setNotice(null);
@@ -465,7 +501,7 @@ export function BulkProcessorView() {
         setNotice(`⚠️ ${res.saved} new + ${res.updated} updated saved, BUT ${res.errors.length} items failed: ${res.errors.slice(0, 2).join('; ')}${res.errors.length > 2 ? ` (+${res.errors.length - 2} more)` : ''}`);
       } else {
         // FULL success
-        setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye!`);
+        setNotice(`✅ ${res.saved} new + ${res.updated} updated medicines save ho gaye! (Read-back verified)`);
       }
       // Create 30-minute edit session for the saved batch
       if (totalSucceeded > 0) {
@@ -1027,21 +1063,31 @@ export function BulkProcessorView() {
             {mode === 'fast' && fastAutoSaved && (
               <div className="text-xs text-brand bg-brand/10 border border-brand/30 rounded-lg px-3 py-1.5 flex items-center gap-2">
                 <Zap className="h-3 w-3" />
-                Auto-saved: {fastAutoSaved.saved} new + {fastAutoSaved.updated} updated <span className="text-slate-500">(of {fastAutoSaved.saved + fastAutoSaved.updated} clean items — flagged items not saved)</span>
+                Auto-saved: {fastAutoSaved.saved} new + {fastAutoSaved.updated} updated
+                <span className="text-slate-500">
+                  (of {summary.clean_saved_count} clean saveable items
+                  {summary.clean_review_count > 0 && ` — ${summary.clean_review_count} ambiguous items need review, NOT saved`})
+                </span>
               </div>
             )}
           </div>
 
-          {/* Summary stats — 7 clickable cards in ONE horizontal row.
+          {/* Summary stats — clickable cards in ONE horizontal row.
               CRITICAL LAYOUT: flex flex-nowrap overflow-x-auto — NEVER wrap on desktop.
               min-w-[140px] per card prevents squeeze. Mobile uses 2-per-row grid.
               Click a card → filter the table below by that category.
-              Labels say "Detected" to distinguish from "Saved" in the confirmation banner. */}
+              STRUCTURAL FIX: "Saved" card shows clean_saved_count (actually auto-saved).
+              "Needs Review" card shows clean_review_count (clean but ambiguous, NOT saved).
+              This prevents the UI from showing "80 Clean" when only 50 were saved. */}
           <div className="flex flex-nowrap gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-thin min-w-0">
             <StatCard label="Total" sublabel="Detected" value={summary.total_rows} color="slate" icon={Database}
               active={statFilter === null} onClick={() => setStatFilter(null)} />
-            <StatCard label="Clean" sublabel="No flags" value={summary.clean_count} color="green" icon={CheckCircle}
+            <StatCard label="Saved" sublabel="Auto-saved" value={summary.clean_saved_count} color="green" icon={CheckCircle}
               active={statFilter === 'clean'} onClick={() => setStatFilter('clean')} />
+            {summary.clean_review_count > 0 && (
+              <StatCard label="Needs Review" sublabel="Clean but NOT saved" value={summary.clean_review_count} color="yellow" icon={AlertCircle}
+                active={statFilter === 'ambiguous'} onClick={() => setStatFilter('ambiguous')} />
+            )}
             <StatCard label="Flagged" sublabel="Needs review" value={summary.flagged_count} color="amber" icon={AlertTriangle}
               active={statFilter === 'flagged'} onClick={() => setStatFilter('flagged')} />
             <StatCard label="Failed" sublabel="Cannot save" value={summary.failed_count} color="red" icon={XCircle}
@@ -1333,7 +1379,8 @@ export function BulkProcessorView() {
                       <div className="text-[11px] text-slate-500 mt-0.5">
                         {new Date(entry.uploaded_at).toLocaleTimeString()} • {entry.total_rows} rows •
                         {' '}{s.new_items} new, {s.update_items} update, {s.ambiguous_items} ambig
-                        {' '}• {s.clean_count} clean, {s.flagged_count} flagged
+                        {' '}• {s.clean_saved_count || s.clean_count} saved, {s.flagged_count} flagged
+                        {s.clean_review_count > 0 && ` • ${s.clean_review_count} need review (NOT saved)`}
                       </div>
                     </div>
                     <div className="text-xs text-brand bg-brand/10 border border-brand/30 rounded px-2 py-1 flex-shrink-0">
@@ -1413,7 +1460,7 @@ export function BulkProcessorView() {
                     </button>
                     <button onClick={() => { setHistoryFilter('clean'); setHistoryPage(0); }}
                       className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-green-500/40 text-green-300 bg-green-950/20 ${historyFilter === 'clean' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
-                      <div><div className="text-lg font-bold">{s.clean_count}</div><div className="text-[10px] uppercase opacity-70">Clean</div></div>
+                      <div><div className="text-lg font-bold">{s.clean_saved_count || s.clean_count}</div><div className="text-[10px] uppercase opacity-70">Saved</div></div>
                     </button>
                     <button onClick={() => { setHistoryFilter('flagged'); setHistoryPage(0); }}
                       className={`rounded-lg border p-3 flex items-center gap-2 transition-all cursor-pointer flex-shrink-0 min-w-[120px] border-amber-500/40 text-amber-300 bg-amber-950/20 ${historyFilter === 'flagged' ? 'ring-2 ring-brand/60 scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}>
@@ -1599,7 +1646,7 @@ function StatCard({
   label: string;
   sublabel?: string;
   value: number;
-  color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue' | 'purple';
+  color: 'slate' | 'green' | 'amber' | 'red' | 'teal' | 'blue' | 'purple' | 'yellow';
   icon: React.ComponentType<{ className?: string }>;
   active?: boolean;
   onClick?: () => void;
@@ -1612,6 +1659,7 @@ function StatCard({
     teal: 'border-brand/40 text-brand bg-brand/5',
     blue: 'border-blue-500/40 text-blue-300 bg-blue-950/20',
     purple: 'border-purple-500/40 text-purple-300 bg-purple-950/20',
+    yellow: 'border-yellow-500/40 text-yellow-300 bg-yellow-950/20',
   };
   const iconColor: Record<string, string> = {
     slate: 'text-slate-400',
@@ -1621,6 +1669,7 @@ function StatCard({
     teal: 'text-brand',
     blue: 'text-blue-400',
     purple: 'text-purple-400',
+    yellow: 'text-yellow-400',
   };
   // Active card gets a glow ring; non-active cards are dimmed slightly
   const activeRing = active ? 'ring-2 ring-brand/60 shadow-[0_0_15px_rgba(2,195,154,0.15)] scale-[1.02]' : 'opacity-80 hover:opacity-100 hover:scale-[1.01]';

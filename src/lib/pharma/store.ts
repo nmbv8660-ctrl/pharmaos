@@ -1454,6 +1454,59 @@ export function bulkProcessMedicines(items: Array<{
   saveMedicines(medicines);
   saveInventory(inventory);
 
+  // ============================================================
+  // READ-BACK VERIFICATION (structural fix for recurring
+  // "clean items not persisting" bug class).
+  //
+  // After saving, immediately RE-READ from the same source the
+  // Inventory/Medicines page uses (getMedicines + getInventory)
+  // and confirm every savedId/updatedId is actually present.
+  //
+  // If any item cannot be read back, this is a SILENT SAVE FAILURE.
+  // We report it honestly as an error — never silently ignore it.
+  // The UI uses the verifiedSavedIds/verifiedUpdatedIds arrays
+  // (which only contain IDs that were confirmed via read-back)
+  // so it can NEVER show "saved" for an item that isn't actually
+  // in the data store.
+  // ============================================================
+  const verifiedSavedIds: string[] = [];
+  const verifiedUpdatedIds: string[] = [];
+  const verificationErrors: string[] = [];
+
+  // Re-read fresh from localStorage (NOT from the in-memory `medicines`
+  // array we just mutated — that would be testing our own mutation,
+  // not the actual persisted store).
+  const readBackMeds = getMedicines();
+  const readBackInv = getInventory();
+  const medIdSet = new Set(readBackMeds.map(m => m.id));
+  const invMedIdSet = new Set(readBackInv.map(inv => inv.medicine_id));
+
+  for (const medId of savedIds) {
+    if (medIdSet.has(medId) && invMedIdSet.has(medId)) {
+      verifiedSavedIds.push(medId);
+    } else {
+      verificationErrors.push(
+        `READ-BACK VERIFICATION FAILED: New medicine "${medId}" was reported as saved but is NOT present in the data store after re-reading. This is a silent save failure.`
+      );
+    }
+  }
+  for (const medId of updatedIds) {
+    if (medIdSet.has(medId)) {
+      verifiedUpdatedIds.push(medId);
+    } else {
+      verificationErrors.push(
+        `READ-BACK VERIFICATION FAILED: Updated medicine "${medId}" was reported as updated but is NOT present in the data store after re-reading. This is a silent save failure.`
+      );
+    }
+  }
+
+  // If verification found failures, adjust the reported counts to reflect
+  // REALITY (not what we hoped happened). The UI must never show a
+  // higher success count than what was actually verified.
+  const verifiedSaved = verifiedSavedIds.length;
+  const verifiedUpdated = verifiedUpdatedIds.length;
+  const allErrors = [...errors, ...verificationErrors];
+
   logAuditEvent({
     actor_id: getCurrentAccountId() || 'system',
     actor_name: getCurrentAccount()?.owner_name || 'System',
@@ -1461,10 +1514,16 @@ export function bulkProcessMedicines(items: Array<{
     action: 'BULK_IMPORT',
     entity_type: 'medicine',
     entity_id: 'bulk',
-    notes: `Bulk processed: ${saved} new, ${updated} updated, ${errors.length} errors`,
+    notes: `Bulk processed: ${verifiedSaved} new (verified), ${verifiedUpdated} updated (verified), ${allErrors.length} errors. Read-back verification: ${verificationErrors.length} silent-failures detected.`,
   });
 
-  return { saved, updated, errors, savedIds, updatedIds };
+  return {
+    saved: verifiedSaved,
+    updated: verifiedUpdated,
+    errors: allErrors,
+    savedIds: verifiedSavedIds,
+    updatedIds: verifiedUpdatedIds,
+  };
 }
 
 export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status' | 'total_stock'>>): { success: boolean; count: number } {
