@@ -49,13 +49,17 @@ export async function callZAIWithTimeout(
 
 /**
  * Calls the ZAI Vision API with a server-side timeout.
+ *
+ * VLMs are inherently slower than text LLMs. Default timeout is 85s to
+ * accommodate complex handwritten prescription images. Callers can override
+ * with a custom timeoutMs if needed.
  */
 export async function callZAIVisionWithTimeout(
   params: {
     messages: Array<{ role: string; content: any }>;
     thinking?: { type: string };
   },
-  timeoutMs: number = 40000
+  timeoutMs: number = 85000
 ): Promise<string> {
   let zai: any;
   try {
@@ -66,7 +70,7 @@ export async function callZAIVisionWithTimeout(
 
   const timeoutPromise = new Promise<never>((_, reject) => {
     setTimeout(() => {
-      reject(new Error(`AI vision service timed out after ${timeoutMs / 1000}s.`));
+      reject(new Error(`AI vision service timed out after ${timeoutMs / 1000}s`));
     }, timeoutMs);
   });
 
@@ -79,7 +83,7 @@ export async function callZAIVisionWithTimeout(
     const completion = await Promise.race([zaiPromise, timeoutPromise]);
     return (completion as any).choices?.[0]?.message?.content || '';
   } catch (err: any) {
-    if (err.message?.includes('timed out')) {
+    if (err.message?.includes('timed out') || err.message?.includes('timeout')) {
       throw err;
     }
     throw new Error(`AI vision error: ${err.message || 'Unknown ZAI error'}`);

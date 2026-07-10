@@ -57,6 +57,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   // Prescription OCR state
   const [imageData, setImageData] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>('');
+  const [ocrProgress, setOcrProgress] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Generic substitution state
@@ -126,15 +127,61 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   };
 
   // ---- Prescription OCR ----
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Client-side image resize + compress BEFORE uploading.
+  // WHY: A phone-camera photo can be 2-5MB. base64-encoding inflates that
+  // ~33%, so the API request payload becomes 3-7MB. The VLM then takes 40-60s
+  // to process such a large image → client AbortController fires at 50s →
+  // timeout error. By downscaling to max 1280px and JPEG-quality 0.8, we
+  // typically reduce the payload 10-20× (to ~150-400KB) which the VLM
+  // processes in 5-15s. OCR accuracy is preserved because prescription text
+  // is large enough to remain legible at 1280px.
+  const resizeImageForOCR = (file: File, maxDim: number = 1280, quality: number = 0.8): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read image file'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Failed to decode image'));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = maxDim / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas not supported'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          // JPEG keeps the payload small. PNG originals get re-encoded as JPEG.
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.src = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setImageName(file.name);
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImageData(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const resized = await resizeImageForOCR(file, 1280, 0.8);
+      setImageData(resized);
+    } catch (err: any) {
+      // Fallback: use the original file if resize fails
+      console.warn('Image resize failed, using original:', err.message);
+      const reader = new FileReader();
+      reader.onload = () => setImageData(reader.result as string);
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleRunOCR = async () => {
@@ -142,12 +189,36 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       setError('Please upload a prescription image first');
       return;
     }
-    const r = await callAPI(
-      '/api/pharma/prescription-ocr',
-      { image: imageData },
-      'Prescription OCR'
-    );
-    if (r) setResult(r);
+    // Automatic retry on timeout: VLM can be slow on complex/handwritten
+    // images. We retry once before showing the user-facing error.
+    let lastErr: string | null = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (attempt === 2) {
+        // Brief pause before retry so the user sees the retry happening
+        setOcrProgress('Pehli koshish timeout hui. Dobara try kar rahe hain...');
+        await new Promise(r => setTimeout(r, 1500));
+      } else {
+        setOcrProgress('Prescription padha ja raha hai... (AI Vision model)');
+      }
+      const r = await callAPI(
+        '/api/pharma/prescription-ocr',
+        { image: imageData },
+        'Prescription OCR'
+      );
+      if (r) {
+        setResult(r);
+        setOcrProgress(null);
+        return;
+      }
+      // Capture the error from callAPI (it set it via setError already)
+      lastErr = null; // callAPI already set the error message
+      // If this was attempt 1, clear the error so we can retry silently
+      if (attempt === 1) {
+        setError(null);
+      }
+    }
+    // Both attempts failed — callAPI has already set the final error
+    setOcrProgress(null);
   };
 
   // ---- Generic Substitution ----
@@ -877,6 +948,18 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                   >
                     <ImageIcon className="h-4 w-4" /> Run OCR
                   </button>
+                  {ocrProgress && (
+                    <div className="bg-brand/10 border border-brand/30 rounded-lg p-3 text-xs text-brand flex items-center gap-2 animate-pulse">
+                      <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                      <span>{ocrProgress}</span>
+                    </div>
+                  )}
+                  <p className="text-[10px] text-slate-500 leading-relaxed">
+                    Tip: Image automatically resized to max 1280px for fast OCR. Complex handwritten prescriptions may take 30-60s. System auto-retries once on timeout.
+                  </p>
                 </div>
               )}
 

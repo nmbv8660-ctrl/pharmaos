@@ -2,9 +2,24 @@
 
 import { getAuthHeader } from './security';
 
-// AI requests can take a while, but should never exceed 50 seconds.
-// If they do, the ZAI API is likely stuck and we should abort + show a clear message.
+// Default timeout for text-based AI requests (chat agents, forecasts, etc.).
+// 50s is plenty for text generation which typically completes in 5-20s.
 const AI_REQUEST_TIMEOUT_MS = 50000;
+
+// Extended timeout for image-based AI requests (OCR, vision analysis).
+// VLMs are inherently slower than text LLMs — complex handwritten prescriptions
+// can legitimately take 60-80s to process. We give 120s so the client doesn't
+// abort while the server is still working. The server still has its own
+// internal ZAI timeout to prevent infinite hangs.
+const AI_IMAGE_REQUEST_TIMEOUT_MS = 120000;
+
+function getTimeoutForUrl(url: string): number {
+  // Image/vision endpoints get the extended timeout
+  if (url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr')) {
+    return AI_IMAGE_REQUEST_TIMEOUT_MS;
+  }
+  return AI_REQUEST_TIMEOUT_MS;
+}
 
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const headers = new Headers(options.headers);
@@ -16,9 +31,10 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
     headers.set('Content-Type', 'application/json');
   }
 
-  // AbortController — aborts the request after AI_REQUEST_TIMEOUT_MS
+  // AbortController — aborts the request after the appropriate timeout
+  const timeoutMs = getTimeoutForUrl(url);
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, { ...options, headers, signal: controller.signal });
@@ -28,7 +44,11 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
     clearTimeout(timeoutId);
     // Distinguish abort (timeout) from other network errors
     if (err.name === 'AbortError') {
-      throw new Error(`Request timed out after ${AI_REQUEST_TIMEOUT_MS / 1000}s. AI service slow hai, please try again.`);
+      const isImage = url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr');
+      if (isImage) {
+        throw new Error(`Image processing ${timeoutMs / 1000}s mein complete nahi hui. AI Vision service slow hai. Auto-retry ho raha hai...`);
+      }
+      throw new Error(`Request timed out after ${timeoutMs / 1000}s. AI service slow hai, please try again.`);
     }
     // "Failed to fetch" (TypeError) — server unreachable or connection reset
     if (err instanceof TypeError && err.message.includes('fetch')) {
