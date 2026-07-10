@@ -11,11 +11,17 @@ import { PRICING_PLANS, getPlan, PlanTier, BillingCycle, getAccountPlan } from '
 interface PaymentRequestViewProps {
   accountId: string;
   onPaymentSubmitted?: () => void;
+  /** Pre-selected plan tier (from Pricing page "Choose [Plan]" button) */
+  initialTier?: PlanTier;
+  /** Pre-selected billing cycle (from Pricing page Monthly/Yearly toggle) */
+  initialBillingCycle?: BillingCycle;
+  /** When true, hides the plan selector (plan was chosen on Pricing page) */
+  hidePlanSelector?: boolean;
 }
 
-export function PaymentRequestView({ accountId, onPaymentSubmitted }: PaymentRequestViewProps) {
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
-  const [selectedTier, setSelectedTier] = useState<PlanTier>('pro');
+export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier, initialBillingCycle, hidePlanSelector }: PaymentRequestViewProps) {
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>(initialBillingCycle || 'monthly');
+  const [selectedTier, setSelectedTier] = useState<PlanTier>(initialTier || 'pro');
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -143,7 +149,8 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted }: PaymentReq
         </p>
       </div>
 
-      {/* Step 2: Select Plan */}
+      {/* Step 2: Select Plan (hidden when plan was pre-selected from Pricing page) */}
+      {!hidePlanSelector && (
       <div className="immersive-card rounded-xl p-5">
         <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
           <FileText className="h-4 w-4 text-brand" />
@@ -199,6 +206,24 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted }: PaymentReq
           </div>
         </div>
       </div>
+      )}
+
+      {/* When plan was pre-selected from Pricing page, show a summary banner */}
+      {hidePlanSelector && (
+        <div className="immersive-card rounded-xl p-4 border-brand/40 bg-brand/5">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span className="text-xs text-slate-400">Selected Plan:</span>
+              <span className="ml-2 text-sm font-bold text-brand uppercase">{selectedTier}</span>
+              <span className="ml-2 text-xs text-slate-400">({billingCycle})</span>
+            </div>
+            <div className="text-right">
+              <span className="text-xs text-slate-400">Total:</span>
+              <span className="ml-2 text-sm font-bold text-amber-400">Rs. {totalAmount.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Step 3: Customer Info + Transaction Details */}
       <div className="immersive-card rounded-xl p-5">

@@ -1,41 +1,48 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Check, X, CreditCard, Calendar, AlertTriangle } from 'lucide-react';
+import { Lock, Check, X, CreditCard, Calendar, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { PricingView } from './pricing-view';
-import { PlanTier, BillingCycle, purchasePlan, getAccountPlan, addExtraAICredits } from '@/lib/pharma/pricing';
+import { PaymentRequestView } from './payment-request-view';
+import { PlanTier, BillingCycle, getAccountPlan, addExtraAICredits } from '@/lib/pharma/pricing';
 
 interface TrialExpiryOverlayProps {
-  /** Called when user successfully purchases a plan */
+  /** Called when user successfully purchases a plan (after admin approval — not used directly) */
   onPlanPurchased?: (tier: PlanTier, billingCycle: BillingCycle) => void;
   /** Called when user clicks "Contact Sales" */
   onContactSales?: () => void;
   /** If true, overlay is for trial expiry. If false, for plan expiry / read-only mode */
   reason?: 'trial_expired' | 'plan_expired' | 'ai_limit_reached';
+  /** Account ID for payment submission */
+  accountId?: string;
 }
 
 export function TrialExpiryOverlay({
   onPlanPurchased,
   onContactSales,
   reason = 'trial_expired',
+  accountId,
 }: TrialExpiryOverlayProps) {
   const [selectedTier, setSelectedTier] = useState<PlanTier | null>(null);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('monthly');
-  const [showCheckout, setShowCheckout] = useState(false);
+  // When true, show PaymentRequestView instead of PricingView (plan was selected)
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [showExtraCredits, setShowExtraCredits] = useState(false);
+  // After payment submission, show "pending verification" state
+  const [paymentSubmitted, setPaymentSubmitted] = useState(false);
 
   const handleSelectPlan = (tier: PlanTier, billingCycle: BillingCycle) => {
     setSelectedTier(tier);
     setSelectedCycle(billingCycle);
-    setShowCheckout(true);
+    // CRITICAL FIX: Do NOT call purchasePlan() — redirect to payment form.
+    // Plan only activates when admin approves the payment request.
+    setShowPaymentForm(true);
   };
 
-  const handleConfirmPurchase = () => {
-    if (!selectedTier) return;
-    purchasePlan(selectedTier, selectedCycle);
-    onPlanPurchased?.(selectedTier, selectedCycle);
-    setShowCheckout(false);
+  const handlePaymentSubmitted = () => {
+    setPaymentSubmitted(true);
+    setShowPaymentForm(false);
   };
 
   const handleAddExtraCredits = () => {
@@ -91,175 +98,67 @@ export function TrialExpiryOverlay({
               </div>
             )}
 
-            {/* Pricing table */}
-            <PricingView
-              onSelectPlan={handleSelectPlan}
-              onContactSales={() => onContactSales?.()}
-              showCurrentPlan
-              compact
-            />
-
-            {/* Easypaisa Payment Option */}
-            <div className="immersive-card rounded-xl p-4 border-brand/40">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-brand">💳 Easypaisa se Pay Karein</h3>
-                  <p className="text-xs text-slate-400 mt-1">Easypaisa se payment karein, Transaction ID + screenshot upload karein. Admin verify karega.</p>
+            {/* ============================================================ */}
+            {/* Conditional rendering: 3 states                              */}
+            {/*   1. paymentSubmitted → "Pending Verification" confirmation  */}
+            {/*   2. showPaymentForm → Easypaisa payment form (plan selected) */}
+            {/*   3. default → Pricing table                                 */}
+            {/* ============================================================ */}
+            {paymentSubmitted ? (
+              <div className="immersive-card rounded-xl p-8 text-center space-y-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 mb-2">
+                  <Calendar className="h-8 w-8 text-amber-400" />
+                </div>
+                <h2 className="text-xl font-bold text-slate-100">Payment Request Submit Ho Gai Hai</h2>
+                <p className="text-sm text-slate-400 max-w-md mx-auto">
+                  Aapki payment request "Pending Verification" status mein save ho gayi hai. Admin 24 ghante ke andar verify karega. Approval ke baad aapka account automatically activate ho jayega.
+                </p>
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-300 max-w-md mx-auto">
+                  ⏳ Status: <strong>Pending Verification</strong><br/>
+                  💡 Aap is page ko band kar sakte hain. Admin approve karte hi aapko access mil jayega.
                 </div>
                 <button
                   onClick={() => {
-                    // Close overlay and navigate to renew-plan
-                    window.location.hash = '#renew-plan';
-                    window.location.reload();
+                    if (typeof window !== 'undefined') window.location.reload();
                   }}
-                  className="bg-brand hover:bg-brand/90 text-[#050a15] font-bold text-xs px-4 py-2 rounded-lg cursor-pointer transition-colors"
+                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-6 py-2 rounded-lg text-sm font-bold cursor-pointer"
                 >
-                  Pay via Easypaisa →
+                  OK, Samajh Gaya
                 </button>
               </div>
-            </div>
-
-            {/* Data safety note */}
-            <div className="text-center text-xs text-slate-500">
-              <Check className="inline h-3 w-3 text-emerald-400 mr-1" />
-              Aapka data bilkul safe hai — koi data delete nahi hua. Plan select karte hi phir se access mil jayega.
-            </div>
+            ) : showPaymentForm && accountId ? (
+              <div className="space-y-4">
+                <button
+                  onClick={() => setShowPaymentForm(false)}
+                  className="flex items-center gap-1 text-xs text-slate-400 hover:text-brand cursor-pointer"
+                >
+                  <ArrowLeft className="h-3 w-3" /> Back to Plans
+                </button>
+                <PaymentRequestView
+                  accountId={accountId}
+                  initialTier={selectedTier || undefined}
+                  initialBillingCycle={selectedCycle}
+                  hidePlanSelector
+                  onPaymentSubmitted={handlePaymentSubmitted}
+                />
+              </div>
+            ) : (
+              <>
+                <PricingView
+                  onSelectPlan={handleSelectPlan}
+                  onContactSales={() => onContactSales?.()}
+                  showCurrentPlan
+                  compact
+                />
+                <div className="text-center text-xs text-slate-500">
+                  <Check className="inline h-3 w-3 text-emerald-400 mr-1" />
+                  Aapka data bilkul safe hai — koi data delete nahi hua. Payment verify hote hi access mil jayega.
+                </div>
+              </>
+            )}
           </div>
         </div>
-
-        {/* Checkout modal */}
-        <AnimatePresence>
-          {showCheckout && selectedTier && (
-            <CheckoutModal
-              tier={selectedTier}
-              billingCycle={selectedCycle}
-              onConfirm={handleConfirmPurchase}
-              onCancel={() => setShowCheckout(false)}
-            />
-          )}
-        </AnimatePresence>
       </motion.div>
     </AnimatePresence>
-  );
-}
-
-// ============================================================
-// CHECKOUT MODAL
-// ============================================================
-
-function CheckoutModal({
-  tier,
-  billingCycle,
-  onConfirm,
-  onCancel,
-}: {
-  tier: PlanTier;
-  billingCycle: BillingCycle;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  const plans = {
-    starter: { name: 'Starter', monthly: 2000, yearly: 20000, setup: 12000 },
-    pro: { name: 'Pro', monthly: 5500, yearly: 55000, setup: 24000 },
-    enterprise: { name: 'Enterprise', monthly: 5000, yearly: 50000, setup: 60000 },
-  };
-  const plan = plans[tier];
-  const isEnterprise = tier === 'enterprise';
-  const recurringPrice = billingCycle === 'monthly' ? plan.monthly : plan.yearly;
-  const recurringLabel = isEnterprise ? `${recurringPrice.toLocaleString()}/branch/${billingCycle === 'monthly' ? 'month' : 'year'}` : `${recurringPrice.toLocaleString()}/${billingCycle === 'monthly' ? 'month' : 'year'}`;
-  const today = new Date().toISOString().slice(0, 10);
-  const endDate = new Date(Date.now() + (billingCycle === 'yearly' ? 365 : 30) * 86400000).toISOString().slice(0, 10);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[110] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
-      onClick={onCancel}
-    >
-      <motion.div
-        initial={{ scale: 0.9, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.9, y: 20 }}
-        className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-md w-full space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-brand" />
-            Checkout — {plan.name}
-          </h3>
-          <button onClick={onCancel} className="text-slate-400 hover:text-slate-200 cursor-pointer">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Breakdown */}
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between text-slate-300">
-            <span>Plan</span>
-            <span className="font-medium">{plan.name}</span>
-          </div>
-          <div className="flex justify-between text-slate-300">
-            <span>Billing Cycle</span>
-            <span className="font-medium capitalize">{billingCycle}</span>
-          </div>
-          <div className="flex justify-between text-slate-300">
-            <span>Setup Fee (one-time)</span>
-            <span className="font-medium">Rs. {plan.setup.toLocaleString()}</span>
-          </div>
-          <div className="flex justify-between text-slate-300">
-            <span>Recurring ({billingCycle === 'monthly' ? 'monthly' : 'yearly'})</span>
-            <span className="font-medium">Rs. {recurringLabel}</span>
-          </div>
-          {billingCycle === 'yearly' && !isEnterprise && (
-            <div className="flex justify-between text-emerald-400 text-xs">
-              <span>Savings (2 months free)</span>
-              <span>Rs. {(plan.monthly * 12 - plan.yearly).toLocaleString()}</span>
-            </div>
-          )}
-          <div className="flex justify-between text-slate-400 text-xs pt-2 border-t border-slate-800">
-            <span>Start Date</span>
-            <span>{today}</span>
-          </div>
-          <div className="flex justify-between text-slate-400 text-xs">
-            <span>Renewal Date</span>
-            <span>{endDate}</span>
-          </div>
-        </div>
-
-        {/* Total today */}
-        <div className="bg-brand/10 border border-brand/30 rounded-lg p-3 flex justify-between items-center">
-          <span className="text-sm font-semibold text-brand">Total Aaj Payable</span>
-          <span className="text-lg font-bold text-brand">Rs. {(plan.setup + recurringPrice).toLocaleString()}</span>
-        </div>
-
-        {/* Payment note */}
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-start gap-2">
-          <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
-          <p className="text-[11px] text-amber-300">
-            Payment details baad mein add honge. Abhi sirf plan selection confirm ho raha hai — koi actual charge nahi hoga. Hamari team aapse payment ke liye contact karegi.
-          </p>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex gap-2">
-          <button
-            onClick={onCancel}
-            className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 py-2.5 rounded-lg text-sm font-bold glow-btn cursor-pointer"
-          >
-            Confirm & Activate
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }

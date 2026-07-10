@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
-  getMedicines
+  getMedicines, getCurrentAccountId
 } from '@/lib/pharma/store';
 import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
@@ -84,6 +84,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
   const [showPricingRoute, setShowPricingRoute] = useState(false);
   const [deviceBlocked, setDeviceBlocked] = useState(false);
+  // Pending plan selection from Pricing page — passed to Renew Plan page
+  const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
 
   // Initialize DB on mount
   useEffect(() => {
@@ -159,6 +161,39 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       } else if (plan.status === 'trial') {
         const daysLeft = getTrialDaysRemaining();
         setTrialDaysLeft(daysLeft);
+      }
+
+      // ============================================================
+      // DB-TO-LOCALSTORAGE SYNC — sync plan status from DB to localStorage
+      // ============================================================
+      // When admin approves a payment, the DB plan status changes to "active"
+      // but localStorage doesn't update until we sync. This fetches the DB
+      // plan and updates localStorage so the trial expiry overlay clears
+      // and the user gets access.
+      const acctIdSync = getCurrentAccountId();
+      if (acctIdSync) {
+        (async () => {
+          try {
+            const res = await fetch(`/api/payments/plan-status?account_id=${acctIdSync}`);
+            const json = await res.json();
+            if (json.success && json.plan) {
+              const dbPlan = json.plan;
+              const localPlan = getAccountPlan();
+              if (dbPlan.status === 'active' && localPlan && localPlan.status !== 'active') {
+                localPlan.tier = dbPlan.tier as any;
+                localPlan.status = 'active';
+                localPlan.planStart = dbPlan.plan_start;
+                localPlan.planEnd = dbPlan.plan_end;
+                const { setAccountPlan } = await import('@/lib/pharma/pricing');
+                setAccountPlan(localPlan);
+                setShowTrialExpiry(false);
+                setTrialDaysLeft(null);
+              }
+            }
+          } catch {
+            // Non-fatal — sync is best-effort
+          }
+        })();
       }
 
       // Register this device (check 5-device limit)
@@ -641,14 +676,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 <PricingView
                   showCurrentPlan
                   onSelectPlan={(tier, cycle) => {
-                    // Purchase and refresh
-                    import('@/lib/pharma/pricing').then(({ purchasePlan }) => {
-                      purchasePlan(tier, cycle);
-                      setShowTrialExpiry(false);
-                      setTrialDaysLeft(null);
-                      // Show success message
-                      alert(`✅ ${tier.toUpperCase()} plan activated successfully!`);
-                    });
+                    // CRITICAL FIX: Do NOT activate plan directly — redirect to
+                    // Renew Plan (Easypaisa payment) page with plan pre-filled.
+                    // Plan only activates when admin approves the payment request.
+                    setPendingPlanSelection({ tier, billingCycle: cycle });
+                    setCurrentRoute('renew-plan');
                   }}
                   onContactSales={() => {
                     alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567\n\nHamari team aapko custom Enterprise quote provide karegi.');
@@ -659,8 +691,12 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               {currentRoute === 'renew-plan' && currentRole === 'owner' && storeAccount?.id && (
                 <PaymentRequestView
                   accountId={storeAccount.id}
+                  initialTier={pendingPlanSelection?.tier}
+                  initialBillingCycle={pendingPlanSelection?.billingCycle}
+                  hidePlanSelector={!!pendingPlanSelection}
                   onPaymentSubmitted={() => {
-                    // Refresh or show confirmation
+                    // Clear the pending selection after submission
+                    setPendingPlanSelection(null);
                   }}
                 />
               )}
@@ -678,6 +714,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       {/* ============================================================ */}
       {showTrialExpiry && currentRole === 'owner' && (
         <TrialExpiryOverlay
+          accountId={storeAccount?.id || getCurrentAccountId() || undefined}
           onPlanPurchased={() => {
             setShowTrialExpiry(false);
             setTrialDaysLeft(null);
