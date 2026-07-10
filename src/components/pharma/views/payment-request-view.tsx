@@ -30,6 +30,37 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
   const [screenshotName, setScreenshotName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ success: boolean; message: string; requestId?: string } | null>(null);
+  const [submittedRequest, setSubmittedRequest] = useState<{
+    requestId: string;
+    amount: number;
+    transactionId: string;
+    planTier: string;
+    billingCycle: string;
+    customerName: string;
+    status: string;
+    submittedAt: string;
+  } | null>(null);
+
+  /**
+   * Validate Easypaisa Transaction ID.
+   * Easypaisa TIDs are alphanumeric, typically 8-20 characters (e.g., "EP123456789").
+   * Reject pure words like "Pakistan" or "test" that are clearly not real TIDs.
+   */
+  function isValidTransactionID(tid: string): { valid: boolean; reason?: string } {
+    const trimmed = tid.trim();
+    if (!trimmed) return { valid: false, reason: 'Transaction ID is required' };
+    if (trimmed.length < 6) return { valid: false, reason: 'Transaction ID kam az kam 6 characters ka hona chahiye' };
+    if (trimmed.length > 30) return { valid: false, reason: 'Transaction ID zyada lamba hai (max 30 characters)' };
+    // Must contain at least 2 digits (real TIDs always have numbers)
+    const digitCount = (trimmed.match(/\d/g) || []).length;
+    if (digitCount < 2) return { valid: false, reason: 'Transaction ID mein kam az kam 2 numbers hone chahiye (e.g., EP123456789)' };
+    // Must be alphanumeric (no spaces or special chars except hyphens)
+    if (!/^[A-Za-z0-9\-]+$/.test(trimmed)) return { valid: false, reason: 'Transaction ID mein sirf letters, numbers, aur hyphens allowed hain' };
+    return { valid: true };
+  }
+
+  const tidValidation = isValidTransactionID(transactionId);
+  const canSubmit = tidValidation.valid && customerName.trim().length > 0 && !submitting;
 
   const plan = getPlan(selectedTier);
   const amount = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
@@ -70,8 +101,10 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
       setResult({ success: false, message: 'Customer name is required' });
       return;
     }
-    if (!transactionId.trim()) {
-      setResult({ success: false, message: 'Transaction ID is required' });
+    // Validate Transaction ID before submitting
+    const tidCheck = isValidTransactionID(transactionId);
+    if (!tidCheck.valid) {
+      setResult({ success: false, message: tidCheck.reason || 'Invalid Transaction ID' });
       return;
     }
     setSubmitting(true);
@@ -95,6 +128,17 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
       });
       const json = await res.json();
       if (json.success) {
+        // Store the submitted request details so they stay visible (pending status)
+        setSubmittedRequest({
+          requestId: json.request_id,
+          amount: json.amount,
+          transactionId: transactionId.trim(),
+          planTier: selectedTier,
+          billingCycle,
+          customerName: customerName.trim(),
+          status: 'pending',
+          submittedAt: new Date().toLocaleString(),
+        });
         setResult({
           success: true,
           message: `Payment request submitted successfully! Amount: Rs. ${json.amount.toLocaleString()}. Admin will verify within 24 hours.`,
@@ -271,11 +315,30 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
               value={transactionId}
               onChange={e => setTransactionId(e.target.value)}
               placeholder="e.g. EP123456789"
-              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono"
+              className={`w-full bg-slate-950 border p-2.5 rounded-lg text-sm focus:outline-none font-mono ${
+                transactionId && !tidValidation.valid
+                  ? 'border-red-500/60 focus:border-red-500 text-red-300'
+                  : tidValidation.valid
+                  ? 'border-emerald-500/60 focus:border-emerald-500 text-slate-100'
+                  : 'border-slate-800 focus:border-brand text-slate-100'
+              }`}
             />
-            <p className="text-[10px] text-slate-500 mt-1">
-              Easypaisa SMS se Transaction ID copy karein
-            </p>
+            {/* Real-time validation feedback */}
+            {transactionId && !tidValidation.valid && (
+              <p className="text-[10px] text-red-400 mt-1 flex items-center gap-1">
+                ⚠️ {tidValidation.reason}
+              </p>
+            )}
+            {tidValidation.valid && (
+              <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                ✓ Valid Transaction ID format
+              </p>
+            )}
+            {!transactionId && (
+              <p className="text-[10px] text-slate-500 mt-1">
+                Easypaisa SMS se Transaction ID copy karein (kam az kam 6 characters, 2 numbers)
+              </p>
+            )}
           </div>
           <div>
             <label className="text-[10px] text-slate-400 uppercase font-mono">Payment Screenshot</label>
@@ -306,11 +369,15 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
         </div>
       </div>
 
-      {/* Submit Button */}
+      {/* Submit Button — DISABLED until valid Transaction ID + customer name */}
       <button
         onClick={handleSubmit}
-        disabled={submitting}
-        className="w-full glow-btn py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        disabled={!canSubmit}
+        className={`w-full py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+          canSubmit
+            ? 'glow-btn cursor-pointer'
+            : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+        }`}
       >
         {submitting ? (
           <>
@@ -324,7 +391,7 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
       </button>
 
       {/* Result */}
-      {result && (
+      {result && !submittedRequest && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -341,13 +408,86 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
               {result.requestId && (
                 <p className="text-[10px] mt-1 opacity-70">Request ID: {result.requestId}</p>
               )}
-              {result.success && (
-                <p className="text-[10px] mt-1 opacity-70 flex items-center gap-1">
-                  <Clock className="h-3 w-3" /> Admin 24 ghante ke andar verify karega. Status pending rahega tab tak.
-                </p>
-              )}
             </div>
           </div>
+        </motion.div>
+      )}
+
+      {/* ============================================================ */}
+      {/* PENDING STATUS CARD — stays visible after submission          */}
+      {/* Shows transaction details + pending status until admin acts    */}
+      {/* ============================================================ */}
+      {submittedRequest && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="immersive-card rounded-xl p-5 border-amber-500/40 bg-amber-500/5"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <Clock className="h-5 w-5 text-amber-400" />
+            <h3 className="text-sm font-bold text-amber-400">Payment Request — Pending Verification</h3>
+          </div>
+
+          {/* Status badge */}
+          <div className="flex items-center gap-2 mb-4">
+            <span className="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              PENDING
+            </span>
+            <span className="text-[10px] text-slate-400">Admin ke approve/reject hone tak yahan dikhega</span>
+          </div>
+
+          {/* Transaction details */}
+          <div className="bg-slate-950/60 rounded-lg p-4 space-y-2 text-xs">
+            <div className="flex justify-between">
+              <span className="text-slate-400">Request ID:</span>
+              <span className="text-slate-200 font-mono">{submittedRequest.requestId}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Customer Name:</span>
+              <span className="text-slate-200">{submittedRequest.customerName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Plan:</span>
+              <span className="text-slate-200 uppercase font-medium">{submittedRequest.planTier} ({submittedRequest.billingCycle})</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Amount:</span>
+              <span className="text-amber-400 font-bold">Rs. {submittedRequest.amount.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Transaction ID:</span>
+              <span className="text-slate-200 font-mono">{submittedRequest.transactionId}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Submitted At:</span>
+              <span className="text-slate-200">{submittedRequest.submittedAt}</span>
+            </div>
+          </div>
+
+          {/* Info note */}
+          <div className="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-[11px] text-amber-300">
+            ⏳ Aapki payment request admin ke paas "Pending Verification" status mein pohonch gayi hai.
+            Admin aapka Transaction ID aur screenshot verify karega, phir approve ya reject karega.
+            <br/><br/>
+            ✅ <strong>Approve hone par:</strong> Aapka account turant activate ho jayega (license extend + AI cap reset).
+            <br/>
+            ❌ <strong>Reject hone par:</strong> Aapko reason ke sath notification milega, phir dobara submit kar sakte hain.
+          </div>
+
+          {/* New submission button */}
+          <button
+            onClick={() => {
+              setSubmittedRequest(null);
+              setResult(null);
+              setTransactionId('');
+              setScreenshotData(null);
+              setScreenshotName('');
+            }}
+            className="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors"
+          >
+            ↻ Naya Payment Request Submit Karein (agar purana reject hua)
+          </button>
         </motion.div>
       )}
     </div>

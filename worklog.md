@@ -5021,3 +5021,75 @@ SECURITY GUARANTEES:
 4. Regular store accounts can NEVER get platform admin permission — there is no
    flag to set, no role to assign, no way to escalate
 5. The Platform Admin account (Dev John) is the ONLY account that can approve/reject
+
+---
+Task ID: transaction-id-validation-and-pending-status
+Agent: main
+Task: Fix 3 issues with Renew Plan payment form — invalid TID accepted, no pending status shown, submit always enabled
+
+ROOT CAUSE:
+1. Transaction ID field had NO validation — any text (including "Pakistan") was accepted and submitted
+2. Submit button was always enabled (only disabled during submitting state) — no pre-submit validation
+3. After submission, only a temporary success message appeared — no persistent pending status card showing transaction details
+
+FIX (2 files):
+
+FILE 1: src/components/pharma/views/payment-request-view.tsx
+- Added isValidTransactionID() function:
+  - Must be 6-30 characters
+  - Must contain at least 2 digits (real Easypaisa TIDs always have numbers)
+  - Must be alphanumeric + hyphens only (no spaces/special chars)
+  - Returns { valid, reason } for specific error messages
+- Added tidValidation + canSubmit computed values (real-time)
+- Added submittedRequest state (stores details of submitted request)
+- Transaction ID input field:
+  - Border turns RED when invalid (border-red-500/60)
+  - Border turns GREEN when valid (border-emerald-500/60)
+  - Shows "⚠️ {reason}" in red when invalid
+  - Shows "✓ Valid Transaction ID format" in green when valid
+  - Shows hint text when empty
+- Submit button:
+  - disabled when !canSubmit (was only disabled during submitting)
+  - Gray bg + cursor-not-allowed when disabled (was just opacity-50)
+  - glow-btn only when canSubmit is true
+- After successful submission: PENDING STATUS CARD appears:
+  - "Payment Request — Pending Verification" heading
+  - PENDING badge (amber, animated pulse)
+  - Transaction details: Request ID, Customer Name, Plan, Amount, Transaction ID, Submitted At
+  - Info note explaining approve/reject flow
+  - "Naya Payment Request Submit Karein" button (to resubmit if rejected)
+
+FILE 2: src/app/api/payments/request/route.ts
+- Added server-side Transaction ID validation (defense-in-depth):
+  - Length check: 6-30 characters
+  - Digit count check: at least 2 digits
+  - Alphanumeric + hyphens only
+  - Returns 400 with specific error message if invalid
+
+VERIFICATION (3 scenarios tested live):
+
+Scenario 1: Enter "Pakistan" as TID
+- HAS WARNING: true ✅ (validation warning shown)
+- HAS VALID: false ✅ (no valid indicator)
+- SUBMIT DISABLED: true ✅ (submit button disabled)
+Screenshot: tid-fix-01-invalid-pakistan.png
+
+Scenario 2: Enter "EP123456789" as TID
+- HAS VALID: true ✅ (valid indicator shown)
+- SUBMIT DISABLED: false ✅ (submit button enabled)
+Screenshot: tid-fix-02-valid-tid.png
+
+Scenario 3: Submit with valid TID
+- HAS PENDING VERIFICATION: true ✅
+- HAS PENDING BADGE: true ✅
+- HAS REQUEST ID: true ✅
+- HAS TRANSACTION ID: true ✅
+- HAS AMOUNT: true ✅
+Screenshot: tid-fix-03-pending-status.png
+
+Server-side validation test: Submit "Pakistan" via direct API call
+- API STATUS: 400 ✅ (rejected)
+- API RESPONSE: {"success":false,"error":"Transaction ID mein kam az kam 2 numbers hone chahiye..."} ✅
+
+LINT: 0 errors ✅
+DEV SERVER: restarted, HTTP 200 ✅

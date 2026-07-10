@@ -54,6 +54,19 @@ export async function POST(req: NextRequest) {
     if (!transaction_id || !transaction_id.trim()) {
       return NextResponse.json({ success: false, error: 'Transaction ID is required' }, { status: 400 });
     }
+    // SERVER-SIDE VALIDATION: Transaction ID must be alphanumeric with at least 2 digits
+    // Rejects fake values like "Pakistan" or "test"
+    const tid = transaction_id.trim();
+    if (tid.length < 6 || tid.length > 30) {
+      return NextResponse.json({ success: false, error: 'Transaction ID 6-30 characters ka hona chahiye' }, { status: 400 });
+    }
+    const digitCount = (tid.match(/\d/g) || []).length;
+    if (digitCount < 2) {
+      return NextResponse.json({ success: false, error: 'Transaction ID mein kam az kam 2 numbers hone chahiye (real Easypaisa TID format: EP123456789)' }, { status: 400 });
+    }
+    if (!/^[A-Za-z0-9\-]+$/.test(tid)) {
+      return NextResponse.json({ success: false, error: 'Transaction ID mein sirf letters, numbers, aur hyphens allowed hain' }, { status: 400 });
+    }
     if (!easypaisa_account || !easypaisa_account.trim()) {
       return NextResponse.json({ success: false, error: 'Easypaisa account number is required' }, { status: 400 });
     }
