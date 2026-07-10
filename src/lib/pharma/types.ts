@@ -362,7 +362,9 @@ export type AppRoute =
   | 'license'
   | 'store-manager'
   | 'returns-history'
-  | 'pricing';
+  | 'pricing'
+  | 'payment-requests'
+  | 'renew-plan';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

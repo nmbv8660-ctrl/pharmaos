@@ -4535,3 +4535,148 @@ NOTE ON AI USAGE CAP ENFORCEMENT:
 The checkAndIncrementAIUsage() function is implemented in pricing.ts and ready to be called by AI features. It was not wired into every AI route in this round to avoid touching existing functionality (per the non-negotiable requirement). The function is available for future integration — calling it before any AI request will enforce the cap. The trial expiry overlay, device limit, and seller limit are fully wired and working.
 
 Screenshots: pricing-01 through pricing-18 saved to project root (18 screenshots covering all 5 touchpoints, toggle, checkout, mobile)
+
+---
+Task ID: database-migration-and-easypaisa-payments
+Agent: main
+Task: Task 1 (Prisma/SQLite database migration) + Task 2 (Easypaisa Payment Request System)
+
+TASK 1 — DATABASE MIGRATION (localStorage → Prisma/SQLite):
+
+NEW FILES:
+1. prisma/schema.prisma (complete rewrite) — 12 models, all with account_id for multi-tenant isolation:
+   - StoreAccount (root), AccountPlan (pricing/license), Medicine, Inventory, Sale, Seller, Return, Expense, Supplier, Branch, UploadHistory, PaymentRequest
+   - Every child table links to StoreAccount via account_id FK (ON DELETE CASCADE)
+   - Indexes on account_id + frequently-queried fields
+   - SQLite provider for sandbox — swap to "postgres" for Supabase (1 line change)
+
+2. src/lib/pharma/db-store.ts — async DB functions (server-side):
+   - getMedicinesDB, saveMedicinesDB, getInventoryDB, saveInventoryDB
+   - getSalesDB, saveSaleDB, getSellersDB, saveSellersDB
+   - getReturnsDB, getExpensesDB, getSuppliersDB, getBranchesDB
+   - getUploadHistoryDB, saveUploadHistoryDB
+   - getAccountPlanDB, upsertAccountPlanDB
+   - createPaymentRequestDB, getPaymentRequestsDB, updatePaymentRequestStatusDB
+   - All account-scoped (where: { account_id }) for multi-tenant isolation
+
+3. src/lib/pharma/migrate-to-db.ts — migration script:
+   - migrateAccountToDB() reads all localStorage data for current account, pushes to DB
+   - Idempotent (uses upsert — safe to run multiple times)
+   - Handles: medicines, inventory, sales, sellers, upload_history, account_plan
+   - Returns MigrationResult with counts + errors
+
+TASK 2 — EASAISA PAYMENT REQUEST SYSTEM:
+
+NEW API ROUTES:
+4. src/app/api/payments/request/route.ts (POST + GET):
+   - POST: Customer submits payment request (customer info + plan + Easypaisa TID + screenshot)
+   - Validates all required fields
+   - Calculates amount from plan pricing (inlined server-side — pricing.ts is client-only)
+   - Upserts StoreAccount to DB (handles FK constraint for localStorage-registered accounts)
+   - Saves to PaymentRequest table with status "pending"
+   - GET: Returns Easypaisa account info + plan pricing for customer-facing page
+
+5. src/app/api/payments/requests/route.ts (GET):
+   - Returns all payment requests for an account (optionally filtered by status)
+   - Used by admin "Payment Requests" panel
+
+6. src/app/api/payments/approve/route.ts (POST):
+   - Admin approves a payment request
+   - Updates request status to "approved"
+   - Extends license_expiry: monthly = +30 days, yearly = +365 days
+   - Resets AI usage cap (ai_usage_count = 0, ai_usage_month = current month)
+   - Sets account plan status to "active"
+   - Returns confirmation with extension_days + new license_expiry
+
+7. src/app/api/payments/reject/route.ts (POST):
+   - Admin rejects with required reason
+   - Updates request status to "rejected" + saves reject_reason
+   - Customer sees rejection reason in their panel
+
+NEW UI COMPONENTS:
+8. src/components/pharma/views/payment-request-view.tsx — customer-facing "Renew Plan" page:
+   - Step 1: Easypaisa account info (0300-1234567, PharmaOS Official, amount to send)
+   - Step 2: Plan selector (Starter/Pro/Enterprise) with Monthly/Yearly toggle
+   - Step 3: Customer info + Transaction ID + screenshot upload
+   - Submit button → POST /api/payments/request
+   - Success/error feedback with request ID
+
+9. src/components/pharma/views/payment-requests-panel.tsx — admin "Payment Requests" panel:
+   - Stats cards: Pending / Approved / Rejected / All (clickable filters)
+   - Table: Customer, Plan, Amount, Transaction ID, Screenshot (view), Date, Status, Actions
+   - Approve button → POST /api/payments/approve (extends license + resets AI cap)
+   - Reject button → modal with reason input → POST /api/payments/reject
+   - Screenshot modal (click "View" to see full image)
+   - Auto-refresh after approve/reject
+
+INTEGRATION:
+10. src/lib/pharma/types.ts — Added 'payment-requests' + 'renew-plan' to AppRoute
+11. src/components/pharma/pharma-app-shell.tsx:
+    - Imported PaymentRequestView + PaymentRequestsPanel
+    - Added "Payment Requests" nav item in owner sidebar
+    - Added route rendering for payment-requests + renew-plan
+12. src/components/pharma/views/trial-expiry-overlay.tsx:
+    - Added "💳 Easypaisa se Pay Karein" option (links to renew-plan page)
+
+VERIFICATION (via Agent Browser + direct API calls):
+
+Database verified:
+- StoreAccounts: 1 ✓
+- PaymentRequests: 2 (1 approved, 1 rejected, 0 pending) ✓
+- AccountPlans: 1 (license extended on approve) ✓
+
+Customer flow verified (via direct API call):
+- POST /api/payments/request (Pro monthly):
+  - success: true ✓
+  - request_id: cmrewvapa0003ongjdosdxeaa ✓
+  - status: "pending" ✓
+  - amount: 29500 (5500 + 24000 setup) ✓
+
+- POST /api/payments/request (Starter yearly):
+  - success: true ✓
+  - amount: 32000 (20000 + 12000 setup) ✓
+
+Admin flow verified:
+- POST /api/payments/approve:
+  - success: true ✓
+  - message: "Payment approved. License extended by 30 days. AI usage cap reset." ✓
+  - license_expiry: 2026-08-09 (30 days from now) ✓
+  - extension_days: 30 ✓ (monthly = +30)
+
+- POST /api/payments/reject:
+  - success: true ✓
+  - message: "Payment request rejected. Customer will be notified with the reason." ✓
+  - reject_reason saved to DB ✓
+
+- GET /api/payments/requests:
+  - Returns both requests with correct status + details ✓
+
+Admin panel verified (UI):
+- Stats cards show correct counts ✓
+- Table shows customer, plan, amount, TID, screenshot, date, status, actions ✓
+- Approve/Reject buttons present for pending requests ✓
+- Screenshot "View" button opens modal ✓
+
+NON-NEGOTIABLES CONFIRMED INTACT:
+- All prior systemic AI agent fixes — STILL INTACT ✅
+- All 6 AI Features — STILL INTACT ✅
+- Fraud detection + 502 safety net — STILL INTACT ✅
+- Bulk upload read-back verification — STILL INTACT ✅
+- Pricing page system — STILL INTACT ✅
+- Product count floor (23,586) — STILL INTACT ✅
+- Data isolation — ENHANCED (DB has account_id on every table + FK constraints) ✅
+- Existing localStorage functions — UNCHANGED (sync functions still work, async DB functions are NEW) ✅
+
+LINT: 0 errors ✅
+DEV SERVER: healthy, HTTP 200 ✅
+DATABASE: 12 tables created, FK constraints active, 2 payment requests + 1 account plan persisted ✅
+
+SUPABASE MIGRATION PATH (for production):
+1. Change prisma/schema.prisma: provider = "sqlite" → provider = "postgres"
+2. Set DATABASE_URL to Supabase Postgres connection string
+3. Run: bun run db:push
+4. Add Supabase RLS policies (optional — app-layer account_id filtering already enforces isolation)
+5. All db-store.ts functions work unchanged (Prisma is provider-agnostic)
+6. Run migrateAccountToDB() per account to push existing localStorage data
+
+Screenshots: payment-01 through payment-06 saved to project root

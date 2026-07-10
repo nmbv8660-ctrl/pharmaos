@@ -1,8 +1,6 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// PharmaOS Prisma Schema
+// SQLite provider for sandbox testing — swap to "postgres" for Supabase/production
+// Every table has account_id for multi-tenant isolation (RLS equivalent at app layer)
 
 generator client {
   provider = "prisma-client-js"
@@ -13,20 +11,309 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// ============================================================
+// ACCOUNTS — pharmacy store accounts (multi-tenant root)
+// ============================================================
+
+model StoreAccount {
+  id            String   @id @default(cuid())
+  store_name    String
+  owner_name    String
+  owner_phone   String
+  owner_email   String   @unique
+  password      String   // plaintext (desktop app, simple is reliable)
+  store_pin     String   @default("0000")
+  address       String?
+  city          String?
+  license_number String?
+  created_at    DateTime @default(now())
+
+  // Relations — every child table links back here via account_id
+  medicines       Medicine[]
+  inventory       Inventory[]
+  sales           Sale[]
+  sellers         Seller[]
+  returns         Return[]
+  expenses        Expense[]
+  suppliers       Supplier[]
+  branches        Branch[]
+  upload_history  UploadHistory[]
+  payment_requests PaymentRequest[]
+  plan_info       AccountPlan?
 }
 
-model Post {
-  id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// ============================================================
+// PLAN INFO — pricing tier, trial, license expiry per account
+// ============================================================
+
+model AccountPlan {
+  id              String   @id @default(cuid())
+  account_id      String   @unique
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  tier            String   @default("pro")     // starter | pro | enterprise
+  billing_cycle   String   @default("monthly") // monthly | yearly
+  status          String   @default("trial")   // trial | active | expired | read-only
+  trial_start     DateTime?
+  trial_end       DateTime?
+  plan_start      DateTime?
+  plan_end        DateTime?
+  license_expiry  DateTime?
+  extra_sellers   Int      @default(0)
+  extra_ai_credits Int     @default(0)
+  ai_usage_month  String?  // YYYY-MM key for current month's usage
+  ai_usage_count  Int      @default(0)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+}
+
+// ============================================================
+// MEDICINES — pharmacy catalog (account-scoped overrides + custom)
+// ============================================================
+
+model Medicine {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  name            String
+  generic_name    String?
+  brand           String?
+  category        String?
+  sub_category    String?
+  manufacturer    String?
+  dosage_form     String?
+  strength        String?
+  pack_size       Int?
+  unit            String?
+  units_per_pack  Int?
+  purchase_price  Float?
+  sale_price      Float?
+  per_unit_price  Float?
+  mrp             Float?
+  tax_percentage  Float?
+  reorder_level   Int?
+  is_prescription_required Boolean @default(false)
+  is_controlled_substance  Boolean @default(false)
+  total_stock     Int      @default(0)
+  nearest_expiry  String?
+  status          String   @default("active")
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, name])
+  @@index([account_id, status])
+}
+
+// ============================================================
+// INVENTORY — batch-level stock tracking (FEFO, batch/price/expiry)
+// ============================================================
+
+model Inventory {
+  id               String   @id @default(cuid())
+  account_id       String
+  account          StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  medicine_id      String
+  medicine_name    String
+  batch_number     String?
+  expiry_date      String
+  quantity         Int
+  initial_quantity Int
+  purchase_price   Float?
+  sale_price       Float?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  @@index([account_id, medicine_id])
+  @@index([account_id, expiry_date])
+}
+
+// ============================================================
+// SALES — invoices (with items stored as JSON for flexibility)
+// ============================================================
+
+model Sale {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  invoice_number  String
+  patient_name    String?
+  patient_phone   String?
+  items           String   // JSON array of SaleItem
+  subtotal        Float
+  tax_amount      Float    @default(0)
+  discount_amount Float    @default(0)
+  total_amount    Float
+  payment_method  String   @default("cash")
+  payment_status  String   @default("paid")
+  sale_date       DateTime @default(now())
+  seller_id       String?
+  seller_name     String?
+  buyer_cnic      String?
+  has_controlled_items Boolean @default(false)
+  prescription_ref String?
+  created_at      DateTime @default(now())
+
+  @@index([account_id, sale_date])
+  @@index([account_id, seller_id])
+  @@index([account_id, invoice_number])
+}
+
+// ============================================================
+// SELLERS — staff (sellers + managers)
+// ============================================================
+
+model Seller {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  seller_code     String
+  full_name       String
+  role            String   @default("seller") // seller | manager | admin
+  shift           String   @default("full_day")
+  discount_limit  Float    @default(0)
+  commission_rate Float    @default(0)
+  is_active       Boolean  @default(true)
+  is_locked       Boolean  @default(false)
+  failed_attempts Int      @default(0)
+  pin_hash        String
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, role])
+  @@unique([account_id, seller_code])
+}
+
+// ============================================================
+// RETURNS — refunds
+// ============================================================
+
+model Return {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  original_invoice_number String?
+  return_date     DateTime @default(now())
+  reason          String
+  refund_amount   Float
+  seller_id       String?
+  seller_name     String?
+  items           String?  // JSON array
+  created_at      DateTime @default(now())
+
+  @@index([account_id, return_date])
+}
+
+// ============================================================
+// EXPENSES
+// ============================================================
+
+model Expense {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  category        String
+  amount          Float
+  date            DateTime @default(now())
+  notes           String?
+  created_at      DateTime @default(now())
+
+  @@index([account_id, date])
+}
+
+// ============================================================
+// SUPPLIERS
+// ============================================================
+
+model Supplier {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  name            String
+  contact_person  String?
+  phone           String?
+  email           String?
+  address         String?
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, name])
+}
+
+// ============================================================
+// BRANCHES
+// ============================================================
+
+model Branch {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  name            String
+  address         String?
+  city            String?
+  phone           String?
+  manager_name    String?
+  is_active       Boolean  @default(true)
+  is_main         Boolean  @default(false)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id])
+}
+
+// ============================================================
+// UPLOAD HISTORY — bulk processor batches (50-min retention)
+// ============================================================
+
+model UploadHistory {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  history_id      String   // client-side generated ID
+  file_name       String?
+  total_rows      Int
+  clean_saved_count Int    @default(0)
+  clean_review_count Int   @default(0)
+  flagged_count   Int      @default(0)
+  failed_count    Int      @default(0)
+  summary_json    String   // full ProcessingSummary JSON
+  uploaded_at     DateTime @default(now())
+  expires_at      DateTime
+
+  @@index([account_id, expires_at])
+}
+
+// ============================================================
+// PAYMENT REQUESTS — Easypaisa payment system (Task 2)
+// ============================================================
+
+model PaymentRequest {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  // Customer info
+  customer_name   String
+  customer_email  String?
+  customer_phone  String?
+  // Payment details
+  plan_tier       String   // starter | pro | enterprise
+  billing_cycle   String   // monthly | yearly
+  amount          Float    // PKR
+  easypaisa_account String  // Easypaisa account number customer sent to
+  transaction_id  String   // customer-provided TID
+  screenshot_path String?  // uploaded screenshot filename/path
+  screenshot_data String?  // base64 of screenshot (for sandbox)
+  // Status
+  status          String   @default("pending") // pending | approved | rejected
+  reject_reason   String?
+  // Admin actions
+  reviewed_by     String?  // admin email
+  reviewed_at     DateTime?
+  // License extension applied on approval
+  license_extended_days Int?
+  // Timestamps
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, status])
+  @@index([account_id, created_at])
 }

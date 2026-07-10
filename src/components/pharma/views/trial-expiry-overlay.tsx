@@ -99,6 +99,26 @@ export function TrialExpiryOverlay({
               compact
             />
 
+            {/* Easypaisa Payment Option */}
+            <div className="immersive-card rounded-xl p-4 border-brand/40">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-brand">💳 Easypaisa se Pay Karein</h3>
+                  <p className="text-xs text-slate-400 mt-1">Easypaisa se payment karein, Transaction ID + screenshot upload karein. Admin verify karega.</p>
+                </div>
+                <button
+                  onClick={() => {
+                    // Close overlay and navigate to renew-plan
+                    window.location.hash = '#renew-plan';
+                    window.location.reload();
+                  }}
+                  className="bg-brand hover:bg-brand/90 text-[#050a15] font-bold text-xs px-4 py-2 rounded-lg cursor-pointer transition-colors"
+                >
+                  Pay via Easypaisa →
+                </button>
+              </div>
+            </div>
+
             {/* Data safety note */}
             <div className="text-center text-xs text-slate-500">
               <Check className="inline h-3 w-3 text-emerald-400 mr-1" />

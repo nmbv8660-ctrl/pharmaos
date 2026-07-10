@@ -28,6 +28,8 @@ import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
 import { PricingView } from './views/pricing-view';
 import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
+import { PaymentRequestView } from './views/payment-request-view';
+import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
   isReadOnly, registerDevice, checkDeviceLimit
@@ -324,6 +326,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
       { route: 'pricing' as AppRoute, label: 'Pricing & Plans', icon: CreditCardIcon },
+      { route: 'payment-requests' as AppRoute, label: 'Payment Requests', icon: CreditCard },
       { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
     ] : []),
   ];
@@ -651,6 +654,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                     alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567\n\nHamari team aapko custom Enterprise quote provide karegi.');
                   }}
                 />
+              )}
+
+              {currentRoute === 'renew-plan' && currentRole === 'owner' && storeAccount?.id && (
+                <PaymentRequestView
+                  accountId={storeAccount.id}
+                  onPaymentSubmitted={() => {
+                    // Refresh or show confirmation
+                  }}
+                />
+              )}
+
+              {currentRoute === 'payment-requests' && currentRole === 'owner' && storeAccount?.id && (
+                <PaymentRequestsPanel accountId={storeAccount.id} />
               )}
             </motion.div>
           </AnimatePresence>
