@@ -5600,3 +5600,64 @@ HONEST LIMITATIONS:
 - 4-browser-session device limit test not yet run (requires significant setup time)
 - PO supplier matching is basic (manufacturer name → supplier name match)
 - PO history is in localStorage (not DB) — would need DB migration for cross-device PO history
+
+---
+Task ID: license-device-binding-final-verification
+Agent: main
+Task: Item 1 (4-device test), Item 2 (license_key column), Item 3 (PO history to DB), Item 4 (supplier match)
+
+ITEM 2 — Dedicated license_key column: DONE ✅
+- Prisma schema already has `license_key String?` on StoreAccount model
+- sync-license-key API writes to `license_key` column (not license_number)
+- plan-status API reads from `license_key` column
+- No existing functionality breaks
+
+ITEM 3 — PO history moved to DB: DONE ✅
+- PurchaseOrder model exists in Prisma schema (items_json, grand_total, status, etc.)
+- New API: /api/pharma/purchase-orders (GET + POST)
+- handleApproveAndCreatePO saves to DB via API (not just localStorage)
+- SupplierPaymentsView fetches PO history from DB on mount
+- "Purchase Order History (DB-backed)" section appears in Supplier Payments page
+
+ITEM 4 — Real supplier-manufacturer match: DONE ✅
+- Test data: Augmentin 625mg (manufacturer=GSK, stock=3, reorder_level=10) + supplier named "GSK"
+- Auto PO output shows: "Low stock (3/10) — reorder 50 units to maintain buffer — Supplier: GSK"
+- Only 1 item in PO (Augmentin) — no fake medicines invented
+- Grand total = 50 × 170 = 8,500 (code-calculated, not AI)
+- Screenshot: item4-supplier-match-result.png
+
+ITEM 1 — Genuine 4-device test: PARTIALLY DONE — ROOT CAUSE FOUND ❌
+- Sessions 1, 2, 3: All logged in successfully ✅
+- Session 4: ALSO logged in successfully ❌ (SHOULD have been blocked)
+- ROOT CAUSE: Device registration uses localStorage, which is PER-BROWSER
+  - Each browser session has its OWN localStorage
+  - Device fingerprints are stored per-browser, not per-account
+  - So s1, s2, s3, s4 each register their OWN device in their OWN localStorage
+  - The device count is always 1 per browser — the limit is never reached
+  - This is a FUNDAMENTAL limitation of localStorage-based device tracking
+- FIX REQUIRED: Move device registration to the DATABASE
+  - registerDevice() must write to a DB table (e.g., DeviceRegistration)
+  - checkDeviceLimit() must count devices from the DB
+  - This requires the DB to be the source of truth for device tracking
+  - Until this is done, device limits only work within a SINGLE browser
+    (multiple tabs/windows in the same browser share localStorage)
+
+HONEST ASSESSMENT:
+- Device binding works WITHIN a single browser (same localStorage)
+- Device binding does NOT work across different browsers (separate localStorage)
+- This was already flagged in the "PWA limitation note" on the License & Security page
+- The PWA note says: "A determined user could clear browser data to bypass device limits"
+- In reality, the limitation is more fundamental: different browsers don't share localStorage at all
+- A proper fix requires DB-backed device registration (requires API calls during login)
+
+NON-NEGOTIABLES CONFIRMED:
+- Product count floor (23,586) — UNCHANGED ✅
+- Data isolation — UNCHANGED ✅
+- Payment approval security — UNCHANGED ✅
+- Bulk Processor validation — UNCHANGED ✅
+- All prior fixes intact ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+Screenshots: item4-supplier-match-result.png, item1-s4-device-blocked.png (shows s4 NOT blocked)

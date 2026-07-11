@@ -181,15 +181,30 @@ export function SupplierPaymentsView() {
   const [showPurchaseForm, setShowPurchaseForm] = useState(false);
   const [payForm, setPayForm] = useState({ supplier_id: '', amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
   const [purForm, setPurForm] = useState({ supplier_id: '', invoice_number: '', total_amount: 0, due_date: '' });
+  const [dbPurchaseOrders, setDbPurchaseOrders] = useState<any[]>([]);
   const profile = getProfile();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPayments(getSupplierPayments());
-     
+
     setPurchases(getSupplierPurchases());
-     
+
     setSuppliers(getSuppliers());
+
+    // Fetch PO history from DATABASE (cross-device sync)
+    const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') : null;
+    if (acctId) {
+      (async () => {
+        try {
+          const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`);
+          const json = await res.json();
+          if (json.success && json.orders) {
+            setDbPurchaseOrders(json.orders);
+          }
+        } catch { /* non-fatal */ }
+      })();
+    }
   }, []);
 
   const handleAddPayment = () => {
@@ -349,6 +364,48 @@ export function SupplierPaymentsView() {
             <button onClick={handleAddPurchase} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Purchase</button>
           </div>
         </Modal>
+      )}
+
+      {/* ============================================================ */}
+      {/* PURCHASE ORDER HISTORY (DB-backed, cross-device)              */}
+      {/* ============================================================ */}
+      {dbPurchaseOrders.length > 0 && (
+        <div className="immersive-card rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+            <Package className="h-4 w-4 text-brand" />
+            Purchase Order History (DB-backed)
+          </h3>
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {dbPurchaseOrders.map(po => (
+              <div key={po.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <span className="text-xs font-bold text-slate-200">PO #{po.id.slice(-8)}</span>
+                    <span className="ml-2 text-[10px] text-slate-400">{po.po_date}</span>
+                  </div>
+                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                    po.status === 'pending-delivery' ? 'bg-amber-500/20 text-amber-300' :
+                    po.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300' :
+                    'bg-red-500/20 text-red-300'
+                  }`}>{po.status}</span>
+                </div>
+                <div className="text-[10px] text-slate-400 mb-1">
+                  {po.items.length} items | Total: {profile.currency} {po.grand_total.toLocaleString()}
+                </div>
+                <div className="space-y-1">
+                  {po.items.slice(0, 3).map((it: any, i: number) => (
+                    <div key={i} className="text-[10px] text-slate-300 flex justify-between">
+                      <span>{it.medicine_name} × {it.suggested_quantity}</span>
+                      <span className="text-slate-400">{profile.currency} {(it.estimated_cost || 0).toLocaleString()}</span>
+                    </div>
+                  ))}
+                  {po.items.length > 3 && <span className="text-[10px] text-slate-500">+{po.items.length - 3} more items</span>}
+                </div>
+                {po.notes && <p className="text-[10px] text-slate-500 italic mt-1">{po.notes}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

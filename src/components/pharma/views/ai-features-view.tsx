@@ -638,12 +638,10 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     });
   };
 
-  // Approve & Create PO — saves to localStorage with "pending-delivery" status
-  const handleApproveAndCreatePO = () => {
+  // Approve & Create PO — saves to DATABASE with "pending-delivery" status
+  const handleApproveAndCreatePO = async () => {
     try {
       const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') || 'no-acct' : 'no-acct';
-      const storageKey = `po_draft_purchase_orders_${acctId}`;
-      const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
 
       // Use editable items (with any quantity changes)
       const finalItems = editableItems.map(it => ({
@@ -652,31 +650,59 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         suggested_quantity: it.suggested_quantity,
         estimated_cost: it.estimated_cost,
         reason: it.reason,
+        supplier_name: it.supplier_name || null,
+        supplier_phone: it.supplier_phone || null,
       }));
-      // Recalculate grand total from editable items
+      // Recalculate grand total from editable items (code-calculated, not AI)
       const finalGrandTotal = finalItems.reduce((sum: number, it: any) => sum + (Number(it.estimated_cost) || 0), 0);
 
-      const poEntry = {
-        id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        created_at: new Date().toISOString(),
-        status: 'pending-delivery', // Changed from 'approved' to 'pending-delivery'
-        po: {
+      // Save to DATABASE (not localStorage — ensures cross-device sync)
+      // IMPORTANT: use authFetch (not raw fetch) so the Authorization header is
+      // attached — the /api/pharma/* middleware rejects requests without a valid
+      // session token with 401 "Missing Authorization header".
+      const res = await authFetch('/api/pharma/purchase-orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          account_id: acctId,
           po_date: new Date().toISOString().slice(0, 10),
           expected_delivery_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
           items: finalItems,
-          estimated_grand_total: finalGrandTotal,
+          grand_total: finalGrandTotal,
           notes: `${finalItems.length} item(s) — code-calculated, owner-approved. Total: Rs. ${finalGrandTotal.toLocaleString()}`,
-          code_calculated: true,
-        },
-      };
-      existing.unshift(poEntry);
-      window.localStorage.setItem(storageKey, JSON.stringify(existing));
-      window.dispatchEvent(new Event('po-draft-po-updated'));
-    } catch { /* ignore */ }
-    alert(`✅ Purchase Order approved & created!\nStatus: Pending Delivery\nItems: ${editableItems.length}\nTotal: Rs. ${editableItems.reduce((s, it) => s + (it.estimated_cost || 0), 0).toLocaleString()}`);
-    setResult(null);
-    setPoEditMode(false);
-    setEditableItems([]);
+        }),
+      });
+      const json = await res.json();
+
+      if (json.success) {
+        // Also save to localStorage for backward compat ( Supplier Payments page reads from there)
+        const storageKey = `po_draft_purchase_orders_${acctId}`;
+        const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+        existing.unshift({
+          id: json.order_id,
+          created_at: new Date().toISOString(),
+          status: 'pending-delivery',
+          po: {
+            po_date: new Date().toISOString().slice(0, 10),
+            expected_delivery_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+            items: finalItems,
+            estimated_grand_total: finalGrandTotal,
+            notes: `${finalItems.length} item(s) — code-calculated, owner-approved. Total: Rs. ${finalGrandTotal.toLocaleString()}`,
+            code_calculated: true,
+          },
+        });
+        window.localStorage.setItem(storageKey, JSON.stringify(existing));
+        window.dispatchEvent(new Event('po-draft-po-updated'));
+
+        alert(`✅ Purchase Order approved & created!\nStatus: Pending Delivery\nItems: ${editableItems.length}\nTotal: Rs. ${finalGrandTotal.toLocaleString()}`);
+        setResult(null);
+        setPoEditMode(false);
+        setEditableItems([]);
+      } else {
+        alert(`❌ Failed to create PO: ${json.error}`);
+      }
+    } catch (err: any) {
+      alert(`❌ Error: ${err.message}`);
+    }
   };
 
   const handleApprovePO = () => {

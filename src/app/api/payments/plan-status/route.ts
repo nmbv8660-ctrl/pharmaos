@@ -26,10 +26,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, plan: null });
     }
 
-    // Also fetch the store account to get license_number (used as license key)
+    // Also fetch the store account to get license_key (dedicated column)
     const storeAccount = await db.storeAccount.findUnique({
       where: { id: accountId },
-      select: { license_number: true },
+      select: { license_key: true },
     });
 
     return NextResponse.json({
@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
         extra_ai_credits: plan.extra_ai_credits,
         ai_usage_month: plan.ai_usage_month,
         ai_usage_count: plan.ai_usage_count,
-        license_key: storeAccount?.license_number || null,
+        license_key: storeAccount?.license_key || null,
       },
     });
   } catch (error: any) {
