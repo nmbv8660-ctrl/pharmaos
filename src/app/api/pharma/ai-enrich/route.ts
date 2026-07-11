@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 /**
  * AI-powered batch medicine enrichment API

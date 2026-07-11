@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import ZAI from 'z-ai-web-dev-sdk';
 
 export const runtime = 'nodejs';
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 /**
  * AI Delivery Scanner API
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invoice text is required' }, { status: 400 });
     }
 
-    const zai = await ZAI.create();
+    const { getZAI } = await import("@/lib/pharma/zai-helpers"); const zai = await getZAI();
 
     const systemPrompt = `You are a pharmaceutical delivery invoice parser. You receive:
 1. Raw invoice/delivery text from a supplier

@@ -1,21 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel: remove "standalone" — Vercel handles deployment automatically
+  // (Keep for self-hosted/sandbox: output: "standalone")
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
+
   typescript: {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
-  // Allow cross-origin requests from preview/chat environments to load _next chunks
+
+  // Allow cross-origin requests (needed for sandbox, harmless on Vercel)
   allowedDevOrigins: [
     "*.space-z.ai",
     "*.chatglm.cn",
     "*.z.ai",
     "localhost",
     "127.0.0.1",
-    "21.0.3.155",
   ],
-  // Ensure static chunks are served with permissive CORS headers in dev
+
   async headers() {
     return [
       {

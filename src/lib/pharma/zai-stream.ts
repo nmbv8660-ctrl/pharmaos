@@ -11,9 +11,16 @@ export async function callZAIStream(
 ): Promise<ReadableStream<Uint8Array>> {
   let zai: any;
   try {
-    zai = await ZAI.create();
+    // Use getZAI() from zai-helpers (supports env vars for Vercel)
+    const { getZAI } = await import('./zai-helpers');
+    zai = await getZAI();
   } catch (err: any) {
-    throw new Error(`ZAI SDK initialization failed: ${err.message || 'Unknown error'}`);
+    // Fallback to direct ZAI.create() for sandbox
+    try {
+      zai = await ZAI.create();
+    } catch (e2: any) {
+      throw new Error(`ZAI SDK initialization failed: ${e2.message || err.message}`);
+    }
   }
 
   const stream = await zai.chat.completions.create({

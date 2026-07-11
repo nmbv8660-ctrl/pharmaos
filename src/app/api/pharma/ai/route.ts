@@ -3,7 +3,7 @@ import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 import { callZAIStream, transformZAIToText } from '@/lib/pharma/zai-stream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 300; // 5 minutes for streaming
+export const maxDuration = 60; // 5 minutes for streaming
 
 interface AIAgentRequest {
   agentType: 'invoice' | 'expiry' | 'stock' | 'audit' | 'oracle';

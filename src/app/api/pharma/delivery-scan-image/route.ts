@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import ZAI from 'z-ai-web-dev-sdk';
 
 export const runtime = 'nodejs';
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 /**
  * AI Image Delivery Scanner API
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Image data is required' }, { status: 400 });
     }
 
-    const zai = await ZAI.create();
+    const { getZAI } = await import("@/lib/pharma/zai-helpers"); const zai = await getZAI();
 
     const systemPrompt = `You are a pharmaceutical invoice OCR and extraction expert. You receive an image of a supplier's delivery note, invoice, or packing slip. Your job is to carefully read the image and extract ALL medicine line items.
 

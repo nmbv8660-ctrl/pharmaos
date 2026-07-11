@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const zai = await ZAI.create();
+    const { getZAI } = await import("@/lib/pharma/zai-helpers"); const zai = await getZAI();
 
     const response: any = await zai.audio.asr.create({
       file_base64: base64,

@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     // that limit defensively (the caller should chunk long text).
     const input = text.length > 1024 ? text.slice(0, 1024) : text;
 
-    const zai = await ZAI.create();
+    const { getZAI } = await import("@/lib/pharma/zai-helpers"); const zai = await getZAI();
 
     const response: any = await zai.audio.tts.create({
       input,
