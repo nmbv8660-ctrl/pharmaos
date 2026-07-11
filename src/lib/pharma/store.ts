@@ -192,6 +192,27 @@ export function registerStoreAccount(data: {
     saveLicense(trialLicense);
   } catch (e) { console.warn('[createTrialLicense] failed:', e); }
 
+  // ============================================================
+  // AUTO-SYNC TO PRISMA DB — every new registration is pushed to
+  // the database automatically so the Platform Admin can see it
+  // in the Stores Overview panel, and cross-device sync works.
+  // ============================================================
+  try {
+    fetch('/api/payments/sync-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_id: account.id,
+        store_name: account.store_name,
+        owner_name: account.owner_name,
+        owner_phone: account.owner_phone,
+        owner_email: account.owner_email,
+        is_dev_account: false,
+        is_platform_admin: false,
+      }),
+    }).catch(() => { /* non-fatal — DB sync is best-effort */ });
+  } catch { /* non-fatal */ }
+
   return { success: true, account };
 }
 
@@ -252,6 +273,23 @@ export async function registerStoreAccountAsync(data: {
 
   const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
   saveLicense(trialLicense);
+
+  // AUTO-SYNC TO PRISMA DB
+  try {
+    fetch('/api/payments/sync-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_id: account.id,
+        store_name: account.store_name,
+        owner_name: account.owner_name,
+        owner_phone: account.owner_phone,
+        owner_email: account.owner_email,
+        is_dev_account: false,
+        is_platform_admin: false,
+      }),
+    }).catch(() => {});
+  } catch {}
 
   return { success: true, account };
 }

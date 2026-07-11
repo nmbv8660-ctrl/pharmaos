@@ -175,7 +175,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         setTrialDaysLeft(Math.max(0, daysLeft));
       }
 
-      // DB-TO-LOCALSTORAGE SYNC — sync plan status from DB
+      // DB-TO-LOCALSTORAGE SYNC — DB is the source of truth for license status.
+      // Every login fetches the plan from DB and overwrites localStorage.
+      // This ensures cross-device sync: if admin approves on device A,
+      // device B picks up the "active" status on next login/reload.
+      // Conversely, if license expired in DB, device B also locks.
       if (currentAcctId) {
         (async () => {
           try {
@@ -184,17 +188,29 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             if (json.success && json.plan) {
               const dbPlan = json.plan;
               const localPlan = getAccountPlan();
-              if (dbPlan.status === 'active' && localPlan && localPlan.status !== 'active') {
-                localPlan.tier = dbPlan.tier as any;
-                localPlan.status = 'active';
-                localPlan.planStart = dbPlan.plan_start;
-                localPlan.planEnd = dbPlan.plan_end;
-                setAccountPlan(localPlan);
-                setShowTrialExpiry(false);
-                setTrialDaysLeft(null);
+              // DB is source of truth — always sync to localStorage
+              if (localPlan) {
+                let needsUpdate = false;
+                if (dbPlan.status !== localPlan.status) needsUpdate = true;
+                if (dbPlan.tier !== localPlan.tier) needsUpdate = true;
+                if (dbPlan.plan_end !== localPlan.planEnd) needsUpdate = true;
+                if (needsUpdate) {
+                  localPlan.tier = dbPlan.tier as any;
+                  localPlan.status = dbPlan.status as any;
+                  localPlan.planStart = dbPlan.plan_start;
+                  localPlan.planEnd = dbPlan.plan_end;
+                  setAccountPlan(localPlan);
+                  // Re-check expiry after sync
+                  if (dbPlan.status === 'active') {
+                    setShowTrialExpiry(false);
+                    setTrialDaysLeft(null);
+                  } else if (dbPlan.status === 'read-only' || dbPlan.status === 'expired') {
+                    setShowTrialExpiry(true);
+                  }
+                }
               }
             }
-          } catch { /* non-fatal */ }
+          } catch { /* non-fatal — DB sync is best-effort */ }
         })();
       }
 
