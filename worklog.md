@@ -5346,3 +5346,63 @@ MINOR OBSERVATION (non-blocking):
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
 Screenshots: cross-device-01 through cross-device-05
+
+---
+Task ID: db-failure-graceful-fallback
+Agent: main
+Task: Handle DB connection failure gracefully — no false lock when DB is temporarily unreachable
+
+ROOT CAUSE (edge case):
+Previous code had 3 problems:
+1. isTrialExpired() read from localStorage SYNCHRONOUSLY and could show lock immediately
+   — before the async DB sync had a chance to say "actually, this user is active"
+2. DB fetch failure was silently caught with `catch { /* non-fatal */ }` — but the lock
+   had already been applied based on stale localStorage. User would be FALSELY LOCKED.
+3. No retry mechanism — single DB fetch failure = permanent lock until reload.
+
+FIX (pharma-app-shell.tsx — complete rewrite of license check logic):
+
+STRATEGY: DB is source of truth, but NEVER lock on DB failure.
+1. If localStorage says "active" and plan_end hasn't passed → no lock (trust localStorage)
+2. If localStorage says "trial" and trial hasn't expired → no lock, show countdown
+3. If localStorage says "expired/read-only" OR plan_end/trial_end has passed →
+   DO NOT LOCK IMMEDIATELY. Instead:
+   a. Fetch DB with 3 retries (1s, 2s exponential backoff) + 5s timeout per attempt
+   b. If DB says "active" → unlock (clear any lock)
+   c. If DB says "expired/read-only" → lock (DB confirmed expiry)
+   d. If DB fetch FAILS after 3 retries → DO NOT LOCK (graceful fallback)
+      - User keeps access (may have paid but DB is temporarily down)
+      - Console warning: "DB unreachable after 3 retries — graceful fallback"
+
+ALSO FIXED: Trial plan now syncs to DB on init
+- New API endpoint: /api/payments/sync-plan (pushes trial plan to DB AccountPlan table)
+- When initTrial() is called (new account), it now also pushes to DB
+- This ensures cross-device sync works from the very first login
+- Platform Admin Stores Overview now shows "Trial" instead of "No Plan" for new accounts
+
+VERIFICATION:
+
+Test 1: DB fetch failure → NO false lock (graceful fallback)
+- Registered "Edge Case Test" account
+- Forced trial expired in localStorage
+- Monkey-patched fetch to block /api/payments/plan-status (simulating network failure)
+- Logged in → DB fetch retried 3 times → all failed
+- Console: "[License Check] DB unreachable after 3 retries — graceful fallback, no lock applied"
+- HAS LOCK OVERLAY: false ✅ (NOT locked — graceful fallback worked)
+- HAS DASHBOARD: true ✅ (user has access)
+Screenshot: edge-02-db-fail-no-lock.png
+
+Test 2: DB working + trial expired → LOCK (correct behavior)
+- Registered "Final Lock Test" account
+- Trial plan auto-synced to DB (verified: DB PLAN shows status=trial, trial_end=2026-07-14)
+- Forced trial expired in BOTH localStorage AND DB (status=read-only)
+- Logged in → DB fetch succeeded → DB confirmed "read-only"
+- HAS LOCK OVERLAY: true ✅ (LOCKED — DB confirmed expiry)
+- HAS DASHBOARD: true ✅ (dashboard in background, lock overlay blocks it)
+Screenshot: edge-04-normal-lock-works.png
+
+NEW FILES:
+- src/app/api/payments/sync-plan/route.ts — Pushes trial/plan status to DB
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

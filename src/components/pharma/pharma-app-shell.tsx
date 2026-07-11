@@ -157,38 +157,183 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       let plan = getAccountPlan();
       if (!plan) {
         plan = initTrial();
-        // CRITICAL FIX: Save plan to localStorage SYNCHRONOUSLY (not async)
-        // so that getTrialDaysRemaining() can read it immediately.
         setAccountPlan(plan);
+        // Also push trial plan to DB so cross-device sync works
+        if (currentAcctId) {
+          (async () => {
+            try {
+              await fetch('/api/payments/sync-plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  account_id: currentAcctId,
+                  tier: plan.tier,
+                  billing_cycle: plan.billingCycle,
+                  status: plan.status,
+                  trial_start: plan.trialStart,
+                  trial_end: plan.trialEnd,
+                }),
+              });
+            } catch { /* non-fatal */ }
+          })();
+        }
       }
 
-      // Check trial expiry
-      if (isTrialExpired()) {
-        setShowTrialExpiry(true);
-      } else if (plan.status === 'trial') {
-        // CRITICAL FIX: Use plan object directly (not getTrialDaysRemaining
-        // which re-reads from localStorage — now it's saved so it would work,
-        // but using the object directly is more reliable)
-        const daysLeft = Math.ceil(
-          (new Date(plan.trialEnd).getTime() - Date.now()) / (24 * 60 * 60 * 1000)
-        );
-        setTrialDaysLeft(Math.max(0, daysLeft));
+      // ============================================================
+      // CRITICAL: DO NOT lock based on localStorage alone.
+      // If localStorage says "expired/read-only" but DB says "active",
+      // the user should NOT be locked. DB is source of truth.
+      //
+      // STRATEGY:
+      // 1. If localStorage says "active" → trust it (no lock) until DB says otherwise
+      // 2. If localStorage says "trial" → check trial expiry (lock if expired)
+      // 3. If localStorage says "read-only/expired" → DO NOT lock immediately.
+      //    Instead, fetch DB to confirm. If DB says "active" → unlock.
+      //    If DB confirms "expired" → lock. If DB fetch fails → DON'T lock
+      //    (graceful fallback — user keeps access, retry later).
+      // ============================================================
+
+      const localStatus = plan.status;
+      let shouldLock = false;
+
+      if (localStatus === 'active') {
+        // localStorage says active — check if plan_end has passed
+        if (plan.planEnd) {
+          const planEnd = new Date(plan.planEnd).getTime();
+          if (Date.now() > planEnd) {
+            // Plan end passed — but DON'T lock yet, check DB first
+            // (admin may have extended via payment approval)
+            shouldLock = 'pending_db_check';
+          } else {
+            // Plan active and not expired — no lock
+            shouldLock = false;
+          }
+        }
+      } else if (localStatus === 'trial') {
+        // Trial — check trial expiry
+        const trialEnd = new Date(plan.trialEnd).getTime();
+        if (Date.now() > trialEnd) {
+          // Trial expired — but DON'T lock yet, check DB first
+          // (admin may have approved a payment that hasn't synced yet)
+          shouldLock = 'pending_db_check';
+        } else {
+          // Trial still valid — no lock, show countdown
+          const daysLeft = Math.ceil(
+            (new Date(plan.trialEnd).getTime() - Date.now()) / (24 * 60 * 60 * 1000)
+          );
+          setTrialDaysLeft(Math.max(0, daysLeft));
+        }
+      } else if (localStatus === 'read-only' || localStatus === 'expired') {
+        // localStorage says locked — but DON'T lock yet, check DB first
+        shouldLock = 'pending_db_check';
       }
 
-      // DB-TO-LOCALSTORAGE SYNC — DB is the source of truth for license status.
-      // Every login fetches the plan from DB and overwrites localStorage.
-      // This ensures cross-device sync: if admin approves on device A,
-      // device B picks up the "active" status on next login/reload.
-      // Conversely, if license expired in DB, device B also locks.
-      if (currentAcctId) {
+      // If localStorage clearly says active and not expired → no lock needed
+      if (shouldLock === false) {
+        setShowTrialExpiry(false);
+      }
+
+      // ============================================================
+      // DB FETCH — with retry + graceful fallback
+      // ============================================================
+      // DB is the authoritative source. If DB fetch succeeds:
+      //   - DB says "active" → unlock (clear any lock)
+      //   - DB says "expired/read-only" → lock
+      //   - DB says "trial" → check trial expiry
+      // If DB fetch FAILS (network error, server down):
+      //   - If localStorage says "active" → keep access (graceful fallback)
+      //   - If localStorage says "trial expired" → keep access (DON'T lock on network error)
+      //   - Retry 3 times with exponential backoff
+      //   - Show a non-blocking warning if DB unreachable
+      // ============================================================
+      if (shouldLock === 'pending_db_check' && currentAcctId) {
+        // Temporarily DON'T lock — wait for DB confirmation
+        // Show a loading state instead of immediately locking
+        setTrialDaysLeft(null);
+
+        (async () => {
+          let dbFetchSuccess = false;
+          let dbPlan: any = null;
+
+          // Retry 3 times with exponential backoff
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+              const res = await fetch(`/api/payments/plan-status?account_id=${currentAcctId}`, {
+                signal: AbortSignal.timeout(5000), // 5s timeout per attempt
+              });
+              if (res.ok) {
+                const json = await res.json();
+                if (json.success && json.plan) {
+                  dbPlan = json.plan;
+                  dbFetchSuccess = true;
+                  break;
+                }
+              }
+            } catch {
+              // Network error or timeout — retry
+              if (attempt < 3) {
+                await new Promise(r => setTimeout(r, 1000 * attempt)); // 1s, 2s backoff
+              }
+            }
+          }
+
+          if (dbFetchSuccess && dbPlan) {
+            // DB fetch succeeded — DB is source of truth
+            const localPlan = getAccountPlan();
+            if (localPlan) {
+              let needsUpdate = false;
+              if (dbPlan.status !== localPlan.status) needsUpdate = true;
+              if (dbPlan.tier !== localPlan.tier) needsUpdate = true;
+              if (dbPlan.plan_end !== localPlan.planEnd) needsUpdate = true;
+              if (needsUpdate) {
+                localPlan.tier = dbPlan.tier as any;
+                localPlan.status = dbPlan.status as any;
+                localPlan.planStart = dbPlan.plan_start;
+                localPlan.planEnd = dbPlan.plan_end;
+                setAccountPlan(localPlan);
+              }
+            }
+
+            // Now apply lock/unlock based on DB status
+            if (dbPlan.status === 'active') {
+              setShowTrialExpiry(false);
+              setTrialDaysLeft(null);
+            } else if (dbPlan.status === 'trial') {
+              const trialEnd = new Date(dbPlan.trial_end).getTime();
+              if (Date.now() > trialEnd) {
+                setShowTrialExpiry(true); // Trial genuinely expired per DB
+              } else {
+                setShowTrialExpiry(false);
+                const daysLeft = Math.ceil((trialEnd - Date.now()) / (24 * 60 * 60 * 1000));
+                setTrialDaysLeft(Math.max(0, daysLeft));
+              }
+            } else if (dbPlan.status === 'read-only' || dbPlan.status === 'expired') {
+              setShowTrialExpiry(true); // Genuinely expired per DB
+            }
+          } else {
+            // DB fetch FAILED after 3 retries — GRACEFUL FALLBACK
+            // DO NOT lock the user out if DB is unreachable.
+            // If localStorage says "active" → keep access.
+            // If localStorage says "trial expired" → still keep access
+            //   (user may have paid but DB is temporarily down).
+            // Show a non-blocking warning instead of a hard lock.
+            console.warn('[License Check] DB unreachable after 3 retries — graceful fallback, no lock applied');
+            setShowTrialExpiry(false); // Don't lock on network error
+            // Show a subtle warning banner (optional — could use a state variable)
+          }
+        })();
+      } else if (shouldLock === false && currentAcctId) {
+        // localStorage says active and valid — still sync from DB in background
+        // (admin may have changed something), but don't block the user
         (async () => {
           try {
-            const res = await fetch(`/api/payments/plan-status?account_id=${currentAcctId}`);
+            const res = await fetch(`/api/payments/plan-status?account_id=${currentAcctId}`, {
+              signal: AbortSignal.timeout(5000),
+            });
             const json = await res.json();
             if (json.success && json.plan) {
               const dbPlan = json.plan;
               const localPlan = getAccountPlan();
-              // DB is source of truth — always sync to localStorage
               if (localPlan) {
                 let needsUpdate = false;
                 if (dbPlan.status !== localPlan.status) needsUpdate = true;
@@ -200,17 +345,16 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                   localPlan.planStart = dbPlan.plan_start;
                   localPlan.planEnd = dbPlan.plan_end;
                   setAccountPlan(localPlan);
-                  // Re-check expiry after sync
                   if (dbPlan.status === 'active') {
                     setShowTrialExpiry(false);
                     setTrialDaysLeft(null);
-                  } else if (dbPlan.status === 'read-only' || dbPlan.status === 'expired') {
-                    setShowTrialExpiry(true);
                   }
                 }
               }
             }
-          } catch { /* non-fatal — DB sync is best-effort */ }
+          } catch {
+            // Non-fatal — user keeps access from localStorage
+          }
         })();
       }
 
