@@ -23,10 +23,14 @@ export async function callZAIStream(
     }
   }
 
+  // CRITICAL: Explicitly set the model to FREE tier (same as callZAIWithTimeout)
+  const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4-flash';
+
   const stream = await zai.chat.completions.create({
     messages: params.messages,
     thinking: { type: 'disabled' },
     stream: true,
+    model: TEXT_MODEL, // FREE model — prevents accidental GLM-5.2 charges
   });
 
   if (stream instanceof ReadableStream) {

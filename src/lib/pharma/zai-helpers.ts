@@ -6,18 +6,35 @@ import { tmpdir } from 'os';
 /**
  * ZAI SDK Initialization Helper
  *
- * PROBLEM: The z-ai-web-dev-sdk reads config from a `.z-ai-config` file at:
- *   - process.cwd()/.z-ai-config
- *   - ~/.z-ai-config
- *   - /etc/.z-ai-config
+ * CRITICAL: Model Selection
+ * =========================
+ * The ZAI SDK does NOT specify a model — it relies on the API server's default.
+ * On the INTERNAL sandbox API (internal-api.z.ai/v1), the default is auto-selected.
+ * On the PUBLIC API (api.z.ai/api/paas/v4), you MUST specify a model explicitly.
  *
- * On Vercel (serverless), the filesystem is READ-ONLY at runtime except /tmp.
- * So we can't rely on file-based config. Instead, we:
- *   1. Check for env vars ZAI_API_KEY + ZAI_BASE_URL (set in Vercel dashboard)
- *   2. If found, write a temp config file to /tmp/.z-ai-config
- *   3. Then call ZAI.create() which will find the temp file
- *   4. If env vars not found, fall back to ZAI.create() (uses file-based config for sandbox/dev)
+ * If no model is specified on the public API, it may:
+ *   - Reject the request (400 error), OR
+ *   - Use a DEFAULT model which might be PAID GLM-5.2 → unexpected charges
+ *
+ * SOLUTION: We explicitly inject the model into every request body.
+ * The model is configurable via env vars:
+ *   - ZAI_MODEL: for text/chat (default: "glm-4-flash" — FREE)
+ *   - ZAI_VISION_MODEL: for vision/OCR (default: "glm-4v-flash" — FREE)
+ *
+ * FREE MODELS (no charge):
+ *   - glm-4-flash / glm-4.5-flash / glm-4.7-flash → text/chat
+ *   - glm-4v-flash / glm-4.6v-flash → vision/OCR
+ *
+ * PAID MODELS (avoid):
+ *   - glm-5.2 → flagship, charges per token
  */
+
+// ============================================================
+// MODEL CONFIGURATION — defaults to FREE models
+// ============================================================
+// Change these via env vars if Z.AI uses different model IDs
+const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4-flash';
+const VISION_MODEL = process.env.ZAI_VISION_MODEL || 'glm-4v-flash';
 
 let zaiInstance: any = null;
 
@@ -26,46 +43,33 @@ export async function getZAI(): Promise<any> {
 
   // Try env vars first (Vercel production)
   const envApiKey = process.env.ZAI_API_KEY;
-  const envBaseUrl = process.env.ZAI_BASE_URL || 'https://internal-api.z.ai/v1';
+  const envBaseUrl = process.env.ZAI_BASE_URL || 'https://api.z.ai/api/paas/v4';
 
   if (envApiKey) {
-    // Write config to /tmp (writable on Vercel serverless)
-    const configPath = join(tmpdir(), '.z-ai-config');
-    try {
-      writeFileSync(configPath, JSON.stringify({
-        baseUrl: envBaseUrl,
-        apiKey: envApiKey,
-      }));
-      // Set cwd to tmpdir so ZAI.create() finds the config
-      // Actually, ZAI.create() checks process.cwd() first, then homedir, then /etc
-      // On Vercel, process.cwd() is the project dir (read-only), homedir is / (read-only)
-      // /tmp is writable but not in the search path
-      // So we need to write to process.cwd() during BUILD, or use a different approach
-
-      // Alternative: directly create ZAI instance with config (bypass ZAI.create())
-      // The ZAI class constructor accepts a config object
-      zaiInstance = new (ZAI as any)({
-        baseUrl: envBaseUrl,
-        apiKey: envApiKey,
-      });
-      return zaiInstance;
-    } catch {
-      // Fall through to ZAI.create()
-    }
+    // Create ZAI instance directly with config (bypasses file-based config)
+    zaiInstance = new (ZAI as any)({
+      baseUrl: envBaseUrl,
+      apiKey: envApiKey,
+    });
+    return zaiInstance;
   }
 
-  // Fall back to ZAI.create() (sandbox/dev — reads from file)
+  // Fall back to ZAI.create() (sandbox/dev — reads from /etc/.z-ai-config)
   zaiInstance = await ZAI.create();
   return zaiInstance;
 }
 
 /**
  * Calls the ZAI chat completions API with a server-side timeout.
+ *
+ * CRITICAL: Explicitly sets model to FREE tier (glm-4-flash by default).
+ * Override via ZAI_MODEL env var if needed.
  */
 export async function callZAIWithTimeout(
   params: {
     messages: Array<{ role: string; content: any }>;
     thinking?: { type: string };
+    model?: string; // optional override
   },
   timeoutMs: number = 40000
 ): Promise<string> {
@@ -82,9 +86,12 @@ export async function callZAIWithTimeout(
     }, timeoutMs);
   });
 
+  // CRITICAL: Explicitly set the model to FREE tier
+  // The SDK passes ...body to the API, so model will be included
   const zaiPromise = zai.chat.completions.create({
     messages: params.messages,
     thinking: params.thinking || { type: 'disabled' },
+    model: params.model || TEXT_MODEL, // FREE model by default
   });
 
   try {
@@ -100,13 +107,16 @@ export async function callZAIWithTimeout(
 
 /**
  * Calls the ZAI Vision API with a server-side timeout.
+ *
+ * CRITICAL: Explicitly sets model to FREE vision model (glm-4v-flash).
  */
 export async function callZAIVisionWithTimeout(
   params: {
     messages: Array<{ role: string; content: any }>;
     thinking?: { type: string };
+    model?: string; // optional override
   },
-  timeoutMs: number = 85000
+  timeoutMs: number = 55000 // 55s — leaves 5s buffer before Vercel's 60s limit
 ): Promise<string> {
   let zai: any;
   try {
@@ -121,9 +131,11 @@ export async function callZAIVisionWithTimeout(
     }, timeoutMs);
   });
 
+  // CRITICAL: Explicitly set the vision model to FREE tier
   const zaiPromise = zai.chat.completions.createVision({
     messages: params.messages,
     thinking: params.thinking || { type: 'disabled' },
+    model: params.model || VISION_MODEL, // FREE vision model by default
   });
 
   try {

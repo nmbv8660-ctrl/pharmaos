@@ -87,6 +87,7 @@ Return ONLY a valid JSON object (no markdown, no explanation) with this structur
         },
       ],
       thinking: { type: 'disabled' },
+      model: process.env.ZAI_VISION_MODEL || 'glm-4v-flash', // FREE vision model
     });
 
     const responseText = response.choices[0]?.message?.content || '';

@@ -64,6 +64,7 @@ Rules:
         { role: 'user', content: userPrompt },
       ],
       thinking: { type: 'disabled' },
+      model: process.env.ZAI_MODEL || 'glm-4-flash', // FREE model
     });
 
     const response = completion.choices[0]?.message?.content || '';

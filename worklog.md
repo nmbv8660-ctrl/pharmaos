@@ -5471,3 +5471,54 @@ WHAT WON'T WORK ON VERCEL FREE TIER:
 
 LINT: 0 errors ✅
 TYPESCRIPT: 0 errors in changed files ✅
+
+---
+Task ID: zai-model-selection-free-tier
+Agent: main
+Task: Fix critical issue — SDK doesn't specify model, public API requires it to avoid paid GLM-5.2 charges
+
+CRITICAL FINDING:
+The ZAI SDK (z-ai-web-dev-sdk) does NOT specify a `model` parameter in any of its API calls.
+The word "model" appears ZERO times in the 494-line SDK source code.
+Our code also did NOT specify a model — all calls passed only { messages, thinking }.
+
+On the INTERNAL sandbox API (internal-api.z.ai/v1), this works because the server auto-selects a model.
+On the PUBLIC API (api.z.ai/api/paas/v4), this is DANGEROUS because:
+  1. The API may reject the request (model is required)
+  2. OR the API may default to GLM-5.2 (PAID) → unexpected charges
+
+FIX — Explicit model selection in ALL AI calls:
+
+1. src/lib/pharma/zai-helpers.ts — Complete rewrite:
+   - Added TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4-flash' (FREE)
+   - Added VISION_MODEL = process.env.ZAI_VISION_MODEL || 'glm-4v-flash' (FREE)
+   - callZAIWithTimeout() now passes model: TEXT_MODEL in request body
+   - callZAIVisionWithTimeout() now passes model: VISION_MODEL in request body
+   - Default base URL changed from internal-api.z.ai/v1 to https://api.z.ai/api/paas/v4
+   - Vision timeout reduced from 85s to 55s (Vercel 60s limit + 5s buffer)
+   - Both functions accept optional model override param
+
+2. src/lib/pharma/zai-stream.ts — Added model: TEXT_MODEL to streaming calls
+
+3. src/app/api/pharma/delivery-scan/route.ts — Added model: TEXT_MODEL to chat.completions.create()
+4. src/app/api/pharma/delivery-scan-image/route.ts — Added model: VISION_MODEL to createVision()
+
+5. .env.example — Added ZAI_MODEL and ZAI_VISION_MODEL with documentation:
+   - Text: glm-4-flash (FREE), alternatives: glm-4.5-flash, glm-4.7-flash
+   - Vision: glm-4v-flash (FREE), alternatives: glm-4.6v-flash
+   - Warning: DO NOT use glm-5.2 (PAID)
+
+SECURITY GUARANTEE:
+- Every single AI call in the codebase now explicitly sets model to a FREE tier model
+- The model is configurable via env vars (ZAI_MODEL, ZAI_VISION_MODEL)
+- If env vars are not set, defaults to glm-4-flash (text) and glm-4v-flash (vision) — both FREE
+- GLM-5.2 (paid) is NEVER used unless someone explicitly sets ZAI_MODEL=glm-5.2
+
+ENV VARS FOR VERCEL:
+  ZAI_API_KEY=your_key
+  ZAI_BASE_URL=https://api.z.ai/api/paas/v4
+  ZAI_MODEL=glm-4-flash
+  ZAI_VISION_MODEL=glm-4v-flash
+
+LINT: 0 errors ✅
+TYPESCRIPT: 0 errors ✅
