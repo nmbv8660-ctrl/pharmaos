@@ -90,6 +90,13 @@ export async function POST(req: NextRequest) {
       ai_usage_count: 0,
     });
 
+    // Generate unique license key: PHRM-[TIER]-XXXX-XXXX-XXXX
+    const tierCode = paymentRequest.plan_tier.toUpperCase().slice(0, 3);
+    const randomPart = Array.from({ length: 3 }, () =>
+      Math.random().toString(36).substring(2, 6).toUpperCase()
+    ).join('-');
+    const licenseKey = `PHRM-${tierCode}-${randomPart}`;
+
     return NextResponse.json({
       success: true,
       message: `Payment approved. License extended by ${extensionDays} days. AI usage cap reset.`,
@@ -97,6 +104,7 @@ export async function POST(req: NextRequest) {
       extension_days: extensionDays,
       plan_tier: paymentRequest.plan_tier,
       billing_cycle: paymentRequest.billing_cycle,
+      license_key: licenseKey,
     });
   } catch (error: any) {
     console.error('Approve Payment Error:', error);

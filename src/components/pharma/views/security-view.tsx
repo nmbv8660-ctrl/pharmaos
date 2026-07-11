@@ -7,12 +7,16 @@ import {
   Lock, Unlock, Activity, User, Clock, AlertTriangle,
   CheckCircle, Calendar, RefreshCw, Search, Filter,
   ScrollText, Hash, BadgeCheck, Building2, Cpu, History,
-  CreditCard
+  CreditCard, Copy, Smartphone, Trash2, Monitor
 } from 'lucide-react';
 import {
   readAuditLog, getAuditSummary, getLicense, isAMCActive,
   getAMCDaysRemaining, getDeviceFingerprint, type AuditEntry
 } from '@/lib/pharma/security';
+import {
+  getAccountPlan, getRegisteredDevices, removeDevice, checkDeviceLimit,
+  getPlan, getLicenseDaysRemaining, type DeviceInfo
+} from '@/lib/pharma/pricing';
 
 type SecurityTab = 'audit-log' | 'license-security';
 
@@ -511,6 +515,125 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                   <CreditCard className="h-3.5 w-3.5" /> View Pricing / Upgrade Plan
                 </button>
               </div>
+            </div>
+
+            {/* ============================================================ */}
+            {/* LICENSE KEY + DEVICE MANAGEMENT                               */}
+            {/* ============================================================ */}
+            <div className="immersive-card rounded-xl p-5">
+              <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2 mb-4">
+                <KeyRound className="h-4 w-4 text-brand" /> License Key & Device Management
+              </h3>
+
+              {/* License Key Display */}
+              {(() => {
+                const plan = getAccountPlan();
+                const licenseKey = plan ? (localStorage.getItem(`po_${localStorage.getItem('po_active_account')}_license_key`) || '') : '';
+                const daysLeft = getLicenseDaysRemaining();
+                const deviceCheck = checkDeviceLimit();
+                const planDef = plan ? getPlan(plan.tier) : null;
+                const devices = getRegisteredDevices();
+
+                return (
+                  <div className="space-y-4">
+                    {/* License Key */}
+                    <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] text-slate-400 uppercase font-mono">License Key</span>
+                        {plan?.status === 'active' ? (
+                          <span className="text-[10px] text-emerald-400 font-bold">● ACTIVE</span>
+                        ) : plan?.status === 'trial' ? (
+                          <span className="text-[10px] text-amber-400 font-bold">● TRIAL</span>
+                        ) : (
+                          <span className="text-[10px] text-red-400 font-bold">● EXPIRED</span>
+                        )}
+                      </div>
+                      {licenseKey ? (
+                        <div className="flex items-center gap-2">
+                          <code className="text-sm text-brand font-mono font-bold flex-1 bg-slate-950/60 px-3 py-2 rounded border border-slate-800">
+                            {licenseKey}
+                          </code>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard?.writeText(licenseKey);
+                              alert('✅ License key copied to clipboard!');
+                            }}
+                            className="bg-brand/20 hover:bg-brand/30 text-brand border border-brand/40 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1"
+                          >
+                            <Copy className="h-3.5 w-3.5" /> Copy
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-500 italic">
+                          {plan?.status === 'trial' ? 'Trial mode — no license key yet. Purchase a plan to get your key.' : 'No license key found. Complete a payment to activate.'}
+                        </p>
+                      )}
+                      {/* License details */}
+                      {plan?.status === 'active' && (
+                        <div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
+                          <div>
+                            <span className="text-slate-400">Plan:</span>
+                            <span className="text-slate-200 font-bold uppercase ml-1">{plan.tier}</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400">Days Left:</span>
+                            <span className={`font-bold ml-1 ${daysLeft <= 2 ? 'text-amber-400' : 'text-emerald-400'}`}>{daysLeft}</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400">Devices:</span>
+                            <span className="text-slate-200 font-bold ml-1">{deviceCheck.count}/{deviceCheck.limit}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Device Management */}
+                    <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[10px] text-slate-400 uppercase font-mono">Registered Devices ({deviceCheck.count}/{deviceCheck.limit})</span>
+                        <Smartphone className="h-4 w-4 text-slate-500" />
+                      </div>
+                      {devices.length === 0 ? (
+                        <p className="text-xs text-slate-500 italic">No devices registered yet.</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {devices.map((dev, i) => (
+                            <div key={dev.fingerprint} className="flex items-center justify-between bg-slate-950/60 rounded-lg p-2 border border-slate-800/50">
+                              <div className="flex items-center gap-2">
+                                <Monitor className="h-3.5 w-3.5 text-slate-400" />
+                                <div>
+                                  <p className="text-xs text-slate-200 font-medium">{dev.label || `Device ${i + 1}`}</p>
+                                  <p className="text-[10px] text-slate-500">Last active: {new Date(dev.lastLogin).toLocaleDateString()}</p>
+                                </div>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  if (confirm(`Remove "${dev.label || 'Device ' + (i + 1)}"? This will free up a device slot.`)) {
+                                    removeDevice(dev.fingerprint);
+                                    alert('✅ Device removed. Slot is now free for a new device.');
+                                    // Force re-render
+                                    window.location.reload();
+                                  }
+                                }}
+                                className="text-red-400 hover:text-red-300 hover:bg-red-500/10 p-1.5 rounded cursor-pointer"
+                                title="Remove device"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {/* PWA limitation note */}
+                      <div className="mt-3 bg-amber-500/5 border border-amber-500/20 rounded-lg p-2">
+                        <p className="text-[10px] text-amber-300/70">
+                          ⚠️ Note: PharmaOS is a Progressive Web App (PWA), not a native app. A determined user could clear browser data to bypass device limits. This system prevents casual sharing but is not 100% foolproof.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Security Posture */}

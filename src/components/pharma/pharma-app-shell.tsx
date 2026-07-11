@@ -292,6 +292,12 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 localPlan.planEnd = dbPlan.plan_end;
                 setAccountPlan(localPlan);
               }
+              // Store license key in localStorage (from DB StoreAccount.license_number)
+              if (dbPlan.license_key) {
+                try {
+                  window.localStorage.setItem(`po_${currentAcctId}_license_key`, dbPlan.license_key);
+                } catch { /* non-fatal */ }
+              }
             }
 
             // Now apply lock/unlock based on DB status

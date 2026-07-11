@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, ScanLine, Repeat, TrendingUp, Percent, ShieldAlert,
   Mic, MessageSquare, Send, RefreshCw, AlertTriangle, Upload,
-  ImageIcon, Lock, Pill, Bot, Zap, Brain, ShoppingCart
+  ImageIcon, Lock, Pill, Bot, Zap, Brain, ShoppingCart, CheckCircle
 } from 'lucide-react';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
@@ -14,7 +14,7 @@ import {
 } from '@/lib/pharma/security';
 import {
   getMedicines, getSales, getExpiryAlerts,
-  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary, getInventory
+  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary, getInventory, getSuppliers
 } from '@/lib/pharma/store';
 
 // ============================================================
@@ -76,6 +76,10 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
 
   // Global language selector — applies to all AI agents in this hub
   const [language, setLanguage] = useState<'english' | 'roman_urdu'>('roman_urdu');
+
+  // Auto PO state — draft editing + approve flow
+  const [poEditMode, setPoEditMode] = useState(false);
+  const [editableItems, setEditableItems] = useState<any[]>([]);
 
   useEffect(() => {
     setAmcLocked(!isAMCActive());
@@ -603,6 +607,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         profile: getProfile(),
         sales: recentSales.slice(0, 100),
         medicines: poMedicines,
+        suppliers: getSuppliers().map(s => ({ name: s.name, contact_person: s.contact_person, phone: s.phone })),
         expenses: getExpenses().slice(0, 50),
         sellers: getSellers(),
         returns: getReturns().slice(0, 20),
@@ -612,8 +617,66 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
 
     if (r) {
       setResult(r);
+      // Initialize editable items from the PO result
+      if (r.items && Array.isArray(r.items)) {
+        setEditableItems(r.items.map((it: any) => ({ ...it })));
+      }
     }
     setPOMode(null);
+  };
+
+  // Update quantity in edit mode + recalculate estimated_cost
+  const handleQtyChange = (index: number, newQty: number) => {
+    setEditableItems(prev => {
+      const updated = [...prev];
+      const item = updated[index];
+      item.suggested_quantity = Math.max(0, Math.round(newQty));
+      // Recalculate estimated_cost = qty × purchase_price
+      const pp = Number(item.purchase_price) || (Number(item.estimated_cost) / Number(item.suggested_quantity || 1));
+      item.estimated_cost = Math.round(item.suggested_quantity * pp);
+      return updated;
+    });
+  };
+
+  // Approve & Create PO — saves to localStorage with "pending-delivery" status
+  const handleApproveAndCreatePO = () => {
+    try {
+      const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') || 'no-acct' : 'no-acct';
+      const storageKey = `po_draft_purchase_orders_${acctId}`;
+      const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+
+      // Use editable items (with any quantity changes)
+      const finalItems = editableItems.map(it => ({
+        medicine_name: it.medicine_name,
+        current_stock: it.current_stock,
+        suggested_quantity: it.suggested_quantity,
+        estimated_cost: it.estimated_cost,
+        reason: it.reason,
+      }));
+      // Recalculate grand total from editable items
+      const finalGrandTotal = finalItems.reduce((sum: number, it: any) => sum + (Number(it.estimated_cost) || 0), 0);
+
+      const poEntry = {
+        id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        created_at: new Date().toISOString(),
+        status: 'pending-delivery', // Changed from 'approved' to 'pending-delivery'
+        po: {
+          po_date: new Date().toISOString().slice(0, 10),
+          expected_delivery_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+          items: finalItems,
+          estimated_grand_total: finalGrandTotal,
+          notes: `${finalItems.length} item(s) — code-calculated, owner-approved. Total: Rs. ${finalGrandTotal.toLocaleString()}`,
+          code_calculated: true,
+        },
+      };
+      existing.unshift(poEntry);
+      window.localStorage.setItem(storageKey, JSON.stringify(existing));
+      window.dispatchEvent(new Event('po-draft-po-updated'));
+    } catch { /* ignore */ }
+    alert(`✅ Purchase Order approved & created!\nStatus: Pending Delivery\nItems: ${editableItems.length}\nTotal: Rs. ${editableItems.reduce((s, it) => s + (it.estimated_cost || 0), 0).toLocaleString()}`);
+    setResult(null);
+    setPoEditMode(false);
+    setEditableItems([]);
   };
 
   const handleApprovePO = () => {
@@ -770,17 +833,26 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   );
 
   const renderObjectResult = (obj: any) => {
-    // Purchase Order shape — render as professional document
+    // Purchase Order shape — render as professional document with editable quantities
     if (obj && typeof obj === 'object' && (obj.items || obj.po_items || obj.draft_purchase_order)) {
       const po = obj.draft_purchase_order || obj;
-      const items = po.items || po.po_items || [];
+      const items = poEditMode ? editableItems : (po.items || po.po_items || []);
       const profile = getProfile();
-      const grandTotal = po.estimated_grand_total || po.grand_total || items.reduce((s: number, it: any) => s + (Number(it.estimated_cost) || Number(it.total_cost) || 0), 0);
+      // Always recalculate grand total from current items (never trust stored value)
+      const grandTotal = items.reduce((s: number, it: any) => s + (Number(it.estimated_cost) || 0), 0);
       const poDate = po.po_date || new Date().toISOString().split('T')[0];
       const deliveryDate = po.expected_delivery_date || '';
 
       return (
         <div className="space-y-4 max-h-[500px] overflow-y-auto">
+          {/* Code-calculated badge */}
+          {po.code_calculated && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-[10px] text-emerald-400 flex items-center gap-2">
+              <CheckCircle className="h-3 w-3" />
+              Code-calculated PO — quantities & costs backend se precisely calculate hue hain, AI-invented nahi.
+            </div>
+          )}
+
           {/* PO Header — Store Info */}
           <div className="bg-slate-950/60 border border-brand/20 rounded-lg p-4 text-center">
             <h3 className="text-lg font-bold text-slate-100">{profile.pharmacy_name || 'Pharmacy'}</h3>
@@ -788,12 +860,12 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
             {profile.owner_phone && <p className="text-[10px] text-slate-400">Tel: {profile.owner_phone}</p>}
             {profile.license_number && <p className="text-[9px] text-slate-500">License: {profile.license_number}</p>}
             <div className="mt-2 pt-2 border-t border-slate-800">
-              <p className="text-sm font-bold text-brand">PURCHASE ORDER</p>
+              <p className="text-sm font-bold text-brand">PURCHASE ORDER (DRAFT)</p>
               <p className="text-[10px] text-slate-400">Date: {poDate}{deliveryDate ? ` | Expected Delivery: ${deliveryDate}` : ''}</p>
             </div>
           </div>
 
-          {/* PO Items Table */}
+          {/* PO Items Table — with editable quantity in edit mode */}
           {items.length > 0 ? (
             <div className="border border-slate-800 rounded-lg overflow-hidden">
               <table className="w-full text-xs">
@@ -802,7 +874,8 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                     <th className="text-left p-2">#</th>
                     <th className="text-left p-2">Product Name</th>
                     <th className="text-center p-2">Current Stock</th>
-                    <th className="text-center p-2">Order Qty</th>
+                    <th className="text-center p-2">Order Qty {poEditMode && '✏️'}</th>
+                    <th className="text-right p-2">Unit Cost</th>
                     <th className="text-right p-2">Est. Cost</th>
                   </tr>
                 </thead>
@@ -811,43 +884,97 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                     <tr key={i} className="border-b border-slate-800/30">
                       <td className="p-2 text-slate-500">{i + 1}</td>
                       <td className="p-2">
-                        <p className="font-semibold text-slate-200">{it.medicine_name || it.name || it.product_name || 'Unknown'}</p>
+                        <p className="font-semibold text-slate-200">{it.medicine_name || it.name || 'Unknown'}</p>
                         {it.reason && <p className="text-[9px] text-slate-500">{it.reason}</p>}
                       </td>
-                      <td className="p-2 text-center text-slate-400">{it.current_stock ?? '-'}</td>
-                      <td className="p-2 text-center font-bold text-brand">{it.suggested_quantity || it.quantity || it.order_qty || '-'}</td>
+                      <td className="p-2 text-center text-slate-400">
+                        {it.current_stock ?? '-'}
+                        {it.reorder_level && <span className="text-[8px] text-slate-600 block">/ {it.reorder_level} reorder</span>}
+                      </td>
+                      <td className="p-2 text-center">
+                        {poEditMode ? (
+                          <input
+                            type="number"
+                            value={it.suggested_quantity || 0}
+                            onChange={e => handleQtyChange(i, parseInt(e.target.value) || 0)}
+                            className="w-16 bg-slate-950 border border-brand/40 text-brand font-bold text-center p-1 rounded text-xs focus:outline-none focus:border-brand"
+                          />
+                        ) : (
+                          <span className="font-bold text-brand">{it.suggested_quantity || '-'}</span>
+                        )}
+                      </td>
+                      <td className="p-2 text-right text-slate-400 font-mono">
+                        {it.purchase_price ? `Rs ${Number(it.purchase_price).toLocaleString()}` : '-'}
+                      </td>
                       <td className="p-2 text-right font-mono text-slate-300">
-                        {it.estimated_cost || it.total_cost ? `Rs ${Number(it.estimated_cost || it.total_cost).toLocaleString()}` : '-'}
+                        Rs {Number(it.estimated_cost || 0).toLocaleString()}
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr className="bg-slate-950/80 border-t-2 border-brand/30">
-                    <td colSpan={4} className="p-2 text-right font-bold text-slate-200">GRAND TOTAL:</td>
+                    <td colSpan={5} className="p-2 text-right font-bold text-slate-200">GRAND TOTAL (code-calculated):</td>
                     <td className="p-2 text-right font-mono font-bold text-brand text-sm">Rs {grandTotal.toLocaleString()}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
           ) : (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-xs text-amber-400 text-center">
-              AI ne koi items suggest nahi kiye. Ho sakta hai stock data mein low-stock items na hon.
+            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 text-xs text-emerald-400 text-center">
+              ✅ Koi items reorder ke liye nahi hain — saare medicines above reorder level hain.
             </div>
           )}
 
           {/* Notes */}
           {po.notes && <p className="text-[10px] text-slate-500 italic">{po.notes}</p>}
-          {po.explanation && <p className="text-[10px] text-slate-400">{po.explanation}</p>}
 
-          {/* Approve Button */}
-          <button
-            onClick={handleApprovePO}
-            disabled={items.length === 0}
-            className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <ShoppingCart className="h-4 w-4" /> Approve & Save Purchase Order
-          </button>
+          {/* Edit / Approve Buttons */}
+          {items.length > 0 && (
+            <div className="flex gap-2">
+              {!poEditMode ? (
+                <>
+                  <button
+                    onClick={() => setPoEditMode(true)}
+                    className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    ✏️ Edit Quantities
+                  </button>
+                  <button
+                    onClick={handleApproveAndCreatePO}
+                    className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <ShoppingCart className="h-4 w-4" /> Approve & Create PO
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      setPoEditMode(false);
+                      // Reset editable items from original result
+                      if (result?.items) setEditableItems(result.items.map((it: any) => ({ ...it })));
+                    }}
+                    className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-2.5 rounded-lg text-sm font-medium cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => setPoEditMode(false)}
+                    className="flex-1 bg-brand/20 hover:bg-brand/30 text-brand border border-brand/40 py-2.5 rounded-lg text-sm font-bold cursor-pointer"
+                  >
+                    ✓ Save Changes
+                  </button>
+                  <button
+                    onClick={handleApproveAndCreatePO}
+                    className="flex-1 glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <ShoppingCart className="h-4 w-4" /> Approve & Create PO
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       );
     }

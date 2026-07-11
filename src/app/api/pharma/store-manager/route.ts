@@ -359,66 +359,88 @@ ${businessContext}`;
 
     const userPrompt = `OWNER REQUEST:\n${query}`;
 
-    const raw = await callZAIWithTimeout({
-      messages: [
-        { role: 'assistant', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    });
+    // ============================================================
+    // SERVER-SIDE PO CALCULATION — code calculates everything, AI only suggests
+    // ============================================================
+    // CRITICAL FIX: Instead of asking AI to guess quantities and costs,
+    // we calculate them in CODE using the reorder formula:
+    //   suggested_quantity = max(reorder_level * 5, (reorder_level - current_stock) * 3)
+    //   estimated_cost = suggested_quantity × purchase_price
+    //   grand_total = SUM of all estimated_costs
+    // The AI is only asked to suggest a "reason" for each item.
+    // This ensures financial accuracy and prevents AI hallucination.
+    const allMeds = (storeData?.medicines || []) as any[];
+    const realMedMap = new Map(allMeds.map(m => [(m.name || '').toLowerCase().trim(), m]));
 
-    try {
-      const cleaned = raw
-        .replace(/```json\n?/g, '')
-        .replace(/```/g, '')
-        .trim();
-      const parsed = JSON.parse(cleaned);
+    // Calculate PO items in code (only for low-stock and out-of-stock items)
+    // Also match each medicine to a known supplier (by manufacturer)
+    const suppliers = (storeData as any)?.suppliers || [];
+    const poItems: any[] = [];
+    for (const med of allMeds) {
+      const stock = Number(med.total_stock) || 0;
+      const reorderLevel = Number(med.reorder_level) || 10;
+      const purchasePrice = Number(med.purchase_price) || (Number(med.sale_price) || 0) * 0.85;
 
-      // ============================================================
-      // SERVER-SIDE VALIDATION — reject invented medicines + fix grand total
-      // ============================================================
-      // CRITICAL: The AI may still invent medicines despite the prompt. We
-      // validate the response and:
-      //   1. Filter OUT any item whose medicine_name doesn't match a real
-      //      medicine from the storeData
-      //   2. Recalculate estimated_grand_total = SUM of estimated_cost
-      //      (AI arithmetic is unreliable — we do it ourselves)
-      //   3. Fix po_date to today's date if AI used a stale date
-      if (parsed && Array.isArray(parsed.items)) {
-        const realMedNames = new Set(
-          (storeData?.medicines || []).map((m: any) => (m.name || '').toLowerCase().trim())
-        );
-        const filteredItems = parsed.items.filter((it: any) => {
-          const name = (it.medicine_name || '').toLowerCase().trim();
-          return name && realMedNames.has(name);
+      // Only include items that are low-stock or out-of-stock
+      if (stock === 0 || (stock > 0 && stock <= reorderLevel)) {
+        // CODE-CALCULATED quantity (not AI-guessed)
+        const shortfall = Math.max(0, reorderLevel - stock);
+        const suggestedQty = Math.max(reorderLevel * 5, shortfall * 3, 20); // minimum 20 units
+        const estimatedCost = Math.round(suggestedQty * purchasePrice);
+
+        // SUPPLIER ASSIGNMENT: Match medicine to known supplier by manufacturer
+        const medManufacturer = (med.manufacturer || '').toLowerCase().trim();
+        const matchedSupplier = suppliers.find((s: any) => {
+          const supName = (s.name || '').toLowerCase().trim();
+          const supContact = (s.contact_person || '').toLowerCase().trim();
+          // Match by manufacturer name appearing in supplier name, or vice versa
+          return medManufacturer && (
+            supName.includes(medManufacturer) ||
+            medManufacturer.includes(supName) ||
+            supContact.includes(medManufacturer)
+          );
         });
-        parsed.items = filteredItems;
-        // Recalculate grand total ourselves (never trust AI arithmetic)
-        parsed.estimated_grand_total = filteredItems.reduce(
-          (sum: number, it: any) => sum + (Number(it.estimated_cost) || 0), 0
-        );
-        // Fix stale dates
-        const today = new Date().toISOString().slice(0, 10);
-        parsed.po_date = today;
-        const delivery = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-        parsed.expected_delivery_date = delivery;
-        if (filteredItems.length === 0) {
-          parsed.notes = 'No valid items — AI may have invented medicine names. Only medicines from your actual inventory are included.';
-        }
-      }
 
-      return NextResponse.json({
-        success: true,
-        result: parsed,
-        raw,
-      });
-    } catch {
-      return NextResponse.json({
-        success: true,
-        result: null,
-        raw,
-        parseError: true,
-      });
+        poItems.push({
+          medicine_name: med.name,
+          current_stock: stock,
+          suggested_quantity: suggestedQty,
+          estimated_cost: estimatedCost,
+          purchase_price: purchasePrice,
+          reorder_level: reorderLevel,
+          supplier_name: matchedSupplier ? matchedSupplier.name : null,
+          supplier_phone: matchedSupplier ? matchedSupplier.phone : null,
+          reason: stock === 0
+            ? `Out of stock — reorder ${suggestedQty} units (reorder level: ${reorderLevel})${matchedSupplier ? ` — Supplier: ${matchedSupplier.name}` : ''}`
+            : `Low stock (${stock}/${reorderLevel}) — reorder ${suggestedQty} units to maintain buffer${matchedSupplier ? ` — Supplier: ${matchedSupplier.name}` : ''}`,
+        });
+      }
     }
+
+    // CODE-CALCULATED grand total (never trust AI arithmetic)
+    const grandTotal = poItems.reduce((sum, it) => sum + it.estimated_cost, 0);
+    const today = new Date().toISOString().slice(0, 10);
+    const deliveryDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+
+    // Build the PO object with code-calculated values
+    const poResult = {
+      po_date: today,
+      supplier_name: null,
+      expected_delivery_date: deliveryDate,
+      items: poItems,
+      estimated_grand_total: grandTotal,
+      notes: poItems.length === 0
+        ? 'No items need reordering — all medicines are above reorder level.'
+        : `${poItems.length} item(s) need reordering. Total estimated cost: Rs. ${grandTotal.toLocaleString()}.`,
+      // Flag that this is code-calculated (not AI-generated)
+      code_calculated: true,
+    };
+
+    return NextResponse.json({
+      success: true,
+      result: poResult,
+      raw: `Code-calculated PO with ${poItems.length} items. Grand total: Rs. ${grandTotal.toLocaleString()}`,
+    });
   } catch (error: any) {
     console.error('Store Manager Error:', error);
     return NextResponse.json(

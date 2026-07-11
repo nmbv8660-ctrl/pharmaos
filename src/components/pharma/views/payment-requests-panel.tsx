@@ -68,7 +68,23 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
       });
       const json = await res.json();
       if (json.success) {
-        alert(`✅ Approved! License extended by ${json.extension_days} days. AI usage cap reset.`);
+        // Store license key for the approved store (so it syncs to their localStorage)
+        const approvedRequest = requests.find(r => r.id === requestId);
+        if (approvedRequest && json.license_key) {
+          try {
+            // Store in a DB-like key that the store owner will pick up on next sync
+            await fetch('/api/payments/sync-license-key', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                account_id: approvedRequest.account_id,
+                license_key: json.license_key,
+                reviewer_account_id: accountId, // Platform Admin ID for security check
+              }),
+            });
+          } catch { /* non-fatal */ }
+        }
+        alert(`✅ Approved! License extended by ${json.extension_days} days.\nLicense Key: ${json.license_key || 'N/A'}\nAI usage cap reset.`);
         fetchRequests();
       } else {
         alert(`❌ Failed: ${json.error}`);

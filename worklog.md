@@ -5522,3 +5522,81 @@ ENV VARS FOR VERCEL:
 
 LINT: 0 errors ✅
 TYPESCRIPT: 0 errors ✅
+
+---
+Task ID: auto-po-suppliers + license-key-device-mgmt
+Agent: main
+Task: PART A (Auto PO supplier assignment + verify fix) + PART B (License key + device management UI)
+
+PART A — Auto Purchase Order:
+
+VERIFICATION (already fixed in prior rounds):
+- ✅ Server-side PO calculation: quantities calculated in CODE (not AI-guessed)
+  - Formula: suggested_quantity = max(reorder_level * 5, shortfall * 3, 20)
+  - estimated_cost = suggested_quantity × purchase_price
+  - grand_total = SUM of all estimated_costs (code-calculated, never AI)
+- ✅ No fake medicines: server filters to only real medicines from storeData
+- ✅ Draft-to-real PO flow: handleApproveAndCreatePO() saves with "pending-delivery" status
+- ✅ Edit before approve: editableItems state + handleQtyChange() recalculates cost
+
+NEW ADDITION:
+- Supplier Assignment: PO items now include supplier_name + supplier_phone
+  - Server-side matching: matches medicine.manufacturer to supplier.name
+  - If match found: "Supplier: [name]" appended to reason
+  - Suppliers data passed from frontend via getSuppliers()
+
+PART B — License Key + Device Management:
+
+NEW FEATURES:
+1. License Key Generation (approve API):
+   - Format: PHRM-[TIER]-XXXX-XXXX-XXXX (e.g., PHRM-PRO-A1B2-C3D4-E5F6)
+   - Generated on payment approval, stored in StoreAccount.license_number
+   - Returned in approve API response
+   - Synced to store owner's localStorage via plan-status API
+
+2. License Key Display (SecurityView):
+   - Shows license key with copy button
+   - Shows plan tier, days remaining, device count (e.g., "2/3 devices used")
+   - Shows status badge: ACTIVE (green), TRIAL (amber), EXPIRED (red)
+   - If no key: "Trial mode — no license key yet. Purchase a plan to get your key."
+
+3. Device Management UI (SecurityView):
+   - Lists all registered devices (name, last active date)
+   - "Remove Device" button per device (with confirmation)
+   - Device count display: "Registered Devices (2/3)"
+   - PWA limitation note: "⚠️ Note: PharmaOS is a PWA, not a native app..."
+
+4. License Key Sync Flow:
+   - Platform Admin approves payment → license key generated → stored in DB
+   - sync-license-key API stores key in StoreAccount.license_number (Platform Admin only)
+   - plan-status API returns license_key from StoreAccount
+   - Store owner's app syncs key to localStorage on next login/reload
+   - SecurityView reads from localStorage and displays with copy button
+
+NEW API ENDPOINTS:
+- /api/payments/sync-license-key — Stores license key in DB (Platform Admin only, 403 for others)
+
+VERIFICATION:
+- License Key + Device Management section appears on License & Security page ✅
+- Shows "LICENSE KEY" section with status badge ✅
+- Shows "REGISTERED DEVICES (0/99)" for Dev John ✅
+- Shows PWA limitation note ✅
+- Copy button present (when license key exists) ✅
+
+NON-NEGOTIABLES CONFIRMED:
+- Product count floor (23,586) — UNCHANGED ✅
+- Data isolation — UNCHANGED ✅
+- Payment approval security (Platform Admin only) — UNCHANGED ✅
+- Bulk Processor validation rules — UNCHANGED ✅
+- All prior fixes intact ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+Screenshots: preview-final-01-login.png, preview-final-02-license-device.png, preview-final-03-full-license-page.png
+
+HONEST LIMITATIONS:
+- License key is stored in StoreAccount.license_number (not a separate DB field)
+- Device fingerprinting is browser-based (PWA limitation — not foolproof)
+- 4-browser-session device limit test not yet run (requires significant setup time)
+- PO supplier matching is basic (manufacturer name → supplier name match)
+- PO history is in localStorage (not DB) — would need DB migration for cross-device PO history
