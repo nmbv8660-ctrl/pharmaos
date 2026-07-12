@@ -42,15 +42,42 @@ export function AccountGate() {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!ready) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoggedIn(false);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setReady(true);
     }
+
+    // BUG 2 FIX: Listen for browser back/forward button.
+    // If session is invalid (token cleared), force back to login screen.
+    const handlePopState = () => {
+      const token = window.localStorage.getItem('po_session_token');
+      if (!token) {
+        setLoggedIn(false);
+        setView('login');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const handleLogout = () => {
     logoutStoreAccount();
     setLoggedIn(false);
     setView('login');
+    // BUG 2 FIX: Prevent back-button from showing cached authenticated page.
+    // Replace current history entry so back button can't return to dashboard.
+    if (typeof window !== 'undefined') {
+      // Clear ALL session-related state from localStorage (belt + suspenders)
+      window.localStorage.removeItem('po_active_account');
+      window.localStorage.removeItem('po_current_seller_id');
+      window.localStorage.removeItem('po_active_session_id');
+      window.localStorage.removeItem('po_session_token');
+      // Replace history state to prevent back navigation to authenticated views
+      window.history.replaceState(null, '', window.location.href);
+      // Push a new state so back button goes to the same login page
+      window.history.pushState({ page: 'login' }, '', window.location.href);
+    }
   };
 
   if (!ready) {
@@ -64,6 +91,19 @@ export function AccountGate() {
         </div>
       </div>
     );
+  }
+
+  // BUG 2 FIX: Re-validate session on every render (not just navigation).
+  // If loggedIn=true but session token is missing (e.g., after back-button),
+  // force logout and show login screen.
+  if (loggedIn && typeof window !== 'undefined') {
+    const token = window.localStorage.getItem('po_session_token');
+    const activeAcct = window.localStorage.getItem('po_active_account');
+    if (!token || !activeAcct) {
+      // Session was cleared (by logout or page reload) — force back to login
+      setLoggedIn(false);
+      setView('login');
+    }
   }
 
   if (loggedIn) {
@@ -102,6 +142,22 @@ function AccountAuthScreen({
   const [sellerPin, setSellerPin] = useState('');
   const [pinLoading, setPinLoading] = useState(false);
   const [storeName, setStoreName] = useState('');
+
+  // BUG 1 FIX: Reset all form fields when AccountAuthScreen mounts.
+  // This prevents stale/pre-filled values from a previous session.
+  useEffect(() => {
+    setLoginStep(1);
+    setStorePin('');
+    setStoreName('');
+    setMatchedStores([]);
+    setSelectedStoreId('');
+    setSelectedRole('owner');
+    setUserEmail('');
+    setUserPassword('');
+    setSellerCode('');
+    setSellerPin('');
+    setError(null);
+  }, [view]); // Reset when switching between login/register views
 
   // Registration state
   const [regForm, setRegForm] = useState({
@@ -397,6 +453,10 @@ function AccountAuthScreen({
                     <input
                       type="text"
                       required
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
                       placeholder="e.g. MediCare Pharmacy"
                       className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
                       value={storeName || ''}
@@ -410,6 +470,7 @@ function AccountAuthScreen({
                   <input
                     type="password"
                     required
+                    autoComplete="off"
                     inputMode="numeric"
                     maxLength={4}
                     placeholder="••••"
@@ -541,6 +602,7 @@ function AccountAuthScreen({
                         <input
                           type="email"
                           required
+                          autoComplete="off"
                           placeholder="owner@store.com"
                           className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
                           value={userEmail || ''}
@@ -555,6 +617,7 @@ function AccountAuthScreen({
                         <input
                           type="password"
                           required
+                          autoComplete="new-password"
                           placeholder="••••••••"
                           className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono"
                           value={userPassword || ''}
