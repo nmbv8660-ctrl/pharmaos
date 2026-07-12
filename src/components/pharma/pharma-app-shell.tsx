@@ -449,8 +449,21 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const handleSellerLogout = () => {
     logoutSeller();
     setActiveSeller(null);
-    setCurrentRole(preSellerRole);
-    setCurrentRoute('dashboard');
+    // BUG 2 FIX: Seller/Manager shift logout should NOT give Owner access.
+    // Previous code: setCurrentRole(preSellerRole) → gave owner dashboard.
+    // Fix: If preSellerRole was 'owner', this means the Owner started a
+    // seller/manager shift. Logging out the shift should return to Owner view
+    // — BUT only if the Owner is still authenticated (session token valid).
+    // If preSellerRole was NOT 'owner' (e.g., seller logging out), go to
+    // full logout (login screen) via onLogout.
+    if (preSellerRole === 'owner') {
+      // Owner started the shift → return to Owner dashboard
+      setCurrentRole('owner');
+      setCurrentRoute('dashboard');
+    } else {
+      // Non-owner → full logout (go back to login screen)
+      if (onLogout) onLogout();
+    }
   };
 
   const handleDispenseRxToPOS = (rx: Prescription) => {

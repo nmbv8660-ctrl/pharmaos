@@ -450,13 +450,9 @@ function AccountAuthScreen({
                   <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store Name</label>
                   <div className="relative">
                     <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                    <input
+                    <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                       type="text"
                       required
-                      autoComplete="off"
-                      autoCorrect="off"
-                      autoCapitalize="off"
-                      spellCheck={false}
                       placeholder="e.g. MediCare Pharmacy"
                       className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
                       value={storeName || ''}
@@ -467,10 +463,9 @@ function AccountAuthScreen({
 
                 <div>
                   <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store PIN (4 digits)</label>
-                  <input
+                  <input autoComplete="new-password"
                     type="password"
                     required
-                    autoComplete="off"
                     inputMode="numeric"
                     maxLength={4}
                     placeholder="••••"
@@ -599,10 +594,9 @@ function AccountAuthScreen({
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Email</label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <input
+                        <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                           type="email"
                           required
-                          autoComplete="off"
                           placeholder="owner@store.com"
                           className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand"
                           value={userEmail || ''}
@@ -614,10 +608,9 @@ function AccountAuthScreen({
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'owner' ? 'Owner' : 'Manager'} Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <input
+                        <input autoComplete="new-password" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                           type="password"
                           required
-                          autoComplete="new-password"
                           placeholder="••••••••"
                           className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand font-mono"
                           value={userPassword || ''}
@@ -635,7 +628,7 @@ function AccountAuthScreen({
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} Code</label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <input
+                        <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                           type="text"
                           required
                           placeholder={selectedRole === 'manager' ? 'e.g. MGR-101' : 'e.g. SEL-201'}
@@ -649,7 +642,7 @@ function AccountAuthScreen({
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{selectedRole === 'manager' ? 'Manager' : 'Seller'} PIN (4 digits)</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <input
+                        <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                           type="password"
                           required
                           inputMode="numeric"
@@ -704,7 +697,7 @@ function AccountAuthScreen({
                     <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Pharmacy Name *</label>
                     <div className="relative">
                       <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <input
+                      <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                         type="text"
                         required
                         placeholder="e.g. MediCare Pharmacy"
@@ -719,7 +712,7 @@ function AccountAuthScreen({
                     <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Store PIN (4 digits) *</label>
                     <div className="relative">
                       <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <input
+                      <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                         type="password"
                         required
                         inputMode="numeric"
@@ -738,7 +731,7 @@ function AccountAuthScreen({
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Contact Number *</label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <input
+                        <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                           type="tel"
                           required
                           placeholder="0300-1234567"
@@ -750,7 +743,7 @@ function AccountAuthScreen({
                     </div>
                     <div>
                       <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">City</label>
-                      <input
+                      <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                         type="text"
                         placeholder="Lahore"
                         className="w-full bg-slate-950 border border-slate-700 text-slate-100 px-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
@@ -764,7 +757,7 @@ function AccountAuthScreen({
                     <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Shop Address</label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
-                      <input
+                      <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                         type="text"
                         placeholder="Shop address"
                         className="w-full bg-slate-950 border border-slate-700 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
@@ -781,7 +774,7 @@ function AccountAuthScreen({
                         <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Name *</label>
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                          <input
+                          <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                             type="text"
                             required
                             placeholder="Full name"
@@ -795,7 +788,7 @@ function AccountAuthScreen({
                         <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Email *</label>
                         <div className="relative">
                           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                          <input
+                          <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                             type="email"
                             required
                             placeholder="owner@store.com"
@@ -812,7 +805,7 @@ function AccountAuthScreen({
                     <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Owner Password *</label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <input
+                      <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
                         type="password"
                         required
                         placeholder="Min 4 characters"
