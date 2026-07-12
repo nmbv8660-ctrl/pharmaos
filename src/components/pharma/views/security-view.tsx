@@ -14,7 +14,7 @@ import {
   getAMCDaysRemaining, getDeviceFingerprint, type AuditEntry
 } from '@/lib/pharma/security';
 import {
-  getAccountPlan, getRegisteredDevices, removeDevice, checkDeviceLimit,
+  getAccountPlan, getRegisteredDevicesDB, removeDeviceDB, checkDeviceLimit,
   getPlan, getLicenseDaysRemaining, type DeviceInfo
 } from '@/lib/pharma/pricing';
 
@@ -74,7 +74,24 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
   const [license, setLicense] = useState<any>(null);
   const [amcActive, setAmcActive] = useState(false);
   const [amcDays, setAmcDays] = useState(0);
-  const [fingerprint, setFingerprint] = useState('');
+  const [dbDevices, setDbDevices] = useState<DeviceInfo[]>([]);
+  const [devicesLoading, setDevicesLoading] = useState(false);
+
+  // Fetch devices from DB
+  const fetchDevices = async () => {
+    setDevicesLoading(true);
+    try {
+      const devices = await getRegisteredDevicesDB();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDbDevices(devices);
+    } finally {
+      setDevicesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevices();
+  }, []);
 
   // Filters
   const [actionFilter, setActionFilter] = useState<string>('all');
@@ -532,7 +549,8 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                 const daysLeft = getLicenseDaysRemaining();
                 const deviceCheck = checkDeviceLimit();
                 const planDef = plan ? getPlan(plan.tier) : null;
-                const devices = getRegisteredDevices();
+                const devices = dbDevices;
+                const deviceCount = dbDevices.length;
 
                 return (
                   <div className="space-y-4">
@@ -581,7 +599,7 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                           </div>
                           <div>
                             <span className="text-slate-400">Devices:</span>
-                            <span className="text-slate-200 font-bold ml-1">{deviceCheck.count}/{deviceCheck.limit}</span>
+                            <span className="text-slate-200 font-bold ml-1">{deviceCount}/{deviceCheck.limit}</span>
                           </div>
                         </div>
                       )}
@@ -590,7 +608,7 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                     {/* Device Management */}
                     <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-[10px] text-slate-400 uppercase font-mono">Registered Devices ({deviceCheck.count}/{deviceCheck.limit})</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-mono">Registered Devices ({deviceCount}/{deviceCheck.limit})</span>
                         <Smartphone className="h-4 w-4 text-slate-500" />
                       </div>
                       {devices.length === 0 ? (
@@ -607,12 +625,11 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                                 </div>
                               </div>
                               <button
-                                onClick={() => {
+                                onClick={async () => {
                                   if (confirm(`Remove "${dev.label || 'Device ' + (i + 1)}"? This will free up a device slot.`)) {
-                                    removeDevice(dev.fingerprint);
+                                    await removeDeviceDB(dev.fingerprint);
                                     alert('✅ Device removed. Slot is now free for a new device.');
-                                    // Force re-render
-                                    window.location.reload();
+                                    fetchDevices(); // Refresh device list from DB
                                   }
                                 }}
                                 className="text-red-400 hover:text-red-300 hover:bg-red-500/10 p-1.5 rounded cursor-pointer"

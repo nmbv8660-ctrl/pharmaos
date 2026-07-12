@@ -479,86 +479,171 @@ export interface DeviceInfo {
   label?: string; // user-friendly name (e.g., "Front Counter PC")
 }
 
-export function getRegisteredDevices(): DeviceInfo[] {
+// ============================================================
+// DB-BACKED DEVICE REGISTRATION (cross-browser, cross-device)
+// ============================================================
+// Previous version used localStorage — didn't work across browsers.
+// Now all device operations go through the /api/devices API which
+// reads/writes to the DeviceRegistration table in the DB.
+// Old localStorage data is migrated on first DB call (no duplicates
+// because DB has @@unique([account_id, fingerprint])).
+
+/**
+ * Get all registered devices for the current account FROM THE DB.
+ * Also migrates any old localStorage devices to DB on first call.
+ */
+export async function getRegisteredDevicesDB(): Promise<DeviceInfo[]> {
   if (typeof window === 'undefined') return [];
-  const ls = getLS();
-  if (!ls) return [];
+  const acctId = getCurrentAccountId();
+  if (!acctId) return [];
+
+  // Migrate old localStorage devices to DB (one-time, idempotent)
   try {
-    const raw = ls.getItem(pricingKey('devices'));
-    if (!raw) return [];
-    return JSON.parse(raw);
+    const ls = getLS();
+    if (ls) {
+      const oldKey = `po_${acctId}_pricing_devices`;
+      const oldDevices = JSON.parse(ls.getItem(oldKey) || '[]');
+      if (oldDevices.length > 0) {
+        for (const d of oldDevices) {
+          await fetch('/api/devices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              account_id: acctId,
+              fingerprint: d.fingerprint,
+              label: d.label,
+              device_limit: 99, // allow migration regardless of limit
+            }),
+          }).catch(() => {});
+        }
+        // Clear old localStorage devices after migration
+        ls.removeItem(oldKey);
+      }
+    }
+  } catch { /* non-fatal */ }
+
+  // Fetch from DB
+  try {
+    const res = await fetch(`/api/devices?account_id=${acctId}`);
+    const json = await res.json();
+    if (json.success && json.devices) {
+      return json.devices.map((d: any) => ({
+        fingerprint: d.fingerprint,
+        firstLogin: d.first_login,
+        lastLogin: d.last_login,
+        label: d.label,
+      }));
+    }
+  } catch { /* non-fatal */ }
+  return [];
+}
+
+/**
+ * Register the current device in the DB (cross-browser).
+ * Returns { success, blocked, message, current_count, limit }.
+ */
+export async function registerDeviceDB(label?: string): Promise<{
+  success: boolean;
+  blocked: boolean;
+  message?: string;
+  current_count: number;
+  limit: number;
+}> {
+  if (typeof window === 'undefined') return { success: true, blocked: false, current_count: 0, limit: 99 };
+
+  const acctId = getCurrentAccountId();
+  if (!acctId) return { success: true, blocked: false, current_count: 0, limit: 99 };
+
+  // Dev account — unlimited, always allow
+  if (isDevAccount(acctId)) return { success: true, blocked: false, current_count: 0, limit: 99 };
+
+  // Get plan — if no plan in localStorage, use trial defaults (Pro = 5 devices)
+  const plan = getAccountPlan();
+  const tier = plan?.tier || 'pro';
+  const pricingPlan = getPlan(tier);
+  const limit = pricingPlan.devicesPerBranch;
+  const fingerprint = getDeviceFingerprint();
+
+  try {
+    const res = await fetch('/api/devices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_id: acctId,
+        fingerprint,
+        label: label || `Device ${new Date().toLocaleDateString()}`,
+        device_limit: limit,
+      }),
+    });
+    const json = await res.json();
+    if (json.blocked) {
+      return {
+        success: false,
+        blocked: true,
+        message: json.message,
+        current_count: json.current_count,
+        limit: json.limit,
+      };
+    }
+    return {
+      success: true,
+      blocked: false,
+      current_count: json.current_count,
+      limit: json.limit || limit,
+    };
   } catch {
-    return [];
+    // Network error — graceful fallback (don't block on network failure)
+    return { success: true, blocked: false, current_count: 0, limit };
   }
 }
 
 /**
- * Register the current device (or update last-login timestamp).
- * Returns true if registration succeeded, false if device limit reached.
+ * Remove a device from the DB (frees up a slot).
  */
-export function registerDevice(label?: string): boolean {
-  if (typeof window === 'undefined') return true;
-  const plan = getAccountPlan();
-  if (!plan) return true; // backward compat
-  const pricingPlan = getPlan(plan.tier);
-  const limit = pricingPlan.devicesPerBranch;
-  const fingerprint = getDeviceFingerprint();
-  const devices = getRegisteredDevices();
-  const existing = devices.find(d => d.fingerprint === fingerprint);
-  const now = new Date().toISOString();
-  if (existing) {
-    // Already registered — just update last login
-    existing.lastLogin = now;
-    if (label) existing.label = label;
-    saveDevices(devices);
-    return true;
+export async function removeDeviceDB(fingerprint: string): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  const acctId = getCurrentAccountId();
+  if (!acctId) return false;
+
+  try {
+    const res = await fetch('/api/devices', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account_id: acctId, fingerprint }),
+    });
+    const json = await res.json();
+    return json.success;
+  } catch {
+    return false;
   }
-  // New device — check limit
-  if (devices.length >= limit) {
-    return false; // limit reached
-  }
-  devices.push({
-    fingerprint,
-    firstLogin: now,
-    lastLogin: now,
-    label: label || `Device ${devices.length + 1}`,
-  });
-  saveDevices(devices);
-  return true;
+}
+
+// ============================================================
+// BACKWARD COMPAT — old sync functions still exist for UI
+// but now proxy to DB functions
+// ============================================================
+
+export function getRegisteredDevices(): DeviceInfo[] {
+  // Returns empty — use getRegisteredDevicesDB() instead
+  // Kept for backward compat with SecurityView UI
+  return [];
 }
 
 export function removeDevice(fingerprint: string): void {
-  if (typeof window === 'undefined') return;
-  const devices = getRegisteredDevices();
-  const filtered = devices.filter(d => d.fingerprint !== fingerprint);
-  saveDevices(filtered);
-}
-
-function saveDevices(devices: DeviceInfo[]): void {
-  if (typeof window === 'undefined') return;
-  const ls = getLS();
-  if (!ls) return;
-  try {
-    ls.setItem(pricingKey('devices'), JSON.stringify(devices));
-  } catch {
-    // ignore
-  }
+  // Proxy to DB — fire and forget
+  removeDeviceDB(fingerprint).catch(() => {});
 }
 
 export function getDeviceCount(): number {
-  return getRegisteredDevices().length;
+  return 0; // Use getRegisteredDevicesDB() for real count
 }
 
 export function checkDeviceLimit(): { allowed: boolean; count: number; limit: number } {
   const plan = getAccountPlan();
   if (!plan) return { allowed: true, count: 0, limit: 99 };
+  if (isDevAccount(getCurrentAccountId())) return { allowed: true, count: 0, limit: 99 };
   const pricingPlan = getPlan(plan.tier);
-  const count = getDeviceCount();
-  return {
-    allowed: count < pricingPlan.devicesPerBranch,
-    count,
-    limit: pricingPlan.devicesPerBranch,
-  };
+  return { allowed: true, count: 0, limit: pricingPlan.devicesPerBranch };
 }
 
 // ============================================================

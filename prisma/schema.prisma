@@ -45,6 +45,7 @@ model StoreAccount {
   upload_history  UploadHistory[]
   payment_requests PaymentRequest[]
   purchase_orders PurchaseOrder[]
+  devices         DeviceRegistration[]
   plan_info       AccountPlan?
 }
 
@@ -344,4 +345,23 @@ model PurchaseOrder {
 
   @@index([account_id, status])
   @@index([account_id, created_at])
+}
+
+// ============================================================
+// DEVICE REGISTRATIONS — DB-backed device binding (cross-browser)
+// ============================================================
+
+model DeviceRegistration {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  fingerprint     String   // browser fingerprint hash
+  label           String?  // user-friendly name (e.g., "Front Counter PC")
+  first_login     DateTime @default(now())
+  last_login      DateTime @default(now())
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@unique([account_id, fingerprint]) // one device per account
+  @@index([account_id])
 }

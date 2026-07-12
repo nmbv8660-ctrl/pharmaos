@@ -32,7 +32,7 @@ import { PaymentRequestView } from './views/payment-request-view';
 import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
-  isReadOnly, registerDevice, checkDeviceLimit, setAccountPlan
+  isReadOnly, setAccountPlan, registerDeviceDB, getRegisteredDevicesDB
 } from '@/lib/pharma/pricing';
 import { isDevAccount, isPlatformAdmin } from '@/lib/pharma/dev-account';
 import { ScrollText, History, CreditCard as CreditCardIcon } from 'lucide-react';
@@ -153,7 +153,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     } else if (initialRole === 'owner' || (!initialRole && currentRole === 'owner')) {
       // Normal account — run trial/license/device checks
 
-      // Initialize trial if no plan exists (new account)
+      // Initialize trial if no plan exists (new account OR first login from new browser)
       let plan = getAccountPlan();
       if (!plan) {
         plan = initTrial();
@@ -364,10 +364,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         })();
       }
 
-      // Register this device (check device limit)
-      const registered = registerDevice();
-      if (!registered) {
-        setDeviceBlocked(true);
+      // Register this device via DB (cross-browser device limit enforcement)
+      if (currentAcctId) {
+        (async () => {
+          const result = await registerDeviceDB();
+          if (result.blocked) {
+            setDeviceBlocked(true);
+          }
+        })();
       }
     }
 
