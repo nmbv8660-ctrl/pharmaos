@@ -17,6 +17,8 @@ import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
 import { PharmaAppShell } from './pharma-app-shell';
 import { PricingView } from './views/pricing-view';
+import { registerDeviceDB } from '@/lib/pharma/pricing';
+import { isDevAccount } from '@/lib/pharma/dev-account';
 
 export function AccountGate() {
   const [ready, setReady] = useState(false);
@@ -196,6 +198,25 @@ function AccountAuthScreen({
           setSessionToken(token);
         }
         setLoading(false);
+
+        // ============================================================
+        // DEVICE LIMIT CHECK — before allowing login to dashboard
+        // ============================================================
+        // Check if this device can be registered for this account.
+        // If limit reached → show error on login screen, DON'T proceed.
+        // Dev account bypasses this check (unlimited devices).
+        if (!isDevAccount(account.id)) {
+          const deviceResult = await registerDeviceDB();
+          if (deviceResult.blocked) {
+            setError(deviceResult.message || 'Device limit reached. Kisi purani device ko remove karein.');
+            // Clear the active account since login is blocked
+            if (typeof window !== 'undefined') {
+              window.localStorage.removeItem('po_active_account');
+            }
+            return;
+          }
+        }
+
         onLoginSuccess('owner');
       } else {
         // Seller AND Manager login: code + PIN (same pattern)
@@ -244,6 +265,17 @@ function AccountAuthScreen({
           window.localStorage.setItem('po_active_account', res.account.id);
           const token = createSessionToken({ account_id: res.account.id, role: 'owner' });
           setSessionToken(token);
+        }
+        // Device check for new registration (first device — should always pass)
+        if (!isDevAccount(res.account.id)) {
+          const deviceResult = await registerDeviceDB();
+          if (deviceResult.blocked) {
+            setError(deviceResult.message || 'Device limit reached.');
+            if (typeof window !== 'undefined') {
+              window.localStorage.removeItem('po_active_account');
+            }
+            return;
+          }
         }
         onLoginSuccess('owner');
       } else {

@@ -364,15 +364,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         })();
       }
 
-      // Register this device via DB (cross-browser device limit enforcement)
-      if (currentAcctId) {
-        (async () => {
-          const result = await registerDeviceDB();
-          if (result.blocked) {
-            setDeviceBlocked(true);
-          }
-        })();
-      }
+      // Device check is now done in account-gate.tsx at login time
+      // (before dashboard renders). No need to repeat here.
     }
 
     return () => clearInterval(timer);

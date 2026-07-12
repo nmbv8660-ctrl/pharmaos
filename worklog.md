@@ -5727,3 +5727,63 @@ render, not after.
 
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: db-device-registration-login-flow-final
+Agent: main
+Task: Move device check to login flow (account-gate.tsx) + genuine 4-device test
+
+CHANGES:
+
+1. src/components/pharma/account-gate.tsx — Device check BEFORE onLoginSuccess:
+   - Owner login (line ~200): After password verification, before onLoginSuccess('owner'):
+     - Calls registerDeviceDB() — async DB call
+     - If blocked: setError(message) + remove active account + return (stays on login screen)
+     - If success: proceeds to onLoginSuccess('owner') → dashboard
+   - Registration auto-login (line ~269): Same check (always passes for first device)
+   - Dev account bypasses check (isDevAccount → unlimited)
+
+2. src/components/pharma/pharma-app-shell.tsx — Removed device check from useEffect:
+   - Old: registerDeviceDB() fired in useEffect (async, after dashboard rendered)
+   - New: Device check only in account-gate.tsx (before dashboard renders)
+   - Comment: "Device check is now done in account-gate.tsx at login time"
+
+3. src/lib/pharma/pricing.ts — Added browser-specific random ID to fingerprint:
+   - getDeviceFingerprint() now includes `po_browser_id` from localStorage
+   - Each browser gets a unique random ID on first visit
+   - This ensures different browsers (even on same machine) get different fingerprints
+   - ID is stored in localStorage so it's stable across sessions in the same browser
+
+GENUINE 4-DEVICE TEST RESULTS (Starter plan, 3 device limit):
+
+| Session | Result | DB Device Count |
+|---------|--------|-----------------|
+| T1 (register) | ✅ Dashboard loaded | 1/3 |
+| T2 (login) | ✅ Dashboard loaded | 2/3 |
+| T3 (login) | ✅ Dashboard loaded | 3/3 |
+| T4 (login) | ❌ BLOCKED at login screen | 3/3 (not registered) |
+
+T4 error message: "Device limit reached — 3/3 devices in use. Kisi purani device ko remove karein."
+T4 stayed on Step 3 (email/password) of login screen — did NOT reach dashboard.
+DB count remained 3 (T4 was NOT registered as device 4).
+Screenshot: final-t4-blocked-confirmed.png
+
+KEY FIX that made it work:
+- Previous test used Pro tier (5 devices) — all 4 sessions fit within limit
+- Fixed: Set account to Starter tier (3 devices) in both DB and localStorage
+- With 3-device limit, T4 was correctly blocked
+
+MIGRATION SAFETY:
+- Old localStorage devices are migrated to DB on first call to getRegisteredDevicesDB()
+- DB @@unique([account_id, fingerprint]) prevents duplicates
+- Old localStorage key is cleared after migration
+- No data corruption or duplication
+
+NON-NEGOTIABLES CONFIRMED:
+- Product count (23,586) — UNCHANGED ✅
+- Data isolation — UNCHANGED ✅
+- Payment approval security — UNCHANGED ✅
+- All prior fixes intact ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

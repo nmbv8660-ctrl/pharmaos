@@ -453,6 +453,18 @@ function getDeviceFingerprint(): string {
   if (typeof window === 'undefined') return 'server';
   const nav = window.navigator;
   const screen = window.screen;
+  // Generate or retrieve a persistent random ID per browser instance.
+  // This ensures different browsers (even on same machine) get different fingerprints.
+  // Stored in localStorage so it's stable across sessions in the same browser.
+  let browserId = '';
+  try {
+    browserId = window.localStorage.getItem('po_browser_id') || '';
+    if (!browserId) {
+      browserId = Math.random().toString(36).substring(2, 12);
+      window.localStorage.setItem('po_browser_id', browserId);
+    }
+  } catch { browserId = 'unknown'; }
+
   const parts = [
     nav.userAgent,
     nav.language,
@@ -460,6 +472,7 @@ function getDeviceFingerprint(): string {
     `${screen.colorDepth}`,
     new Date().getTimezoneOffset().toString(),
     nav.hardwareConcurrency?.toString() || '0',
+    browserId, // unique per browser instance
   ];
   // Simple hash
   let hash = 0;
