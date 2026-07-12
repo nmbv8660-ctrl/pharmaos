@@ -31,16 +31,20 @@ export function AccountGate() {
     initDB();
     // ISSUE A FIX: NEVER auto-login. Always show login screen on app restart.
     // Clear any stale session data so user must re-authenticate every time.
-    if (typeof window !== 'undefined') {
-      // Clear active account + session token on every app load
+    // CRITICAL: Only clear on FIRST mount (when ready=false), NOT on re-renders.
+    // This prevents HMR or navigation from clearing the session token
+    // while the user is logged in and using the app.
+    if (!ready && typeof window !== 'undefined') {
       window.localStorage.removeItem('po_active_account');
       window.localStorage.removeItem('po_current_seller_id');
       window.localStorage.removeItem('po_active_session_id');
       window.localStorage.removeItem('po_session_token');
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoggedIn(false);
-    setReady(true);
+    if (!ready) {
+      setLoggedIn(false);
+      setReady(true);
+    }
   }, []);
 
   const handleLogout = () => {
