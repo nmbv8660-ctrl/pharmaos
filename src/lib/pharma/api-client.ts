@@ -14,8 +14,12 @@ const AI_REQUEST_TIMEOUT_MS = 50000;
 const AI_IMAGE_REQUEST_TIMEOUT_MS = 120000;
 
 function getTimeoutForUrl(url: string): number {
-  // Image/vision endpoints get the extended timeout
-  if (url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr')) {
+  // Image/vision endpoints get the extended timeout.
+  // BUG 1 FIX: Added 'delivery-scan-image' to the list of image endpoints —
+  // this endpoint uses the VLM (glm-4v-flash) to OCR invoice images, which
+  // can legitimately take 60-80s. Without this, it was falling back to the
+  // 50s text timeout, causing premature abort before the VLM finished.
+  if (url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr') || url.includes('delivery-scan-image') || url.includes('scan-image')) {
     return AI_IMAGE_REQUEST_TIMEOUT_MS;
   }
   return AI_REQUEST_TIMEOUT_MS;
@@ -44,7 +48,7 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
     clearTimeout(timeoutId);
     // Distinguish abort (timeout) from other network errors
     if (err.name === 'AbortError') {
-      const isImage = url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr');
+      const isImage = url.includes('prescription-ocr') || url.includes('vision') || url.includes('ocr') || url.includes('delivery-scan-image') || url.includes('scan-image');
       if (isImage) {
         throw new Error(`Image processing ${timeoutMs / 1000}s mein complete nahi hui. AI Vision service slow hai. Auto-retry ho raha hai...`);
       }

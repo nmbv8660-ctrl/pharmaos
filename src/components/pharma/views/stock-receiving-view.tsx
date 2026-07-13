@@ -100,6 +100,15 @@ export function StockReceivingView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ invoiceText, catalog }),
       });
+      // BUG 2 PATTERN FIX: Guard against HTML error pages before JSON parse
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+          throw new Error('Server timeout — AI service load par hai. Thodi der baad try karein.');
+        }
+        throw new Error(`Server error (${res.status}). AI service temporarily unavailable.`);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Scan failed');
       setScannedItems(json.items);
@@ -128,6 +137,16 @@ export function StockReceivingView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageData: uploadedImage, catalog }),
       });
+      // BUG 2 PATTERN FIX: Guard against HTML error pages (gateway 502/504)
+      // before attempting JSON parse — prevents "Unexpected token <" crash.
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+          throw new Error('Server timeout (gateway). AI service load par hai. Thodi der baad try karein.');
+        }
+        throw new Error(`Server error (${res.status}). AI service temporarily unavailable. Thodi der baad try karein.`);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.error || 'Image scan failed');
 

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -11,10 +10,16 @@ export const maxDuration = 60;
  * or WhatsApp image). This API uses the Vision Language Model (VLM) to:
  * 1. Read the invoice image (OCR + understanding)
  * 2. Extract all medicine line items
- * 3. Match each item to the existing catalog
+ * 3. Match each item to the existing catalog (server-side, post-VLM)
  * 4. Return structured data: medicine, batch, expiry, qty, prices
  *
- * This eliminates manual data entry entirely — just snap a photo and upload.
+ * BUG 1 FIX: Previously the ENTIRE medicine catalog (potentially 23,500+ items,
+ * ~500KB of text) was included in the VLM prompt. This caused "prompt exceeds
+ * max length" errors when the catalog was large. The VLM's job is to READ text
+ * from the image — it does NOT need the catalog for OCR. The catalog is only
+ * needed for MATCHING, which is now done as a server-side post-processing step
+ * AFTER the VLM extracts raw items. This keeps the VLM prompt small (just system
+ * instructions + image) and lets the VLM focus purely on OCR.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -25,8 +30,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Image data is required' }, { status: 400 });
     }
 
-    const { getZAI } = await import("@/lib/pharma/zai-helpers"); const zai = await getZAI();
-
+    // ====================================================================
+    // PHASE 1: VLM extracts raw items from the image (NO catalog in prompt)
+    // ====================================================================
+    // The VLM only needs to READ the image. It does NOT need the catalog.
+    // This keeps the prompt small and prevents "prompt exceeds max length"
+    // errors when the catalog has thousands of medicines.
     const systemPrompt = `You are a pharmaceutical invoice OCR and extraction expert. You receive an image of a supplier's delivery note, invoice, or packing slip. Your job is to carefully read the image and extract ALL medicine line items.
 
 For each medicine item found in the image, extract:
@@ -48,7 +57,7 @@ Important rules:
 - Read carefully — medical invoices can be messy, handwritten, or low quality
 - If a field is not readable or not present, use empty string "" or 0 for numbers
 - Extract ALL line items, not just the first few
-- Match medicine names against the provided catalog using fuzzy matching (brand + strength + generic)
+- If the image has many items (20+), extract all of them systematically
 
 Return ONLY a valid JSON object (no markdown, no explanation) with this structure:
 {
@@ -69,10 +78,14 @@ Return ONLY a valid JSON object (no markdown, no explanation) with this structur
   ]
 }`;
 
-    const userPrompt = `Please read this supplier invoice image and extract all medicine line items.\n\nEXISTING CATALOG to match against (id | name):\n${catalog}`;
+    const userPrompt = `Please read this supplier invoice image and extract all medicine line items. Be thorough — extract EVERY item visible, even if there are many.`;
 
-    // Use VLM (vision) to analyze the invoice image
-    const response = await zai.chat.completions.createVision({
+    // Use VLM (vision) to analyze the invoice image — NO catalog in prompt.
+    // BUG 1 FIX: Use callZAIVisionWithTimeout instead of raw zai.chat.completions.createVision
+    // — this gives us a 55s server-side timeout that returns a clean JSON error
+    // instead of letting the request hang until Next.js kills it (which returns HTML).
+    const { callZAIVisionWithTimeout } = await import("@/lib/pharma/zai-helpers");
+    const responseText = await callZAIVisionWithTimeout({
       messages: [
         {
           role: 'user',
@@ -90,8 +103,6 @@ Return ONLY a valid JSON object (no markdown, no explanation) with this structur
       model: process.env.ZAI_VISION_MODEL || 'glm-4v-flash', // FREE vision model
     });
 
-    const responseText = response.choices[0]?.message?.content || '';
-
     // Parse the JSON response
     try {
       // Clean up the response - remove markdown code blocks if present
@@ -100,7 +111,11 @@ Return ONLY a valid JSON object (no markdown, no explanation) with this structur
 
       const validUnits = ['Strip', 'Bottle', 'Vial', 'Tube', 'Box', 'Sachet', 'Ampoule'];
 
-      // Match items to catalog
+      // ====================================================================
+      // PHASE 2: Server-side catalog matching (NO VLM needed)
+      // ====================================================================
+      // Parse the catalog ONCE, then fuzzy-match each extracted item.
+      // This is pure string matching — fast, no AI needed, no prompt limits.
       const catalogLines = (catalog || '').split('\n').map((line: string) => {
         const parts = line.split('|').map((p: string) => p.trim());
         return { id: parts[0], name: parts[1] };
@@ -159,14 +174,22 @@ Return ONLY a valid JSON object (no markdown, no explanation) with this structur
       console.error('VLM response parse error:', parseError);
       return NextResponse.json({
         success: false,
-        error: 'Failed to parse AI image response',
+        error: 'AI ne image se items extract kiye lekin response parse nahi ho saka. Dobara try karein ya image clearer upload karein.',
         raw: responseText.substring(0, 500),
       }, { status: 500 });
     }
   } catch (error: any) {
     console.error('Image Delivery Scan Error:', error);
+    // BUG 1 FIX: Graceful, user-facing error message for prompt-length errors
+    const errMsg = error.message || 'Image scan failed';
+    if (errMsg.includes('max length') || errMsg.includes('too long') || errMsg.includes('prompt')) {
+      return NextResponse.json({
+        success: false,
+        error: 'Image bahut zyada items contain kar rahi hai. AI service limit exceed ho gaya. Kripya kam items wali image upload karein ya items ko parts mein baant kar upload karein.',
+      }, { status: 500 });
+    }
     return NextResponse.json(
-      { success: false, error: error.message || 'Image scan failed' },
+      { success: false, error: errMsg || 'Image scan failed' },
       { status: 500 }
     );
   }

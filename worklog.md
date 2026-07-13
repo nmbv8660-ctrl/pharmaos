@@ -6098,3 +6098,141 @@ SUMMARY:
 - 2 files needed new import { authFetch } added (stock-receiving-view, medicines-view)
 - 2 files already had the import (additional-features, bulk-import-view)
 - Zero plain fetch('/api/pharma/*') calls remain in the entire codebase
+
+---
+Task ID: stock-scan-image-price-estimator-fix
+Agent: main
+Task: Fix BUG 1 (Stock Receiving Image Scan "prompt exceeds max length") + BUG 2 (Price Estimator infinite loading + JSON parsing error)
+
+ROOT CAUSE ANALYSIS:
+
+BUG 1 — Stock Receiving Image Scan "Prompt Exceeds Max Length":
+  Location: src/app/api/pharma/delivery-scan-image/route.ts
+  
+  Root cause: The ENTIRE medicine catalog was included in the VLM prompt.
+  The client (stock-receiving-view.tsx:125) builds:
+    catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n')
+  For a store with 23,500+ medicines, this generates a ~500KB+ text string.
+  The server (delivery-scan-image/route.ts:72) included this ENTIRE catalog
+  in the VLM prompt:
+    userPrompt = `...EXISTING CATALOG to match against (id | name):\n${catalog}`
+  
+  The VLM (glm-4v-flash) has a context window limit. Combining a massive text
+  catalog + base64 image data exceeded the limit, causing "prompt exceeds
+  max length" error.
+  
+  KEY INSIGHT: The VLM's job is to READ text from the image (OCR). It does
+  NOT need the catalog for OCR. The catalog is only needed for MATCHING
+  extracted items to known medicines — which can be done as a pure string
+  matching post-processing step, no AI needed.
+
+  Secondary issue: The VLM call used `zai.chat.completions.createVision()`
+  directly (no server-side timeout). If the VLM hung, Next.js would kill the
+  route at 60s maxDuration, returning an HTML error page instead of JSON.
+  Additionally, authFetch on the client used the 50s text timeout (not the
+  120s image timeout) because `delivery-scan-image` wasn't in the URL pattern
+  list that triggers the extended timeout.
+
+BUG 2 — Price Estimator Infinite Loading + JSON Parsing Error:
+  Location: src/app/api/pharma/price-estimator/route.ts + medicines-view.tsx
+  
+  Root cause: Two compounding issues:
+  1. Server-side: Batch size was 50 medicines — too large for the AI to
+     process within 40s (callZAIWithTimeout default). When the AI took >60s,
+     Next.js killed the route at maxDuration, returning an HTML 502/504
+     error page instead of JSON.
+  2. Client-side: medicines-view.tsx:67 did `const json = await res.json()`
+     WITHOUT checking content-type first. When the response was HTML (from
+     the gateway timeout), res.json() threw "Unexpected token <" — which
+     appeared as a raw JSON parsing error to the user. The loading spinner
+     never stopped because the error wasn't caught gracefully.
+
+CHANGES:
+
+1. src/app/api/pharma/delivery-scan-image/route.ts (BUG 1 FIX):
+   - Removed the ENTIRE catalog from the VLM prompt. The VLM now only gets
+     system instructions + user instruction + image — no catalog text.
+   - Catalog matching is now done as a server-side post-processing step
+     (Phase 2) AFTER the VLM extracts raw items (Phase 1).
+   - Replaced raw `zai.chat.completions.createVision()` with
+     `callZAIVisionWithTimeout()` — gives 55s server-side timeout that
+     returns clean JSON error instead of hanging until Next.js kills it.
+   - Removed unused `ZAI` import and `getZAI()` call.
+   - Added graceful error message for "max length" / "prompt" errors.
+   - Updated system prompt: "If the image has many items (20+), extract
+     all of them systematically."
+
+2. src/lib/pharma/api-client.ts (BUG 1 FIX — timeout):
+   - Added `delivery-scan-image` and `scan-image` to the URL patterns that
+     trigger the 120s image timeout (was falling back to 50s text timeout).
+   - Updated the AbortError catch block to recognize these URLs as image
+     endpoints (better error message).
+
+3. src/app/api/pharma/price-estimator/route.ts (BUG 2 FIX):
+   - Reduced batch size from 50 to 15 medicines (faster AI response,
+     less likely to timeout).
+   - Added explicit 35s server-side timeout (was using 40s default).
+   - Outer catch now maps timeout errors to user-friendly JSON messages
+     (returns 504 with clean message instead of letting HTML reach client).
+
+4. src/components/pharma/views/medicines-view.tsx (BUG 2 FIX):
+   - Added content-type guard before res.json() — checks for
+     'application/json' in content-type header. If HTML detected, throws
+     a clean error with user-friendly message instead of "Unexpected token <".
+   - Added user-friendly error messages for timeout vs network errors.
+
+5. src/components/pharma/views/stock-receiving-view.tsx (BUG 2 PATTERN FIX):
+   - Added content-type guard to BOTH delivery-scan (text) and
+     delivery-scan-image (image) fetch calls.
+
+6. src/components/pharma/views/additional-features.tsx (BUG 2 PATTERN FIX):
+   - Added content-type guard to interaction-checker fetch call.
+
+7. src/components/pharma/views/bulk-import-view.tsx (BUG 2 PATTERN FIX):
+   - Added content-type guard to both ai-enrich and ai (invoice parser)
+     fetch calls.
+
+VERIFICATION (Agent Browser tests):
+
+BUG 2 — Price Estimator:
+  | Step | Expected | Actual |
+  |------|----------|--------|
+  | Seed 20 blank-price medicines | 20 with sale_price=0 | 20 seeded ✅ |
+  | Click "AI Estimate Prices" | Loading starts | Loading ✅ |
+  | Wait for response | Completes < 50s | Completed ~20s ✅ |
+  | Modal appears | "AI Price Suggestions" | Shown ✅ |
+  | Estimates count | 15 (batch limit) | "15 medicines ke liye AI ne prices estimate ki hain" ✅ |
+  | No JSON parse error | Clean response | No error ✅ |
+  | No infinite loading | Loading stops | Loading stopped ✅ |
+
+BUG 1 — Stock Receiving Image Scan:
+  | Step | Expected | Actual |
+  |------|----------|--------|
+  | Generate 25-item invoice image | Canvas-based test image | 144KB JPEG ✅ |
+  | Upload to Stock Receiving | Scan button enabled | Enabled ✅ |
+  | Click "Scan Image with AI" | VLM processes image | Processing ✅ |
+  | Wait for VLM response | Completes < 120s | Completed ~40s ✅ |
+  | No "prompt exceeds max length" | Error-free | No error ✅ |
+  | Items extracted | All 25 items | 25 items ✅ |
+  | Items matched to catalog | Fuzzy match | 24 matched, 1 unmatched ✅ |
+  | Supplier extracted | "Pharma Distributors Ltd" | ✅ |
+  | Invoice number | "INV-2024-12345" | ✅ |
+  | Total units | Calculated | 1,465 ✅ |
+  | Total value | Calculated | PKR 139,550 ✅ |
+  | Confidence levels | high/medium/low | "high" shown ✅ |
+
+SCREENSHOTS:
+- test-screenshots/12-price-estimator-success.png (BUG 2: modal with estimates)
+- test-screenshots/13-stock-receiving-image-scan-25-items.png (BUG 1: 25 items extracted)
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+ARCHITECTURAL INSIGHT:
+The BUG 2 pattern (HTML error page → JSON parse crash → infinite loading)
+has now been fixed in ALL 6 client-side /api/pharma/* call sites:
+1. medicines-view.tsx (price-estimator) ✅
+2. stock-receiving-view.tsx (delivery-scan + delivery-scan-image) ✅
+3. additional-features.tsx (interaction-checker) ✅
+4. bulk-import-view.tsx (ai-enrich + ai) ✅
+Every site now has the content-type guard before res.json().

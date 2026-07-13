@@ -16,6 +16,11 @@ export const maxDuration = 60;
  *
  * The user can accept these AI-suggested prices with one click, or
  * override them when they know the actual prices.
+ *
+ * BUG 2 FIX: Reduced batch size from 50 to 15 (prevents AI timeout which
+ * caused HTML 502/504 gateway errors instead of JSON responses). Added
+ * explicit 35s server-side timeout (leaves buffer before Vercel's 60s limit).
+ * The outer catch always returns JSON — never HTML.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -26,12 +31,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'medicines array is required' }, { status: 400 });
     }
 
-    // Limit to 50 per batch
-    const batch = medicines.slice(0, 50);
+    // BUG 2 FIX: Reduced from 50 to 15 — smaller batch = faster AI response,
+    // less likely to timeout. If user has more than 15 blank-price medicines,
+    // they'll be processed in the next call (client can paginate).
+    const batch = medicines.slice(0, 15);
 
     const systemPrompt = `You are a pharmaceutical pricing expert for the Pakistani market. You are given a list of medicines with their names, categories, and manufacturers.
 
-For each medicine, estimate realistic market prices in PKR (Pakistani Rupees):
+For each medicine, estimate realistic market prices in PKR (Pakistani Rupee):
 - "purchase_price": Estimated wholesale/trade price (what a pharmacy pays to buy from distributor)
 - "sale_price": Suggested retail selling price (typically 12-18% above purchase price)
 - "mrp": Manufacturer's Retail Price (typically 5-8% above sale price)
@@ -57,12 +64,15 @@ Return ONLY a valid JSON array, no markdown, no explanation. Array length must m
 
     const userPrompt = `Estimate prices for these medicines (id | name | category | manufacturer):\n${JSON.stringify(batch.map((m: any) => ({ id: m.id, name: m.name, category: m.category, manufacturer: m.manufacturer })))}`;
 
+    // BUG 2 FIX: Explicit 35s timeout — leaves 25s buffer before Vercel's 60s
+    // maxDuration. If the AI doesn't respond in 35s, we return a clean JSON
+    // error instead of letting Next.js kill the route (which returns HTML).
     const response = await callZAIWithTimeout({
       messages: [
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-    });
+    }, 35000);
 
     try {
       const cleaned = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
@@ -88,14 +98,23 @@ Return ONLY a valid JSON array, no markdown, no explanation. Array length must m
     } catch (parseError: any) {
       return NextResponse.json({
         success: false,
-        error: 'Failed to parse AI response',
+        error: 'AI ne response diya lekin parse nahi ho saka. Dobara try karein.',
         raw: response.substring(0, 500),
       }, { status: 500 });
     }
   } catch (error: any) {
     console.error('Price Estimator Error:', error);
+    const errMsg = error.message || 'Price estimation failed';
+    // BUG 2 FIX: Always return clean JSON — never let HTML reach the client.
+    // Map timeout errors to user-friendly messages.
+    if (errMsg.includes('timed out') || errMsg.includes('timeout')) {
+      return NextResponse.json({
+        success: false,
+        error: 'AI service timeout — prices estimate nahi ho saka. Thodi der baad try karein. Agar masla jari rahe to kam medicines select karke retry karein.',
+      }, { status: 504 });
+    }
     return NextResponse.json(
-      { success: false, error: error.message || 'Price estimation failed' },
+      { success: false, error: errMsg || 'Price estimation failed' },
       { status: 500 }
     );
   }

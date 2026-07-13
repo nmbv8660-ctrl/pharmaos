@@ -137,6 +137,11 @@ function AISmartImport() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ names: batch }),
         });
+        // BUG 2 PATTERN FIX: Guard against HTML error pages before JSON parse
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error(`Server error (${res.status}) — skipping batch.`);
+        }
         const json = await res.json();
 
         if (!json.success) throw new Error(json.error || 'AI enrichment failed');
@@ -734,6 +739,15 @@ function InvoiceParseImport() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agentType: 'invoice', data: { text: invoiceText } }),
       });
+      // BUG 2 PATTERN FIX: Guard against HTML error pages before JSON parse
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+          throw new Error('Server timeout — AI service load par hai. Thodi der baad try karein.');
+        }
+        throw new Error(`Server error (${res.status}). AI service temporarily unavailable.`);
+      }
       const json = await res.json();
 
       if (!json.success) throw new Error(json.error || 'Parse failed');

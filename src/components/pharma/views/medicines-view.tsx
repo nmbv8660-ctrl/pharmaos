@@ -59,16 +59,37 @@ export function MedicinesView() {
     }
     setEstimating(true);
     try {
+      // BUG 2 FIX: authFetch already has a 50s timeout (AI_REQUEST_TIMEOUT_MS).
+      // If the server doesn't respond in 50s, authFetch throws a clean error.
       const res = await authFetch('/api/pharma/price-estimator', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ medicines: blankPriceMeds }),
       });
+      // BUG 2 FIX: Guard against HTML error pages (gateway 502/504) before
+      // attempting JSON parse — prevents "Unexpected token <" crash that
+      // caused infinite loading + JSON parsing error.
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+          throw new Error('Server timeout — AI service load par hai. Thodi der baad try karein.');
+        }
+        throw new Error(`Server error (${res.status}). AI service temporarily unavailable. Thodi der baad try karein.`);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
       setPriceModal(json.estimates);
     } catch (err: any) {
-      alert('AI error: ' + err.message);
+      // BUG 2 FIX: User-friendly error messages instead of raw technical errors
+      const msg = err.message || '';
+      if (msg.includes('timed out') || msg.includes('timeout')) {
+        alert('⏱️ AI service timeout. Prices estimate nahi ho saka. Thodi der baad try karein — ager masla jari rahe to kam medicines select karke retry karein.');
+      } else if (msg.includes('Network error') || msg.includes('Failed to fetch')) {
+        alert('📡 Network error. Internet connection check karein aur dobara try karein.');
+      } else {
+        alert('AI error: ' + msg);
+      }
     } finally {
       setEstimating(false);
     }
