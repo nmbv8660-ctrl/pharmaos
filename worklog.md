@@ -6236,3 +6236,160 @@ has now been fixed in ALL 6 client-side /api/pharma/* call sites:
 3. additional-features.tsx (interaction-checker) ✅
 4. bulk-import-view.tsx (ai-enrich + ai) ✅
 Every site now has the content-type guard before res.json().
+
+---
+Task ID: security-logout-bug-fix + feature-duplication-audit
+Agent: main
+Task: Fix critical security bug (logout shows Owner dashboard) + audit feature duplication
+
+============================================================
+PART 1: CRITICAL SECURITY BUG — Logout Privilege Escalation
+============================================================
+
+ROOT CAUSE:
+  Location: src/components/pharma/pharma-app-shell.tsx, handleSellerLogout() line ~478
+
+  The previous fix (from an earlier round) used `initialRole` to decide logout behavior:
+    if (initialRole === 'owner') {
+      setCurrentRole('owner');       // ← Returns to Owner dashboard
+      setCurrentRoute('dashboard');  // ← WITHOUT re-authentication
+    } else {
+      if (onLogout) onLogout();      // ← Goes to login screen
+    }
+
+  This created a CRITICAL privilege escalation:
+  - Owner logs in → starts a seller shift in-app → currentRole becomes 'seller'
+  - Anyone using the seller shift session clicks "End shift & log out"
+  - Since initialRole === 'owner', the code returns to the OWNER DASHBOARD
+  - The person using the seller shift now has full Owner access WITHOUT re-authentication
+
+  This is the THIRD time this bug pattern has surfaced:
+  1. First: preSellerRole default was 'owner' → Seller elevated to Owner
+  2. Second: activeSeller.id sentinel was overwritten by session-restore useEffect
+  3. Third (THIS FIX): initialRole === 'owner' check let Owner-started shifts
+     return to Owner dashboard without re-authentication
+
+  ROOT CAUSE OF ALL THREE: The code tried to be "smart" about who started the shift
+  and return the Owner to their dashboard. But this "smartness" IS the security hole.
+  The ONLY safe approach is: EVERY logout/shift-end goes to the login screen.
+  No exceptions. No "return to Owner dashboard" shortcut.
+
+FIX:
+  Changed handleSellerLogout to ALWAYS call onLogout(), regardless of initialRole:
+    const handleSellerLogout = () => {
+      logoutSeller();
+      setActiveSeller(null);
+      // ALWAYS call onLogout() — NEVER return to any dashboard directly
+      if (onLogout) onLogout();
+    };
+
+  This enforces strict role isolation: no dashboard of any kind is visible
+  without fresh authentication, regardless of who started the shift.
+
+LOGOUT BUTTON AUDIT (all buttons in the app):
+  1. RED "End shift & log out" button (pharma-app-shell.tsx:706)
+     → calls handleSellerLogout() → NOW ALWAYS calls onLogout() → login screen ✅
+  2. GRAY "Logout Store Account" button (pharma-app-shell.tsx:718)
+     → calls onLogout() directly → login screen ✅ (was already correct)
+  3. Seller Login modal "Cancel" button (pharma-app-shell.tsx:1043)
+     → just closes modal, does NOT logout ✅
+  4. Seller Login modal "OK" button (pharma-app-shell.tsx:1011)
+     → logs IN as seller/manager, does NOT logout ✅
+
+  No other logout paths exist. The render-time session check in AccountGate
+  (line 107-118) and the popstate listener (line 59-61) provide additional
+  safety nets for back-button and refresh scenarios.
+
+VERIFICATION (5 security tests, all passed):
+
+| # | Test | Expected | Result |
+|---|------|----------|--------|
+| 1 | Seller → GRAY Logout | Login screen | ✅ Login screen |
+| 1 | Seller → RED End shift | Login screen | ✅ Login screen |
+| 2 | Manager → RED End shift | Login screen | ✅ Login screen |
+| 3 | Owner → GRAY Logout | Login screen | ✅ Login screen |
+| 3b| Owner starts seller shift → RED End shift | Login screen (NOT Owner dashboard) | ✅ Login screen |
+| 4 | Reload after logout | Login screen | ✅ Login screen |
+| 5 | Back button after logout | Login screen | ✅ Login screen |
+
+  localStorage verified cleared after every test:
+  - po_active_account: null ✅
+  - po_current_seller_id: null ✅
+  - po_session_token: false ✅
+
+SCREENSHOTS:
+- sec-01-seller-logged-in.png
+- sec-02-test1-seller-logout-gray.png (Seller GRAY → login)
+- sec-03-test1-seller-logout-red.png (Seller RED → login)
+- sec-04-test2-manager-logout-red.png (Manager RED → login)
+- sec-05-test3-owner-logout.png (Owner GRAY → login)
+- sec-06-test3b-owner-shift-end.png (Owner shift end → login, NOT dashboard)
+- sec-07-test3b-owner-shift-end-fixed.png (verified fixed)
+- sec-08-test4-reload-after-logout.png (reload → login)
+- sec-09-test5-back-button-after-logout.png (back button → login)
+
+============================================================
+PART 2: FEATURE DUPLICATION AUDIT
+============================================================
+
+Q1: Is "Invoice Parser" fully absorbed into "Bulk Medicine Processor"?
+  ANSWER: NO — standalone Invoice Parser code still exists in 3+ places.
+
+  1. ai-agents-view.tsx: "Invoice Parser" tab (line 606) with text+image+CSV+Excel
+     → calls /api/pharma/ai agentType:'invoice'
+  2. bulk-import-view.tsx: "InvoiceParseImport" mode (line 720) with text-only
+     → calls SAME /api/pharma/ai agentType:'invoice'
+  3. bulk-processor-view.tsx: image upload (line 221)
+     → calls /api/pharma/delivery-scan-image
+  4. stock-receiving-view.tsx: text+image scanner
+     → calls /api/pharma/delivery-scan + /api/pharma/delivery-scan-image
+
+  RECOMMENDATION: Consolidate into ONE invoice parsing entry point.
+
+Q2: Do "Sales Insights" and "Oracle Assistant" share the same backend?
+  ANSWER: YES — exact same API, same agentType, same system prompt, ~95% duplicate code.
+
+  | Aspect | Sales Insights (AI Features Hub) | Oracle Assistant (AI Agents Hub) |
+  |--------|----------------------------------|----------------------------------|
+  | Endpoint | /api/pharma/ai | /api/pharma/ai |
+  | agentType | 'oracle' | 'oracle' |
+  | Streaming | resilientStream | resilientStream |
+  | System prompt | Same (lines 97-174 in ai/route.ts) | Same |
+  | Chat UI | ~95% duplicate | ~95% duplicate |
+
+  Oracle Assistant is the SUPERIOR version (richer context, topic routing).
+  Sales Insights is functionally a SUBSET of Oracle Assistant.
+
+  RECOMMENDATION: Remove "Sales Insights" tab from AI Features Hub.
+  Keep Oracle Assistant in AI Agents Hub as the single Oracle chat.
+
+Q3: Other duplications found:
+
+  A. THREE overlapping AI chat interfaces:
+     - Oracle Assistant (ai-agents-view) → /api/pharma/ai agentType:'oracle'
+     - Sales Insights (ai-features-view) → SAME API
+     - AI Store Manager (store-manager-view) → /api/pharma/store-manager
+     Store Manager's 'manager' role prompt is conceptually identical to Oracle.
+
+  B. FOUR overlapping invoice/OCR scanning UIs (detailed in Q1 above)
+
+  C. Multiple stock analysis features:
+     - Stock Advisor (ai-agents-view) → /api/pharma/ai agentType:'stock'
+     - Auto Purchase Order (ai-features-view) → /api/pharma/store-manager
+     Both solve "what to reorder" but produce different output formats.
+
+  D. Multiple expiry analysis features:
+     - Expiry Analysis (ai-agents-view) → /api/pharma/ai agentType:'expiry'
+     - Expiry Discount (ai-features-view) → /api/pharma/expiry-discount
+     - Expiry Alerts (separate nav page)
+
+  E. Multiple audit/risk features:
+     - Audit Analysis (ai-agents-view) → /api/pharma/ai agentType:'audit'
+     - Fraud Detection (ai-features-view) → /api/pharma/fraud-detection
+
+  F. Tab-in-tab duplication: AI Agents Hub has a "Bulk Upload" tab that renders
+     BulkProcessorView, while a separate "Bulk CSV Import" nav item renders
+     BulkImportView. Both expose invoice parsing and CSV upload.
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

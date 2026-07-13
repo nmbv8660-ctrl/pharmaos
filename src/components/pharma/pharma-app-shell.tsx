@@ -444,46 +444,40 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     }
   };
 
-  // NOTE: preSellerRole default is 'owner', but this is ONLY meaningful when
-  // the Owner used the in-app "Seller Login" modal to start a shift. For users
-  // who logged in directly as Seller/Manager via AccountGate, preSellerRole
-  // stays at its default 'owner' — which MUST NOT grant Owner access on logout.
+  // NOTE: preSellerRole is retained for potential future use, but is NO LONGER
+  // used in the logout decision. The previous logic checked `initialRole === 'owner'`
+  // to return the Owner to their dashboard when they ended a seller shift. This was
+  // a CRITICAL SECURITY BUG: anyone using a seller shift session could click "End
+  // shift & log out" and immediately see the Owner dashboard without re-authentication
+  // — a privilege escalation via logout.
+  //
+  // FIX: handleSellerLogout now ALWAYS calls onLogout() — every shift-end/logout
+  // goes to the login screen, regardless of who started the shift. This enforces
+  // strict role isolation: no dashboard of any kind is visible without fresh
+  // authentication.
   const [preSellerRole, setPreSellerRole] = useState<UserRole>('owner');
 
   const handleSellerLogout = () => {
     logoutSeller();
     setActiveSeller(null);
     // ====================================================================
-    // BUG 2 FIX (revised — second attempt, the REAL root cause):
+    // CRITICAL SECURITY FIX: ALWAYS call onLogout() — NEVER return to any
+    // dashboard directly. Every logout/shift-end must go to the login screen.
     //
-    // PREVIOUS BROKEN APPROACH: I tried checking `activeSeller?.id === 'session'`
-    // to detect direct AccountGate login. BUT the useEffect at line ~130 calls
-    // getActiveSeller() on mount, which OVERWRITES activeSeller with the REAL
-    // seller object (real id like 'sel-test-1', NOT 'session'). So the sentinel
-    // check always returned false, and the Seller was STILL elevated to Owner.
+    // PREVIOUS BUG: When initialRole === 'owner' (Owner started a seller shift
+    // in-app), clicking "End shift & log out" would call setCurrentRole('owner')
+    // + setCurrentRoute('dashboard') — giving anyone using the seller shift
+    // session immediate access to the Owner dashboard WITHOUT re-authentication.
+    // This was a privilege escalation via logout.
     //
-    // CORRECT APPROACH: Use `initialRole` (the prop passed from AccountGate).
-    // This is STABLE for the component's lifetime and accurately reflects how
-    // the user logged in:
-    //   - initialRole === 'owner' → User is an Owner. If they started a seller
-    //     shift in-app (preSellerRole set to 'owner' via setPreSellerRole),
-    //     ending the shift returns to Owner dashboard. ✓ Safe — already auth'd.
-    //   - initialRole === 'seller' or 'manager' → User logged in DIRECTLY as
-    //     Seller/Manager via AccountGate 3-step login. They must NEVER be
-    //     elevated to Owner. Ending their session → full logout (login screen).
+    // The user's requirement: "When ANY role (Owner, Manager, or Seller) logs
+    // out, they must be taken to the Login/PIN entry screen — no dashboard of
+    // any kind should be visible without fresh authentication."
     //
-    // This is the ONLY reliable signal because activeSeller gets overwritten
-    // by the session-restore useEffect, but initialRole is an immutable prop.
+    // The button label itself says "End shift & LOG OUT" — so it must log out
+    // to the login screen, not elevate to any dashboard.
     // ====================================================================
-    if (initialRole === 'owner') {
-      // Owner started the shift in-app → safe to return to Owner dashboard
-      setCurrentRole('owner');
-      setCurrentRoute('dashboard');
-    } else {
-      // Direct Seller/Manager login from AccountGate → MUST fully logout.
-      // Never elevate to Owner — that would bypass authentication entirely.
-      if (onLogout) onLogout();
-    }
+    if (onLogout) onLogout();
   };
 
   const handleDispenseRxToPOS = (rx: Prescription) => {
