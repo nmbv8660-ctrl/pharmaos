@@ -22,7 +22,7 @@ const emptyMed: Omit<Medicine, 'id'> = {
   manufacturer: '', dosage_form: 'Tablet', strength: '', pack_size: 10, unit: 'Strip',
   purchase_price: 0, sale_price: 0, mrp: 0, tax_percentage: 0, reorder_level: 10,
   is_prescription_required: false, is_controlled_substance: false, storage_conditions: '',
-  total_stock: 0, nearest_expiry: '', status: 'active'
+  total_stock: 0, nearest_expiry: '', status: 'active', barcode: ''
 };
 
 export function MedicinesView() {
@@ -566,6 +566,33 @@ export function MedicinesView() {
               </FormField>
               <FormField label="Storage Conditions">
                 <input className="form-input" value={formData.storage_conditions} onChange={e => setFormData({...formData, storage_conditions: e.target.value})} />
+              </FormField>
+
+              {/* BARCODE FIELD with Generate button */}
+              <FormField label="Barcode (for scanner / sticker printing)">
+                <div className="flex gap-2">
+                  <input
+                    className="form-input flex-1 font-mono"
+                    value={formData.barcode || ''}
+                    onChange={e => setFormData({...formData, barcode: e.target.value})}
+                    placeholder="Scan or enter barcode (e.g. 8901234567890)"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Generate a self-contained barcode: PHRM- prefix + 10 random digits
+                      // This is a simple internal code for sticker printing — NOT an official
+                      // EAN/UPC. For official barcodes, use the manufacturer's provided code.
+                      const code = 'PHRM' + Math.floor(1000000000 + Math.random() * 9000000000);
+                      setFormData({...formData, barcode: code});
+                    }}
+                    className="px-3 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap"
+                    title="Generate an internal barcode code for sticker printing"
+                  >
+                    Generate
+                  </button>
+                </div>
+                <p className="text-[9px] text-slate-500 mt-1">Scan karne par auto-add to cart. "Generate" se internal code banayein (sticker print ke liye).</p>
               </FormField>
 
               <div className="col-span-2 flex gap-4 items-center pt-2">

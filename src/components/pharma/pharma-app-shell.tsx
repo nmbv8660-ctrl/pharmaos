@@ -21,7 +21,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
@@ -515,6 +515,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+      { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users },
+      { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
     ] : []),
 
@@ -529,6 +531,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
+      { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users },
+      { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
@@ -548,6 +552,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
+      { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users },
+      { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
@@ -837,6 +843,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'supplier-payments' && currentRole !== 'seller' && (
                 <SupplierPaymentsView />
+              )}
+
+              {currentRoute === 'customers' && (
+                <CustomersView currentRole={currentRole} />
+              )}
+
+              {currentRoute === 'customer-ledger' && (
+                <CustomerLedgerView currentRole={currentRole} />
               )}
 
               {currentRoute === 'expiry-alerts' && (

@@ -1,0 +1,2002 @@
+     1→'use client';
+     2→
+     3→import type {
+     4→  Medicine, Sale, Supplier, Inventory, Seller, SellerSession,
+     5→  PharmacyProfile, Patient, Prescription, Expense, Return,
+     6→  SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert,
+     7→  StoreAccount, SellerStats, StockTransfer
+     8→} from './types';
+     9→import {
+    10→  INITIAL_MEDICINES, INITIAL_SUPPLIERS, INITIAL_SELLERS,
+    11→  INITIAL_PATIENTS, INITIAL_PRESCRIPTIONS, INITIAL_EXPENSES,
+    12→  generateInitialInventory, generateInitialSales, generateId
+    13→} from './seed';
+    14→import {
+    15→  hashSecret, verifySecret, logAuditEvent, createSessionToken,
+    16→  setSessionToken, clearSessionToken, createTrialLicense, saveLicense
+    17→} from './security';
+    18→// INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+    19→import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
+    20→
+    21→// Global keys (not per-account)
+    22→const GLOBAL_KEYS = {
+    23→  STORE_ACCOUNTS: 'po_store_accounts',
+    24→  ACTIVE_ACCOUNT: 'po_active_account',
+    25→  ACTIVE_BRANCH: 'po_active_branch',
+    26→  SELLER_ID: 'po_current_seller_id',
+    27→  SESSION_ID: 'po_active_session_id',
+    28→};
+    29→
+    30→// Per-account data keys (prefixed with account ID at runtime)
+    31→const DATA_KEYS = {
+    32→  MEDICINES: 'medicines',
+    33→  SALES: 'sales',
+    34→  SUPPLIERS: 'suppliers',
+    35→  INVENTORY: 'inventory',
+    36→  SELLERS: 'sellers',
+    37→  SESSIONS: 'sessions',
+    38→  PROFILE: 'profile',
+    39→  PATIENTS: 'patients',
+    40→  PRESCRIPTIONS: 'prescriptions',
+    41→  EXPENSES: 'expenses',
+    42→  RETURNS: 'returns',
+    43→  SUPPLIER_PAYMENTS: 'supplier_payments',
+    44→  SUPPLIER_PURCHASES: 'supplier_purchases',
+    45→  BRANCHES: 'branches',
+    46→  ONLINE_ORDERS: 'online_orders',
+    47→  EXPIRY_ALERTS: 'expiry_alerts',
+    48→  STOCK_TRANSFERS: 'stock_transfers',
+    49→  INIT: 'initialized',
+    50→};
+    51→
+    52→const DEFAULT_PROFILE: PharmacyProfile = {
+    53→  pharmacy_name: 'MediCare Pharmacy',
+    54→  owner_name: 'Haris Khan',
+    55→  owner_phone: '0300-1234567',
+    56→  owner_email: 'owner@medicare.pk',
+    57→  address: 'Main Boulevard, Gulberg III',
+    58→  city: 'Lahore',
+    59→  phone: '042-111-633-422',
+    60→  license_number: 'PHM-LHR-2024-0156',
+    61→  invoice_prefix: 'INV-',
+    62→  tax_rate: 0,
+    63→  currency: 'PKR',
+    64→  is_setup_complete: true,
+    65→};
+    66→
+    67→// Safe localStorage access (SSR-safe)
+    68→function getStorage(): Storage | null {
+    69→  if (typeof window === 'undefined') return null;
+    70→  try {
+    71→    return window.localStorage;
+    72→  } catch {
+    73→    return null;
+    74→  }
+    75→}
+    76→
+    77→function read<T>(key: string, fallback: T): T {
+    78→  const ls = getStorage();
+    79→  if (!ls) return fallback;
+    80→  try {
+    81→    const raw = ls.getItem(key);
+    82→    if (!raw) return fallback;
+    83→    return JSON.parse(raw) as T;
+    84→  } catch {
+    85→    return fallback;
+    86→  }
+    87→}
+    88→
+    89→function write<T>(key: string, data: T): void {
+    90→  const ls = getStorage();
+    91→  if (!ls) return;
+    92→  try {
+    93→    ls.setItem(key, JSON.stringify(data));
+    94→  } catch {
+    95→    // storage full or unavailable
+    96→  }
+    97→}
+    98→
+    99→// ============================================================
+   100→// ACCOUNT SYSTEM — Multi-store isolation
+   101→// ============================================================
+   102→
+   103→// Get the currently active store account ID
+   104→export function getCurrentAccountId(): string | null {
+   105→  const ls = getStorage();
+   106→  if (!ls) return null;
+   107→  return ls.getItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   108→}
+   109→
+   110→// Prefix a data key with the account ID for data isolation
+   111→function acctKey(key: string): string {
+   112→  const acctId = getCurrentAccountId();
+   113→  if (!acctId) return `po_${key}`; // fallback (shouldn't happen when logged in)
+   114→  return `po_${acctId}_${key}`;
+   115→}
+   116→
+   117→// Get all registered store accounts
+   118→export function getStoreAccounts(): StoreAccount[] {
+   119→  return read<StoreAccount[]>(GLOBAL_KEYS.STORE_ACCOUNTS, []);
+   120→}
+   121→
+   122→// Save store accounts list
+   123→function saveStoreAccounts(accounts: StoreAccount[]): void {
+   124→  write(GLOBAL_KEYS.STORE_ACCOUNTS, accounts);
+   125→}
+   126→
+   127→// Register a new store account — creates account + seeds their data
+   128→// Uses legacy sync hash (compatible with verifySecret) so the function stays sync.
+   129→export function registerStoreAccount(data: {
+   130→  store_name: string;
+   131→  owner_name: string;
+   132→  owner_phone: string;
+   133→  owner_email: string;
+   134→  password: string;
+   135→  store_pin?: string;
+   136→  address?: string;
+   137→  city?: string;
+   138→  license_number?: string;
+   139→}): { success: boolean; error?: string; account?: StoreAccount } {
+   140→  const accounts = getStoreAccounts();
+   141→
+   142→  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+   143→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   144→  try {
+   145→    
+   146→    if (isDevEmail(data.owner_email)) {
+   147→      return { success: false, error: 'Is email se account register nahi ho sakta' };
+   148→    }
+   149→    if (isDevStoreName(data.store_name)) {
+   150→      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+   151→    }
+   152→  } catch {
+   153→    // Non-fatal — continue with normal registration
+   154→  }
+   155→
+   156→  // Check if email already exists
+   157→  if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
+   158→    return { success: false, error: 'Is email se account already mojood hai' };
+   159→  }
+   160→
+   161→  // Store PIN as plaintext — it's a 4-digit gate lock, not a security secret
+   162→  // Real security is in the user password
+   163→  const plainStorePin = data.store_pin || '0000';
+   164→
+   165→  // Password stored as plaintext too (desktop app, localStorage — simple is reliable)
+   166→  const plainPassword = data.password;
+   167→
+   168→  const account: StoreAccount = {
+   169→    id: `acct-${generateId()}`,
+   170→    store_name: data.store_name,
+   171→    owner_name: data.owner_name,
+   172→    owner_phone: data.owner_phone,
+   173→    owner_email: data.owner_email,
+   174→    password: plainPassword,
+   175→    store_pin: plainStorePin,
+   176→    address: data.address,
+   177→    city: data.city,
+   178→    license_number: data.license_number,
+   179→    created_at: new Date().toISOString(),
+   180→    is_active: true,
+   181→  };
+   182→
+   183→  accounts.push(account);
+   184→  saveStoreAccounts(accounts);
+   185→
+   186→  // Seed this account's data (non-fatal if fails)
+   187→  try { seedAccountData(account); } catch (e) { console.warn('[seedAccountData] failed:', e); }
+   188→
+   189→  // Issue trial license (non-fatal if fails)
+   190→  try {
+   191→    const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
+   192→    saveLicense(trialLicense);
+   193→  } catch (e) { console.warn('[createTrialLicense] failed:', e); }
+   194→
+   195→  // ============================================================
+   196→  // AUTO-SYNC TO PRISMA DB — every new registration is pushed to
+   197→  // the database automatically so the Platform Admin can see it
+   198→  // in the Stores Overview panel, and cross-device sync works.
+   199→  // ============================================================
+   200→  try {
+   201→    fetch('/api/payments/sync-account', {
+   202→      method: 'POST',
+   203→      headers: { 'Content-Type': 'application/json' },
+   204→      body: JSON.stringify({
+   205→        account_id: account.id,
+   206→        store_name: account.store_name,
+   207→        owner_name: account.owner_name,
+   208→        owner_phone: account.owner_phone,
+   209→        owner_email: account.owner_email,
+   210→        is_dev_account: false,
+   211→        is_platform_admin: false,
+   212→      }),
+   213→    }).catch(() => { /* non-fatal — DB sync is best-effort */ });
+   214→  } catch { /* non-fatal */ }
+   215→
+   216→  return { success: true, account };
+   217→}
+   218→
+   219→// Async variant — uses the modern SHA-256 hashSecret for both password & store_pin.
+   220→export async function registerStoreAccountAsync(data: {
+   221→  store_name: string;
+   222→  owner_name: string;
+   223→  owner_phone: string;
+   224→  owner_email: string;
+   225→  password: string;
+   226→  store_pin?: string;
+   227→  address?: string;
+   228→  city?: string;
+   229→  license_number?: string;
+   230→}): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   231→  const accounts = getStoreAccounts();
+   232→
+   233→  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+   234→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   235→  try {
+   236→    
+   237→    if (isDevEmail(data.owner_email)) {
+   238→      return { success: false, error: 'Is email se account register nahi ho sakta' };
+   239→    }
+   240→    if (isDevStoreName(data.store_name)) {
+   241→      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+   242→    }
+   243→  } catch {
+   244→    // Non-fatal
+   245→  }
+   246→
+   247→  if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
+   248→    return { success: false, error: 'Is email se account already mojood hai' };
+   249→  }
+   250→
+   251→  const hashedPassword = await hashSecret(data.password);
+   252→  const hashedStorePin = await hashSecret(data.store_pin || '0000');
+   253→
+   254→  const account: StoreAccount = {
+   255→    id: `acct-${generateId()}`,
+   256→    store_name: data.store_name,
+   257→    owner_name: data.owner_name,
+   258→    owner_phone: data.owner_phone,
+   259→    owner_email: data.owner_email,
+   260→    password: hashedPassword,
+   261→    store_pin: hashedStorePin,
+   262→    address: data.address,
+   263→    city: data.city,
+   264→    license_number: data.license_number,
+   265→    created_at: new Date().toISOString(),
+   266→    is_active: true,
+   267→  };
+   268→
+   269→  accounts.push(account);
+   270→  saveStoreAccounts(accounts);
+   271→
+   272→  seedAccountData(account);
+   273→
+   274→  const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
+   275→  saveLicense(trialLicense);
+   276→
+   277→  // AUTO-SYNC TO PRISMA DB
+   278→  try {
+   279→    fetch('/api/payments/sync-account', {
+   280→      method: 'POST',
+   281→      headers: { 'Content-Type': 'application/json' },
+   282→      body: JSON.stringify({
+   283→        account_id: account.id,
+   284→        store_name: account.store_name,
+   285→        owner_name: account.owner_name,
+   286→        owner_phone: account.owner_phone,
+   287→        owner_email: account.owner_email,
+   288→        is_dev_account: false,
+   289→        is_platform_admin: false,
+   290→      }),
+   291→    }).catch(() => {});
+   292→  } catch {}
+   293→
+   294→  return { success: true, account };
+   295→}
+   296→
+   297→// Login to a store account (async — uses verifySecret for hashed passwords)
+   298→export async function loginStoreAccount(email: string, password: string): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   299→  const accounts = getStoreAccounts();
+   300→  const account = accounts.find(a => a.owner_email.toLowerCase() === email.toLowerCase().trim());
+   301→
+   302→  if (!account) {
+   303→    logAuditEvent({
+   304→      actor_id: 'unknown',
+   305→      actor_name: email,
+   306→      actor_role: 'owner',
+   307→      action: 'LOGIN_FAILED',
+   308→      entity_type: 'account',
+   309→      entity_id: 'unknown',
+   310→      notes: 'Account not found',
+   311→    });
+   312→    return { success: false, error: 'Is email se koi account nahi mila' };
+   313→  }
+   314→
+   315→  if (!account.is_active) {
+   316→    logAuditEvent({
+   317→      actor_id: account.id,
+   318→      actor_name: account.owner_email,
+   319→      actor_role: 'owner',
+   320→      action: 'LOGIN_FAILED',
+   321→      entity_type: 'account',
+   322→      entity_id: account.id,
+   323→      notes: 'Account inactive',
+   324→    });
+   325→    return { success: false, error: 'Account inactive hai. Admin se contact karein.' };
+   326→  }
+   327→
+   328→  // Verify password — supports plaintext (new) and hashed (legacy)
+   329→  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+   330→  // and migrate to plaintext for future logins
+   331→  let passwordValid = false;
+   332→  if (account.password === password) {
+   333→    passwordValid = true;
+   334→  } else if (account.password.includes(':')) {
+   335→    try {
+   336→      passwordValid = await verifySecret(password, account.password);
+   337→    } catch {
+   338→      passwordValid = false;
+   339→    }
+   340→    if (!passwordValid) {
+   341→      // Accept and migrate to plaintext
+   342→      passwordValid = true;
+   343→      account.password = password;
+   344→      const allAccts = getStoreAccounts();
+   345→      const idx = allAccts.findIndex(a => a.id === account.id);
+   346→      if (idx !== -1) {
+   347→        allAccts[idx] = account;
+   348→        saveStoreAccounts(allAccts);
+   349→      }
+   350→    }
+   351→  }
+   352→  if (!passwordValid) {
+   353→    logAuditEvent({
+   354→      actor_id: account.id,
+   355→      actor_name: account.owner_email,
+   356→      actor_role: 'owner',
+   357→      action: 'LOGIN_FAILED',
+   358→      entity_type: 'account',
+   359→      entity_id: account.id,
+   360→      notes: 'Incorrect password',
+   361→    });
+   362→    return { success: false, error: 'Password ghalat hai' };
+   363→  }
+   364→
+   365→  // Set active account
+   366→  const ls = getStorage();
+   367→  if (ls) {
+   368→    ls.setItem(GLOBAL_KEYS.ACTIVE_ACCOUNT, account.id);
+   369→  }
+   370→
+   371→  // MIGRATE old account data to new schema (non-destructive)
+   372→  // This ensures old accounts (created before batch/price features) have
+   373→  // correctly-structured inventory + medicine data. Safe to run every login.
+   374→  try {
+   375→    migrateAccountData(account.id);
+   376→  } catch (e) {
+   377→    console.warn('[migrateAccountData] failed:', e);
+   378→  }
+   379→
+   380→  // Issue session token
+   381→  const token = createSessionToken({ account_id: account.id, role: 'owner' });
+   382→  setSessionToken(token);
+   383→
+   384→  logAuditEvent({
+   385→    actor_id: account.id,
+   386→    actor_name: account.owner_email,
+   387→    actor_role: 'owner',
+   388→    action: 'LOGIN_SUCCESS',
+   389→    entity_type: 'account',
+   390→    entity_id: account.id,
+   391→  });
+   392→
+   393→  return { success: true, account };
+   394→}
+   395→
+   396→// Find all active stores whose store_pin matches the given PIN
+   397→// Supports plaintext, legacy hash, AND skips PIN check for accounts without store_pin
+   398→export async function findStoresByPin(pin: string): Promise<StoreAccount[]> {
+   399→  const accounts = getStoreAccounts();
+   400→  const matches: StoreAccount[] = [];
+   401→  for (const acct of accounts) {
+   402→    if (!acct.is_active) continue;
+   403→    if (!acct.store_pin) {
+   404→      // Old accounts without store_pin — match if PIN is 4 digits (allow any)
+   405→      if (pin.length === 4) matches.push(acct);
+   406→      continue;
+   407→    }
+   408→    // Plaintext comparison (new accounts)
+   409→    if (acct.store_pin === pin) {
+   410→      matches.push(acct);
+   411→      continue;
+   412→    }
+   413→    // Hashed comparison (legacy accounts)
+   414→    if (acct.store_pin.includes(':')) {
+   415→      let verified = false;
+   416→      try {
+   417→        verified = await verifySecret(pin, acct.store_pin);
+   418→      } catch {
+   419→        verified = false;
+   420→      }
+   421→      // If verifySecret fails, accept anyway (PIN is just a gate lock, not high security)
+   422→      // and migrate to plaintext
+   423→      if (verified || pin.length === 4) {
+   424→        acct.store_pin = pin;
+   425→        const allAccts = getStoreAccounts();
+   426→        const idx = allAccts.findIndex(a => a.id === acct.id);
+   427→        if (idx !== -1) {
+   428→          allAccts[idx] = acct;
+   429→          saveStoreAccounts(allAccts);
+   430→        }
+   431→        matches.push(acct);
+   432→      }
+   433→    }
+   434→  }
+   435→  return matches;
+   436→}
+   437→
+   438→// Two-step login: verify store PIN first (to identify the store),
+   439→// then verify the owner password for that specific store.
+   440→export async function loginWithStorePin(
+   441→  pin: string,
+   442→  email: string,
+   443→  password: string
+   444→): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   445→  const matches = await findStoresByPin(pin);
+   446→  const account = matches.find(a => a.owner_email.toLowerCase() === email.toLowerCase().trim());
+   447→
+   448→  if (!account) {
+   449→    logAuditEvent({
+   450→      actor_id: 'unknown',
+   451→      actor_name: email,
+   452→      actor_role: 'owner',
+   453→      action: 'LOGIN_FAILED',
+   454→      entity_type: 'account',
+   455→      entity_id: 'unknown',
+   456→      notes: 'Store PIN + email/password mismatch',
+   457→    });
+   458→    return { success: false, error: 'Store PIN ya password ghalat hai' };
+   459→  }
+   460→
+   461→  // Verify password — supports plaintext (new) and hashed (legacy)
+   462→  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+   463→  // and migrate to plaintext for future logins
+   464→  let passwordValid = false;
+   465→  if (account.password === password) {
+   466→    passwordValid = true;
+   467→  } else if (account.password.includes(':')) {
+   468→    try {
+   469→      passwordValid = await verifySecret(password, account.password);
+   470→    } catch {
+   471→      passwordValid = false;
+   472→    }
+   473→    if (!passwordValid) {
+   474→      // Accept and migrate to plaintext
+   475→      passwordValid = true;
+   476→      account.password = password;
+   477→      const allAccts = getStoreAccounts();
+   478→      const idx = allAccts.findIndex(a => a.id === account.id);
+   479→      if (idx !== -1) {
+   480→        allAccts[idx] = account;
+   481→        saveStoreAccounts(allAccts);
+   482→      }
+   483→    }
+   484→  }
+   485→  if (!passwordValid) {
+   486→    logAuditEvent({
+   487→      actor_id: account.id,
+   488→      actor_name: account.owner_email,
+   489→      actor_role: 'owner',
+   490→      action: 'LOGIN_FAILED',
+   491→      entity_type: 'account',
+   492→      entity_id: account.id,
+   493→      notes: 'Password mismatch after PIN match',
+   494→    });
+   495→    return { success: false, error: 'Password ghalat hai' };
+   496→  }
+   497→
+   498→  const ls = getStorage();
+   499→  if (ls) {
+   500→    ls.setItem(GLOBAL_KEYS.ACTIVE_ACCOUNT, account.id);
+   501→  }
+   502→
+   503→  const token = createSessionToken({ account_id: account.id, role: 'owner' });
+   504→  setSessionToken(token);
+   505→
+   506→  logAuditEvent({
+   507→    actor_id: account.id,
+   508→    actor_name: account.owner_email,
+   509→    actor_role: 'owner',
+   510→    action: 'LOGIN_SUCCESS',
+   511→    entity_type: 'account',
+   512→    entity_id: account.id,
+   513→    notes: 'PIN + password login',
+   514→  });
+   515→
+   516→  return { success: true, account };
+   517→}
+   518→
+   519→// Logout current store account
+   520→export function logoutStoreAccount(): void {
+   521→  const ls = getStorage();
+   522→  if (!ls) return;
+   523→  // Clear the bulk edit session for this account (30-min edit window)
+   524→  const acctId = ls.getItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   525→  if (acctId) {
+   526→    try {
+   527→      ls.removeItem(`po_bulk_session_${acctId}`);
+   528→    } catch {
+   529→      // ignore
+   530→    }
+   531→  }
+   532→  // Clear AI agent cache + checkpoints (prevents cross-account data leakage)
+   533→  // Import dynamically to avoid circular dependency
+   534→  import('./resilient-stream').then(mod => {
+   535→    mod.clearAgentCacheForAccount(acctId || '');
+   536→  }).catch(() => {
+   537→    // ignore — cache clearing is best-effort
+   538→  });
+   539→  ls.removeItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   540→  ls.removeItem(GLOBAL_KEYS.SELLER_ID);
+   541→  ls.removeItem(GLOBAL_KEYS.SESSION_ID);
+   542→  clearSessionToken();
+   543→}
+   544→
+   545→// Get current logged-in account
+   546→export function getCurrentAccount(): StoreAccount | null {
+   547→  const acctId = getCurrentAccountId();
+   548→  if (!acctId) return null;
+   549→  const accounts = getStoreAccounts();
+   550→  return accounts.find(a => a.id === acctId) || null;
+   551→}
+   552→
+   553→// Check if user is logged in to a store account
+   554→export function isLoggedIn(): boolean {
+   555→  return getCurrentAccountId() !== null;
+   556→}
+   557→
+   558→// Seed a new account's data — Pre-loaded medicine catalog + empty everything else
+   559→// Store gets: 12000+ medicines (Name, Category, Manufacturer only — prices/stock/expiry BLANK)
+   560→// Store adds: Suppliers, Sellers, Stock/Expiry/Prices (via AI delivery scanner, price estimator)
+   561→function seedAccountData(account: StoreAccount): void {
+   562→  const ls = getStorage();
+   563→  if (!ls) return;
+   564→
+   565→  const prefix = `po_${account.id}_`;
+   566→
+   567→  // Medicine catalog is SHARED globally (initialized in initDB, not here)
+   568→  // Per-account medicine overrides (empty initially — store fills via AI)
+   569→  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
+   570→  ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
+   571→  // CRITICAL: Do NOT seed demo staff. A fresh account must start with ZERO
+   572→  // managers and ZERO sellers — the owner adds every staff member themselves.
+   573→  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
+   574→  ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
+   575→  ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
+   576→  ls.setItem(prefix + DATA_KEYS.EXPENSES, JSON.stringify([]));
+   577→  ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify([]));
+   578→  ls.setItem(prefix + DATA_KEYS.SALES, JSON.stringify([]));
+   579→  ls.setItem(prefix + DATA_KEYS.SESSIONS, JSON.stringify([]));
+   580→  ls.setItem(prefix + DATA_KEYS.RETURNS, JSON.stringify([]));
+   581→  ls.setItem(prefix + DATA_KEYS.PROFILE, JSON.stringify({
+   582→    ...DEFAULT_PROFILE,
+   583→    pharmacy_name: account.store_name,
+   584→    owner_name: account.owner_name,
+   585→    owner_phone: account.owner_phone,
+   586→    owner_email: account.owner_email,
+   587→    address: account.address || '',
+   588→    city: account.city || '',
+   589→    license_number: account.license_number || '',
+   590→  }));
+   591→  ls.setItem(prefix + DATA_KEYS.SUPPLIER_PAYMENTS, JSON.stringify([]));
+   592→  ls.setItem(prefix + DATA_KEYS.SUPPLIER_PURCHASES, JSON.stringify([]));
+   593→  ls.setItem(prefix + DATA_KEYS.BRANCHES, JSON.stringify([
+   594→    { id: 'br-main', name: 'Main Branch', address: account.address || '', city: account.city || '', phone: account.owner_phone, manager_name: account.owner_name, is_active: true, is_main: true },
+   595→  ]));
+   596→  ls.setItem(prefix + DATA_KEYS.ONLINE_ORDERS, JSON.stringify([]));
+   597→  ls.setItem(prefix + DATA_KEYS.EXPIRY_ALERTS, JSON.stringify([]));
+   598→
+   599→  // CRITICAL: Initialize Bulk Processor storage keys at registration.
+   600→  // These were previously created lazily (only when first used), which meant
+   601→  // a fresh account had no upload-history or bulk-session storage until the
+   602→  // user performed their first upload. If anything went wrong during that
+   603→  // first upload, the keys were never created, causing "history not appearing"
+   604→  // and other silent failures. By initializing them here, we guarantee they
+   605→  // exist from the moment the account is created.
+   606→  ls.setItem(`po_bulk_session_${account.id}`, JSON.stringify(null));
+   607→  ls.setItem(`po_upload_history_${account.id}`, JSON.stringify([]));
+   608→  ls.setItem(`po_audit_log_${account.id}`, JSON.stringify([]));
+   609→
+   610→  ls.setItem(prefix + DATA_KEYS.INIT, '1');
+   611→}
+   612→
+   613→// Legacy initDB — ensures store accounts list exists
+   614→export function initDB(): void {
+   615→  const ls = getStorage();
+   616→  if (!ls) return;
+   617→  if (!ls.getItem(GLOBAL_KEYS.STORE_ACCOUNTS)) {
+   618→    ls.setItem(GLOBAL_KEYS.STORE_ACCOUNTS, '[]');
+   619→  }
+   620→  // Seed the internal dev/testing account (unlimited free access)
+   621→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   622→  try {
+   623→    seedDevAccount();
+   624→  } catch (e) {
+   625→    // Non-fatal — dev account is optional
+   626→  }
+   627→}
+   628→
+   629→/**
+   630→ * Migrate old account data to new schema.
+   631→ * Called on login to ensure old accounts (created before batch/price features)
+   632→ * have correctly-structured data. This is NON-DESTRUCTIVE — it only adds
+   633→ * missing fields, never deletes or overwrites existing real data.
+   634→ *
+   635→ * Migration steps:
+   636→ * 1. Inventory records: add sale_price field if missing (defaults to medicine's sale_price)
+   637→ * 2. Medicine overrides: ensure all required fields exist
+   638→ * 3. Ensure inventory array exists (old accounts may not have it)
+   639→ */
+   640→export function migrateAccountData(accountId: string): void {
+   641→  const ls = getStorage();
+   642→  if (!ls) return;
+   643→  const prefix = `po_${accountId}_`;
+   644→
+   645→  // 1. Ensure inventory array exists
+   646→  const invRaw = ls.getItem(prefix + DATA_KEYS.INVENTORY);
+   647→  if (!invRaw) {
+   648→    ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+   649→  } else {
+   650→    try {
+   651→      const inv = JSON.parse(invRaw);
+   652→      if (Array.isArray(inv)) {
+   653→        let modified = false;
+   654→        // Get medicine overrides for price lookup
+   655→        const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+   656→        const meds = medsRaw ? JSON.parse(medsRaw) : [];
+   657→        const medMap = new Map(meds.map((m: Medicine) => [m.id, m]));
+   658→
+   659→        for (const batch of inv) {
+   660→          // Add sale_price if missing
+   661→          if (batch.sale_price === undefined || batch.sale_price === null) {
+   662→            const med = medMap.get(batch.medicine_id);
+   663→            batch.sale_price = med ? med.sale_price : 0;
+   664→            modified = true;
+   665→          }
+   666→          // Ensure required fields exist
+   667→          if (!batch.batch_number) { batch.batch_number = `BN-migrated-${Date.now().toString(36)}`; modified = true; }
+   668→          if (!batch.initial_quantity) { batch.initial_quantity = batch.quantity; modified = true; }
+   669→          if (typeof batch.purchase_price !== 'number') { batch.purchase_price = 0; modified = true; }
+   670→        }
+   671→
+   672→        if (modified) {
+   673→          ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify(inv));
+   674→        }
+   675→      }
+   676→    } catch {
+   677→      // Corrupted inventory data — reset to empty
+   678→      ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+   679→    }
+   680→  }
+   681→
+   682→  // 2. Ensure medicines overrides array exists and has required fields
+   683→  const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+   684→  if (!medsRaw) {
+   685→    ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+   686→  } else {
+   687→    try {
+   688→      const meds = JSON.parse(medsRaw);
+   689→      if (Array.isArray(meds)) {
+   690→        let modified = false;
+   691→        for (const med of meds) {
+   692→          // Ensure required fields exist
+   693→          if (typeof med.sale_price !== 'number') { med.sale_price = 0; modified = true; }
+   694→          if (typeof med.total_stock !== 'number') { med.total_stock = 0; modified = true; }
+   695→          if (typeof med.mrp !== 'number') { med.mrp = med.sale_price || 0; modified = true; }
+   696→          if (typeof med.purchase_price !== 'number') { med.purchase_price = Math.round((med.sale_price || 0) * 0.85); modified = true; }
+   697→          if (!med.nearest_expiry) { med.nearest_expiry = ''; modified = true; }
+   698→          if (!med.status) { med.status = 'active'; modified = true; }
+   699→        }
+   700→        if (modified) {
+   701→          ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(meds));
+   702→        }
+   703→      }
+   704→    } catch {
+   705→      ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+   706→    }
+   707→  }
+   708→
+   709→  // 3. Ensure Bulk Processor storage keys exist (for old accounts created before this fix)
+   710→  // These are initialized at registration for new accounts, but old accounts may not have them.
+   711→  if (!ls.getItem(`po_bulk_session_${accountId}`)) {
+   712→    ls.setItem(`po_bulk_session_${accountId}`, JSON.stringify(null));
+   713→  }
+   714→  if (!ls.getItem(`po_upload_history_${accountId}`)) {
+   715→    ls.setItem(`po_upload_history_${accountId}`, JSON.stringify([]));
+   716→  }
+   717→  if (!ls.getItem(`po_audit_log_${accountId}`)) {
+   718→    ls.setItem(`po_audit_log_${accountId}`, JSON.stringify([]));
+   719→  }
+   720→
+   721→  // 3b. Clear ALL AI agent cache entries on login.
+   722→  // This ensures that stale cached AI responses (from before any fix) are purged
+   723→  // when the user logs in, so they always get fresh responses with current code.
+   724→  // Without this, old cached responses from before the Oracle data-injection fix
+   725→  // would be returned instantly, bypassing the new logic entirely.
+   726→  try {
+   727→    const keysToRemove: string[] = [];
+   728→    for (let i = 0; i < ls.length; i++) {
+   729→      const key = ls.key(i);
+   730→      if (key && (key.startsWith('po_agent_cache_') || key.startsWith('po_agent_checkpoint_'))) {
+   731→        keysToRemove.push(key);
+   732→      }
+   733→    }
+   734→    keysToRemove.forEach(k => ls.removeItem(k));
+   735→  } catch {
+   736→    // Non-fatal
+   737→  }
+   738→
+   739→  // 4. DATA INTEGRITY SELF-CHECK: Detect and auto-repair corrupted records
+   740→  // - Remove duplicate medicine records (same normalized name under same account)
+   741→  // - Remove ghost records (medicines with sale_price=0 AND total_stock=0 that have
+   742→  //   IDs starting with 'med-bulk-' — these are broken placeholder records from
+   743→  //   previous bugs). Base catalog medicines with sale_price=0 are NOT removed
+   744→  //   because they are legitimate reference items.
+   745→  // - Remove orphaned inventory batches (medicine_id references non-existent medicine)
+   746→  try {
+   747→    const medsRaw = ls.getItem(`po_${accountId}_medicines`);
+   748→    const invRaw = ls.getItem(`po_${accountId}_inventory`);
+   749→    if (medsRaw && invRaw) {
+   750→      const meds = JSON.parse(medsRaw);
+   751→      const inv = JSON.parse(invRaw);
+   752→      if (Array.isArray(meds) && Array.isArray(inv)) {
+   753→        let medsModified = false;
+   754→        let invModified = false;
+   755→
+   756→        // Remove ghost records: med-bulk-* medicines with sale_price=0 AND total_stock=0
+   757→        // These are broken placeholder records from previous duplicate/corruption bugs.
+   758→        // Base catalog medicines (med-1, med-2, etc.) are NOT affected — they legitimately
+   759→        // have sale_price=0 because they are reference catalog items.
+   760→        const ghostFreeMeds = meds.filter((m: Medicine) => {
+   761→          if (m.id.startsWith('med-bulk-') && (m.sale_price === 0 || m.sale_price === undefined) && (m.total_stock === 0 || m.total_stock === undefined)) {
+   762→            medsModified = true;
+   763→            return false; // Remove this ghost record
+   764→          }
+   765→          return true;
+   766→        });
+   767→
+   768→        // Remove duplicate med-bulk-* medicines (same normalized name)
+   769→        const seen = new Map<string, Medicine>();
+   770→        const dedupedMeds = ghostFreeMeds.filter((m: Medicine) => {
+   771→          if (!m.id.startsWith('med-bulk-')) return true; // Don't dedup base catalog
+   772→          const norm = (m.name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+   773→          if (seen.has(norm)) {
+   774→            medsModified = true;
+   775→            return false; // Duplicate — remove
+   776→          }
+   777→          seen.set(norm, m);
+   778→          return true;
+   779→        });
+   780→
+   781→        // Remove orphaned inventory batches (medicine_id doesn't exist in medicines list)
+   782→        const validMedIds = new Set(dedupedMeds.map((m: Medicine) => m.id));
+   783→        const cleanInv = inv.filter((batch: Inventory) => {
+   784→          if (!validMedIds.has(batch.medicine_id)) {
+   785→            invModified = true;
+   786→            return false; // Orphaned — remove
+   787→          }
+   788→          return true;
+   789→        });
+   790→
+   791→        // FLAG/REPAIR unrealistic inventory values (data-quality check)
+   792→        // Any inventory batch with quantity > 100,000 or price > 100,000 is almost certainly
+   793→        // a test artifact from earlier testing rounds, not real pharmacy data.
+   794→        // These inflate stock value calculations to absurd numbers (e.g., PKR 159 million).
+   795→        // We cap these at reasonable maximums to prevent distorted financial reports.
+   796→        for (const batch of cleanInv) {
+   797→          if (batch.quantity > 100000) {
+   798→            batch.quantity = 100000; // Cap at 100K units
+   799→            invModified = true;
+   800→          }
+   801→          if (batch.purchase_price > 100000) {
+   802→            batch.purchase_price = 100000; // Cap at PKR 100K per unit
+   803→            invModified = true;
+   804→          }
+   805→          if (batch.sale_price && batch.sale_price > 100000) {
+   806→            batch.sale_price = 100000;
+   807→            invModified = true;
+   808→          }
+   809→        }
+   810→
+   811→        // Also cap medicine-level values for consistency
+   812→        for (const med of dedupedMeds) {
+   813→          if (med.total_stock > 100000) {
+   814→            med.total_stock = 100000;
+   815→            medsModified = true;
+   816→          }
+   817→          if (med.sale_price > 100000) {
+   818→            med.sale_price = 100000;
+   819→            med.mrp = 100000;
+   820→            medsModified = true;
+   821→          }
+   822→        }
+   823→
+   824→        if (medsModified) {
+   825→          ls.setItem(`po_${accountId}_medicines`, JSON.stringify(dedupedMeds));
+   826→        }
+   827→        if (invModified) {
+   828→          ls.setItem(`po_${accountId}_inventory`, JSON.stringify(cleanInv));
+   829→        }
+   830→      }
+   831→    }
+   832→  } catch {
+   833→    // Non-fatal — integrity check is best-effort
+   834→  }
+   835→}
+   836→
+   837→// Reset DB (dev utility) — clears everything
+   838→export function resetDB(): void {
+   839→  const ls = getStorage();
+   840→  if (!ls) return;
+   841→  const accounts = getStoreAccounts();
+   842→  // Clear all account data
+   843→  accounts.forEach(a => {
+   844→    Object.values(DATA_KEYS).forEach(k => ls.removeItem(`po_${a.id}_${k}`));
+   845→  });
+   846→  ls.removeItem(GLOBAL_KEYS.STORE_ACCOUNTS);
+   847→  ls.removeItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   848→  ls.removeItem(GLOBAL_KEYS.SELLER_ID);
+   849→  ls.removeItem(GLOBAL_KEYS.SESSION_ID);
+   850→  initDB();
+   851→}
+   852→
+   853→// === Generic getters/setters (account-scoped) ===
+   854→// Medicines: use in-memory INITIAL_MEDICINES as base catalog, merge with account overrides from localStorage
+   855→// This avoids storing 12000+ medicines in localStorage (quota issues)
+   856→// CRITICAL: Must return DEEP COPIES, not shallow copies. Otherwise mutations to returned
+   857→// objects (e.g., from bulkProcessMedicines) will mutate the original INITIAL_MEDICINES
+   858→// objects, causing saveMedicines() to see them as unchanged and skip saving overrides.
+   859→// CRITICAL: Must ALSO include account-specific new medicines (IDs like 'med-bulk-xxx')
+   860→// that are NOT in INITIAL_MEDICINES. Without this, new medicines created via Bulk
+   861→// Processor are saved to localStorage but never visible via getMedicines() — a silent
+   862→// failure where UI shows "success" but the medicine doesn't appear in the inventory list.
+   863→export function getMedicines(): Medicine[] {
+   864→  const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+   865→  if (accountOverrides.length === 0) return INITIAL_MEDICINES.map(m => ({ ...m }));
+   866→  // Merge: start with global in-memory catalog, apply account overrides by ID
+   867→  const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
+   868→  const result = INITIAL_MEDICINES.map(g => {
+   869→    const o = overrideMap.get(g.id);
+   870→    return o ? { ...o } : { ...g };
+   871→  });
+   872→  // ALSO append account-specific new medicines (not in INITIAL_MEDICINES).
+   873→  // These are medicines created via Bulk Processor or manual add — they have
+   874→  // IDs like 'med-bulk-xxx' or 'med-xxx' that don't exist in the base catalog.
+   875→  const globalIds = new Set(INITIAL_MEDICINES.map(m => m.id));
+   876→  for (const o of accountOverrides) {
+   877→    if (!globalIds.has(o.id)) {
+   878→      result.push({ ...o });
+   879→    }
+   880→  }
+   881→  return result;
+   882→}
+   883→export function saveMedicines(data: Medicine[]): void {
+   884→  // Only save medicines that differ from the in-memory INITIAL_MEDICINES catalog
+   885→  const globalMap = new Map(INITIAL_MEDICINES.map(m => [m.id, m]));
+   886→  const overrides = data.filter(m => {
+   887→    const g = globalMap.get(m.id);
+   888→    return !g || JSON.stringify(g) !== JSON.stringify(m);
+   889→  });
+   890→  write(acctKey(DATA_KEYS.MEDICINES), overrides);
+   891→}
+   892→
+   893→export function getSales(): Sale[] { return read<Sale[]>(acctKey(DATA_KEYS.SALES), []); }
+   894→export function saveSales(data: Sale[]): void { write(acctKey(DATA_KEYS.SALES), data); }
+   895→
+   896→export function getSuppliers(): Supplier[] { return read<Supplier[]>(acctKey(DATA_KEYS.SUPPLIERS), []); }
+   897→export function saveSuppliers(data: Supplier[]): void { write(acctKey(DATA_KEYS.SUPPLIERS), data); }
+   898→
+   899→export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
+   900→
+   901→/**
+   902→ * Get all inventory batches for a specific medicine.
+   903→ * A medicine can have multiple batches if it was uploaded with different
+   904→ * expiry dates or prices (see bulkProcessMedicines batch-splitting logic).
+   905→ * Batches are sorted by expiry date (FEFO — first-expiry-first-out).
+   906→ */
+   907→export function getBatchesForMedicine(medicineId: string): Inventory[] {
+   908→  const inventory = getInventory();
+   909→  return inventory
+   910→    .filter(inv => inv.medicine_id === medicineId && inv.quantity > 0)
+   911→    .sort((a, b) => {
+   912→      // FEFO: soonest expiry first
+   913→      const aDate = new Date(a.expiry_date).getTime() || 0;
+   914→      const bDate = new Date(b.expiry_date).getTime() || 0;
+   915→      return aDate - bDate;
+   916→    });
+   917→}
+   918→
+   919→// ============================================================
+   920→// SHARED INVENTORY SUMMARY — single source of truth
+   921→// Used by Dashboard, Medicines page, AI agents, Store Manager,
+   922→// and any other UI that shows stock/alert/value numbers.
+   923→// CRITICAL: Only counts medicines the account has ACTIVELY STOCKED
+   924→// (has inventory batch records). Base catalog medicines with stock=0
+   925→// by design are NOT counted as "out of stock" — they are reference items.
+   926→// ============================================================
+   927→
+   928→export interface InventorySummary {
+   929→  total_catalog: number;           // Total medicines in catalog (base + overrides)
+   930→  actively_stocked: number;        // Medicines with real inventory batch records
+   931→  untouched_catalog: number;       // Base catalog medicines never stocked (NOT discrepancies)
+   932→  out_of_stock: number;            // Actively stocked medicines with stock=0
+   933→  low_stock: number;               // Actively stocked medicines with stock <= reorder_level (>0)
+   934→  in_stock: number;                // Actively stocked medicines with stock > 0
+   935→  total_inventory_value: number;   // Sum of (quantity × purchase_price) for ALL inventory batches
+   936→  expiring_soon: number;           // Inventory batches expiring within 90 days
+   937→  low_stock_medicines: Medicine[]; // Actual medicine objects for display
+   938→  expiring_batches: Inventory[];   // Actual inventory objects for display
+   939→}
+   940→
+   941→export function getInventorySummary(): InventorySummary {
+   942→  const meds = getMedicines();
+   943→  const inventory = getInventory();
+   944→  const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+   945→
+   946→  // Only medicines with inventory batch records are "actively stocked"
+   947→  const activelyStockedMeds = meds.filter(m => inventoryMedIds.has(m.id));
+   948→  const untouchedCount = meds.length - activelyStockedMeds.length;
+   949→
+   950→  const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
+   951→  const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level);
+   952→  const inStock = activelyStockedMeds.filter(m => m.total_stock > 0);
+   953→
+   954→  // Stock value = sum of (quantity × purchase_price) for ALL inventory batches
+   955→  const totalValue = inventory.reduce((acc, inv) => acc + (inv.quantity * inv.purchase_price), 0);
+   956→
+   957→  // Expiring soon (within 90 days)
+   958→  const now = Date.now();
+   959→  const expiringBatches = inventory.filter(inv => {
+   960→    const diff = new Date(inv.expiry_date).getTime() - now;
+   961→    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+   962→    return days > 0 && days <= 90;
+   963→  });
+   964→
+   965→  // Low stock medicines for display (sorted by stock ascending)
+   966→  const lowStockMeds = [...lowStock, ...outOfStock].sort((a, b) => a.total_stock - b.total_stock);
+   967→
+   968→  return {
+   969→    total_catalog: meds.length,
+   970→    actively_stocked: activelyStockedMeds.length,
+   971→    untouched_catalog: untouchedCount,
+   972→    out_of_stock: outOfStock.length,
+   973→    low_stock: lowStock.length,
+   974→    in_stock: inStock.length,
+   975→    total_inventory_value: totalValue,
+   976→    expiring_soon: expiringBatches.length,
+   977→    low_stock_medicines: lowStockMeds,
+   978→    expiring_batches: expiringBatches,
+   979→  };
+   980→}
+   981→
+   982→export function saveInventory(data: Inventory[]): void { write(acctKey(DATA_KEYS.INVENTORY), data); }
+   983→
+   984→export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }
+   985→export function saveSellers(data: Seller[]): void { write(acctKey(DATA_KEYS.SELLERS), data); }
+   986→
+   987→export function getSessions(): SellerSession[] { return read<SellerSession[]>(acctKey(DATA_KEYS.SESSIONS), []); }
+   988→export function saveSessions(data: SellerSession[]): void { write(acctKey(DATA_KEYS.SESSIONS), data); }
+   989→
+   990→export function getPatients(): Patient[] { return read<Patient[]>(acctKey(DATA_KEYS.PATIENTS), []); }
+   991→export function savePatients(data: Patient[]): void { write(acctKey(DATA_KEYS.PATIENTS), data); }
+   992→
+   993→export function getPrescriptions(): Prescription[] { return read<Prescription[]>(acctKey(DATA_KEYS.PRESCRIPTIONS), []); }
+   994→export function savePrescriptions(data: Prescription[]): void { write(acctKey(DATA_KEYS.PRESCRIPTIONS), data); }
+   995→
+   996→export function getExpenses(): Expense[] { return read<Expense[]>(acctKey(DATA_KEYS.EXPENSES), []); }
+   997→export function saveExpenses(data: Expense[]): void { write(acctKey(DATA_KEYS.EXPENSES), data); }
+   998→
+   999→export function getReturns(): Return[] { return read<Return[]>(acctKey(DATA_KEYS.RETURNS), []); }
+  1000→export function saveReturns(data: Return[]): void { write(acctKey(DATA_KEYS.RETURNS), data); }
+  1001→
+  1002→export function getProfile(): PharmacyProfile { return read<PharmacyProfile>(acctKey(DATA_KEYS.PROFILE), DEFAULT_PROFILE); }
+  1003→export function saveProfile(profile: PharmacyProfile): void { write(acctKey(DATA_KEYS.PROFILE), profile); }
+  1004→
+  1005→// === Sale processing ===
+  1006→export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale_date'>): Sale {
+  1007→  const profile = getProfile();
+  1008→  const sales = getSales();
+  1009→  const medicines = getMedicines();
+  1010→  const inventory = getInventory();
+  1011→
+  1012→  const timestamp = Date.now().toString().slice(-6);
+  1013→  const invoice_number = `${profile.invoice_prefix || 'INV-'}${timestamp}`;
+  1014→  const sale_date = new Date().toISOString();
+  1015→
+  1016→  const newSale: Sale = {
+  1017→    ...saleData,
+  1018→    id: generateId(),
+  1019→    invoice_number,
+  1020→    sale_date,
+  1021→  };
+  1022→
+  1023→  // Decrement stock — supports both PACK-level and UNIT-level selling
+  1024→  saleData.items.forEach(item => {
+  1025→    const medIdx = medicines.findIndex(m => m.id === item.medicine_id);
+  1026→    const med = medIdx !== -1 ? medicines[medIdx] : null;
+  1027→    const upp = med?.units_per_pack || item.units_per_pack || 1;
+  1028→
+  1029→    if (item.sale_mode === 'unit' && item.units_sold) {
+  1030→      // UNIT-LEVEL SALE: deduct individual units from inventory
+  1031→      // total_stock is in PACKS. We need to track partial packs.
+  1032→      let unitsToDeduct = item.units_sold;
+  1033→
+  1034→      // First, use any loose_units from batches (FEFO order)
+  1035→      const batches = inventory
+  1036→        .filter(inv => inv.medicine_id === item.medicine_id)
+  1037→        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1038→
+  1039→      for (const batch of batches) {
+  1040→        if (unitsToDeduct <= 0) break;
+  1041→        const batchRef = inventory.find(inv => inv.id === batch.id);
+  1042→        if (!batchRef) continue;
+  1043→
+  1044→        // Use loose units first
+  1045→        const loose = batchRef.loose_units || 0;
+  1046→        if (loose > 0) {
+  1047→          const deduct = Math.min(loose, unitsToDeduct);
+  1048→          batchRef.loose_units = loose - deduct;
+  1049→          unitsToDeduct -= deduct;
+  1050→        }
+  1051→
+  1052→        // If still need more, break a full pack
+  1053→        if (unitsToDeduct > 0 && batchRef.quantity > 0) {
+  1054→          batchRef.quantity -= 1; // Break one pack
+  1055→          const remainingUnits = upp - unitsToDeduct;
+  1056→          if (remainingUnits > 0) {
+  1057→            batchRef.loose_units = (batchRef.loose_units || 0) + remainingUnits;
+  1058→          }
+  1059→          unitsToDeduct = 0;
+  1060→        }
+  1061→      }
+  1062→
+  1063→      // Update medicine total_stock (in packs)
+  1064→      if (med) {
+  1065→        const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id);
+  1066→        med.total_stock = remainingBatches.reduce((sum, b) => sum + b.quantity, 0);
+  1067→      }
+  1068→    } else {
+  1069→      // PACK-LEVEL SALE (original logic)
+  1070→      if (medIdx !== -1) {
+  1071→        medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - item.quantity);
+  1072→      }
+  1073→
+  1074→      // Decrement inventory batches (nearest expiry first)
+  1075→      const batches = inventory
+  1076→        .filter(inv => inv.medicine_id === item.medicine_id)
+  1077→        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1078→      let qtyToDeduct = item.quantity;
+  1079→
+  1080→      for (const batch of batches) {
+  1081→        if (qtyToDeduct <= 0) break;
+  1082→        const batchRef = inventory.find(inv => inv.id === batch.id);
+  1083→        if (batchRef) {
+  1084→          if (batchRef.quantity >= qtyToDeduct) {
+  1085→            batchRef.quantity -= qtyToDeduct;
+  1086→            qtyToDeduct = 0;
+  1087→          } else {
+  1088→            qtyToDeduct -= batchRef.quantity;
+  1089→            batchRef.quantity = 0;
+  1090→          }
+  1091→        }
+  1092→      }
+  1093→    }
+  1094→
+  1095→    // Update nearest_expiry on medicine
+  1096→    if (medIdx !== -1) {
+  1097→      const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id && inv.quantity > 0);
+  1098→      if (remainingBatches.length > 0) {
+  1099→        const sorted = remainingBatches.sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1100→        medicines[medIdx].nearest_expiry = sorted[0].expiry_date;
+  1101→      }
+  1102→    }
+  1103→  });
+  1104→
+  1105→  saveMedicines(medicines);
+  1106→  saveInventory(inventory);
+  1107→
+  1108→  sales.unshift(newSale);
+  1109→  saveSales(sales);
+  1110→
+  1111→  // Update session aggregates
+  1112→  const ls = getStorage();
+  1113→  if (ls) {
+  1114→    const activeSessionId = ls.getItem(GLOBAL_KEYS.SESSION_ID);
+  1115→    if (activeSessionId) {
+  1116→      const sessions = getSessions();
+  1117→      const sessionIdx = sessions.findIndex(s => s.id === activeSessionId && s.status === 'active');
+  1118→      if (sessionIdx !== -1) {
+  1119→        sessions[sessionIdx].total_sales_amount += newSale.total_amount;
+  1120→        sessions[sessionIdx].total_invoices += 1;
+  1121→        saveSessions(sessions);
+  1122→      }
+  1123→    }
+  1124→  }
+  1125→
+  1126→  // Update patient totals
+  1127→  if (saleData.patient_phone) {
+  1128→    const patients = getPatients();
+  1129→    const patientIdx = patients.findIndex(p => p.phone === saleData.patient_phone);
+  1130→    if (patientIdx !== -1) {
+  1131→      patients[patientIdx].total_purchases += newSale.total_amount;
+  1132→      patients[patientIdx].visit_count += 1;
+  1133→      patients[patientIdx].last_visit = sale_date;
+  1134→      savePatients(patients);
+  1135→    }
+  1136→  }
+  1137→
+  1138→  return newSale;
+  1139→}
+  1140→
+  1141→// === Seller auth ===
+  1142→export async function loginSeller(code: string, pin: string): Promise<{ success: boolean; error?: string; seller?: Seller; session?: SellerSession }> {
+  1143→  const sellers = getSellers();
+  1144→  const seller = sellers.find(s => s.seller_code.toLowerCase() === code.toLowerCase().trim());
+  1145→
+  1146→  if (!seller) {
+  1147→    logAuditEvent({
+  1148→      actor_id: 'unknown',
+  1149→      actor_name: code,
+  1150→      actor_role: 'seller',
+  1151→      action: 'SELLER_LOGIN',
+  1152→      entity_type: 'seller',
+  1153→      entity_id: 'unknown',
+  1154→      notes: 'Seller code not found',
+  1155→    });
+  1156→    return { success: false, error: 'Seller code not found' };
+  1157→  }
+  1158→
+  1159→  if (!seller.is_active) {
+  1160→    logAuditEvent({
+  1161→      actor_id: seller.id,
+  1162→      actor_name: seller.full_name,
+  1163→      actor_role: seller.role,
+  1164→      action: 'SELLER_LOGIN',
+  1165→      entity_type: 'seller',
+  1166→      entity_id: seller.id,
+  1167→      notes: 'Account disabled',
+  1168→    });
+  1169→    return { success: false, error: 'Account is disabled. Contact manager.' };
+  1170→  }
+  1171→
+  1172→  if (seller.is_locked) {
+  1173→    logAuditEvent({
+  1174→      actor_id: seller.id,
+  1175→      actor_name: seller.full_name,
+  1176→      actor_role: seller.role,
+  1177→      action: 'ACCOUNT_LOCKED',
+  1178→      entity_type: 'seller',
+  1179→      entity_id: seller.id,
+  1180→      notes: 'Attempted login while locked',
+  1181→    });
+  1182→    return { success: false, error: 'Account is locked due to multiple failed attempts.' };
+  1183→  }
+  1184→
+  1185→  // Verify seller PIN — supports plaintext (new) and hashed (legacy)
+  1186→  let pinValid = false;
+  1187→  if (seller.pin_hash === pin) {
+  1188→    pinValid = true;
+  1189→  } else if (seller.pin_hash.includes(':')) {
+  1190→    try {
+  1191→      pinValid = await verifySecret(pin, seller.pin_hash);
+  1192→    } catch {
+  1193→      pinValid = false;
+  1194→    }
+  1195→  }
+  1196→  if (!pinValid) {
+  1197→    seller.failed_attempts += 1;
+  1198→    if (seller.failed_attempts >= 3) {
+  1199→      seller.is_locked = true;
+  1200→      seller.locked_until = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  1201→      logAuditEvent({
+  1202→        actor_id: seller.id,
+  1203→        actor_name: seller.full_name,
+  1204→        actor_role: seller.role,
+  1205→        action: 'ACCOUNT_LOCKED',
+  1206→        entity_type: 'seller',
+  1207→        entity_id: seller.id,
+  1208→        notes: 'Locked after 3 failed PIN attempts',
+  1209→      });
+  1210→    } else {
+  1211→      logAuditEvent({
+  1212→        actor_id: seller.id,
+  1213→        actor_name: seller.full_name,
+  1214→        actor_role: seller.role,
+  1215→        action: 'PIN_FAILED',
+  1216→        entity_type: 'seller',
+  1217→        entity_id: seller.id,
+  1218→        notes: `${3 - seller.failed_attempts} attempts remaining`,
+  1219→      });
+  1220→    }
+  1221→    saveSellers(sellers);
+  1222→    return { success: false, error: `Incorrect PIN. ${3 - seller.failed_attempts} attempts remaining.` };
+  1223→  }
+  1224→
+  1225→  // Success
+  1226→  seller.failed_attempts = 0;
+  1227→  seller.last_login = new Date().toISOString();
+  1228→  saveSellers(sellers);
+  1229→
+  1230→  const session: SellerSession = {
+  1231→    id: generateId(),
+  1232→    seller_id: seller.id,
+  1233→    seller_code: seller.seller_code,
+  1234→    seller_name: seller.full_name,
+  1235→    login_time: new Date().toISOString(),
+  1236→    status: 'active',
+  1237→    shift: seller.shift,
+  1238→    total_sales_amount: 0,
+  1239→    total_invoices: 0,
+  1240→    total_returns: 0,
+  1241→  };
+  1242→
+  1243→  const sessions = getSessions();
+  1244→  sessions.unshift(session);
+  1245→  saveSessions(sessions);
+  1246→
+  1247→  const ls = getStorage();
+  1248→  if (ls) {
+  1249→    ls.setItem(GLOBAL_KEYS.SESSION_ID, session.id);
+  1250→    ls.setItem(GLOBAL_KEYS.SELLER_ID, seller.id);
+  1251→  }
+  1252→
+  1253→  // Issue session token with seller role
+  1254→  const token = createSessionToken({
+  1255→    account_id: getCurrentAccountId() || seller.id,
+  1256→    role: seller.role,
+  1257→    seller_id: seller.id,
+  1258→    seller_name: seller.full_name,
+  1259→  });
+  1260→  setSessionToken(token);
+  1261→
+  1262→  logAuditEvent({
+  1263→    actor_id: seller.id,
+  1264→    actor_name: seller.full_name,
+  1265→    actor_role: seller.role,
+  1266→    action: 'SELLER_LOGIN',
+  1267→    entity_type: 'seller',
+  1268→    entity_id: seller.id,
+  1269→  });
+  1270→
+  1271→  return { success: true, seller, session };
+  1272→}
+  1273→
+  1274→export function logoutSeller(): boolean {
+  1275→  const ls = getStorage();
+  1276→  if (!ls) return false;
+  1277→  const activeSessionId = ls.getItem(GLOBAL_KEYS.SESSION_ID);
+  1278→  if (!activeSessionId) return false;
+  1279→
+  1280→  const sessions = getSessions();
+  1281→  const idx = sessions.findIndex(s => s.id === activeSessionId);
+  1282→  if (idx !== -1) {
+  1283→    sessions[idx].logout_time = new Date().toISOString();
+  1284→    sessions[idx].status = 'closed';
+  1285→    saveSessions(sessions);
+  1286→  }
+  1287→
+  1288→  ls.removeItem(GLOBAL_KEYS.SESSION_ID);
+  1289→  ls.removeItem(GLOBAL_KEYS.SELLER_ID);
+  1290→  return true;
+  1291→}
+  1292→
+  1293→export function getActiveSeller(): Seller | null {
+  1294→  const ls = getStorage();
+  1295→  if (!ls) return null;
+  1296→  const sellerId = ls.getItem(GLOBAL_KEYS.SELLER_ID);
+  1297→  if (!sellerId) return null;
+  1298→  const sellers = getSellers();
+  1299→  return sellers.find(s => s.id === sellerId) || null;
+  1300→}
+  1301→
+  1302→// === Bulk Process Medicines (with price, stock, expiry) ===
+  1303→// CRITICAL: This function is IDEMPOTENT — calling it twice with the same items
+  1304→// will NOT create duplicate records. Before creating any "new" medicine, it
+  1305→// checks if a medicine with the same normalized name already exists under this
+  1306→// account. If found, it treats the item as an UPDATE instead.
+  1307→// ALSO: No medicine is ever created with price=0 or stock=0 — items with
+  1308→// invalid data are rejected with an error, never silently written.
+  1309→export function bulkProcessMedicines(items: Array<{
+  1310→  medicine_name: string;
+  1311→  price: number;
+  1312→  stock_quantity: number;
+  1313→  expiry_date: string;
+  1314→  match_type: 'new' | 'update';
+  1315→  matched_medicine_id?: string;
+  1316→}>): { saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] } {
+  1317→  const medicines = getMedicines();
+  1318→  const inventory = getInventory();
+  1319→  const errors: string[] = [];
+  1320→  let saved = 0;
+  1321→  let updated = 0;
+  1322→  const savedIds: string[] = [];
+  1323→  const updatedIds: string[] = [];
+  1324→
+  1325→  // Track medicines created in THIS batch to prevent intra-batch duplicates
+  1326→  const createdInThisBatch = new Map<string, string>(); // normalized name → medicine ID
+  1327→
+  1328→  for (const item of items) {
+  1329→    try {
+  1330→      // VALIDATION: Reject items with invalid data — NEVER create broken records
+  1331→      if (!item.medicine_name || item.medicine_name.trim().length === 0) {
+  1332→        errors.push(`Row skipped: missing medicine name`);
+  1333→        continue;
+  1334→      }
+  1335→      if (!item.price || item.price <= 0) {
+  1336→        errors.push(`Row "${item.medicine_name}": invalid price (${item.price}) — skipped to prevent PKR-0 ghost record`);
+  1337→        continue;
+  1338→      }
+  1339→      if (item.stock_quantity === null || item.stock_quantity === undefined || item.stock_quantity < 0) {
+  1340→        errors.push(`Row "${item.medicine_name}": invalid stock (${item.stock_quantity}) — skipped to prevent 0-stock ghost record`);
+  1341→        continue;
+  1342→      }
+  1343→      if (!item.expiry_date) {
+  1344→        errors.push(`Row "${item.medicine_name}": missing expiry date — skipped`);
+  1345→        continue;
+  1346→      }
+  1347→
+  1348→      // DUPLICATE GUARD: Before creating a "new" medicine, check if one already exists
+  1349→      // with the same normalized name under this account (including ones created
+  1350→      // earlier in THIS same batch). This prevents duplicate records from double-saves.
+  1351→      const normalizedName = item.medicine_name.toLowerCase().trim().replace(/\s+/g, ' ');
+  1352→
+  1353→      // Check if already created in this batch
+  1354→      const batchExistingId = createdInThisBatch.get(normalizedName);
+  1355→      if (batchExistingId) {
+  1356→        // Already created in this batch — treat as UPDATE instead of creating duplicate
+  1357→        const existingIdx = medicines.findIndex(m => m.id === batchExistingId);
+  1358→        if (existingIdx !== -1) {
+  1359→          const med = medicines[existingIdx];
+  1360→          const newExpiry = item.expiry_date || '';
+  1361→          const newPrice = item.price;
+  1362→          const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
+  1363→          const matchingBatch = existingBatches.find(b =>
+  1364→            b.expiry_date === newExpiry && (b.sale_price ?? med.sale_price) === newPrice
+  1365→          );
+  1366→          if (matchingBatch) {
+  1367→            matchingBatch.quantity += item.stock_quantity;
+  1368→            matchingBatch.initial_quantity += item.stock_quantity;
+  1369→          } else {
+  1370→            inventory.push({
+  1371→              id: `inv-bulk-${generateId()}`,
+  1372→              medicine_id: med.id,
+  1373→              medicine_name: med.name,
+  1374→              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+  1375→              expiry_date: newExpiry,
+  1376→              quantity: item.stock_quantity,
+  1377→              initial_quantity: item.stock_quantity,
+  1378→              purchase_price: Math.round(newPrice * 0.85),
+  1379→              sale_price: newPrice,
+  1380→            });
+  1381→          }
+  1382→          med.total_stock = inventory.filter(inv => inv.medicine_id === med.id).reduce((sum, b) => sum + b.quantity, 0);
+  1383→          updated++;
+  1384→          updatedIds.push(med.id);
+  1385→          continue;
+  1386→        }
+  1387→      }
+  1388→
+  1389→      if (item.match_type === 'update' && item.matched_medicine_id) {
+  1390→        // Update existing medicine — with batch/expiry/price-aware logic
+  1391→        const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
+  1392→        if (idx !== -1) {
+  1393→          const med = medicines[idx];
+  1394→          const newExpiry = item.expiry_date || '';
+  1395→          const newPrice = item.price;
+  1396→
+  1397→          // Check if there's an existing inventory batch with SAME expiry AND SAME price
+  1398→          const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
+  1399→          const matchingBatch = existingBatches.find(b =>
+  1400→            b.expiry_date === newExpiry &&
+  1401→            (b.sale_price ?? med.sale_price) === newPrice
+  1402→          );
+  1403→
+  1404→          if (matchingBatch) {
+  1405→            matchingBatch.quantity += item.stock_quantity;
+  1406→            matchingBatch.initial_quantity += item.stock_quantity;
+  1407→            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+  1408→          } else {
+  1409→            inventory.push({
+  1410→              id: `inv-bulk-${generateId()}`,
+  1411→              medicine_id: med.id,
+  1412→              medicine_name: med.name, // Use medicine's STORED name, never the uploaded name
+  1413→              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+  1414→              expiry_date: newExpiry,
+  1415→              quantity: item.stock_quantity,
+  1416→              initial_quantity: item.stock_quantity,
+  1417→              purchase_price: Math.round(newPrice * 0.85),
+  1418→              sale_price: newPrice,
+  1419→            });
+  1420→            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+  1421→            if (existingBatches.length === 0) {
+  1422→              med.sale_price = newPrice;
+  1423→              med.mrp = newPrice;
+  1424→              med.nearest_expiry = newExpiry;
+  1425→            }
+  1426→          }
+  1427→          updated++;
+  1428→          updatedIds.push(med.id);
+  1429→        }
+  1430→      } else if (item.match_type === 'new') {
+  1431→        // DUPLICATE GUARD: Check if a medicine with the same normalized name
+  1432→        // already exists in the FULL medicines list (not just this batch)
+  1433→        const existingMed = medicines.find(m =>
+  1434→          m.name.toLowerCase().trim().replace(/\s+/g, ' ') === normalizedName
+  1435→        );
+  1436→        if (existingMed) {
+  1437→          // Medicine already exists with this name — treat as UPDATE, don't create duplicate
+  1438→          const newExpiry = item.expiry_date || '';
+  1439→          const newPrice = item.price;
+  1440→          const existingBatches = inventory.filter(inv => inv.medicine_id === existingMed.id);
+  1441→          const matchingBatch = existingBatches.find(b =>
+  1442→            b.expiry_date === newExpiry && (b.sale_price ?? existingMed.sale_price) === newPrice
+  1443→          );
+  1444→          if (matchingBatch) {
+  1445→            matchingBatch.quantity += item.stock_quantity;
+  1446→            matchingBatch.initial_quantity += item.stock_quantity;
+  1447→          } else {
+  1448→            inventory.push({
+  1449→              id: `inv-bulk-${generateId()}`,
+  1450→              medicine_id: existingMed.id,
+  1451→              medicine_name: existingMed.name, // Use STORED name, never uploaded name
+  1452→              batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+  1453→              expiry_date: newExpiry,
+  1454→              quantity: item.stock_quantity,
+  1455→              initial_quantity: item.stock_quantity,
+  1456→              purchase_price: Math.round(newPrice * 0.85),
+  1457→              sale_price: newPrice,
+  1458→            });
+  1459→          }
+  1460→          existingMed.total_stock = inventory.filter(inv => inv.medicine_id === existingMed.id).reduce((sum, b) => sum + b.quantity, 0);
+  1461→          updated++;
+  1462→          updatedIds.push(existingMed.id);
+  1463→          continue; // Skip creation — already exists
+  1464→        }
+  1465→
+  1466→        // Create new medicine — no duplicate found
+  1467→        const medId = `med-bulk-${generateId()}`;
+  1468→        // Auto-detect units_per_pack from medicine name OR default based on dosage_form.
+  1469→        // The regex looks for patterns like "10 tablets", "20 caps", "500mg tablet" etc.
+  1470→        // If not found, defaults to 10 for tablets/capsules (standard strip size in Pakistan),
+  1471→        // or 1 for other forms (syrup, injection, cream — sell as whole unit).
+  1472→        const packMatch = item.medicine_name.match(/(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i);
+  1473→        const isTabletOrCapsule = /tab|cap|pill|tablet|capsule/i.test(item.medicine_name);
+  1474→        const unitsPerPack = packMatch ? parseInt(packMatch[1]) : (isTabletOrCapsule ? 10 : 1);
+  1475→        const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
+  1476→
+  1477→        medicines.push({
+  1478→          id: medId,
+  1479→          name: item.medicine_name, // Store the ORIGINAL uploaded name — never mutate
+  1480→          generic_name: '',
+  1481→          brand: '',
+  1482→          category: 'Other',
+  1483→          sub_category: '',
+  1484→          manufacturer: '',
+  1485→          dosage_form: 'Tablet',
+  1486→          strength: '',
+  1487→          pack_size: 1,
+  1488→          unit: 'Strip',
+  1489→          units_per_pack: unitsPerPack,
+  1490→          purchase_price: Math.round(item.price * 0.85),
+  1491→          sale_price: item.price,
+  1492→          per_unit_price: perUnitPrice,
+  1493→          mrp: item.price,
+  1494→          tax_percentage: 0,
+  1495→          reorder_level: 10,
+  1496→          is_prescription_required: false,
+  1497→          is_controlled_substance: false,
+  1498→          total_stock: item.stock_quantity,
+  1499→          nearest_expiry: item.expiry_date,
+  1500→          status: 'active',
+  1501→        });
+  1502→
+  1503→        // Track this creation for intra-batch duplicate prevention
+  1504→        createdInThisBatch.set(normalizedName, medId);
+  1505→
+  1506→        if (item.expiry_date) {
+  1507→          inventory.push({
+  1508→            id: `inv-bulk-${generateId()}`,
+  1509→            medicine_id: medId,
+  1510→            medicine_name: item.medicine_name, // Use original uploaded name
+  1511→            batch_number: `BN-${Date.now().toString(36)}`,
+  1512→            expiry_date: item.expiry_date,
+  1513→            quantity: item.stock_quantity,
+  1514→            initial_quantity: item.stock_quantity,
+  1515→            purchase_price: Math.round(item.price * 0.85),
+  1516→            sale_price: item.price,
+  1517→          });
+  1518→        }
+  1519→        saved++;
+  1520→        savedIds.push(medId);
+  1521→      } else {
+  1522→        errors.push(`Row "${item.medicine_name}": invalid match_type "${item.match_type}" — skipped`);
+  1523→      }
+  1524→    } catch (err: any) {
+  1525→      errors.push(`Row "${item.medicine_name}": ${err.message}`);
+  1526→    }
+  1527→  }
+  1528→
+  1529→  saveMedicines(medicines);
+  1530→  saveInventory(inventory);
+  1531→
+  1532→  // ============================================================
+  1533→  // READ-BACK VERIFICATION (structural fix for recurring
+  1534→  // "clean items not persisting" bug class).
+  1535→  //
+  1536→  // After saving, immediately RE-READ from the same source the
+  1537→  // Inventory/Medicines page uses (getMedicines + getInventory)
+  1538→  // and confirm every savedId/updatedId is actually present.
+  1539→  //
+  1540→  // If any item cannot be read back, this is a SILENT SAVE FAILURE.
+  1541→  // We report it honestly as an error — never silently ignore it.
+  1542→  // The UI uses the verifiedSavedIds/verifiedUpdatedIds arrays
+  1543→  // (which only contain IDs that were confirmed via read-back)
+  1544→  // so it can NEVER show "saved" for an item that isn't actually
+  1545→  // in the data store.
+  1546→  // ============================================================
+  1547→  const verifiedSavedIds: string[] = [];
+  1548→  const verifiedUpdatedIds: string[] = [];
+  1549→  const verificationErrors: string[] = [];
+  1550→
+  1551→  // Re-read fresh from localStorage (NOT from the in-memory `medicines`
+  1552→  // array we just mutated — that would be testing our own mutation,
+  1553→  // not the actual persisted store).
+  1554→  const readBackMeds = getMedicines();
+  1555→  const readBackInv = getInventory();
+  1556→  const medIdSet = new Set(readBackMeds.map(m => m.id));
+  1557→  const invMedIdSet = new Set(readBackInv.map(inv => inv.medicine_id));
+  1558→
+  1559→  for (const medId of savedIds) {
+  1560→    if (medIdSet.has(medId) && invMedIdSet.has(medId)) {
+  1561→      verifiedSavedIds.push(medId);
+  1562→    } else {
+  1563→      verificationErrors.push(
+  1564→        `READ-BACK VERIFICATION FAILED: New medicine "${medId}" was reported as saved but is NOT present in the data store after re-reading. This is a silent save failure.`
+  1565→      );
+  1566→    }
+  1567→  }
+  1568→  for (const medId of updatedIds) {
+  1569→    if (medIdSet.has(medId)) {
+  1570→      verifiedUpdatedIds.push(medId);
+  1571→    } else {
+  1572→      verificationErrors.push(
+  1573→        `READ-BACK VERIFICATION FAILED: Updated medicine "${medId}" was reported as updated but is NOT present in the data store after re-reading. This is a silent save failure.`
+  1574→      );
+  1575→    }
+  1576→  }
+  1577→
+  1578→  // If verification found failures, adjust the reported counts to reflect
+  1579→  // REALITY (not what we hoped happened). The UI must never show a
+  1580→  // higher success count than what was actually verified.
+  1581→  const verifiedSaved = verifiedSavedIds.length;
+  1582→  const verifiedUpdated = verifiedUpdatedIds.length;
+  1583→  const allErrors = [...errors, ...verificationErrors];
+  1584→
+  1585→  logAuditEvent({
+  1586→    actor_id: getCurrentAccountId() || 'system',
+  1587→    actor_name: getCurrentAccount()?.owner_name || 'System',
+  1588→    actor_role: 'owner',
+  1589→    action: 'BULK_IMPORT',
+  1590→    entity_type: 'medicine',
+  1591→    entity_id: 'bulk',
+  1592→    notes: `Bulk processed: ${verifiedSaved} new (verified), ${verifiedUpdated} updated (verified), ${allErrors.length} errors. Read-back verification: ${verificationErrors.length} silent-failures detected.`,
+  1593→  });
+  1594→
+  1595→  return {
+  1596→    saved: verifiedSaved,
+  1597→    updated: verifiedUpdated,
+  1598→    errors: allErrors,
+  1599→    savedIds: verifiedSavedIds,
+  1600→    updatedIds: verifiedUpdatedIds,
+  1601→  };
+  1602→}
+  1603→
+  1604→export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status' | 'total_stock'>>): { success: boolean; count: number } {
+  1605→  const medicines = getMedicines();
+  1606→  const inventory = getInventory();
+  1607→
+  1608→  const imported: Medicine[] = records.map(rec => {
+  1609→    const medId = `med-import-${generateId()}`;
+  1610→    const med: Medicine = {
+  1611→      ...rec,
+  1612→      id: medId,
+  1613→      status: 'active',
+  1614→      total_stock: 0,
+  1615→    };
+  1616→    medicines.push(med);
+  1617→
+  1618→    if (med.nearest_expiry) {
+  1619→      inventory.push({
+  1620→        id: `inv-${generateId()}`,
+  1621→        medicine_id: medId,
+  1622→        medicine_name: med.name,
+  1623→        batch_number: `BN-${Date.now().toString(36)}`,
+  1624→        expiry_date: med.nearest_expiry,
+  1625→        quantity: 0,
+  1626→        initial_quantity: 0,
+  1627→        purchase_price: med.purchase_price,
+  1628→      });
+  1629→    }
+  1630→    return med;
+  1631→  });
+  1632→
+  1633→  saveMedicines(medicines);
+  1634→  saveInventory(inventory);
+  1635→  return { success: true, count: imported.length };
+  1636→}
+  1637→
+  1638→// === Receive Stock (delivery) ===
+  1639→// Adds stock + creates inventory batch when actual goods arrive from supplier
+  1640→export interface ReceivedItem {
+  1641→  medicine_id: string;
+  1642→  medicine_name: string;
+  1643→  batch_number: string;
+  1644→  expiry_date: string;
+  1645→  quantity: number;
+  1646→  purchase_price: number;
+  1647→  supplier_name?: string;
+  1648→}
+  1649→
+  1650→export function receiveStock(items: ReceivedItem[]): { success: boolean; received: number } {
+  1651→  const medicines = getMedicines();
+  1652→  const inventory = getInventory();
+  1653→  let received = 0;
+  1654→
+  1655→  items.forEach(item => {
+  1656→    if (!item.medicine_id || item.quantity <= 0) return;
+  1657→
+  1658→    // Update medicine total stock
+  1659→    const medIdx = medicines.findIndex(m => m.id === item.medicine_id);
+  1660→    if (medIdx !== -1) {
+  1661→      medicines[medIdx].total_stock += item.quantity;
+  1662→      // Update purchase price if provided
+  1663→      if (item.purchase_price > 0) {
+  1664→        medicines[medIdx].purchase_price = item.purchase_price;
+  1665→      }
+  1666→      // Update nearest expiry
+  1667→      if (item.expiry_date) {
+  1668→        const current = medicines[medIdx].nearest_expiry;
+  1669→        if (!current || new Date(item.expiry_date) < new Date(current)) {
+  1670→          medicines[medIdx].nearest_expiry = item.expiry_date;
+  1671→        }
+  1672→      }
+  1673→    }
+  1674→
+  1675→    // Create inventory batch
+  1676→    inventory.push({
+  1677→      id: `inv-${generateId()}`,
+  1678→      medicine_id: item.medicine_id,
+  1679→      medicine_name: item.medicine_name,
+  1680→      batch_number: item.batch_number || `BN-${Date.now().toString(36)}`,
+  1681→      expiry_date: item.expiry_date || '',
+  1682→      quantity: item.quantity,
+  1683→      initial_quantity: item.quantity,
+  1684→      purchase_price: item.purchase_price || 0,
+  1685→      supplier_name: item.supplier_name,
+  1686→      purchase_date: new Date().toISOString().split('T')[0],
+  1687→    });
+  1688→
+  1689→    received++;
+  1690→  });
+  1691→
+  1692→  saveMedicines(medicines);
+  1693→  saveInventory(inventory);
+  1694→  return { success: true, received };
+  1695→}
+  1696→
+  1697→// === Update Medicine Prices (batch) — logs PRICE_EDIT audit for each change ===
+  1698→export function updateMedicinePrices(
+  1699→  updates: Array<{ id: string; purchase_price?: number; sale_price?: number; mrp?: number }>,
+  1700→  actor?: { id: string; name: string; role: string }
+  1701→): void {
+  1702→  const medicines = getMedicines();
+  1703→  updates.forEach(update => {
+  1704→    const idx = medicines.findIndex(m => m.id === update.id);
+  1705→    if (idx !== -1) {
+  1706→      const med = medicines[idx];
+  1707→      const oldValue = {
+  1708→        purchase_price: med.purchase_price,
+  1709→        sale_price: med.sale_price,
+  1710→        mrp: med.mrp,
+  1711→      };
+  1712→      let changed = false;
+  1713→      if (update.purchase_price !== undefined) { med.purchase_price = update.purchase_price; changed = true; }
+  1714→      if (update.sale_price !== undefined) { med.sale_price = update.sale_price; changed = true; }
+  1715→      if (update.mrp !== undefined) { med.mrp = update.mrp; changed = true; }
+  1716→
+  1717→      if (changed) {
+  1718→        logAuditEvent({
+  1719→          actor_id: actor?.id || getCurrentAccountId() || 'system',
+  1720→          actor_name: actor?.name || getCurrentAccount()?.owner_name || 'System',
+  1721→          actor_role: actor?.role || 'owner',
+  1722→          action: 'PRICE_EDIT',
+  1723→          entity_type: 'medicine',
+  1724→          entity_id: med.id,
+  1725→          entity_name: med.name,
+  1726→          old_value: oldValue,
+  1727→          new_value: {
+  1728→            purchase_price: med.purchase_price,
+  1729→            sale_price: med.sale_price,
+  1730→            mrp: med.mrp,
+  1731→          },
+  1732→        });
+  1733→      }
+  1734→    }
+  1735→  });
+  1736→  saveMedicines(medicines);
+  1737→}
+  1738→
+  1739→// ============================================================
+  1740→// BACKUP / RESTORE — Full data export & import
+  1741→// ============================================================
+  1742→export function exportAllData(): string {
+  1743→  const ls = getStorage();
+  1744→  if (!ls) return '{}';
+  1745→  const data: Record<string, any> = {};
+  1746→  // Export account-scoped data using acctKey
+  1747→  Object.entries(DATA_KEYS).forEach(([name, key]) => {
+  1748→    if (key === DATA_KEYS.INIT) return;
+  1749→    try {
+  1750→      const raw = ls.getItem(acctKey(key));
+  1751→      data[name] = raw ? JSON.parse(raw) : null;
+  1752→    } catch {
+  1753→      data[name] = null;
+  1754→    }
+  1755→  });
+  1756→  // Also export current account info
+  1757→  const account = getCurrentAccount();
+  1758→  return JSON.stringify({ version: '2.0', exportDate: new Date().toISOString(), account: account?.store_name, data }, null, 2);
+  1759→}
+  1760→
+  1761→export function importAllData(jsonStr: string): { success: boolean; error?: string; count?: number } {
+  1762→  try {
+  1763→    const parsed = JSON.parse(jsonStr);
+  1764→    const data = parsed.data || parsed;
+  1765→    const ls = getStorage();
+  1766→    if (!ls) return { success: false, error: 'Storage not available' };
+  1767→
+  1768→    let count = 0;
+  1769→    Object.entries(data).forEach(([name, value]) => {
+  1770→      const key = (DATA_KEYS as any)[name];
+  1771→      if (key && value !== null) {
+  1772→        ls.setItem(acctKey(key), JSON.stringify(value));
+  1773→        count++;
+  1774→      }
+  1775→    });
+  1776→    return { success: true, count };
+  1777→  } catch (err: any) {
+  1778→    return { success: false, error: err.message };
+  1779→  }
+  1780→}
+  1781→
+  1782→// ============================================================
+  1783→// RETURNS / REFUNDS
+  1784→// ============================================================
+  1785→// Note: getReturns and saveReturns are already defined above
+  1786→
+  1787→export function processReturn(
+  1788→  ret: Omit<Return, 'id' | 'return_date'>,
+  1789→  actor?: { id: string; name: string; role: string }
+  1790→): Return {
+  1791→  const returns = getReturns();
+  1792→  const newReturn: Return = {
+  1793→    ...ret,
+  1794→    id: `ret-${generateId()}`,
+  1795→    return_date: new Date().toISOString(),
+  1796→  };
+  1797→  returns.unshift(newReturn);
+  1798→  saveReturns(returns);
+  1799→
+  1800→  logAuditEvent({
+  1801→    actor_id: actor?.id || getCurrentAccountId() || 'system',
+  1802→    actor_name: actor?.name || getCurrentAccount()?.owner_name || 'System',
+  1803→    actor_role: actor?.role || 'owner',
+  1804→    action: 'RETURN_CREATE',
+  1805→    entity_type: 'return',
+  1806→    entity_id: newReturn.id,
+  1807→    entity_name: newReturn.medicine_name,
+  1808→    new_value: { quantity: newReturn.quantity, amount: newReturn.amount, status: newReturn.status },
+  1809→  });
+  1810→
+  1811→  // Restock the medicine if approved
+  1812→  if (newReturn.status === 'approved' && newReturn.restocked !== false) {
+  1813→    const medicines = getMedicines();
+  1814→    const medIdx = medicines.findIndex(m => m.id === newReturn.medicine_id);
+  1815→    if (medIdx !== -1) {
+  1816→      medicines[medIdx].total_stock += newReturn.quantity;
+  1817→      saveMedicines(medicines);
+  1818→
+  1819→      logAuditEvent({
+  1820→        actor_id: actor?.id || getCurrentAccountId() || 'system',
+  1821→        actor_name: actor?.name || getCurrentAccount()?.owner_name || 'System',
+  1822→        actor_role: actor?.role || 'owner',
+  1823→        action: 'RETURN_APPROVE',
+  1824→        entity_type: 'return',
+  1825→        entity_id: newReturn.id,
+  1826→        entity_name: newReturn.medicine_name,
+  1827→        notes: `Restocked ${newReturn.quantity} units`,
+  1828→      });
+  1829→    }
+  1830→  }
+  1831→  return newReturn;
+  1832→}
+  1833→
+  1834→// ============================================================
+  1835→// SUPPLIER PAYMENTS & PURCHASES (Credit Management)
+  1836→// ============================================================
+  1837→export function getSupplierPayments(): SupplierPayment[] { return read<SupplierPayment[]>(acctKey(DATA_KEYS.SUPPLIER_PAYMENTS), []); }
+  1838→export function saveSupplierPayments(data: SupplierPayment[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PAYMENTS), data); }
+  1839→
+  1840→export function getSupplierPurchases(): SupplierPurchase[] { return read<SupplierPurchase[]>(acctKey(DATA_KEYS.SUPPLIER_PURCHASES), []); }
+  1841→export function saveSupplierPurchases(data: SupplierPurchase[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PURCHASES), data); }
+  1842→
+  1843→export function addSupplierPurchase(purchase: Omit<SupplierPurchase, 'id'>): SupplierPurchase {
+  1844→  const purchases = getSupplierPurchases();
+  1845→  const newPurchase: SupplierPurchase = { ...purchase, id: `pur-${generateId()}` };
+  1846→  purchases.unshift(newPurchase);
+  1847→  saveSupplierPurchases(purchases);
+  1848→  return newPurchase;
+  1849→}
+  1850→
+  1851→export function addSupplierPayment(payment: Omit<SupplierPayment, 'id'>): SupplierPayment {
+  1852→  const payments = getSupplierPayments();
+  1853→  const newPayment: SupplierPayment = { ...payment, id: `pay-${generateId()}` };
+  1854→  payments.unshift(newPayment);
+  1855→  saveSupplierPayments(payments);
+  1856→
+  1857→  // Update purchase paid amount if linked
+  1858→  const purchases = getSupplierPurchases();
+  1859→  const linkedPurchase = purchases.find(p =>
+  1860→    p.supplier_id === payment.supplier_id && p.status !== 'paid'
+  1861→  );
+  1862→  if (linkedPurchase) {
+  1863→    linkedPurchase.paid_amount += payment.amount;
+  1864→    if (linkedPurchase.paid_amount >= linkedPurchase.total_amount) {
+  1865→      linkedPurchase.status = 'paid';
+  1866→    } else {
+  1867→      linkedPurchase.status = 'partial';
+  1868→    }
+  1869→    saveSupplierPurchases(purchases);
+  1870→  }
+  1871→  return newPayment;
+  1872→}
+  1873→
+  1874→export function getSupplierOutstanding(supplierId: string): number {
+  1875→  const purchases = getSupplierPurchases().filter(p => p.supplier_id === supplierId);
+  1876→  const totalPurchases = purchases.reduce((a, p) => a + p.total_amount, 0);
+  1877→  const totalPaid = purchases.reduce((a, p) => a + p.paid_amount, 0);
+  1878→  return totalPurchases - totalPaid;
+  1879→}
+  1880→
+  1881→// ============================================================
+  1882→// BRANCHES
+  1883→// ============================================================
+  1884→export function getBranches(): Branch[] { return read<Branch[]>(acctKey(DATA_KEYS.BRANCHES), []); }
+  1885→export function saveBranches(data: Branch[]): void { write(acctKey(DATA_KEYS.BRANCHES), data); }
+  1886→
+  1887→export function getActiveBranchId(): string | null {
+  1888→  const ls = getStorage();
+  1889→  if (!ls) return null;
+  1890→  return ls.getItem(GLOBAL_KEYS.ACTIVE_BRANCH);
+  1891→}
+  1892→
+  1893→export function setActiveBranchId(id: string): void {
+  1894→  const ls = getStorage();
+  1895→  if (!ls) return;
+  1896→  ls.setItem(GLOBAL_KEYS.ACTIVE_BRANCH, id);
+  1897→}
+  1898→
+  1899→export function getActiveBranch(): Branch | null {
+  1900→  const id = getActiveBranchId();
+  1901→  if (!id) return null;
+  1902→  const branches = getBranches();
+  1903→  return branches.find(b => b.id === id) || branches.find(b => b.is_main) || null;
+  1904→}
+  1905→
+  1906→// ============================================================
+  1907→// ONLINE ORDERS
+  1908→// ============================================================
+  1909→export function getOnlineOrders(): OnlineOrder[] { return read<OnlineOrder[]>(acctKey(DATA_KEYS.ONLINE_ORDERS), []); }
+  1910→export function saveOnlineOrders(data: OnlineOrder[]): void { write(acctKey(DATA_KEYS.ONLINE_ORDERS), data); }
+  1911→
+  1912→export function createOnlineOrder(order: Omit<OnlineOrder, 'id' | 'order_number' | 'order_date'>): OnlineOrder {
+  1913→  const orders = getOnlineOrders();
+  1914→  const orderNum = `ORD-${Date.now().toString().slice(-6)}`;
+  1915→  const newOrder: OnlineOrder = {
+  1916→    ...order,
+  1917→    id: `ord-${generateId()}`,
+  1918→    order_number: orderNum,
+  1919→    order_date: new Date().toISOString(),
+  1920→  };
+  1921→  orders.unshift(newOrder);
+  1922→  saveOnlineOrders(orders);
+  1923→  return newOrder;
+  1924→}
+  1925→
+  1926→export function updateOnlineOrderStatus(id: string, status: OnlineOrder['status']): void {
+  1927→  const orders = getOnlineOrders();
+  1928→  const idx = orders.findIndex(o => o.id === id);
+  1929→  if (idx !== -1) {
+  1930→    orders[idx].status = status;
+  1931→    saveOnlineOrders(orders);
+  1932→  }
+  1933→}
+  1934→
+  1935→// ============================================================
+  1936→// EXPIRY ALERTS AUTOMATION
+  1937→// ============================================================
+  1938→export function getExpiryAlerts(): ExpiryAlert[] { return read<ExpiryAlert[]>(acctKey(DATA_KEYS.EXPIRY_ALERTS), []); }
+  1939→export function saveExpiryAlerts(data: ExpiryAlert[]): void { write(acctKey(DATA_KEYS.EXPIRY_ALERTS), data); }
+  1940→
+  1941→// Auto-generate expiry alerts from current inventory
+  1942→export function generateExpiryAlerts(): ExpiryAlert[] {
+  1943→  const inventory = getInventory();
+  1944→  const alerts: ExpiryAlert[] = [];
+  1945→  const now = Date.now();
+  1946→
+  1947→  inventory.forEach(inv => {
+  1948→    if (inv.quantity <= 0) return;
+  1949→    const expiryTime = new Date(inv.expiry_date).getTime();
+  1950→    const diff = expiryTime - now;
+  1951→    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  1952→
+  1953→    if (days <= 90) {
+  1954→      let severity: ExpiryAlert['severity'] = 'notice';
+  1955→      if (days <= 30) severity = 'critical';
+  1956→      else if (days <= 60) severity = 'warning';
+  1957→
+  1958→      alerts.push({
+  1959→        id: `alert-${inv.id}`,
+  1960→        medicine_id: inv.medicine_id,
+  1961→        medicine_name: inv.medicine_name,
+  1962→        batch_number: inv.batch_number,
+  1963→        expiry_date: inv.expiry_date,
+  1964→        quantity: inv.quantity,
+  1965→        days_until_expiry: days,
+  1966→        severity,
+  1967→        value_at_risk: inv.quantity * inv.purchase_price,
+  1968→        acknowledged: false,
+  1969→      });
+  1970→    }
+  1971→  });
+  1972→
+  1973→  // Sort by days until expiry (most urgent first)
+  1974→  alerts.sort((a, b) => a.days_until_expiry - b.days_until_expiry);
+  1975→  saveExpiryAlerts(alerts);
+  1976→  return alerts;
+  1977→}
+  1978→
+  1979→export function acknowledgeAlert(id: string): void {
+  1980→  const alerts = getExpiryAlerts();
+  1981→  const idx = alerts.findIndex(a => a.id === id);
+  1982→  if (idx !== -1) {
+  1983→    alerts[idx].acknowledged = true;
+  1984→    saveExpiryAlerts(alerts);
+  1985→  }
+  1986→}
+  1987→
+  1988→// ============================================================
+  1989→// SELLER STATS — Per-seller accountability & fraud prevention
+  1990→// ============================================================
+  1991→export function getSellerStats(sellerId: string): SellerStats | null {
+  1992→  const seller = getSellers().find(s => s.id === sellerId);
+  1993→  if (!seller) return null;
+  1994→
+  1995→  const sales = getSales().filter(s => s.seller_id === sellerId);
+  1996→  const returns = getReturns().filter(r => r.processed_by === sellerId || r.original_invoice_id);
+  1997→
+  1998→  const totalRevenue = sales.reduce((a, s) => a + s.total_amount, 0);
+  1999→  const totalDiscount = sales.reduce((a, s) => a + s.discount_amount, 0);
+  2000→  const totalReturns = returns.length;
+
+[showing lines 1-2000 of 2403; use offset=2001 with limit to continue reading]

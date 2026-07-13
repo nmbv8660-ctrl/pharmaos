@@ -62,6 +62,7 @@ export interface Medicine {
   total_stock: number; // Total stock in PACKS (for backward compat). Individual units = total_stock * units_per_pack.
   nearest_expiry?: string;
   status: 'active' | 'discontinued' | 'archived';
+  barcode?: string; // Manufacturer barcode (EAN/UPC) or self-generated code for sticker printing
 }
 
 export interface SaleItem {
@@ -100,6 +101,12 @@ export interface Sale {
   // FBR POS
   fbr_pos_invoice_id?: string;
   fbr_pos_qr_data?: string;
+  // UDHAAR (Customer Credit) — populated when payment_method === 'credit'
+  customer_id?: string;
+  customer_name?: string;
+  amount_paid?: number;        // Amount paid at sale time (for partial credit sales)
+  amount_due?: number;         // Remaining balance (total_amount - amount_paid)
+  due_date?: string;           // Optional due date for the credit
 }
 
 export interface Supplier {
@@ -297,6 +304,41 @@ export interface SupplierPurchase {
   notes?: string;
 }
 
+// ============================================================
+// CUSTOMER (UDHAAR) TYPES
+// ============================================================
+// Customers are separate from Suppliers. A Customer is a pharmacy
+// buyer who may purchase on credit (Udhaar). Each customer can have
+// an optional credit_limit — if their outstanding balance would
+// exceed this limit, the seller is warned at POS checkout.
+
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string;
+  cnic?: string;              // Optional CNIC (national ID)
+  address?: string;
+  city?: string;
+  credit_limit: number;       // 0 = no limit / unlimited
+  notes?: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+// A CustomerPayment is a payment received against a customer's
+// outstanding udhaar balance (partial or full settlement).
+export interface CustomerPayment {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  amount: number;
+  payment_date: string;
+  payment_method: 'cash' | 'card' | 'upi' | 'easypaisa' | 'bank_transfer';
+  reference_number?: string;
+  notes?: string;
+  recorded_by?: string;       // seller/manager name who recorded
+}
+
 export interface Branch {
   id: string;
   name: string;
@@ -364,7 +406,9 @@ export type AppRoute =
   | 'returns-history'
   | 'pricing'
   | 'payment-requests'
-  | 'renew-plan';
+  | 'renew-plan'
+  | 'customers'
+  | 'customer-ledger';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

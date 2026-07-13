@@ -4,7 +4,8 @@ import type {
   Medicine, Sale, Supplier, Inventory, Seller, SellerSession,
   PharmacyProfile, Patient, Prescription, Expense, Return,
   SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert,
-  StoreAccount, SellerStats, StockTransfer
+  StoreAccount, SellerStats, StockTransfer,
+  Customer, CustomerPayment
 } from './types';
 import {
   INITIAL_MEDICINES, INITIAL_SUPPLIERS, INITIAL_SELLERS,
@@ -47,6 +48,9 @@ const DATA_KEYS = {
   EXPIRY_ALERTS: 'expiry_alerts',
   STOCK_TRANSFERS: 'stock_transfers',
   INIT: 'initialized',
+  // UDHAAR (Customer Credit)
+  CUSTOMERS: 'customers',
+  CUSTOMER_PAYMENTS: 'customer_payments',
 };
 
 const DEFAULT_PROFILE: PharmacyProfile = {
@@ -1876,6 +1880,80 @@ export function getSupplierOutstanding(supplierId: string): number {
   const totalPurchases = purchases.reduce((a, p) => a + p.total_amount, 0);
   const totalPaid = purchases.reduce((a, p) => a + p.paid_amount, 0);
   return totalPurchases - totalPaid;
+}
+
+// ============================================================
+// CUSTOMERS (UDHAAR / CREDIT TRACKING)
+// ============================================================
+// Customers are pharmacy buyers who may purchase on credit (Udhaar).
+// Outstanding balance = sum of credit sales (amount_due) − sum of customer payments.
+
+export function getCustomers(): Customer[] { return read<Customer[]>(acctKey(DATA_KEYS.CUSTOMERS), []); }
+export function saveCustomers(data: Customer[]): void { write(acctKey(DATA_KEYS.CUSTOMERS), data); }
+
+export function addCustomer(c: Omit<Customer, 'id' | 'created_at'>): Customer {
+  const customers = getCustomers();
+  const newCustomer: Customer = {
+    ...c,
+    id: `cust-${generateId()}`,
+    created_at: new Date().toISOString(),
+  };
+  customers.unshift(newCustomer);
+  saveCustomers(customers);
+  return newCustomer;
+}
+
+export function updateCustomer(id: string, updates: Partial<Customer>): void {
+  const customers = getCustomers();
+  const idx = customers.findIndex(c => c.id === id);
+  if (idx !== -1) {
+    customers[idx] = { ...customers[idx], ...updates };
+    saveCustomers(customers);
+  }
+}
+
+export function deleteCustomer(id: string): void {
+  const customers = getCustomers().filter(c => c.id !== id);
+  saveCustomers(customers);
+}
+
+// --- Customer Payments ---
+
+export function getCustomerPayments(): CustomerPayment[] { return read<CustomerPayment[]>(acctKey(DATA_KEYS.CUSTOMER_PAYMENTS), []); }
+export function saveCustomerPayments(data: CustomerPayment[]): void { write(acctKey(DATA_KEYS.CUSTOMER_PAYMENTS), data); }
+
+export function addCustomerPayment(payment: Omit<CustomerPayment, 'id'>): CustomerPayment {
+  const payments = getCustomerPayments();
+  const newPayment: CustomerPayment = { ...payment, id: `cpay-${generateId()}` };
+  payments.unshift(newPayment);
+  saveCustomerPayments(payments);
+  return newPayment;
+}
+
+// --- Outstanding Balance Calculation ---
+// For a given customer: total credit sales (amount_due) − total payments received.
+
+export function getCustomerOutstanding(customerId: string): number {
+  const sales = getSales().filter(s => s.customer_id === customerId && s.payment_method === 'credit');
+  const totalCredit = sales.reduce((sum, s) => sum + (s.amount_due || s.total_amount), 0);
+  const payments = getCustomerPayments().filter(p => p.customer_id === customerId);
+  const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+  return totalCredit - totalPaid;
+}
+
+export function getTotalUdhaarOutstanding(): number {
+  const customers = getCustomers();
+  return customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+}
+
+// Get all credit sales for a customer (for ledger display)
+export function getCustomerCreditSales(customerId: string): Sale[] {
+  return getSales().filter(s => s.customer_id === customerId && s.payment_method === 'credit');
+}
+
+// Get all payments for a customer (for ledger display)
+export function getCustomerPaymentsById(customerId: string): CustomerPayment[] {
+  return getCustomerPayments().filter(p => p.customer_id === customerId);
 }
 
 // ============================================================

@@ -6543,3 +6543,99 @@ FUTURE CLEANUP RECOMMENDATION:
     imported by all views that need it
 
 STATUS: Deferred — no action taken in this round. Added to future cleanup list.
+
+---
+Task ID: feature-1-udhaar-customer-credit
+Agent: main
+Task: Feature 1 — Udhaar (Customer Credit) Tracking — FULLY IMPLEMENTED + TESTED
+
+WHAT WAS BUILT:
+
+1. DATA MODEL (src/lib/pharma/types.ts):
+   - Added Customer interface: id, name, phone, cnic?, address?, city?,
+     credit_limit, notes?, is_active, created_at
+   - Added CustomerPayment interface: id, customer_id, customer_name, amount,
+     payment_date, payment_method, reference_number?, notes?, recorded_by?
+   - Extended Sale type with Udhaar fields: customer_id?, customer_name?,
+     amount_paid?, amount_due?, due_date?
+   - Added 'customers' and 'customer-ledger' to AppRoute type
+
+2. STORAGE FUNCTIONS (src/lib/pharma/store.ts):
+   - Added DATA_KEYS: CUSTOMERS, CUSTOMER_PAYMENTS
+   - getCustomers(), saveCustomers(), addCustomer(), updateCustomer(), deleteCustomer()
+   - getCustomerPayments(), saveCustomerPayments(), addCustomerPayment()
+   - getCustomerOutstanding(customerId) — sum of credit sales amount_due minus payments
+   - getTotalUdhaarOutstanding() — sum across all customers (for dashboard widget)
+   - getCustomerCreditSales(customerId), getCustomerPaymentsById(customerId)
+
+3. CUSTOMERS MANAGEMENT PAGE (additional-features.tsx → CustomersView):
+   - Add/edit/delete customers with name, phone, CNIC, address, city, credit_limit, notes
+   - Search by name/phone/CNIC
+   - Summary cards: Total Customers, Total Outstanding Udhaar, Total Credit Limits
+   - Per-customer outstanding balance + OVER LIMIT badge
+   - Role-based: only Owner/Manager can edit credit limits and delete customers
+     (Sellers can view but not edit limits)
+
+4. POS BILLING UDHAAR INTEGRATION (pos-billing.tsx):
+   - When payment method = 'credit', shows customer selection dropdown
+   - Amount Paid Now field (for partial payment at sale time)
+   - Due Date field (optional)
+   - Remaining Udhaar calculation shown live
+   - Credit-limit enforcement: warns if new outstanding would exceed limit
+   - Owner/Manager override checkbox for limit exceed (sellers cannot override)
+   - Sale record includes customer_id, customer_name, amount_paid, amount_due, due_date
+   - payment_status set correctly: 'pending' (0 paid), 'partial' (partial), 'paid' (full)
+
+5. CUSTOMER LEDGER PAGE (additional-features.tsx → CustomerLedgerView):
+   - Customer selector dropdown (shows outstanding per customer)
+   - Summary cards: Selected Customer Outstanding, Total Udhaar (All), Overdue Invoices
+   - Transaction history table (debit/credit format): credit sales as Debit,
+     payments as Credit, with running Balance
+   - Record Payment modal: amount, method (cash/card/upi/easypaisa/bank_transfer),
+     reference number, notes
+   - Reports section: "Customers by Outstanding Udhaar" — sorted by highest outstanding
+
+6. DASHBOARD WIDGET (dashboard-view.tsx):
+   - Added 5th KPI card: "Outstanding Udhaar" showing total across all customers
+   - Red color when outstanding > 0, green when 0
+   - KPI grid changed from 4-col to 5-col layout
+
+7. NAVIGATION + ROLE ACCESS (pharma-app-shell.tsx):
+   - "Customers (Udhaar)" nav item — visible to ALL roles (seller, manager, owner)
+   - "Customer Ledger" nav item — visible to ALL roles
+   - Route mappings added for 'customers' and 'customer-ledger'
+   - CustomersView and CustomerLedgerView receive currentRole prop for RBAC
+
+VERIFICATION (Agent Browser tests, all passed):
+
+| Test | Expected | Result |
+|------|----------|--------|
+| Dashboard shows Udhaar KPI | "Outstanding Udhaar: PKR 0" | ✅ Shown |
+| Create customer "Ahmed Khan" | Appears in customer list | ✅ Total Customers: 1 |
+| Set credit_limit = 5000 | Stored correctly | ✅ |
+| POS: add medicine to cart | Cart populated | ✅ Panadol 500mg added |
+| Select Credit payment method | Udhaar UI appears | ✅ Customer dropdown + amount paid |
+| Select customer + complete sale | Sale recorded as credit/pending | ✅ INV-961985, credit, pending, amount_due=50 |
+| Customer Ledger shows sale | Transaction in history | ✅ Debit 50, Balance 50 |
+| Record partial payment (20) | Balance updates | ✅ Credit 20, Balance 30 |
+| Dashboard KPI updates | Shows new total | ✅ PKR 30 (after partial payment) |
+| Credit-limit warning (limit=50, outstanding=80, new sale=50) | Warning shown | ✅ "credit limit (PKR 50) exceed ho jayega by PKR 80" |
+| Owner override checkbox | Appears for Owner | ✅ |
+| Override + complete sale | Sale goes through | ✅ Sales count: 2→3 |
+| Dashboard KPI final | Shows total after override sale | ✅ PKR 130 |
+
+SCREENSHOTS:
+- udhaar-01-customer-created.png
+- udhaar-02-ledger-after-partial-payment.png
+- udhaar-03-credit-limit-warning.png
+- udhaar-04-dashboard-kpi-updated.png
+
+LINT: 0 errors ✅ (8 warnings — all pre-existing unused eslint-disable directives)
+DEV SERVER: HTTP 200 ✅
+
+FEATURE 1 STATUS: FULLY COMPLETE AND TESTED ✅
+
+Remaining features to implement:
+- Feature 2: Barcode Scanning (next)
+- Feature 3: FBR Tier-1 Integration (research first)
+- Feature 4: Inventory Financing (data/reporting layer only)

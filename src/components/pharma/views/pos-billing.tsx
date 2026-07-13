@@ -6,9 +6,9 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile, getBatchesForMedicine } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
-import type { Medicine, Sale, SaleItem, SellerRole, Inventory } from '@/lib/pharma/types';
+import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
 interface POSBillingProps {
   currentSellerName: string;
@@ -33,6 +33,14 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const [showInvoice, setShowInvoice] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  // UDHAAR (Customer Credit) state — used when paymentMethod === 'credit'
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState('');
+  const [creditAmountPaid, setCreditAmountPaid] = useState(0);  // partial payment at sale time
+  const [creditDueDate, setCreditDueDate] = useState('');        // optional due date
+  const [creditWarning, setCreditWarning] = useState<string | null>(null);
+  const [creditOverride, setCreditOverride] = useState(false);    // Owner/Manager override for limit
+
   // Batch selector popup state — for multi-batch medicines (different expiry/price)
   const [batchSelectorMed, setBatchSelectorMed] = useState<Medicine | null>(null);
   const [batchSelectorBatches, setBatchSelectorBatches] = useState<Inventory[]>([]);
@@ -44,6 +52,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMedicines(getMedicines());
+    // Load customers for udhaar (credit) sales
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCustomers(getCustomers().filter(c => c.is_active));
 
     // Check for bridged prescription cart (account-scoped)
     const checkBridge = () => {
@@ -80,21 +91,57 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     };
   }, []);
 
-  // Debounce search query for fuzzy search
+  // Debounce search query for fuzzy search (shorter for barcode-like input)
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+    // BARCODE SCANNING: If the input looks like a barcode (digits only, 8+ chars),
+    // use a shorter debounce (50ms) so the scanner's fast input is processed quickly.
+    // Normal text search keeps the 300ms debounce for typing.
+    const isBarcodeLike = /^\d{8,}$/.test(searchQuery.trim());
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), isBarcodeLike ? 50 : 300);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  // BARCODE SCANNING: Handle Enter key — if input matches a medicine's barcode
+  // exactly, add it to cart instantly (USB scanners send Enter after the code).
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      const q = searchQuery.trim();
+      if (!q) return;
+      // Check for exact barcode match (case-insensitive)
+      const barcodeMatch = medicines.find(m =>
+        m.barcode && m.barcode.toLowerCase() === q.toLowerCase()
+      );
+      if (barcodeMatch) {
+        e.preventDefault();
+        addToCart(barcodeMatch);
+        setSearchQuery(''); // Clear input for next scan
+        return;
+      }
+      // Also check if there's exactly ONE search result — auto-add it on Enter
+      // (common POS behavior: type name, press Enter, single match adds to cart)
+      if (filteredMeds.length === 1) {
+        e.preventDefault();
+        addToCart(filteredMeds[0]);
+        setSearchQuery('');
+      }
+    }
+  };
 
   const filteredMeds = useMemo(() => {
     const q = debouncedQuery.trim();
     if (!q) return medicines.slice(0, 24);
+    // BARCODE: Check for exact barcode match first — if found, show only that medicine
+    const exactBarcode = medicines.find(m =>
+      m.barcode && m.barcode.toLowerCase() === q.toLowerCase()
+    );
+    if (exactBarcode) return [exactBarcode];
     const results = fuzzySearch(medicines, q, [
       { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
       { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
       { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
       { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
       { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
+      { field: (m: Medicine) => m.barcode || '', weight: 1, name: 'barcode' },
     ], 24);
     return results.map(r => r.item);
   }, [medicines, debouncedQuery]);
@@ -314,6 +361,58 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       return;
     }
 
+    // ============================================================
+    // UDHAAR (CREDIT) SALE VALIDATION
+    // ============================================================
+    let saleCustomerId: string | undefined;
+    let saleCustomerName: string | undefined;
+    let saleAmountPaid: number | undefined;
+    let saleAmountDue: number | undefined;
+    let saleDueDate: string | undefined;
+    let salePaymentStatus: 'paid' | 'pending' | 'partial' = 'paid';
+
+    if (paymentMethod === 'credit') {
+      // Require customer selection for credit sales
+      if (!selectedCustomerId) {
+        setToast('Udhaar sale ke liye customer select karein');
+        setTimeout(() => setToast(null), 4000);
+        return;
+      }
+      const customer = customers.find(c => c.id === selectedCustomerId);
+      if (!customer) {
+        setToast('Customer nahi mila');
+        setTimeout(() => setToast(null), 3000);
+        return;
+      }
+
+      // Credit-limit enforcement
+      const currentOutstanding = getCustomerOutstanding(customer.id);
+      const newTotalOutstanding = currentOutstanding + (total - creditAmountPaid);
+      if (customer.credit_limit > 0 && newTotalOutstanding > customer.credit_limit) {
+        const overBy = newTotalOutstanding - customer.credit_limit;
+        if (!creditOverride) {
+          setCreditWarning(`⚠️ ${customer.name} ki credit limit (${profile.currency} ${customer.credit_limit.toLocaleString()}) exceed ho jayega by ${profile.currency} ${overBy.toLocaleString()}. Current outstanding: ${profile.currency} ${currentOutstanding.toLocaleString()}. Sale complete karne ke liye Owner/Manager approval chahiye.`);
+          return;
+        }
+        // Override granted — proceed but keep warning visible
+      }
+
+      saleCustomerId = customer.id;
+      saleCustomerName = customer.name;
+      saleAmountPaid = creditAmountPaid;
+      saleAmountDue = total - creditAmountPaid;
+      saleDueDate = creditDueDate || undefined;
+
+      if (creditAmountPaid <= 0) {
+        salePaymentStatus = 'pending';
+      } else if (creditAmountPaid < total) {
+        salePaymentStatus = 'partial';
+      } else {
+        // Full payment at sale time — effectively a cash sale labeled as credit
+        salePaymentStatus = 'paid';
+      }
+    }
+
     const sale = processSale({
       patient_name: patientName || undefined,
       patient_phone: patientPhone || undefined,
@@ -323,9 +422,15 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       discount_amount: discountAmount,
       total_amount: total,
       payment_method: paymentMethod,
-      payment_status: 'paid',
+      payment_status: salePaymentStatus,
       seller_id: currentSellerId,
       seller_name: currentSellerName,
+      // Udhaar fields (only set for credit sales)
+      customer_id: saleCustomerId,
+      customer_name: saleCustomerName,
+      amount_paid: saleAmountPaid,
+      amount_due: saleAmountDue,
+      due_date: saleDueDate,
     });
 
     setLastSale(sale);
@@ -334,6 +439,12 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     setPatientName('');
     setPatientPhone('');
     setDiscountPercent(0);
+    // Reset credit state
+    setSelectedCustomerId('');
+    setCreditAmountPaid(0);
+    setCreditDueDate('');
+    setCreditWarning(null);
+    setCreditOverride(false);
     setMedicines(getMedicines()); // refresh stock
   };
 
@@ -366,12 +477,13 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               <input
                 ref={searchRef}
                 type="text"
-                placeholder="Search medicine by name, generic, brand... (press / to focus)"
+                placeholder="Search by name/generic, or scan barcode... (press / to focus)"
                 className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-4 py-3 rounded-lg text-sm focus:outline-none focus:border-brand transition-colors"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
               />
-              <ScanLine className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand animate-pulse" />
+              <ScanLine className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand animate-pulse" title="Barcode scanner ready — scan to auto-add to cart" />
             </div>
           </div>
 
@@ -543,7 +655,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     return (
                       <button
                         key={pm.id}
-                        onClick={() => setPaymentMethod(pm.id)}
+                        onClick={() => { setPaymentMethod(pm.id); setCreditWarning(null); setCreditOverride(false); }}
                         className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[9px] font-semibold cursor-pointer transition-all ${
                           paymentMethod === pm.id
                             ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.3)]'
@@ -556,6 +668,86 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     );
                   })}
                 </div>
+
+                {/* UDHAAR (Credit) Sale — Customer Selection */}
+                {paymentMethod === 'credit' && (
+                  <div className="bg-slate-950/60 border border-amber-500/20 rounded-lg p-3 mb-3 space-y-2">
+                    <p className="text-[10px] text-amber-400 font-bold uppercase font-mono flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> Udhaar (Credit) Sale
+                    </p>
+                    {customers.length === 0 ? (
+                      <p className="text-[10px] text-red-400">Koi customer nahi mila. Pehle Customers page se customer banayein.</p>
+                    ) : (
+                      <>
+                        <div>
+                          <label className="block text-[9px] text-slate-400 mb-1 font-mono uppercase">Select Customer *</label>
+                          <select
+                            value={selectedCustomerId}
+                            onChange={e => { setSelectedCustomerId(e.target.value); setCreditWarning(null); setCreditOverride(false); }}
+                            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-1.5 rounded text-xs focus:outline-none focus:border-brand"
+                          >
+                            <option value="">-- Select Customer --</option>
+                            {customers.map(c => {
+                              const out = getCustomerOutstanding(c.id);
+                              return (
+                                <option key={c.id} value={c.id}>
+                                  {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : ''}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                        {selectedCustomerId && (
+                          <>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[9px] text-slate-400 mb-1 font-mono uppercase">Amount Paid Now</label>
+                                <input
+                                  type="number"
+                                  value={creditAmountPaid}
+                                  onChange={e => setCreditAmountPaid(Math.max(0, Number(e.target.value)))}
+                                  placeholder="0 = full udhaar"
+                                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-1.5 rounded text-xs focus:outline-none focus:border-brand font-mono"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[9px] text-slate-400 mb-1 font-mono uppercase">Due Date (optional)</label>
+                                <input
+                                  type="date"
+                                  value={creditDueDate}
+                                  onChange={e => setCreditDueDate(e.target.value)}
+                                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-1.5 rounded text-xs focus:outline-none focus:border-brand font-mono"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex justify-between text-[10px] text-slate-400">
+                              <span>Remaining Udhaar: </span>
+                              <span className="font-mono text-amber-400">{profile.currency} {(total - creditAmountPaid).toLocaleString()}</span>
+                            </div>
+                          </>
+                        )}
+                        {creditWarning && (
+                          <div className="bg-red-500/10 border border-red-500/30 rounded p-2 space-y-1.5">
+                            <p className="text-[10px] text-red-400">{creditWarning}</p>
+                            {isManagerOrAbove ? (
+                              <label className="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={creditOverride}
+                                  onChange={e => setCreditOverride(e.target.checked)}
+                                  className="cursor-pointer"
+                                />
+                                Owner/Manager override — limit exceed karne par bhi sale complete karein
+                              </label>
+                            ) : (
+                              <p className="text-[9px] text-slate-500">Override ke liye Owner/Manager login karein.</p>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {/* Totals */}
                 <div className="bg-slate-950/60 rounded-lg p-3 space-y-1.5 mb-3 border border-slate-800/50">

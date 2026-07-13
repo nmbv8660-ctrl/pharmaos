@@ -6,7 +6,8 @@ import {
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
   Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
   ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
-  Award, AlertOctagon, Search, Users, UserCog, Sparkles
+  Award, AlertOctagon, Search, Users, UserCog, Sparkles,
+  Edit, Wallet
 } from 'lucide-react';
 import {
   getMedicines, getSales, getReturns, processReturn,
@@ -16,10 +17,15 @@ import {
   getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
   getSellers, addSeller, deleteSeller, getAllSellerStats, loadDemoStaff,
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
-  exportAllData, importAllData, getProfile, getInventory
+  exportAllData, importAllData, getProfile, getInventory,
+  // Udhaar (Customer Credit)
+  getCustomers, addCustomer, updateCustomer, deleteCustomer,
+  getCustomerOutstanding, getTotalUdhaarOutstanding,
+  getCustomerPayments, addCustomerPayment,
+  getCustomerCreditSales, getCustomerPaymentsById
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
-import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats } from '@/lib/pharma/types';
+import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats, Customer, CustomerPayment } from '@/lib/pharma/types';
 
 // ============================================================
 // 1. SALES RETURNS / REFUNDS VIEW
@@ -1301,6 +1307,484 @@ export function SellerManagementView() {
               </div>
             )}
             <button onClick={handleAdd} className={`w-full py-2.5 rounded-lg text-sm font-bold cursor-pointer ${formMode === 'manager' ? 'bg-sky-500 hover:bg-sky-400 text-slate-950' : 'glow-btn'}`}>Add {formMode === 'manager' ? 'Manager' : 'Seller'}</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// CUSTOMERS (UDHAAR) MANAGEMENT VIEW
+// ============================================================
+// Add/list/edit customers. Shows outstanding balance per customer.
+// Role access: Sellers can view + create credit sales; Owner/Manager
+// can edit credit limits and delete customers.
+// The `currentRole` prop controls which actions are available.
+// ============================================================
+
+export function CustomersView({ currentRole }: { currentRole: 'owner' | 'manager' | 'seller' }) {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({
+    name: '', phone: '', cnic: '', address: '', city: '',
+    credit_limit: 0, notes: '', is_active: true,
+  });
+  const profile = getProfile();
+  const canEditLimits = currentRole === 'owner' || currentRole === 'manager';
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCustomers(getCustomers());
+  }, []);
+
+  const handleSave = () => {
+    if (!form.name.trim() || !form.phone.trim()) {
+      alert('Name aur phone required hain');
+      return;
+    }
+    if (editId) {
+      updateCustomer(editId, form);
+    } else {
+      addCustomer(form);
+    }
+    setCustomers(getCustomers());
+    setShowForm(false);
+    setEditId(null);
+    setForm({ name: '', phone: '', cnic: '', address: '', city: '', credit_limit: 0, notes: '', is_active: true });
+  };
+
+  const handleEdit = (c: Customer) => {
+    setEditId(c.id);
+    setForm({
+      name: c.name, phone: c.phone, cnic: c.cnic || '', address: c.address || '',
+      city: c.city || '', credit_limit: c.credit_limit, notes: c.notes || '',
+      is_active: c.is_active,
+    });
+    setShowForm(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm('Yeh customer delete karein? Iska udhaar record reh jayega lekin customer list se hat jayega.')) {
+      deleteCustomer(id);
+      setCustomers(getCustomers());
+    }
+  };
+
+  const filtered = customers.filter(c =>
+    c.name.toLowerCase().includes(search.toLowerCase()) ||
+    c.phone.includes(search) ||
+    (c.cnic || '').includes(search)
+  );
+
+  const totalOutstanding = customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+  const totalCreditLimit = customers.reduce((sum, c) => sum + c.credit_limit, 0);
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Customers (Udhaar Management)</h2>
+          <p className="text-xs text-slate-400">Grahak ki list, unka outstanding udhaar, aur credit limits manage karein</p>
+        </div>
+        <button onClick={() => { setEditId(null); setForm({ name: '', phone: '', cnic: '', address: '', city: '', credit_limit: 0, notes: '', is_active: true }); setShowForm(true); }} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <Plus className="h-4 w-4" /> Add Customer
+        </button>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Customers</span>
+          <span className="text-lg font-bold text-slate-100 font-mono">{customers.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Outstanding Udhaar</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Credit Limits</span>
+          <span className="text-lg font-bold text-amber-400 font-mono">{profile.currency} {totalCreditLimit.toLocaleString()}</span>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+        <input
+          type="text"
+          placeholder="Search by name, phone, or CNIC..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand"
+        />
+      </div>
+
+      {/* Customer List */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3">Customer List</h3>
+        {filtered.length === 0 ? (
+          <p className="text-center py-8 text-slate-500 text-xs">
+            {customers.length === 0 ? 'Abhi koi customer nahi hai. "Add Customer" button se naya customer banayein.' : 'No customers match your search.'}
+          </p>
+        ) : (
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {filtered.map(c => {
+              const outstanding = getCustomerOutstanding(c.id);
+              const overLimit = c.credit_limit > 0 && outstanding > c.credit_limit;
+              return (
+                <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-xs font-semibold text-slate-200">{c.name}</p>
+                        {overLimit && (
+                          <span className="text-[9px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold">OVER LIMIT</span>
+                        )}
+                        {!c.is_active && (
+                          <span className="text-[9px] bg-slate-700/40 text-slate-400 border border-slate-700 px-1.5 py-0.5 rounded font-bold">INACTIVE</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-500">
+                        <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>
+                        {c.cnic && <span>CNIC: {c.cnic}</span>}
+                        {c.city && <span>{c.city}</span>}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className={`text-sm font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+                      <p className="text-[9px] text-slate-500">
+                        {c.credit_limit > 0 ? `Limit: ${profile.currency} ${c.credit_limit.toLocaleString()}` : 'No limit'}
+                      </p>
+                    </div>
+                  </div>
+                  {canEditLimits && (
+                    <div className="flex gap-1.5 mt-2 pt-2 border-t border-slate-800/50">
+                      <button onClick={() => handleEdit(c)} className="text-[10px] bg-slate-800/50 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded flex items-center gap-1 cursor-pointer">
+                        <Edit className="h-3 w-3" /> Edit
+                      </button>
+                      <button onClick={() => handleDelete(c.id)} className="text-[10px] bg-red-500/10 hover:bg-red-500/20 text-red-400 px-2 py-1 rounded flex items-center gap-1 cursor-pointer">
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Add/Edit Customer Modal */}
+      {showForm && (
+        <Modal title={editId ? 'Edit Customer' : 'Add New Customer'} onClose={() => { setShowForm(false); setEditId(null); }}>
+          <div className="space-y-3">
+            <Field label="Customer Name *">
+              <input type="text" required value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+                placeholder="e.g. Ahmed Khan"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <Field label="Phone *">
+              <input type="tel" required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}
+                placeholder="0300-1234567"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="CNIC (optional)">
+                <input type="text" value={form.cnic} onChange={e => setForm({...form, cnic: e.target.value})}
+                  placeholder="35202-1234567-1"
+                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+              </Field>
+              <Field label={`Credit Limit (${profile.currency})`}>
+                <input type="number" value={form.credit_limit} onChange={e => setForm({...form, credit_limit: Number(e.target.value)})}
+                  placeholder="0 = no limit"
+                  disabled={!canEditLimits}
+                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand disabled:opacity-50" />
+                {!canEditLimits && <p className="text-[9px] text-slate-500 mt-0.5">Only Owner/Manager can set credit limits</p>}
+              </Field>
+            </div>
+            <Field label="Address (optional)">
+              <input type="text" value={form.address} onChange={e => setForm({...form, address: e.target.value})}
+                placeholder="House #, Street, Area"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <Field label="City (optional)">
+              <input type="text" value={form.city} onChange={e => setForm({...form, city: e.target.value})}
+                placeholder="Lahore"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <Field label="Notes (optional)">
+              <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
+                placeholder="Any notes about this customer..."
+                rows={2}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand resize-none" />
+            </Field>
+            <button onClick={handleSave} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+              {editId ? 'Update Customer' : 'Add Customer'}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// CUSTOMER LEDGER VIEW
+// ============================================================
+// Shows a selected customer's transaction history (credit sales +
+// payments), outstanding balance, and a "Record Payment" button.
+// Role access: All roles can view; Owner/Manager see full totals.
+// ============================================================
+
+export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'manager' | 'seller' }) {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [payForm, setPayForm] = useState({ amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
+  const profile = getProfile();
+
+  useEffect(() => {
+    const list = getCustomers();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCustomers(list);
+    if (list.length > 0 && !selectedId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedId(list[0].id);
+    }
+  }, []);
+
+  const selected = customers.find(c => c.id === selectedId);
+  const outstanding = selected ? getCustomerOutstanding(selected.id) : 0;
+  const creditSales = selected ? getCustomerCreditSales(selected.id) : [];
+  const payments = selected ? getCustomerPaymentsById(selected.id) : [];
+
+  // Build unified transaction list (sales + payments) sorted by date desc
+  const transactions: Array<{
+    date: string; type: 'sale' | 'payment'; description: string;
+    debit: number; credit: number; ref: string;
+  }> = [
+    ...creditSales.map(s => ({
+      date: s.sale_date, type: 'sale' as const,
+      description: `Sale ${s.invoice_number} (${s.items?.length || 0} items)`,
+      debit: s.amount_due || s.total_amount, credit: 0, ref: s.invoice_number,
+    })),
+    ...payments.map(p => ({
+      date: p.payment_date, type: 'payment' as const,
+      description: `Payment received (${p.payment_method})${p.reference_number ? ' ref: ' + p.reference_number : ''}`,
+      debit: 0, credit: p.amount, ref: p.id,
+    })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const handleRecordPayment = () => {
+    if (!selected) return;
+    if (payForm.amount <= 0) { alert('Amount 0 se zyada honi chahiye'); return; }
+    if (payForm.amount > outstanding) {
+      if (!confirm(`Amount (${payForm.amount}) outstanding (${outstanding}) se zyada hai. Phir bhi record karein?`)) return;
+    }
+    addCustomerPayment({
+      customer_id: selected.id,
+      customer_name: selected.name,
+      amount: payForm.amount,
+      payment_date: new Date().toISOString().split('T')[0],
+      payment_method: payForm.payment_method,
+      reference_number: payForm.reference_number,
+      notes: payForm.notes,
+    });
+    setCustomers(getCustomers()); // refresh to update outstanding
+    setShowPaymentForm(false);
+    setPayForm({ amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
+  };
+
+  // Reports: customers sorted by highest outstanding
+  const customersByOutstanding = customers
+    .map(c => ({ ...c, outstanding: getCustomerOutstanding(c.id) }))
+    .filter(c => c.outstanding > 0)
+    .sort((a, b) => b.outstanding - a.outstanding);
+
+  const totalOutstanding = customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+  const today = new Date();
+  // Overdue: credit sales with due_date < today and still outstanding
+  const overdueSales = creditSales.filter(s =>
+    s.due_date && new Date(s.due_date) < today && (s.amount_due || s.total_amount) > 0
+  );
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Customer Ledger (Udhaar Book)</h2>
+          <p className="text-xs text-slate-400">Grahak ka transaction history, outstanding balance, aur payments record karein</p>
+        </div>
+        {selected && outstanding > 0 && (
+          <button onClick={() => setShowPaymentForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <Wallet className="h-4 w-4" /> Record Payment
+          </button>
+        )}
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Selected Customer Outstanding</span>
+          <span className={`text-lg font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Udhaar (All Customers)</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Overdue Invoices</span>
+          <span className="text-lg font-bold text-amber-400 font-mono">{overdueSales.length}</span>
+        </div>
+      </div>
+
+      {/* Customer Selector */}
+      <div className="immersive-card rounded-xl p-4">
+        <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Select Customer</label>
+        <select
+          value={selectedId}
+          onChange={e => setSelectedId(e.target.value)}
+          className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+        >
+          <option value="">-- Select Customer --</option>
+          {customers.map(c => {
+            const out = getCustomerOutstanding(c.id);
+            return (
+              <option key={c.id} value={c.id}>
+                {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : '(Clear)'}
+              </option>
+            );
+          })}
+        </select>
+      </div>
+
+      {selected ? (
+        <>
+          {/* Customer Info */}
+          <div className="immersive-card rounded-xl p-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-bold text-slate-200">{selected.name}</p>
+                <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-500">
+                  <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{selected.phone}</span>
+                  {selected.cnic && <span>CNIC: {selected.cnic}</span>}
+                  {selected.city && <span>{selected.city}</span>}
+                </div>
+                {selected.credit_limit > 0 && (
+                  <p className="text-[10px] text-amber-400 mt-1">Credit Limit: {profile.currency} {selected.credit_limit.toLocaleString()}</p>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] text-slate-400 uppercase font-mono">Outstanding</p>
+                <p className={`text-xl font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Transaction History */}
+          <div className="immersive-card rounded-xl p-5">
+            <h3 className="text-sm font-semibold text-slate-200 mb-3">Transaction History</h3>
+            {transactions.length === 0 ? (
+              <p className="text-center py-8 text-slate-500 text-xs">Abhi koi transaction nahi hai. POS se udhaar sale karein ya payment record karein.</p>
+            ) : (
+              <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-[10px] text-slate-400 uppercase font-mono">
+                      <th className="text-left p-2">Date</th>
+                      <th className="text-left p-2">Description</th>
+                      <th className="text-right p-2 text-red-400">Debit (Udhaar)</th>
+                      <th className="text-right p-2 text-brand">Credit (Payment)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transactions.map((t, i) => (
+                      <tr key={i} className="border-b border-slate-800/30">
+                        <td className="p-2 text-slate-400 font-mono text-[10px]">{new Date(t.date).toLocaleDateString()}</td>
+                        <td className="p-2 text-slate-200">{t.description}</td>
+                        <td className="p-2 text-right text-red-400 font-mono">{t.debit > 0 ? t.debit.toLocaleString() : '-'}</td>
+                        <td className="p-2 text-right text-brand font-mono">{t.credit > 0 ? t.credit.toLocaleString() : '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-700">
+                      <td colSpan={2} className="p-2 text-right font-bold text-slate-300">Balance:</td>
+                      <td colSpan={2} className={`p-2 text-right font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="immersive-card rounded-xl p-8 text-center">
+          <Users className="h-10 w-10 mx-auto mb-3 text-slate-600" />
+          <p className="text-xs text-slate-400">Customer select karein ya naya customer banayein.</p>
+        </div>
+      )}
+
+      {/* Reports: Customers by Outstanding */}
+      {customersByOutstanding.length > 0 && (
+        <div className="immersive-card rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-amber-400" /> Customers by Outstanding Udhaar (Report)
+          </h3>
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {customersByOutstanding.map((c, i) => (
+              <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5 flex justify-between items-center">
+                <div>
+                  <span className="text-[10px] text-slate-500 font-mono">#{i + 1}</span>
+                  <span className="text-xs font-semibold text-slate-200 ml-2">{c.name}</span>
+                  <span className="text-[10px] text-slate-500 ml-2">{c.phone}</span>
+                </div>
+                <span className="text-sm font-bold font-mono text-red-400">{profile.currency} {c.outstanding.toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Record Payment Modal */}
+      {showPaymentForm && selected && (
+        <Modal title={`Record Payment — ${selected.name}`} onClose={() => setShowPaymentForm(false)}>
+          <div className="space-y-3">
+            <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 text-center">
+              <p className="text-[10px] text-slate-400 uppercase font-mono">Current Outstanding</p>
+              <p className="text-xl font-bold text-red-400 font-mono">{profile.currency} {outstanding.toLocaleString()}</p>
+            </div>
+            <Field label={`Payment Amount (${profile.currency})`}>
+              <input type="number" value={payForm.amount} onChange={e => setPayForm({...payForm, amount: Number(e.target.value)})}
+                placeholder="Enter amount"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand" />
+            </Field>
+            <Field label="Payment Method">
+              <select value={payForm.payment_method} onChange={e => setPayForm({...payForm, payment_method: e.target.value as any})}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand">
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+                <option value="upi">UPI / Transfer</option>
+                <option value="easypaisa">EasyPaisa</option>
+                <option value="bank_transfer">Bank Transfer</option>
+              </select>
+            </Field>
+            <Field label="Reference # (optional)">
+              <input type="text" value={payForm.reference_number} onChange={e => setPayForm({...payForm, reference_number: e.target.value})}
+                placeholder="Transaction ID / Receipt #"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <Field label="Notes (optional)">
+              <input type="text" value={payForm.notes} onChange={e => setPayForm({...payForm, notes: e.target.value})}
+                placeholder="Any notes..."
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+            </Field>
+            <button onClick={handleRecordPayment} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+              Record Payment
+            </button>
           </div>
         </Modal>
       )}

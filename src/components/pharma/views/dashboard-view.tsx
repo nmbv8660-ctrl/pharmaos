@@ -6,7 +6,7 @@ import {
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
   Clock, DollarSign, Activity, Download, Monitor
 } from 'lucide-react';
-import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary } from '@/lib/pharma/store';
+import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
@@ -50,10 +50,11 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       recentSales,
       totalRevenue,
       totalInventoryValue: invSummary.total_inventory_value,
+      totalUdhaar: getTotalUdhaarOutstanding(),
     };
   }, [sales, medicines, inventory]);
 
-  const { todaySalesCount, totalSalesToday, lowStockMeds, outOfStockCount, expiringCount, recentSales, totalRevenue, totalInventoryValue } = stats;
+  const { todaySalesCount, totalSalesToday, lowStockMeds, outOfStockCount, expiringCount, recentSales, totalRevenue, totalInventoryValue, totalUdhaar } = stats;
 
   // 7-day sales trend
   const trendData = useMemo(() => {
@@ -145,6 +146,16 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       border: 'border-amber-500/15',
       glow: '',
     },
+    {
+      label: 'Outstanding Udhaar',
+      value: `${currency} ${totalUdhaar.toLocaleString()}`,
+      sub: totalUdhaar > 0 ? 'Customer credit pending' : 'All clear',
+      icon: Clock,
+      color: totalUdhaar > 0 ? 'text-red-400' : 'text-brand',
+      bg: totalUdhaar > 0 ? 'bg-red-500/10' : 'bg-brand/10',
+      border: totalUdhaar > 0 ? 'border-red-500/15' : 'border-brand/15',
+      glow: '',
+    },
   ];
 
   return (
@@ -216,7 +227,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
