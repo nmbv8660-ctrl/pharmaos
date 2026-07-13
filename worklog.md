@@ -6504,3 +6504,42 @@ ANSWER TO USER'S QUESTION:
   
   This should be a separate cleanup task. The recommendation from the audit
   was to consolidate into ONE invoice parsing entry point.
+
+---
+Task ID: future-cleanup-invoice-parser-duplication
+Agent: main
+Task: Acknowledge orphaned Invoice Parser code — deferred to future cleanup
+
+ACKNOWLEDGED:
+  The user confirmed that Invoice Parser duplication (found in 4 places) is
+  intentionally NOT being cleaned up in this batch. It's a known issue deferred
+  to a future cleanup task.
+
+KNOWN ORPHANED CODE (from previous cleanup round):
+  When "Bulk CSV Import" nav item was removed from the sidebar, the
+  InvoiceParseImport component inside bulk-import-view.tsx became unreachable —
+  the file still exists but there's no navigation path to it anymore.
+
+  Current state of Invoice Parser duplication (4 places):
+  1. AI Agents Hub → "Invoice Parser" tab (text + image + CSV + Excel)
+     → ACTIVE (reachable via AI Agents Hub tab)
+     → calls /api/pharma/ai agentType:'invoice'
+  2. bulk-import-view.tsx → "InvoiceParseImport" mode (text only)
+     → ORPHANED (no nav path — "Bulk CSV Import" was removed)
+     → calls SAME /api/pharma/ai agentType:'invoice'
+  3. Bulk Processor → image upload (in AI Agents Hub → "Bulk Upload" tab)
+     → ACTIVE (reachable via AI Agents Hub → Bulk Upload tab)
+     → calls /api/pharma/delivery-scan-image
+  4. Stock Receiving → text + image scanner (separate nav item)
+     → ACTIVE (reachable via "Stock Receiving (AI)" nav item)
+     → calls /api/pharma/delivery-scan + /api/pharma/delivery-scan-image
+
+FUTURE CLEANUP RECOMMENDATION:
+  - Remove the orphaned InvoiceParseImport component from bulk-import-view.tsx
+    (it's dead code now — no navigation path reaches it)
+  - Consolidate the remaining 3 active invoice parsing UIs into ONE entry point
+  - The recommended approach from the original audit: either pick one surface
+    as the single invoice parser, or create a shared <InvoiceParser /> component
+    imported by all views that need it
+
+STATUS: Deferred — no action taken in this round. Added to future cleanup list.
