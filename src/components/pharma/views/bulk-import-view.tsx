@@ -132,7 +132,7 @@ function AISmartImport() {
       setProgress(prev => ({ ...prev, current: i }));
 
       try {
-        const res = await fetch('/api/pharma/ai-enrich', {
+        const res = await authFetch('/api/pharma/ai-enrich', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ names: batch }),
@@ -729,7 +729,7 @@ function InvoiceParseImport() {
     setParsed([]);
 
     try {
-      const res = await fetch('/api/pharma/ai', {
+      const res = await authFetch('/api/pharma/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agentType: 'invoice', data: { text: invoiceText } }),

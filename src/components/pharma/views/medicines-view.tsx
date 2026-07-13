@@ -9,6 +9,7 @@ import {
 import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummary } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
 import { logAuditEvent } from '@/lib/pharma/security';
+import { authFetch } from '@/lib/pharma/api-client';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
@@ -58,7 +59,7 @@ export function MedicinesView() {
     }
     setEstimating(true);
     try {
-      const res = await fetch('/api/pharma/price-estimator', {
+      const res = await authFetch('/api/pharma/price-estimator', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ medicines: blankPriceMeds }),

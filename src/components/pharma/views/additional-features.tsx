@@ -840,7 +840,7 @@ export function InteractionCheckerView() {
     setError(null); setLoading(true); setAnalysis(null);
     try {
       const medsData = selected.map(id => allMedicines.find(m => m.id === id)).filter(Boolean);
-      const res = await fetch('/api/pharma/interaction-checker', {
+      const res = await authFetch('/api/pharma/interaction-checker', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ medicines: medsData }),
       });

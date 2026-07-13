@@ -10,6 +10,7 @@ import {
 import {
   getMedicines, getInventory, receiveStock, type ReceivedItem
 } from '@/lib/pharma/store';
+import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine } from '@/lib/pharma/types';
 
 interface ScannedItem {
@@ -94,7 +95,7 @@ export function StockReceivingView() {
 
     try {
       const catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n');
-      const res = await fetch('/api/pharma/delivery-scan', {
+      const res = await authFetch('/api/pharma/delivery-scan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ invoiceText, catalog }),
@@ -122,7 +123,7 @@ export function StockReceivingView() {
 
     try {
       const catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n');
-      const res = await fetch('/api/pharma/delivery-scan-image', {
+      const res = await authFetch('/api/pharma/delivery-scan-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageData: uploadedImage, catalog }),

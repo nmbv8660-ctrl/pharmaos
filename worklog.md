@@ -6001,3 +6001,100 @@ SCREENSHOTS:
 
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: api-pharma-authfetch-audit
+Agent: main
+Task: Poore codebase mein har /api/pharma/* route call scan karke confirm karna ke sab jagah authFetch() use ho raha hai — plain fetch() kahin bhi na ho
+
+AUDIT METHODOLOGY:
+  1. Searched entire src/ directory for ALL occurrences of "/api/pharma/" string
+  2. Cross-referenced with `fetch(`/api/pharma` and `fetch('/api/pharma` patterns
+  3. Checked helper functions (callAPI, resilientStream) to verify they use authFetch internally
+  4. Verified middleware matcher scope: '/api/pharma/:path*' (only pharma routes are protected)
+
+COMPLETE AUDIT RESULTS:
+
+=== PLAIN fetch() CALLS FOUND AND FIXED (6 occurrences in 4 files) ===
+
+1. src/components/pharma/views/additional-features.tsx:843
+   - Route: /api/pharma/interaction-checker (Interaction Checker feature)
+   - FIX: fetch → authFetch (import already present from previous fix)
+
+2. src/components/pharma/views/stock-receiving-view.tsx:97
+   - Route: /api/pharma/delivery-scan (Stock Receiving — barcode/text scan)
+   - FIX: fetch → authFetch + added import
+
+3. src/components/pharma/views/stock-receiving-view.tsx:125
+   - Route: /api/pharma/delivery-scan-image (Stock Receiving — image scan)
+   - FIX: fetch → authFetch (import added with #2 above)
+
+4. src/components/pharma/views/medicines-view.tsx:61
+   - Route: /api/pharma/price-estimator (AI Price Estimator)
+   - FIX: fetch → authFetch + added import
+
+5. src/components/pharma/views/bulk-import-view.tsx:135
+   - Route: /api/pharma/ai-enrich (Bulk Import — AI enrichment)
+   - FIX: fetch → authFetch (import already present)
+
+6. src/components/pharma/views/bulk-import-view.tsx:732
+   - Route: /api/pharma/ai (Bulk Import — invoice text parser)
+   - FIX: fetch → authFetch (import already present)
+
+=== ALREADY USING authFetch (NO change needed — verified safe) ===
+
+- ai-features-view.tsx — uses callAPI() helper which calls authFetch internally (line 114)
+- ai-features-view.tsx:677 — authFetch('/api/pharma/purchase-orders', ...) ✅
+- store-manager-view.tsx:333 — authFetch('/api/pharma/store-manager', ...) ✅
+- store-manager-view.tsx — uses resilientStream() which calls authFetchStream internally
+- bulk-processor-view.tsx:248 — authFetch('/api/pharma/delivery-scan-image', ...) ✅
+- bulk-processor-view.tsx:629 — authFetch('/api/pharma/bulk-edit-agent', ...) ✅
+- ai-agents-view.tsx:55 — authFetch('/api/pharma/ai', ...) ✅
+- ai-agents-view.tsx:71 — authFetchStream('/api/pharma/ai', ...) ✅
+- ai-agents-view.tsx:139 — authFetch('/api/pharma/delivery-scan-image', ...) ✅
+- bulk-import-view.tsx:182 — authFetch('/api/pharma/delivery-scan-image', ...) ✅
+- additional-features.tsx:206 — authFetch('/api/pharma/purchase-orders', ...) ✅ (fixed in previous round)
+
+=== NON-/api/pharma/* ROUTES (NOT affected by this bug pattern) ===
+
+The following routes are OUTSIDE the middleware matcher ('/api/pharma/:path*') and
+use a different auth model (account_id parameter + server-side checks). They are
+NOT affected by the "missing Authorization header → 401" bug because the middleware
+doesn't intercept them:
+
+- /api/devices (pricing.ts:540) — uses account_id query param
+- /api/payments/plan-status (pharma-app-shell.tsx:261,336) — uses account_id query param
+- /api/payments/sync-plan (pharma-app-shell.tsx:165) — uses account_id in body
+- /api/payments/request (payment-request-view.tsx:114) — uses account_id in body
+- /api/payments/requests (payment-requests-panel.tsx:44) — uses account_id query param
+- /api/payments/approve (payment-requests-panel.tsx:63) — server-side Platform Admin check
+- /api/payments/reject (payment-requests-panel.tsx:107) — server-side Platform Admin check
+- /api/payments/sync-license-key (payment-requests-panel.tsx:76) — uses account_id in body
+- /api/payments/stores-status (payment-requests-panel.tsx:408) — Platform Admin only
+
+These routes don't need authFetch because they're not protected by the middleware.
+However, they use a WEAKER auth model (account_id as parameter, which could be
+guessed). This is a separate security concern but NOT the bug pattern the user
+asked about.
+
+VERIFICATION:
+
+Final grep for plain fetch('/api/pharma/*'):
+  $ rg "fetch\(['\"\`]/api/pharma" src/
+  → No matches found ✅
+
+Final grep for fetch(.*api/pharma in lib files:
+  $ rg "fetch\(.*api/pharma" src/lib/
+  → No matches found ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+SUMMARY:
+- 6 plain fetch() calls to /api/pharma/* routes were found and fixed
+- All 6 are now using authFetch() which attaches the Bearer session token
+- 4 files modified: additional-features.tsx, stock-receiving-view.tsx,
+  medicines-view.tsx, bulk-import-view.tsx
+- 2 files needed new import { authFetch } added (stock-receiving-view, medicines-view)
+- 2 files already had the import (additional-features, bulk-import-view)
+- Zero plain fetch('/api/pharma/*') calls remain in the entire codebase
