@@ -7006,3 +7006,52 @@ FILES MODIFIED:
 NOTE: The original src/lib/pharma/medicines.json is kept (not deleted) because
 the API route might still reference it in future. But it's no longer imported
 into the client bundle.
+
+---
+Task ID: owner-panel-bugfixes-batch
+Agent: main
+Task: Fix 6 bugs reported in Owner panel
+
+BUG 1 & 2 — Audit Log + License & Security: "setFingerprint is not defined"
+  File: src/components/pharma/views/security-view.tsx line 109
+  Root cause: `setFingerprint(getDeviceFingerprint())` was called in the `refresh()`
+  function, but no `fingerprint` state was declared. The variable `fingerprint`
+  was referenced on line 505 but never declared via useState.
+  Fix: Added `const [fingerprint, setFingerprint] = useState('');` to the state
+  declarations (line 77).
+
+BUG 3 — Renew Plan: Setup fee charged again on renewal
+  File: src/components/pharma/views/payment-request-view.tsx line 67
+  Root cause: `const totalAmount = amount + plan.setupFee;` always added setup fee,
+  even when the account already had a plan (renewal scenario).
+  Fix: Added renewal detection — `isRenewal = !!(existingPlan && (existingPlan.license_key
+  || existingPlan.amc_expires_at))`. Setup fee is 0 for renewals.
+  UI: Shows "Setup Fee (waived — renewal)" with strikethrough when isRenewal is true.
+
+BUG 4 — Stock Receiving (AI) visible to Seller
+  File: src/components/pharma/pharma-app-shell.tsx line 514
+  Root cause: Seller nav array included `{ route: 'stock-receiving', label: 'Stock
+  Receiving (AI)', icon: Truck }` — visible to sellers.
+  Fix: Removed the stock-receiving nav item from the seller array. Manager still has it
+  (line 527). Route guard on line 837 (`currentRole !== 'seller'`) already blocks direct
+  access.
+
+BUG 5 — Online Orders visibility for Manager
+  Already correct — Manager nav already includes 'online-orders' (line 529).
+  No change needed.
+
+BUG 6 — Purchase Orders in Supplier Payments: not clickable + not printable
+  File: src/components/pharma/views/additional-features.tsx
+  Root cause: PO cards were static divs — no expand/collapse, no print, limited to
+  showing 3 items with "+N more items" text.
+  Fix: Created new `POCard` component with:
+  - Clickable cards — click to expand/collapse ALL items in a table format
+  - Print button per PO — opens new window with formatted PO document
+  - Expanded view shows: #, Medicine Name, Stock, Qty, Supplier, Cost columns
+  - Grand Total row at bottom
+  - Print document includes: PO header, status badge, item table, grand total, notes
+  - Auto-triggers window.print() on load
+  Added `Printer` icon to imports.
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

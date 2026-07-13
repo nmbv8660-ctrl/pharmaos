@@ -64,7 +64,15 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
 
   const plan = getPlan(selectedTier);
   const amount = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
-  const totalAmount = amount + plan.setupFee;
+
+  // BUG FIX: Setup fee should only be charged ONCE (first-time purchase).
+  // On renewal, only the monthly/yearly fee is charged — NOT the setup fee.
+  // We detect renewal by checking if the account already has a plan with
+  // an active or past license (license_key exists = previously purchased).
+  const existingPlan = getAccountPlan();
+  const isRenewal = !!(existingPlan && (existingPlan.license_key || existingPlan.amc_expires_at));
+  const setupFee = isRenewal ? 0 : plan.setupFee;
+  const totalAmount = amount + setupFee;
 
   // Pre-fill customer name from account
   useEffect(() => {
@@ -241,8 +249,8 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
             <span>Rs. {amount.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-slate-400">
-            <span>Setup Fee (one-time)</span>
-            <span>Rs. {plan.setupFee.toLocaleString()}</span>
+            <span>Setup Fee {isRenewal ? '(waived — renewal)' : '(one-time)'}</span>
+            <span className={isRenewal ? 'text-brand line-through' : ''}>Rs. {plan.setupFee.toLocaleString()}{isRenewal ? '  0' : ''}</span>
           </div>
           <div className="flex justify-between text-brand font-bold pt-1 border-t border-slate-800">
             <span>Total Payable</span>

@@ -511,7 +511,6 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
       { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
       { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
-      { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },

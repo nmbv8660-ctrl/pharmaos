@@ -7,7 +7,7 @@ import {
   Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
   ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
   Award, AlertOctagon, Search, Users, UserCog, Sparkles,
-  Edit, Wallet
+  Edit, Wallet, Printer
 } from 'lucide-react';
 import {
   getMedicines, getSales, getReturns, processReturn,
@@ -380,6 +380,7 @@ export function SupplierPaymentsView() {
 
       {/* ============================================================ */}
       {/* PURCHASE ORDER HISTORY (DB-backed, cross-device)              */}
+      {/* Clickable to expand all items + Print button per PO           */}
       {/* ============================================================ */}
       {dbPurchaseOrders.length > 0 && (
         <div className="immersive-card rounded-xl p-5">
@@ -387,34 +388,9 @@ export function SupplierPaymentsView() {
             <Package className="h-4 w-4 text-brand" />
             Purchase Order History (DB-backed)
           </h3>
-          <div className="space-y-2 max-h-96 overflow-y-auto">
+          <div className="space-y-2 max-h-[500px] overflow-y-auto">
             {dbPurchaseOrders.map(po => (
-              <div key={po.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <span className="text-xs font-bold text-slate-200">PO #{po.id.slice(-8)}</span>
-                    <span className="ml-2 text-[10px] text-slate-400">{po.po_date}</span>
-                  </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
-                    po.status === 'pending-delivery' ? 'bg-amber-500/20 text-amber-300' :
-                    po.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300' :
-                    'bg-red-500/20 text-red-300'
-                  }`}>{po.status}</span>
-                </div>
-                <div className="text-[10px] text-slate-400 mb-1">
-                  {po.items.length} items | Total: {profile.currency} {po.grand_total.toLocaleString()}
-                </div>
-                <div className="space-y-1">
-                  {po.items.slice(0, 3).map((it: any, i: number) => (
-                    <div key={i} className="text-[10px] text-slate-300 flex justify-between">
-                      <span>{it.medicine_name} × {it.suggested_quantity}</span>
-                      <span className="text-slate-400">{profile.currency} {(it.estimated_cost || 0).toLocaleString()}</span>
-                    </div>
-                  ))}
-                  {po.items.length > 3 && <span className="text-[10px] text-slate-500">+{po.items.length - 3} more items</span>}
-                </div>
-                {po.notes && <p className="text-[10px] text-slate-500 italic mt-1">{po.notes}</p>}
-              </div>
+              <POCard key={po.id} po={po} currency={profile.currency} />
             ))}
           </div>
         </div>
@@ -2106,6 +2082,143 @@ export function InventoryFinancingView() {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PURCHASE ORDER CARD — clickable to expand all items + Print
+// ============================================================
+function POCard({ po, currency }: { po: any; currency: string }) {
+  const [expanded, setExpanded] = useState(false);
+
+  const handlePrint = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    if (!printWindow) return;
+    const itemsHtml = po.items.map((it: any, i: number) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${it.medicine_name || 'Unknown'}</td>
+        <td style="text-align:center">${it.current_stock ?? '-'}</td>
+        <td style="text-align:center">${it.suggested_quantity || 0}</td>
+        <td style="text-align:right">${currency} ${(it.estimated_cost || 0).toLocaleString()}</td>
+      </tr>
+    `).join('');
+    printWindow.document.write(`
+      <html><head><title>PO ${po.id.slice(-8)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 20px; color: #1a1a1a; }
+        h1 { font-size: 20px; margin-bottom: 5px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .info { font-size: 12px; color: #555; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f0f0f0; padding: 8px; text-align: left; font-size: 12px; border: 1px solid #ddd; }
+        td { padding: 6px 8px; font-size: 11px; border: 1px solid #ddd; }
+        .total { font-weight: bold; font-size: 14px; margin-top: 15px; text-align: right; }
+        .notes { font-size: 10px; color: #777; margin-top: 10px; font-style: italic; }
+        .status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+      </style>
+      </head><body>
+      <div class="header">
+        <div>
+          <h1>Purchase Order</h1>
+          <div class="info">PO #: ${po.id.slice(-8)} | Date: ${po.po_date}</div>
+        </div>
+        <div>
+          <span class="status" style="background:${po.status === 'pending-delivery' ? '#fef3c7' : po.status === 'delivered' ? '#d1fae5' : '#fee2e2'}; color:${po.status === 'pending-delivery' ? '#92400e' : po.status === 'delivered' ? '#065f46' : '#991b1b'}">${po.status}</span>
+        </div>
+      </div>
+      <div class="info">Expected Delivery: ${po.expected_delivery_date || 'N/A'}</div>
+      <table>
+        <thead><tr><th>#</th><th>Medicine Name</th><th>Current Stock</th><th>Order Qty</th><th>Est. Cost</th></tr></thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+      <div class="total">Grand Total: ${currency} ${po.grand_total.toLocaleString()}</div>
+      ${po.notes ? `<div class="notes">${po.notes}</div>` : ''}
+      <script>window.onload = () => window.print();</script>
+      </body></html>
+    `);
+    printWindow.document.close();
+  };
+
+  return (
+    <div
+      className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 cursor-pointer hover:border-brand/40 transition-colors"
+      onClick={() => setExpanded(!expanded)}
+    >
+      <div className="flex justify-between items-start mb-2">
+        <div>
+          <span className="text-xs font-bold text-slate-200">PO #{po.id.slice(-8)}</span>
+          <span className="ml-2 text-[10px] text-slate-400">{po.po_date}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handlePrint}
+            className="text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer"
+            title="Print this Purchase Order"
+          >
+            <Printer className="h-3 w-3" /> Print
+          </button>
+          <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+            po.status === 'pending-delivery' ? 'bg-amber-500/20 text-amber-300' :
+            po.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300' :
+            'bg-red-500/20 text-red-300'
+          }`}>{po.status}</span>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 mb-1">
+        {po.items.length} items | Total: {currency} {po.grand_total.toLocaleString()}
+        <span className="ml-2 text-brand">{expanded ? '▲ Click to collapse' : '▼ Click to view all items'}</span>
+      </div>
+      {/* Collapsed: show first 3 items */}
+      {!expanded && (
+        <div className="space-y-1">
+          {po.items.slice(0, 3).map((it: any, i: number) => (
+            <div key={i} className="text-[10px] text-slate-300 flex justify-between">
+              <span>{it.medicine_name} × {it.suggested_quantity}</span>
+              <span className="text-slate-400">{currency} {(it.estimated_cost || 0).toLocaleString()}</span>
+            </div>
+          ))}
+          {po.items.length > 3 && <span className="text-[10px] text-slate-500">+{po.items.length - 3} more items (click to expand)</span>}
+        </div>
+      )}
+      {/* Expanded: show ALL items in a table */}
+      {expanded && (
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-[10px]">
+            <thead>
+              <tr className="border-b border-slate-700 text-slate-400">
+                <th className="text-left p-1">#</th>
+                <th className="text-left p-1">Medicine Name</th>
+                <th className="text-center p-1">Stock</th>
+                <th className="text-center p-1">Qty</th>
+                <th className="text-center p-1">Supplier</th>
+                <th className="text-right p-1">Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {po.items.map((it: any, i: number) => (
+                <tr key={i} className="border-b border-slate-800/30">
+                  <td className="p-1 text-slate-500">{i + 1}</td>
+                  <td className="p-1 text-slate-200">{it.medicine_name || 'Unknown'}</td>
+                  <td className="p-1 text-center text-slate-400">{it.current_stock ?? '-'}</td>
+                  <td className="p-1 text-center text-slate-200 font-mono">{it.suggested_quantity || 0}</td>
+                  <td className="p-1 text-center text-slate-400">{it.supplier_name || '-'}</td>
+                  <td className="p-1 text-right text-slate-300 font-mono">{currency} {(it.estimated_cost || 0).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-slate-700">
+                <td colSpan={5} className="p-1 text-right font-bold text-slate-300">Grand Total:</td>
+                <td className="p-1 text-right font-bold font-mono text-brand">{currency} {po.grand_total.toLocaleString()}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+      {po.notes && <p className="text-[10px] text-slate-500 italic mt-1">{po.notes}</p>}
     </div>
   );
 }

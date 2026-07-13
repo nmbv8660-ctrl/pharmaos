@@ -74,6 +74,7 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
   const [license, setLicense] = useState<any>(null);
   const [amcActive, setAmcActive] = useState(false);
   const [amcDays, setAmcDays] = useState(0);
+  const [fingerprint, setFingerprint] = useState('');
   const [dbDevices, setDbDevices] = useState<DeviceInfo[]>([]);
   const [devicesLoading, setDevicesLoading] = useState(false);
 
