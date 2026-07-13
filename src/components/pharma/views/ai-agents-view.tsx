@@ -12,6 +12,7 @@ import {
   getSuppliers, bulkImportMedicines, getInventorySummary,
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
+import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 import { BulkProcessorView } from './bulk-processor-view';
 
@@ -120,46 +121,39 @@ export function AIAgentsView() {
   };
 
   // ===== Invoice Parser Upload Handlers (Image / CSV / Excel) =====
-  const handleInvoiceImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInvoiceImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
     setScanning(true);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result as string;
-      try {
-        const res = await authFetch('/api/pharma/delivery-scan-image', {
-          method: 'POST',
-          body: JSON.stringify({ imageData: base64, catalog: '' }),
-        });
-        const ct = res.headers.get('content-type') || '';
-        if (!ct.includes('application/json')) {
-          const t = await res.text();
-          throw new Error(`Server returned non-JSON response (${res.status}). ${t.substring(0, 100)}`);
-        }
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error || 'Image scan failed');
-        const items = json.items || [];
-        if (items.length > 0) {
-          const lines = items.map((item: any) =>
-            `${item.medicine_name || 'Unknown'} | Qty: ${item.quantity || 0} | ${item.pack_unit || 'Strip'} | Rate: ${item.purchase_price || 0} | MRP: ${item.mrp || 0}`
-          );
-          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
-        } else {
-          setError('No items detected in image');
-        }
-      } catch (err: any) {
-        setError(err.message || 'Image scan failed');
-      } finally {
-        setScanning(false);
+    try {
+      // PERF: Resize image before sending to VLM — reduces payload from ~5MB to ~200KB
+      const base64 = await resizeImageForOCR(file, 1280, 0.8);
+      const res = await authFetch('/api/pharma/delivery-scan-image', {
+        method: 'POST',
+        body: JSON.stringify({ imageData: base64, catalog: '' }),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        const t = await res.text();
+        throw new Error(`Server returned non-JSON response (${res.status}). ${t.substring(0, 100)}`);
       }
-    };
-    reader.onerror = () => {
-      setError('Failed to read image file');
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Image scan failed');
+      const items = json.items || [];
+      if (items.length > 0) {
+        const lines = items.map((item: any) =>
+          `${item.medicine_name || 'Unknown'} | Qty: ${item.quantity || 0} | ${item.pack_unit || 'Strip'} | Rate: ${item.purchase_price || 0} | MRP: ${item.mrp || 0}`
+        );
+        setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
+      } else {
+        setError('No items detected in image');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Image scan failed');
+    } finally {
       setScanning(false);
-    };
-    reader.readAsDataURL(file);
+    }
     e.target.value = '';
   };
 

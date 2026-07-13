@@ -147,7 +147,8 @@ function buildStoreData() {
     // The summary already has all the counts and values pre-calculated
     medicineCount: invSummary.total_catalog,
     // Only send inventory medicine IDs (not full objects) — for actively-stocked filter
-    inventoryMedIds: inventory.map(i => i.medicine_id),
+    // PERF: Removed inventoryMedIds — server route doesn't use it, and it was
+    // sending thousands of IDs in the payload unnecessarily.
     // Send only actively-stocked medicine names + key details (not 200 full objects)
     stockedMedicines: invSummary.low_stock_medicines.slice(0, 20).map(m => ({
       name: m.name,

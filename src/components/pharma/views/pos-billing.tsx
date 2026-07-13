@@ -6,7 +6,7 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
@@ -100,6 +100,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     const timer = setTimeout(() => setDebouncedQuery(searchQuery), isBarcodeLike ? 50 : 300);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  // PERF: Batch-compute all customer outstanding balances ONCE (avoids N+1 reads per render)
+  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers, cart]);
 
   // BARCODE SCANNING: Handle Enter key — if input matches a medicine's barcode
   // exactly, add it to cart instantly (USB scanners send Enter after the code).
@@ -385,8 +388,8 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
         return;
       }
 
-      // Credit-limit enforcement
-      const currentOutstanding = getCustomerOutstanding(customer.id);
+      // Credit-limit enforcement (uses batched Map for outstanding lookup)
+      const currentOutstanding = outstandingMap.get(customer.id) || 0;
       const newTotalOutstanding = currentOutstanding + (total - creditAmountPaid);
       if (customer.credit_limit > 0 && newTotalOutstanding > customer.credit_limit) {
         const overBy = newTotalOutstanding - customer.credit_limit;
@@ -688,7 +691,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                           >
                             <option value="">-- Select Customer --</option>
                             {customers.map(c => {
-                              const out = getCustomerOutstanding(c.id);
+                              const out = outstandingMap.get(c.id) || 0;
                               return (
                                 <option key={c.id} value={c.id}>
                                   {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : ''}

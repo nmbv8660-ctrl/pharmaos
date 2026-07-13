@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
+import { resizeImageForOCR as resizeImageForOCRShared } from '@/lib/pharma/image-utils';
 import {
   isAMCActive, logAuditEvent, getLicense
 } from '@/lib/pharma/security';
@@ -166,37 +167,10 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
   // typically reduce the payload 10-20× (to ~150-400KB) which the VLM
   // processes in 5-15s. OCR accuracy is preserved because prescription text
   // is large enough to remain legible at 1280px.
+  // PERF: Image resize utility extracted to shared @/lib/pharma/image-utils.ts
+  // Used by Prescription OCR + all delivery-scan call sites
   const resizeImageForOCR = (file: File, maxDim: number = 1280, quality: number = 0.8): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Failed to read image file'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('Failed to decode image'));
-        img.onload = () => {
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            const scale = maxDim / Math.max(width, height);
-            width = Math.round(width * scale);
-            height = Math.round(height * scale);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            reject(new Error('Canvas not supported'));
-            return;
-          }
-          ctx.drawImage(img, 0, 0, width, height);
-          // JPEG keeps the payload small. PNG originals get re-encoded as JPEG.
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          resolve(dataUrl);
-        };
-        img.src = reader.result as string;
-      };
-      reader.readAsDataURL(file);
-    });
+    return resizeImageForOCRShared(file, maxDim, quality);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

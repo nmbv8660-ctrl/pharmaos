@@ -32,6 +32,7 @@ import {
   type UploadHistoryEntry
 } from '@/lib/pharma/upload-history';
 import { authFetch } from '@/lib/pharma/api-client';
+import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 
 type InputTab = 'paste' | 'csv' | 'image';
 type PasteFormat = 'csv' | 'raw';
@@ -233,13 +234,8 @@ export function BulkProcessorView() {
         const file = files[fi];
         setImageFileName(file.name);
 
-        // Read file as base64
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = () => reject(new Error(`Failed to read: ${file.name}`));
-          reader.readAsDataURL(file);
-        });
+        // Read file as base64 — PERF: Resize before sending to VLM
+        const base64 = await resizeImageForOCR(file, 1280, 0.8);
 
         newImages.push(file.name);
 

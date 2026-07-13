@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { bulkImportMedicines, getMedicines } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
+import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
 const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
@@ -175,40 +176,33 @@ function AISmartImport() {
   };
 
   // ===== Upload Handlers (Image / CSV / Excel) =====
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
     setScanning(true);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result as string;
-      try {
-        const res = await authFetch('/api/pharma/delivery-scan-image', {
-          method: 'POST',
-          body: JSON.stringify({ imageData: base64, catalog: '' }),
-        });
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error || 'Image scan failed');
-        const names = (json.items || [])
-          .map((item: any) => item.medicine_name)
-          .filter(Boolean);
-        if (names.length > 0) {
-          setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
-        } else {
-          setError('No medicines detected in image');
-        }
-      } catch (err: any) {
-        setError(err.message || 'Image scan failed');
-      } finally {
-        setScanning(false);
+    try {
+      // PERF: Resize image before sending to VLM
+      const base64 = await resizeImageForOCR(file, 1280, 0.8);
+      const res = await authFetch('/api/pharma/delivery-scan-image', {
+        method: 'POST',
+        body: JSON.stringify({ imageData: base64, catalog: '' }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Image scan failed');
+      const names = (json.items || [])
+        .map((item: any) => item.medicine_name)
+        .filter(Boolean);
+      if (names.length > 0) {
+        setInputText(prev => (prev.trim() ? prev.trim() + '\n' : '') + names.join('\n'));
+      } else {
+        setError('No medicines detected in image');
       }
-    };
-    reader.onerror = () => {
-      setError('Failed to read image file');
+    } catch (err: any) {
+      setError(err.message || 'Image scan failed');
+    } finally {
       setScanning(false);
-    };
-    reader.readAsDataURL(file);
+    }
     e.target.value = '';
   };
 

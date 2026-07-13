@@ -118,13 +118,15 @@ export function MedicinesView() {
       return true;
     });
     if (!q) return preFiltered;
+    // PERF: Pass 50 as maxResults instead of preFiltered.length — avoids sorting
+    // and returning ALL matches when we only display PAGE_SIZE (50) at a time.
     const results = fuzzySearch(preFiltered, q, [
       { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
       { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
       { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
       { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
       { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
-    ], preFiltered.length);
+    ], 50);
     return results.map(r => r.item);
   }, [medicines, debouncedQuery, categoryFilter, groupFilter, stockFilter]);
 

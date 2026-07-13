@@ -20,7 +20,7 @@ import {
   exportAllData, importAllData, getProfile, getInventory, saveProfile,
   // Udhaar (Customer Credit)
   getCustomers, addCustomer, updateCustomer, deleteCustomer,
-  getCustomerOutstanding, getTotalUdhaarOutstanding,
+  getCustomerOutstanding, getTotalUdhaarOutstanding, getAllCustomerOutstandings,
   getCustomerPayments, addCustomerPayment,
   getCustomerCreditSales, getCustomerPaymentsById
 } from '@/lib/pharma/store';
@@ -1379,7 +1379,13 @@ export function CustomersView({ currentRole }: { currentRole: 'owner' | 'manager
     (c.cnic || '').includes(search)
   );
 
-  const totalOutstanding = customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+  // PERF: Batch-compute all outstanding balances ONCE instead of per-customer N+1 reads
+  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+  const totalOutstanding = useMemo(() => {
+    let sum = 0;
+    for (const v of outstandingMap.values()) sum += v;
+    return sum;
+  }, [outstandingMap]);
   const totalCreditLimit = customers.reduce((sum, c) => sum + c.credit_limit, 0);
 
   return (
@@ -1432,7 +1438,7 @@ export function CustomersView({ currentRole }: { currentRole: 'owner' | 'manager
         ) : (
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {filtered.map(c => {
-              const outstanding = getCustomerOutstanding(c.id);
+              const outstanding = outstandingMap.get(c.id) || 0;
               const overLimit = c.credit_limit > 0 && outstanding > c.credit_limit;
               return (
                 <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
@@ -1557,7 +1563,9 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
   }, []);
 
   const selected = customers.find(c => c.id === selectedId);
-  const outstanding = selected ? getCustomerOutstanding(selected.id) : 0;
+  // PERF: Batch-compute all outstanding balances ONCE
+  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+  const outstanding = selected ? (outstandingMap.get(selected.id) || 0) : 0;
   const creditSales = selected ? getCustomerCreditSales(selected.id) : [];
   const payments = selected ? getCustomerPaymentsById(selected.id) : [];
 
@@ -1598,13 +1606,17 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
     setPayForm({ amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
   };
 
-  // Reports: customers sorted by highest outstanding
+  // Reports: customers sorted by highest outstanding (uses batched Map)
   const customersByOutstanding = customers
-    .map(c => ({ ...c, outstanding: getCustomerOutstanding(c.id) }))
+    .map(c => ({ ...c, outstanding: outstandingMap.get(c.id) || 0 }))
     .filter(c => c.outstanding > 0)
     .sort((a, b) => b.outstanding - a.outstanding);
 
-  const totalOutstanding = customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+  const totalOutstanding = useMemo(() => {
+    let sum = 0;
+    for (const v of outstandingMap.values()) sum += v;
+    return sum;
+  }, [outstandingMap]);
   const today = new Date();
   // Overdue: credit sales with due_date < today and still outstanding
   const overdueSales = creditSales.filter(s =>
@@ -1651,7 +1663,7 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
         >
           <option value="">-- Select Customer --</option>
           {customers.map(c => {
-            const out = getCustomerOutstanding(c.id);
+            const out = outstandingMap.get(c.id) || 0;
             return (
               <option key={c.id} value={c.id}>
                 {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : '(Clear)'}

@@ -11,6 +11,7 @@ import {
   getMedicines, getInventory, receiveStock, type ReceivedItem
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
+import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 import type { Medicine } from '@/lib/pharma/types';
 
 interface ScannedItem {
@@ -53,8 +54,8 @@ export function StockReceivingView() {
     setMedicines(getMedicines());
   }, []);
 
-  // Handle image file selection
-  const handleImageFile = (file: File) => {
+  // Handle image file selection — PERF: resize before storing to reduce VLM payload
+  const handleImageFile = async (file: File) => {
     setError(null);
     if (!file.type.startsWith('image/')) {
       setError('Sirf image file upload karein (JPG, PNG, etc.)');
@@ -65,15 +66,17 @@ export function StockReceivingView() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
-      setUploadedImage(dataUrl);
-      setImagePreview(dataUrl);
+    try {
+      // PERF: Resize to 1280px JPEG q=0.8 — reduces payload from ~5MB to ~200KB
+      // This prevents VLM timeout errors and speeds up OCR processing.
+      const resizedDataUrl = await resizeImageForOCR(file, 1280, 0.8);
+      setUploadedImage(resizedDataUrl);
+      setImagePreview(resizedDataUrl);
       setScannedItems([]);
       setSupplierInfo(null);
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      setError('Image process nahi ho saki: ' + (err.message || 'Unknown error'));
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {

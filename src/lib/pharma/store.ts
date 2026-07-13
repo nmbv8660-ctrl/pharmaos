@@ -1941,9 +1941,44 @@ export function getCustomerOutstanding(customerId: string): number {
   return totalCredit - totalPaid;
 }
 
-export function getTotalUdhaarOutstanding(): number {
+// PERF OPTIMIZATION: Batch version — reads getSales() + getCustomerPayments() ONCE
+// instead of N times (once per customer). Used by dashboard, customer list, and
+// customer ledger to avoid N+1 localStorage reads.
+export function getAllCustomerOutstandings(): Map<string, number> {
+  const allSales = getSales();
+  const allPayments = getCustomerPayments();
   const customers = getCustomers();
-  return customers.reduce((sum, c) => sum + getCustomerOutstanding(c.id), 0);
+  const result = new Map<string, number>();
+
+  // Pre-aggregate credit sales by customer_id
+  const creditByCustomer = new Map<string, number>();
+  for (const s of allSales) {
+    if (s.payment_method === 'credit' && s.customer_id) {
+      creditByCustomer.set(s.customer_id, (creditByCustomer.get(s.customer_id) || 0) + (s.amount_due || s.total_amount));
+    }
+  }
+
+  // Pre-aggregate payments by customer_id
+  const paidByCustomer = new Map<string, number>();
+  for (const p of allPayments) {
+    paidByCustomer.set(p.customer_id, (paidByCustomer.get(p.customer_id) || 0) + p.amount);
+  }
+
+  // Build result map
+  for (const c of customers) {
+    const credit = creditByCustomer.get(c.id) || 0;
+    const paid = paidByCustomer.get(c.id) || 0;
+    result.set(c.id, credit - paid);
+  }
+  return result;
+}
+
+export function getTotalUdhaarOutstanding(): number {
+  // PERF: Use batched version to avoid N+1 reads
+  const outstandings = getAllCustomerOutstandings();
+  let total = 0;
+  for (const val of outstandings.values()) total += val;
+  return total;
 }
 
 // Get all credit sales for a customer (for ledger display)

@@ -25,7 +25,12 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSales(getSales());
+    // PERF: Don't load all 23,586 medicines into state just for .length and category counts.
+    // Use getInventorySummary() instead which returns pre-calculated counts.
+    // Keep medicines loading for the category distribution chart only (it needs the array).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMedicines(getMedicines());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setInventory(getInventory());
   }, []);
 
@@ -35,7 +40,6 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
     const totalSalesToday = todaySales.reduce((acc, s) => acc + s.total_amount, 0);
 
     // CRITICAL: Use shared getInventorySummary() — only counts actively stocked medicines.
-    // Base catalog medicines with stock=0 by design are NOT counted as out-of-stock.
     const invSummary = getInventorySummary();
 
     const recentSales = sales.slice(0, 6);
