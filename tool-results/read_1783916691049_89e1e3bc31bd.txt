@@ -1,0 +1,821 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useRef, useEffect } from 'react';
+     4→import { motion, AnimatePresence } from 'framer-motion';
+     5→import {
+     6→  Bot, Send, Lock, ShieldCheck, RefreshCw,
+     7→  User, Sparkles, FileText, Check, X, ShoppingCart,
+     8→  TrendingUp, Package, Calendar, Info, AlertCircle,
+     9→  Stethoscope, FlaskConical, Pill, Briefcase
+    10→} from 'lucide-react';
+    11→import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
+    12→import { resilientStream } from '@/lib/pharma/resilient-stream';
+    13→import { isAMCActive } from '@/lib/pharma/security';
+    14→import {
+    15→  getSales, getMedicines, getExpenses, getSellers,
+    16→  getReturns, getExpiryAlerts, getProfile, getInventory, getInventorySummary
+    17→} from '@/lib/pharma/store';
+    18→
+    19→interface ChatMessage {
+    20→  role: 'user' | 'assistant';
+    21→  content: string;
+    22→  purchaseOrder?: any; // attached draft PO if action was 'draft_purchase_order'
+    23→}
+    24→
+    25→type ManagerRole = 'manager' | 'doctor' | 'researcher' | 'pharmacist';
+    26→
+    27→const ROLE_CONFIG: Record<ManagerRole, {
+    28→  label: string;
+    29→  icon: typeof Briefcase;
+    30→  color: string;
+    31→  bgColor: string;
+    32→  borderColor: string;
+    33→  textColor: string;
+    34→  description: string;
+    35→  placeholder: string;
+    36→}> = {
+    37→  manager: {
+    38→    label: 'Manager',
+    39→    icon: Briefcase,
+    40→    color: 'amber',
+    41→    bgColor: 'bg-amber-500/10',
+    42→    borderColor: 'border-amber-500/30',
+    43→    textColor: 'text-amber-400',
+    44→    description: 'Business insights, sales, stock, procurement',
+    45→    placeholder: "Apne store ki sales, stock, profit ya purchase order ke baare mein poochein...",
+    46→  },
+    47→  doctor: {
+    48→    label: 'Doctor',
+    49→    icon: Stethoscope,
+    50→    color: 'red',
+    51→    bgColor: 'bg-red-500/10',
+    52→    borderColor: 'border-red-500/30',
+    53→    textColor: 'text-red-400',
+    54→    description: 'Clinical advice, drug interactions, dosage',
+    55→    placeholder: 'Medicine interactions, dosage, contraindications, ya patient safety ke baare mein poochein...',
+    56→  },
+    57→  researcher: {
+    58→    label: 'Researcher',
+    59→    icon: FlaskConical,
+    60→    color: 'sky',
+    61→    bgColor: 'bg-sky-500/10',
+    62→    borderColor: 'border-sky-500/30',
+    63→    textColor: 'text-sky-400',
+    64→    description: 'Pharmacoeconomics, evidence, market analysis',
+    65→    placeholder: 'Market trends, pharmacoeconomics, regulatory ya research questions poochein...',
+    66→  },
+    67→  pharmacist: {
+    68→    label: 'Pharmacist',
+    69→    icon: Pill,
+    70→    color: 'brand',
+    71→    bgColor: 'bg-brand/10',
+    72→    borderColor: 'border-brand/30',
+    73→    textColor: 'text-brand',
+    74→    description: 'OTC advice, patient counseling, dispensing',
+    75→    placeholder: 'OTC recommendations, patient counseling, ya dispensing questions poochein...',
+    76→  },
+    77→};
+    78→
+    79→const QUICK_SUGGESTIONS_BY_ROLE: Record<ManagerRole, Array<{ label: string; icon: typeof TrendingUp }>> = {
+    80→  manager: [
+    81→    { label: 'Pichle mahine ki progress', icon: TrendingUp },
+    82→    { label: 'Kitna stock hai', icon: Package },
+    83→    { label: 'Kia expiry qareeb hai', icon: Calendar },
+    84→    { label: 'Purchase order banao', icon: ShoppingCart },
+    85→    { label: 'Seller report dikhao', icon: User },
+    86→    { label: 'Aaj ki sales', icon: TrendingUp },
+    87→  ],
+    88→  doctor: [
+    89→    { label: 'Amoxicillin + warfarin interaction?', icon: Stethoscope },
+    90→    { label: 'Pediatric paracetamol dosing', icon: Stethoscope },
+    91→    { label: 'Pregnancy category drugs', icon: Stethoscope },
+    92→    { label: 'Metformin renal dosing', icon: Stethoscope },
+    93→    { label: 'Antibiotic stewardship tips', icon: Stethoscope },
+    94→    { label: 'Hypertension first-line therapy', icon: Stethoscope },
+    95→  ],
+    96→  researcher: [
+    97→    { label: 'Generic vs brand cost analysis', icon: FlaskConical },
+    98→    { label: 'Flu season demand forecast', icon: FlaskConical },
+    99→    { label: 'DRAP Schedule H compliance', icon: FlaskConical },
+   100→    { label: 'Biosimilar market trends', icon: FlaskConical },
+   101→    { label: 'Top 10 profitable drug classes', icon: FlaskConical },
+   102→    { label: 'Cold chain storage guidelines', icon: FlaskConical },
+   103→  ],
+   104→  pharmacist: [
+   105→    { label: 'Dry cough OTC recommendation', icon: Pill },
+   106→    { label: 'Acne treatment OTC', icon: Pill },
+   107→    { label: 'Stomach ulcer counseling', icon: Pill },
+   108→    { label: 'Inhaler technique guide', icon: Pill },
+   109→    { label: 'Iron supplement advice', icon: Pill },
+   110→    { label: 'Diabetes foot care tips', icon: Pill },
+   111→  ],
+   112→};
+   113→
+   114→const PO_KEYWORDS = [
+   115→  'purchase order', 'banao', 'reorder', 'stock order', 'po banao',
+   116→  'po draft', 'draft po', 'procurement',
+   117→];
+   118→
+   119→function isPORequest(query: string): boolean {
+   120→  const q = query.toLowerCase();
+   121→  return PO_KEYWORDS.some(k => q.includes(k));
+   122→}
+   123→
+   124→function buildStoreData() {
+   125→  // CRITICAL: Keep payload SMALL for fast AI responses (under 20 seconds).
+   126→  // Previously sent 200 full medicine objects + 100 sale objects + full inventory
+   127→  // = 50KB+ payload that slowed down the API call and caused timeouts.
+   128→  // Now we only send the pre-calculated summary + minimal raw data.
+   129→  const invSummary = getInventorySummary();
+   130→  const inventory = getInventory();
+   131→  const sales = getSales();
+   132→  const expenses = getExpenses();
+   133→
+   134→  const totalRevenue = sales.reduce((s, sa) => s + (Number(sa.total_amount) || 0), 0);
+   135→  const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+   136→
+   137→  return {
+   138→    profile: getProfile(),
+   139→    // Only send last 5 sales (not 100) — enough for context, keeps payload small
+   140→    sales: sales.slice(0, 5).map(s => ({
+   141→      invoice: s.invoice_number,
+   142→      total: s.total_amount,
+   143→      items: s.items?.length || 0,
+   144→      date: s.sale_date?.slice(0, 10),
+   145→    })),
+   146→    // DON'T send 200 medicine objects — the API route only needs to count them
+   147→    // The summary already has all the counts and values pre-calculated
+   148→    medicineCount: invSummary.total_catalog,
+   149→    // Only send inventory medicine IDs (not full objects) — for actively-stocked filter
+   150→    inventoryMedIds: inventory.map(i => i.medicine_id),
+   151→    // Send only actively-stocked medicine names + key details (not 200 full objects)
+   152→    stockedMedicines: invSummary.low_stock_medicines.slice(0, 20).map(m => ({
+   153→      name: m.name,
+   154→      stock: m.total_stock,
+   155→      price: m.sale_price,
+   156→      expiry: m.nearest_expiry,
+   157→    })),
+   158→    expenses: expenses.slice(0, 10).map(e => ({ category: e.category, amount: e.amount })),
+   159→    sellers: getSellers().map(s => ({ name: s.full_name, code: s.seller_code, role: s.role })),
+   160→    returns: getReturns().slice(0, 5).map(r => ({ reason: r.reason, amount: r.refund_amount || r.amount })),
+   161→    expiryAlerts: getExpiryAlerts().slice(0, 5),
+   162→    // Pre-calculated summary (same as getInventorySummary)
+   163→    summary: {
+   164→      total_catalog: invSummary.total_catalog,
+   165→      actively_stocked: invSummary.actively_stocked,
+   166→      in_stock: invSummary.in_stock,
+   167→      low_stock: invSummary.low_stock,
+   168→      out_of_stock: invSummary.out_of_stock,
+   169→      total_stock_value_at_cost: invSummary.total_inventory_value,
+   170→      expiring_soon: invSummary.expiring_soon,
+   171→      total_revenue: totalRevenue,
+   172→      total_expenses: totalExpenses,
+   173→      net_profit: totalRevenue - totalExpenses,
+   174→      total_sales: sales.length,
+   175→    },
+   176→  };
+   177→}
+   178→
+   179→function saveDraftPO(po: any): void {
+   180→  if (typeof window === 'undefined') return;
+   181→  try {
+   182→    // CRITICAL: Account-scoped key to prevent cross-account PO leakage
+   183→    const acctId = window.localStorage.getItem('po_active_account') || 'no-acct';
+   184→    const storageKey = `po_draft_purchase_orders_${acctId}`;
+   185→    const existing = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+   186→    const entry = {
+   187→      id: `po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+   188→      created_at: new Date().toISOString(),
+   189→      status: 'draft',
+   190→      po,
+   191→    };
+   192→    existing.unshift(entry);
+   193→    window.localStorage.setItem(storageKey, JSON.stringify(existing));
+   194→    window.dispatchEvent(new Event('po-draft-po-updated'));
+   195→  } catch (e) {
+   196→    console.error('Failed to save draft PO', e);
+   197→  }
+   198→}
+   199→
+   200→function rejectDraftPO(): void {
+   201→  // Simply discards — no save
+   202→}
+   203→
+   204→export function StoreManagerView({ userRole }: { userRole: 'admin' | 'owner' | 'seller' }) {
+   205→  const [messages, setMessages] = useState<ChatMessage[]>([]);
+   206→  const [input, setInput] = useState('');
+   207→  const [loading, setLoading] = useState(false);
+   208→  const [amcLocked, setAmcLocked] = useState(false);
+   209→  const [pendingPO, setPendingPO] = useState<any | null>(null);
+   210→  const [pendingPOResponse, setPendingPOResponse] = useState<string>('');
+   211→  const [activeRole, setActiveRole] = useState<ManagerRole>('manager');
+   212→  const [language, setLanguage] = useState<'english' | 'roman_urdu'>('roman_urdu');
+   213→  const [progress, setProgress] = useState<{ msg: string; percent: number } | null>(null);
+   214→  const [resumeAvailable, setResumeAvailable] = useState<{ sessionId: string; partialText: string } | null>(null);
+   215→  const chatEndRef = useRef<HTMLDivElement>(null);
+   216→  const textareaRef = useRef<HTMLTextAreaElement>(null);
+   217→
+   218→  useEffect(() => {
+   219→    setAmcLocked(!isAMCActive());
+   220→  }, []);
+   221→
+   222→  useEffect(() => {
+   223→    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+   224→  }, [messages, loading]);
+   225→
+   226→  // ---- Access control ----
+   227→  if (userRole !== 'owner') {
+   228→    return (
+   229→      <div className="space-y-4 animate-fade-in">
+   230→        <div className="immersive-card rounded-xl p-10 text-center">
+   231→          <div className="bg-red-500/10 border border-red-500/30 rounded-full p-5 w-fit mx-auto mb-4">
+   232→            <Lock className="h-10 w-10 text-red-400" />
+   233→          </div>
+   234→          <h2 className="text-lg font-bold text-slate-100 mb-2">Access Denied — Owner only</h2>
+   235→          <p className="text-xs text-slate-400 max-w-md mx-auto">
+   236→            The AI Store Manager is restricted to the pharmacy Owner. Please sign out and log in through the
+   237→            <span className="text-amber-400 font-semibold"> Owner Portal</span> to access this co-pilot.
+   238→          </p>
+   239→          <div className="mt-4 inline-flex items-center gap-2 bg-slate-950/60 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] text-slate-500 font-mono">
+   240→            <ShieldCheck className="h-3 w-3 text-amber-400" />
+   241→            Current role: <span className="text-amber-400 font-bold uppercase">{userRole}</span>
+   242→          </div>
+   243→        </div>
+   244→      </div>
+   245→    );
+   246→  }
+   247→
+   248→  const handleSend = async (overrideInput?: string) => {
+   249→    const query = (overrideInput ?? input).trim();
+   250→    if (!query || loading) return;
+   251→
+   252→    setInput('');
+   253→    const userMsg: ChatMessage = { role: 'user', content: query };
+   254→    setMessages(prev => [...prev, userMsg]);
+   255→
+   256→    // Decide action
+   257→    const action: 'query' | 'draft_purchase_order' = isPORequest(query)
+   258→      ? 'draft_purchase_order'
+   259→      : 'query';
+   260→
+   261→    setLoading(true);
+   262→    try {
+   263→      const storeData = buildStoreData();
+   264→      const conversationHistory = messages.slice(-10).map(m => ({
+   265→        role: m.role,
+   266→        content: m.content,
+   267→      }));
+   268→
+   269→      // ── RESILIENT STREAMING PATH for Q&A mode ──
+   270→      // Uses resilientStream: auto-save every 2s, auto-retry on network error,
+   271→      // resume from checkpoint, partial response delivery.
+   272→      // The agent NEVER stops mid-response — network issues auto-retry.
+   273→      if (action === 'query') {
+   274→        const sessionId = `store-manager-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+   275→        setProgress({ msg: 'Generating response...', percent: 0 });
+   276→        setResumeAvailable(null);
+   277→
+   278→        // Add an empty assistant message that we'll update as chunks arrive
+   279→        setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+   280→
+   281→        await resilientStream(
+   282→          '/api/pharma/store-manager',
+   283→          { query, conversationHistory, storeData, action, role: activeRole, language },
+   284→          sessionId,
+   285→          {
+   286→            onChunk: (accumulated) => {
+   287→              setMessages(prev => {
+   288→                const updated = [...prev];
+   289→                updated[updated.length - 1] = {
+   290→                  role: 'assistant',
+   291→                  content: accumulated,
+   292→                };
+   293→                return updated;
+   294→              });
+   295→            },
+   296→            onProgress: (msg, percent) => {
+   297→              setProgress({ msg, percent: percent ?? 0 });
+   298→            },
+   299→            onError: (err) => {
+   300→              console.warn('[Agent Error]', err);
+   301→              // Show friendly error message to user instead of silent failure
+   302→              setMessages(prev => {
+   303→                const updated = [...prev];
+   304→                if (updated.length > 0 && updated[updated.length - 1].role === 'assistant' && !updated[updated.length - 1].content) {
+   305→                  updated[updated.length - 1] = {
+   306→                    role: 'assistant',
+   307→                    content: `⚠️ Network issue ya AI timeout ho gaya. Dobara try karein — ager masla jari rahe to 30 second wait karein phir retry karein.`,
+   308→                  };
+   309→                }
+   310→                return updated;
+   311→              });
+   312→              setProgress(null);
+   313→            },
+   314→            onResumeAvailable: (sid, partialText) => {
+   315→              setResumeAvailable({ sessionId: sid, partialText });
+   316→            },
+   317→            onComplete: (finalText) => {
+   318→              setProgress(null);
+   319→              setResumeAvailable(null);
+   320→              setMessages(prev => {
+   321→                const updated = [...prev];
+   322→                updated[updated.length - 1] = {
+   323→                  role: 'assistant',
+   324→                  content: finalText,
+   325→                };
+   326→                return updated;
+   327→              });
+   328→            },
+   329→          }
+   330→        );
+   331→      } else {
+   332→        // ── NON-STREAMING PATH for PO draft mode (needs JSON response) ──
+   333→        const res = await authFetch('/api/pharma/store-manager', {
+   334→          method: 'POST',
+   335→          body: JSON.stringify({
+   336→            query,
+   337→            conversationHistory,
+   338→            storeData,
+   339→            action,
+   340→            role: activeRole,
+   341→            language,
+   342→          }),
+   343→        });
+   344→        const contentType = res.headers.get('content-type') || '';
+   345→        if (!contentType.includes('application/json')) {
+   346→          const text = await res.text();
+   347→          throw new Error(`Server returned non-JSON response (${res.status}). ${text.substring(0, 100)}`);
+   348→        }
+   349→        const json = await res.json();
+   350→        if (!json.success) {
+   351→          throw new Error(json.error || 'Store manager request failed');
+   352→        }
+   353→
+   354→        const result = json.result;
+   355→
+   356→        if (result && typeof result === 'object') {
+   357→          setPendingPO(result);
+   358→          setPendingPOResponse(
+   359→            `I've drafted a purchase order based on your request and live store data. ` +
+   360→            `Please review the items below and approve to save it as a draft PO. ` +
+   361→            `Estimated total: PKR ${(result.estimated_grand_total || 0).toLocaleString()}.`
+   362→          );
+   363→          setMessages(prev => [
+   364→            ...prev,
+   365→            {
+   366→              role: 'assistant',
+   367→              content: `I've drafted a purchase order for you. Review the draft card below.`,
+   368→              purchaseOrder: result,
+   369→            },
+   370→          ]);
+   371→        } else {
+   372→          const content = typeof result === 'string'
+   373→            ? result
+   374→            : JSON.stringify(result, null, 2);
+   375→          setMessages(prev => [...prev, { role: 'assistant', content }]);
+   376→        }
+   377→      }
+   378→    } catch (err: any) {
+   379→      setMessages(prev => [
+   380→        ...prev,
+   381→        {
+   382→          role: 'assistant',
+   383→          content: `Sorry, I encountered an error: ${err.message || 'Unknown error'}. Please try again.`,
+   384→        },
+   385→      ]);
+   386→    } finally {
+   387→      setLoading(false);
+   388→    }
+   389→  };
+   390→
+   391→  const handleApprovePO = () => {
+   392→    if (!pendingPO) return;
+   393→    saveDraftPO(pendingPO);
+   394→    setMessages(prev => [
+   395→      ...prev,
+   396→      {
+   397→        role: 'assistant',
+   398→        content: `✅ Purchase order approved and saved as a draft. You can review all draft POs in your procurement folder. Supplier: ${pendingPO.supplier_name || 'TBD'}, Items: ${pendingPO.items?.length || 0}, Total: PKR ${(pendingPO.estimated_grand_total || 0).toLocaleString()}.`,
+   399→      },
+   400→    ]);
+   401→    setPendingPO(null);
+   402→    setPendingPOResponse('');
+   403→  };
+   404→
+   405→  const handleRejectPO = () => {
+   406→    rejectDraftPO();
+   407→    setMessages(prev => [
+   408→      ...prev,
+   409→      {
+   410→        role: 'assistant',
+   411→        content: `❌ Purchase order draft rejected. Let me know if you'd like to adjust quantities, change suppliers, or draft a different PO.`,
+   412→      },
+   413→    ]);
+   414→    setPendingPO(null);
+   415→    setPendingPOResponse('');
+   416→  };
+   417→
+   418→  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+   419→    if (e.key === 'Enter' && !e.shiftKey) {
+   420→      e.preventDefault();
+   421→      handleSend();
+   422→    }
+   423→  };
+   424→
+   425→  return (
+   426→    <div className="space-y-4 animate-fade-in relative">
+   427→      {/* AMC Lock Overlay */}
+   428→      <AnimatePresence>
+   429→        {amcLocked && (
+   430→          <motion.div
+   431→            initial={{ opacity: 0 }}
+   432→            animate={{ opacity: 1 }}
+   433→            exit={{ opacity: 0 }}
+   434→            className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md rounded-xl flex items-center justify-center"
+   435→          >
+   436→            <div className="text-center max-w-sm p-6">
+   437→              <div className="bg-red-500/10 border border-red-500/30 rounded-full p-4 w-fit mx-auto mb-4">
+   438→                <Lock className="h-8 w-8 text-red-400" />
+   439→              </div>
+   440→              <h3 className="text-base font-bold text-slate-100 mb-2">AMC Expired</h3>
+   441→              <p className="text-xs text-slate-400 mb-4">
+   442→                The AI Store Manager requires an active Annual Maintenance Contract. Renew your subscription to continue.
+   443→              </p>
+   444→            </div>
+   445→          </motion.div>
+   446→        )}
+   447→      </AnimatePresence>
+   448→
+   449→      {/* Header with Role Selector */}
+   450→      <div className="bg-gradient-to-r from-amber-500/10 via-slate-950/70 to-slate-950/40 border border-amber-500/25 rounded-xl p-5">
+   451→        <div className="flex items-center gap-4 mb-4">
+   452→          <div className="bg-amber-500/10 p-3 rounded-xl text-amber-400 border border-amber-500/20 animate-pulse-glow">
+   453→            <Bot className="h-6 w-6" />
+   454→          </div>
+   455→          <div className="flex-1">
+   456→            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+   457→              AI Store Manager
+   458→              <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
+   459→                OWNER SUITE
+   460→              </span>
+   461→            </h2>
+   462→            <p className="text-xs text-slate-400">4 professional AI roles — select an expert and ask anything</p>
+   463→          </div>
+   464→          <Sparkles className="h-5 w-5 text-amber-400 animate-pulse" />
+   465→        </div>
+   466→
+   467→        {/* Language + Role Selectors */}
+   468→        <div className="flex flex-col sm:flex-row gap-3 mb-3">
+   469→          {/* Language Selector */}
+   470→          <div className="flex items-center gap-2">
+   471→            <span className="text-[9px] text-slate-500 font-mono uppercase tracking-wider whitespace-nowrap">Language:</span>
+   472→            <div className="flex gap-1 p-0.5 bg-slate-950/60 rounded-lg border border-slate-800">
+   473→              <button
+   474→                onClick={() => setLanguage('english')}
+   475→                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'english' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}
+   476→              >
+   477→                English
+   478→              </button>
+   479→              <button
+   480→                onClick={() => setLanguage('roman_urdu')}
+   481→                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-all ${language === 'roman_urdu' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}
+   482→              >
+   483→                Roman Urdu
+   484→              </button>
+   485→            </div>
+   486→          </div>
+   487→        </div>
+   488→
+   489→        {/* Role Selector Tabs */}
+   490→        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+   491→          {(Object.keys(ROLE_CONFIG) as ManagerRole[]).map(r => {
+   492→            const cfg = ROLE_CONFIG[r];
+   493→            const Icon = cfg.icon;
+   494→            const isActive = activeRole === r;
+   495→            return (
+   496→              <button
+   497→                key={r}
+   498→                onClick={() => { setActiveRole(r); setMessages([]); }}
+   499→                className={`p-3 rounded-lg border text-left cursor-pointer transition-all ${
+   500→                  isActive
+   501→                    ? `${cfg.bgColor} ${cfg.borderColor} ${cfg.textColor}`
+   502→                    : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700'
+   503→                }`}
+   504→              >
+   505→                <div className="flex items-center gap-2 mb-1">
+   506→                  <Icon className="h-4 w-4" />
+   507→                  <span className="text-xs font-bold uppercase tracking-wide">{cfg.label}</span>
+   508→                </div>
+   509→                <p className="text-[9px] leading-tight opacity-80">{cfg.description}</p>
+   510→              </button>
+   511→            );
+   512→          })}
+   513→        </div>
+   514→      </div>
+   515→
+   516→      {/* Security Notice */}
+   517→      <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex items-start gap-3">
+   518→        <ShieldCheck className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
+   519→        <p className="text-[11px] text-amber-300/90">
+   520→          <span className="font-bold">Security notice:</span> AI Store Manager is read-only + draft-generation only.
+   521→          It cannot delete, modify prices, or process transactions. All purchase orders require explicit owner approval.
+   522→        </p>
+   523→      </div>
+   524→
+   525→      {/* Chat container */}
+   526→      <div className="immersive-card rounded-xl flex flex-col" style={{ height: '600px' }}>
+   527→        {/* Messages */}
+   528→        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+   529→          {messages.length === 0 && !loading && (
+   530→            <div className="text-center py-12 text-slate-500 text-xs">
+   531→              {(() => {
+   532→                const cfg = ROLE_CONFIG[activeRole];
+   533→                const Icon = cfg.icon;
+   534→                return <Icon className={`h-12 w-12 mx-auto mb-3 opacity-50 ${cfg.textColor}`} />;
+   535→              })()}
+   536→              <p className="text-sm font-semibold text-slate-300 mb-1">
+   537→                Salam! Main aap ka AI {ROLE_CONFIG[activeRole].label} hoon
+   538→              </p>
+   539→              <p className="text-xs text-slate-400">{ROLE_CONFIG[activeRole].description} — kuch bhi poochein.</p>
+   540→              <div className="mt-4 inline-flex items-center gap-1.5 text-[10px] text-slate-500">
+   541→                <Info className="h-3 w-3" />
+   542→                Try a quick suggestion below
+   543→              </div>
+   544→            </div>
+   545→          )}
+   546→
+   547→          {messages.map((msg, i) => (
+   548→            <motion.div
+   549→              key={i}
+   550→              initial={{ opacity: 0, y: 6 }}
+   551→              animate={{ opacity: 1, y: 0 }}
+   552→              transition={{ duration: 0.2 }}
+   553→              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+   554→            >
+   555→              <div className={`max-w-[85%] rounded-lg p-3 text-xs ${
+   556→                msg.role === 'user'
+   557→                  ? 'bg-brand text-[#050a15] font-medium'
+   558→                  : 'bg-slate-950/60 border border-slate-800/50 text-slate-200'
+   559→              }`}>
+   560→                {msg.role === 'assistant' && (
+   561→                  <div className={`flex items-center gap-1.5 mb-1.5 text-[10px] font-mono uppercase ${ROLE_CONFIG[activeRole].textColor}`}>
+   562→                    {(() => { const RIcon = ROLE_CONFIG[activeRole].icon; return <RIcon className="h-3 w-3" />; })()} {ROLE_CONFIG[activeRole].label}
+   563→                  </div>
+   564→                )}
+   565→                {msg.role === 'assistant' ? (
+   566→                  <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+   567→                ) : (
+   568→                  msg.content
+   569→                )}
+   570→
+   571→                {/* Inline PO preview if attached */}
+   572→                {msg.purchaseOrder && (
+   573→                  <div className="mt-3 bg-slate-950/80 border border-amber-500/30 rounded-lg p-3 text-slate-200">
+   574→                    <DraftPOCard po={msg.purchaseOrder} />
+   575→                  </div>
+   576→                )}
+   577→              </div>
+   578→            </motion.div>
+   579→          ))}
+   580→
+   581→          {/* Pending PO Approval Card */}
+   582→          {pendingPO && (
+   583→            <motion.div
+   584→              initial={{ opacity: 0, y: 6 }}
+   585→              animate={{ opacity: 1, y: 0 }}
+   586→              className="flex justify-start"
+   587→            >
+   588→              <div className="max-w-[85%] bg-slate-950/60 border border-amber-500/30 rounded-lg p-3 text-xs w-full">
+   589→                <div className="flex items-center gap-1.5 mb-2 text-[10px] text-amber-400 font-mono uppercase">
+   590→                  <ShoppingCart className="h-3 w-3" /> Draft Purchase Order — Review Required
+   591→                </div>
+   592→                {pendingPOResponse && (
+   593→                  <p className="text-slate-300 mb-3">{pendingPOResponse}</p>
+   594→                )}
+   595→                <DraftPOCard po={pendingPO} />
+   596→                <div className="flex gap-2 mt-3">
+   597→                  <button
+   598→                    onClick={handleApprovePO}
+   599→                    className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+   600→                  >
+   601→                    <Check className="h-3.5 w-3.5" /> Approve & Save Draft
+   602→                  </button>
+   603→                  <button
+   604→                    onClick={handleRejectPO}
+   605→                    className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+   606→                  >
+   607→                    <X className="h-3.5 w-3.5" /> Reject
+   608→                  </button>
+   609→                </div>
+   610→              </div>
+   611→            </motion.div>
+   612→          )}
+   613→
+   614→          {loading && (
+   615→            <div className="flex flex-col gap-2 justify-start">
+   616→              <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex flex-col gap-1.5">
+   617→                <div className="flex items-center gap-2">
+   618→                  <RefreshCw className={`h-3 w-3 animate-spin ${ROLE_CONFIG[activeRole].textColor}`} />
+   619→                  {progress?.msg || `AI ${ROLE_CONFIG[activeRole].label} is analyzing...`}
+   620→                </div>
+   621→                {progress && progress.percent > 0 && (
+   622→                  <div className="flex items-center gap-2">
+   623→                    <div className="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">
+   624→                      <div
+   625→                        className={`h-full ${ROLE_CONFIG[activeRole].textColor.replace('text-', 'bg-')} transition-all duration-300`}
+   626→                        style={{ width: `${progress.percent}%` }}
+   627→                      />
+   628→                    </div>
+   629→                    <span className="text-[10px] font-mono text-slate-500">{progress.percent}%</span>
+   630→                  </div>
+   631→                )}
+   632→              </div>
+   633→            </div>
+   634→          )}
+   635→
+   636→          {resumeAvailable && !loading && (
+   637→            <div className="flex justify-start">
+   638→              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-300 flex flex-col gap-2">
+   639→                <div className="flex items-center gap-2">
+   640→                  <AlertCircle className="h-3 w-3" />
+   641→                  Network interruption detected. Partial response preserved.
+   642→                </div>
+   643→                <button
+   644→                  onClick={async () => {
+   645→                    setLoading(true);
+   646→                    setResumeAvailable(null);
+   647→                    const { resumeStream } = await import('@/lib/pharma/resilient-stream');
+   648→                    setProgress({ msg: 'Resuming generation...', percent: 0 });
+   649→                    await resumeStream(
+   650→                      '/api/pharma/store-manager',
+   651→                      { role: activeRole, language },
+   652→                      resumeAvailable.sessionId,
+   653→                      {
+   654→                        onChunk: (accumulated) => {
+   655→                          setMessages(prev => {
+   656→                            const updated = [...prev];
+   657→                            updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+   658→                            return updated;
+   659→                          });
+   660→                        },
+   661→                        onProgress: (msg, percent) => setProgress({ msg, percent: percent ?? 0 }),
+   662→                        onComplete: (finalText) => {
+   663→                          setProgress(null);
+   664→                          setResumeAvailable(null);
+   665→                          setMessages(prev => {
+   666→                            const updated = [...prev];
+   667→                            updated[updated.length - 1] = { role: 'assistant', content: finalText };
+   668→                            return updated;
+   669→                          });
+   670→                        },
+   671→                      }
+   672→                    );
+   673→                    setLoading(false);
+   674→                  }}
+   675→                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors w-fit"
+   676→                >
+   677→                  <RefreshCw className="h-3 w-3" /> Resume Generation
+   678→                </button>
+   679→              </div>
+   680→            </div>
+   681→          )}
+   682→
+   683→          <div ref={chatEndRef} />
+   684→        </div>
+   685→
+   686→        {/* Quick suggestions */}
+   687→        {messages.length === 0 && (
+   688→          <div className="px-4 pb-2 flex flex-wrap gap-1.5">
+   689→            {QUICK_SUGGESTIONS_BY_ROLE[activeRole].map(s => {
+   690→              const Icon = s.icon;
+   691→              return (
+   692→                <button
+   693→                  key={s.label}
+   694→                  onClick={() => handleSend(s.label)}
+   695→                  disabled={loading}
+   696→                  className="bg-slate-900 border border-slate-800 hover:border-amber-500/30 text-slate-300 hover:text-amber-400 px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+   697→                >
+   698→                  <Icon className="h-3 w-3" />
+   699→                  {s.label}
+   700→                </button>
+   701→              );
+   702→            })}
+   703→          </div>
+   704→        )}
+   705→
+   706→        {/* Input area */}
+   707→        <div className="border-t border-slate-800/60 p-3">
+   708→          <div className="flex items-end gap-2">
+   709→            <textarea
+   710→              ref={textareaRef}
+   711→              value={input || ''}
+   712→              onChange={e => setInput(e.target.value)}
+   713→              onKeyDown={handleKeyDown}
+   714→              rows={2}
+   715→              placeholder={ROLE_CONFIG[activeRole].placeholder}
+   716→              className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-xs focus:outline-none focus:border-amber-500/40 resize-none"
+   717→            />
+   718→            <button
+   719→              onClick={() => handleSend()}
+   720→              disabled={loading || !input.trim()}
+   721→              className="glow-btn px-4 py-3 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed self-stretch"
+   722→            >
+   723→              <Send className="h-4 w-4" />
+   724→              <span className="hidden sm:inline">Send</span>
+   725→            </button>
+   726→          </div>
+   727→          <div className="flex items-center justify-between mt-2 text-[9px] text-slate-500 font-mono">
+   728→            <span className="flex items-center gap-1">
+   729→              <FileText className="h-2.5 w-2.5" />
+   730→              Auto-includes: last 100 sales, 100 meds, 100 expenses, 50 returns, expiry alerts
+   731→            </span>
+   732→            <span>Enter to send • Shift+Enter for newline</span>
+   733→          </div>
+   734→        </div>
+   735→      </div>
+   736→    </div>
+   737→  );
+   738→}
+   739→
+   740→// ============================================================
+   741→// Draft PO Card subcomponent
+   742→// ============================================================
+   743→function DraftPOCard({ po }: { po: any }) {
+   744→  if (!po) return null;
+   745→  return (
+   746→    <div className="space-y-2">
+   747→      <div className="grid grid-cols-2 gap-2 text-[10px]">
+   748→        <div>
+   749→          <span className="text-slate-500 uppercase font-mono block">Supplier</span>
+   750→          <span className="text-slate-200 font-semibold">{po.supplier_name || '—'}</span>
+   751→        </div>
+   752→        <div>
+   753→          <span className="text-slate-500 uppercase font-mono block">PO Date</span>
+   754→          <span className="text-slate-200 font-mono">{po.po_date || '—'}</span>
+   755→        </div>
+   756→        <div>
+   757→          <span className="text-slate-500 uppercase font-mono block">Expected Delivery</span>
+   758→          <span className="text-slate-200 font-mono">{po.delivery_expected_date || '—'}</span>
+   759→        </div>
+   760→        <div>
+   761→          <span className="text-slate-500 uppercase font-mono block">Items</span>
+   762→          <span className="text-amber-400 font-bold">{po.items?.length || 0}</span>
+   763→        </div>
+   764→      </div>
+   765→
+   766→      {po.items && po.items.length > 0 && (
+   767→        <div className="bg-slate-950/60 border border-slate-800/50 rounded p-2 max-h-40 overflow-y-auto">
+   768→          <table className="w-full text-[10px]">
+   769→            <thead>
+   770→              <tr className="text-slate-500 uppercase font-mono border-b border-slate-800">
+   771→                <th className="text-left py-1">Medicine</th>
+   772→                <th className="text-right py-1">Qty</th>
+   773→                <th className="text-right py-1">Unit Price</th>
+   774→                <th className="text-right py-1">Total</th>
+   775→              </tr>
+   776→            </thead>
+   777→            <tbody>
+   778→              {po.items.map((it: any, i: number) => (
+   779→                <tr key={i} className="border-b border-slate-900/60">
+   780→                  <td className="py-1 text-slate-200">{it.medicine_name || '—'}</td>
+   781→                  <td className="py-1 text-right text-slate-300 font-mono">{it.quantity}</td>
+   782→                  <td className="py-1 text-right text-slate-300 font-mono">{it.estimated_purchase_price || 0}</td>
+   783→                  <td className="py-1 text-right text-amber-400 font-mono font-bold">{it.estimated_line_total || 0}</td>
+   784→                </tr>
+   785→              ))}
+   786→            </tbody>
+   787→          </table>
+   788→        </div>
+   789→      )}
+   790→
+   791→      <div className="grid grid-cols-3 gap-2 text-[10px] pt-1">
+   792→        <div>
+   793→          <span className="text-slate-500 uppercase font-mono block">Subtotal</span>
+   794→          <span className="text-slate-200 font-mono">PKR {(po.estimated_subtotal || 0).toLocaleString()}</span>
+   795→        </div>
+   796→        <div>
+   797→          <span className="text-slate-500 uppercase font-mono block">Tax</span>
+   798→          <span className="text-slate-200 font-mono">PKR {(po.estimated_tax || 0).toLocaleString()}</span>
+   799→        </div>
+   800→        <div>
+   801→          <span className="text-slate-500 uppercase font-mono block">Grand Total</span>
+   802→          <span className="text-amber-400 font-mono font-bold">PKR {(po.estimated_grand_total || 0).toLocaleString()}</span>
+   803→        </div>
+   804→      </div>
+   805→
+   806→      {po.rationale && (
+   807→        <div className="bg-slate-950/40 border border-slate-800/50 rounded p-2 text-[10px] text-slate-400">
+   808→          <span className="text-slate-500 uppercase font-mono block mb-0.5">Rationale</span>
+   809→          {po.rationale}
+   810→        </div>
+   811→      )}
+   812→      {po.notes && (
+   813→        <div className="bg-amber-500/5 border border-amber-500/20 rounded p-2 text-[10px] text-amber-300/90">
+   814→          <span className="text-amber-500 uppercase font-mono block mb-0.5">Notes</span>
+   815→          {po.notes}
+   816→        </div>
+   817→      )}
+   818→    </div>
+   819→  );
+   820→}
+   821→

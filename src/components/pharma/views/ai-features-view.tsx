@@ -568,7 +568,21 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     // 1 medicine), then the prompt demanded "kam se kam 15-20 items" — forcing the
     // AI to hallucinate 14+ fake medicines to satisfy the count. Now we send ALL
     // actively-stocked medicines and tell the AI to only include REAL ones.
-    const poMedicines = activelyStockedMeds.slice(0, 50).map(m => ({
+    //
+    // BUG 1 FIX (this round): Removed the `.slice(0, 50)` cap that was silently
+    // excluding low-stock medicines beyond position 50. Now ALL actively-stocked
+    // medicines are sent. To keep the most critical items first (in case of any
+    // downstream payload limits), we sort by stock level ascending — lowest stock
+    // first, so out-of-stock and low-stock items are always at the top.
+    const sortedActivelyStocked = activelyStockedMeds.slice().sort((a, b) => {
+      // Out-of-stock (0) first, then ascending by stock
+      const aStock = Number(a.total_stock) || 0;
+      const bStock = Number(b.total_stock) || 0;
+      if (aStock === 0 && bStock !== 0) return -1;
+      if (aStock !== 0 && bStock === 0) return 1;
+      return aStock - bStock;
+    });
+    const poMedicines = sortedActivelyStocked.map(m => ({
       name: m.name,
       total_stock: m.total_stock,
       sale_price: m.sale_price,

@@ -5897,3 +5897,107 @@ modal. The ONLY reliable signal for "how did this user log in?" is the
 lifetime. The `activeSeller.id === 'session'` sentinel doesn't work because
 the session-restore useEffect overwrites activeSeller with the real seller
 object on mount.
+
+---
+Task ID: auto-po-bugs-fix
+Agent: main
+Task: Fix BUG 1 (missing low-stock medicines in PO) + BUG 2 (Approve & Create PO not persisting)
+
+ROOT CAUSE ANALYSIS:
+
+BUG 1 — Some low-stock medicines missing from the PO:
+  Location: src/components/pharma/views/ai-features-view.tsx, handleAutoPO() line ~571
+  
+  Root cause: `activelyStockedMeds.slice(0, 50)` capped the medicine list at 50 items.
+  If a store had more than 50 actively-stocked medicines, low-stock medicines beyond
+  position 50 were silently excluded from the payload sent to the API. The API route
+  (/api/pharma/store-manager) iterates over `storeData.medicines` to build PO items —
+  so any medicine not in the payload could not appear in the generated PO.
+  
+  This explains the user's observation: "some were correctly included, but others
+  that were also genuinely below reorder level did not show up" — the included ones
+  were in the first 50 positions; the missing ones were beyond position 50.
+
+BUG 2 — Approve & Create PO does not persist:
+  Location: src/components/pharma/views/additional-features.tsx, SupplierPaymentsView() line ~200
+  
+  Root cause: The Supplier Payments page fetched DB-backed POs using plain `fetch()`:
+    const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`);
+  
+  But the Next.js middleware (src/middleware.ts) requires a Bearer session token
+  for ALL /api/pharma/* routes. Plain fetch() does NOT include the Authorization
+  header, so the middleware rejected the request with 401 "Missing Authorization
+  header". The catch block silently swallowed the error, so `dbPurchaseOrders`
+  stayed empty — making approved POs invisible on the Supplier Payments page.
+  
+  NOTE: The Approve button itself (handleApproveAndCreatePO in ai-features-view.tsx)
+  was already using `authFetch` correctly — the POST was succeeding (HTTP 200).
+  The problem was purely on the GET/display side: the Supplier Payments page
+  couldn't fetch the saved POs because it wasn't sending the auth header.
+
+CHANGES:
+
+1. src/components/pharma/views/ai-features-view.tsx (BUG 1 FIX):
+   - Removed `.slice(0, 50)` cap on activelyStockedMeds.
+   - Added sort by stock ascending (out-of-stock first, then lowest stock first)
+     so the most critical items are always at the top of the payload.
+   - Now ALL actively-stocked medicines are sent to the API route, which then
+     filters for low-stock + out-of-stock items.
+
+2. src/components/pharma/views/additional-features.tsx (BUG 2 FIX):
+   - Added `import { authFetch } from '@/lib/pharma/api-client';`
+   - Changed `fetch(...)` to `authFetch(...)` for the GET /api/pharma/purchase-orders
+     request. This attaches the Bearer session token, allowing the middleware to
+     authenticate the request and return the saved POs.
+
+VERIFICATION (Agent Browser tests):
+
+Test Setup:
+  - Seeded 60 medicines into Dev John account:
+    * 30 below reorder level (8 out-of-stock + 22 low-stock with stock 1-15)
+    * 30 above reorder level (stock = 50)
+    * ALL with reorder_level = 20
+  - This tests both the .slice(0,50) cap removal AND correct filtering.
+
+BUG 1 Test Results:
+  | Metric | Expected | Actual |
+  |--------|----------|--------|
+  | Total medicines seeded | 60 | 60 |
+  | Below reorder level | 30 | 30 (8 out + 22 low) |
+  | Items in generated PO | 30 (ALL below-reorder) | 30 ✅ |
+  | Above-reorder items in PO | 0 | 0 ✅ |
+  | Grand total | code-calculated | Rs 286,500 ✅ |
+  
+  All 30 below-reorder medicines appeared in the PO. No above-reorder medicines
+  were included. The .slice(0,50) cap removal works correctly.
+
+BUG 2 Test Results:
+  | Step | Expected | Actual |
+  |------|----------|--------|
+  | Click "Approve & Create PO" | POST to /api/pharma/purchase-orders | HTTP 200 ✅ |
+  | Alert message | Success confirmation | "✅ Purchase Order approved & created!" ✅ |
+  | Navigate to Supplier Payments | PO appears in history | PO #p0ecfu83 visible ✅ |
+  | PO details | 30 items, correct total | 30 items, PKR 286,500 ✅ |
+  | GET /api/pharma/purchase-orders | HTTP 200 (was 401 before fix) | HTTP 200 ✅ |
+  | Second PO approval | Both POs accumulate | 2 POs visible ✅ |
+  
+  Network log confirms:
+  - POST /api/pharma/purchase-orders → 200 (PO saved to DB)
+  - GET /api/pharma/purchase-orders?account_id=... → 200 (POs fetched with auth)
+
+NOTE on "Active Purchases" count:
+  The "Active Purchases" card on the Supplier Payments page shows 0 — this is
+  CORRECT behavior. "Active Purchases" tracks supplier credit purchases (unpaid
+  invoices from suppliers, manually entered). Purchase Orders (AI-generated,
+  owner-approved) have their own dedicated "Purchase Order History (DB-backed)"
+  section. These are two different financial concepts:
+    - Supplier Purchases = credit purchases from suppliers (Accounts Payable)
+    - Purchase Orders = procurement orders (inventory replenishment)
+
+SCREENSHOTS:
+- test-screenshots/09-auto-po-all-30-items.png (BUG 1: all 30 items in PO)
+- test-screenshots/10-supplier-payments-po-visible.png (BUG 2: PO in history)
+- test-screenshots/11-supplier-payments-two-pos.png (BUG 2: two POs accumulated)
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅

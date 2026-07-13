@@ -18,6 +18,7 @@ import {
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
   exportAllData, importAllData, getProfile, getInventory
 } from '@/lib/pharma/store';
+import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats } from '@/lib/pharma/types';
 
 // ============================================================
@@ -193,11 +194,16 @@ export function SupplierPaymentsView() {
     setSuppliers(getSuppliers());
 
     // Fetch PO history from DATABASE (cross-device sync)
+    // BUG 2 FIX: Changed from plain `fetch` to `authFetch` — the /api/pharma/*
+    // middleware rejects requests without a valid Bearer session token with
+    // 401 "Missing Authorization header". The previous plain fetch was silently
+    // failing (catch block swallowed the error), so dbPurchaseOrders was always
+    // empty — making approved POs invisible on the Supplier Payments page.
     const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') : null;
     if (acctId) {
       (async () => {
         try {
-          const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`);
+          const res = await authFetch(`/api/pharma/purchase-orders?account_id=${acctId}`);
           const json = await res.json();
           if (json.success && json.orders) {
             setDbPurchaseOrders(json.orders);
