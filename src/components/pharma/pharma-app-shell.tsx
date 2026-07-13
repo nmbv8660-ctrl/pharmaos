@@ -444,24 +444,44 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     }
   };
 
+  // NOTE: preSellerRole default is 'owner', but this is ONLY meaningful when
+  // the Owner used the in-app "Seller Login" modal to start a shift. For users
+  // who logged in directly as Seller/Manager via AccountGate, preSellerRole
+  // stays at its default 'owner' — which MUST NOT grant Owner access on logout.
   const [preSellerRole, setPreSellerRole] = useState<UserRole>('owner');
 
   const handleSellerLogout = () => {
     logoutSeller();
     setActiveSeller(null);
-    // BUG 2 FIX: Seller/Manager shift logout should NOT give Owner access.
-    // Previous code: setCurrentRole(preSellerRole) → gave owner dashboard.
-    // Fix: If preSellerRole was 'owner', this means the Owner started a
-    // seller/manager shift. Logging out the shift should return to Owner view
-    // — BUT only if the Owner is still authenticated (session token valid).
-    // If preSellerRole was NOT 'owner' (e.g., seller logging out), go to
-    // full logout (login screen) via onLogout.
-    if (preSellerRole === 'owner') {
-      // Owner started the shift → return to Owner dashboard
+    // ====================================================================
+    // BUG 2 FIX (revised — second attempt, the REAL root cause):
+    //
+    // PREVIOUS BROKEN APPROACH: I tried checking `activeSeller?.id === 'session'`
+    // to detect direct AccountGate login. BUT the useEffect at line ~130 calls
+    // getActiveSeller() on mount, which OVERWRITES activeSeller with the REAL
+    // seller object (real id like 'sel-test-1', NOT 'session'). So the sentinel
+    // check always returned false, and the Seller was STILL elevated to Owner.
+    //
+    // CORRECT APPROACH: Use `initialRole` (the prop passed from AccountGate).
+    // This is STABLE for the component's lifetime and accurately reflects how
+    // the user logged in:
+    //   - initialRole === 'owner' → User is an Owner. If they started a seller
+    //     shift in-app (preSellerRole set to 'owner' via setPreSellerRole),
+    //     ending the shift returns to Owner dashboard. ✓ Safe — already auth'd.
+    //   - initialRole === 'seller' or 'manager' → User logged in DIRECTLY as
+    //     Seller/Manager via AccountGate 3-step login. They must NEVER be
+    //     elevated to Owner. Ending their session → full logout (login screen).
+    //
+    // This is the ONLY reliable signal because activeSeller gets overwritten
+    // by the session-restore useEffect, but initialRole is an immutable prop.
+    // ====================================================================
+    if (initialRole === 'owner') {
+      // Owner started the shift in-app → safe to return to Owner dashboard
       setCurrentRole('owner');
       setCurrentRoute('dashboard');
     } else {
-      // Non-owner → full logout (go back to login screen)
+      // Direct Seller/Manager login from AccountGate → MUST fully logout.
+      // Never elevate to Owner — that would bypass authentication entirely.
       if (onLogout) onLogout();
     }
   };
@@ -684,9 +704,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 </div>
               </div>
               <button
-                onClick={handleSellerLogout}
+                onClick={() => { if (confirm('Shift end karke logout karein?')) handleSellerLogout(); }}
                 className="p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded border border-red-500/15 cursor-pointer transition-colors"
-                title="Log out Shift"
+                title="End shift & log out"
+                aria-label="End shift and log out"
               >
                 <LogOut className="h-4 w-4" />
               </button>

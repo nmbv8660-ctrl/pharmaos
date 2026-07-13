@@ -26,6 +26,14 @@ export function AccountGate() {
   const [loginRole, setLoginRole] = useState<'owner' | 'manager' | 'seller'>('owner');
   const [loginSellerName, setLoginSellerName] = useState<string | undefined>(undefined);
   const [view, setView] = useState<'login' | 'register'>('login');
+  // BUG 1 FIX: authSessionKey is incremented on every logout. It is passed as
+  // the `key` prop to AccountAuthScreen, forcing React to FULLY unmount and
+  // remount the entire login/register UI. This is the most reliable way to:
+  //   (1) Clear ALL React state (login fields AND registration form).
+  //   (2) Discard the underlying DOM <input> elements — which defeats browser
+  //       autofill / password-manager pre-fill (Chrome ignores autoComplete="off").
+  // Every time the user logs out, they get a brand-new, completely empty form.
+  const [authSessionKey, setAuthSessionKey] = useState(0);
 
   useEffect(() => {
     initDB();
@@ -65,6 +73,9 @@ export function AccountGate() {
     logoutStoreAccount();
     setLoggedIn(false);
     setView('login');
+    // BUG 1 FIX: Bump the authSessionKey so AccountAuthScreen is fully
+    // remounted with empty fields (defeats browser autofill + clears state).
+    setAuthSessionKey(k => k + 1);
     // BUG 2 FIX: Prevent back-button from showing cached authenticated page.
     // Replace current history entry so back button can't return to dashboard.
     if (typeof window !== 'undefined') {
@@ -112,6 +123,7 @@ export function AccountGate() {
 
   return (
     <AccountAuthScreen
+      key={authSessionKey}
       view={view}
       onViewChange={setView}
       onLoginSuccess={(role, sellerName) => {
@@ -143,8 +155,22 @@ function AccountAuthScreen({
   const [pinLoading, setPinLoading] = useState(false);
   const [storeName, setStoreName] = useState('');
 
-  // BUG 1 FIX: Reset all form fields when AccountAuthScreen mounts.
-  // This prevents stale/pre-filled values from a previous session.
+  // Registration state — declared BEFORE the reset effect so the effect can
+  // call setRegForm (BUG 1 FIX: regForm was previously NOT reset, causing
+  // stale/pre-filled text on the Registration screen).
+  const [regForm, setRegForm] = useState({
+    store_name: '', owner_name: '', owner_phone: '', owner_email: '',
+    password: '', store_pin: '', address: '', city: '', license_number: '',
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [showPricingModal, setShowPricingModal] = useState(false);
+
+  // BUG 1 FIX (comprehensive): Reset ALL form fields — login AND registration —
+  // on mount AND whenever the user switches between login/register views.
+  // Combined with the `key={authSessionKey}` prop on AccountAuthScreen (which
+  // forces a full remount on logout), this guarantees every field loads
+  // completely empty every time, with no stale or browser-autofilled values.
   useEffect(() => {
     setLoginStep(1);
     setStorePin('');
@@ -156,17 +182,14 @@ function AccountAuthScreen({
     setUserPassword('');
     setSellerCode('');
     setSellerPin('');
+    setRegForm({
+      store_name: '', owner_name: '', owner_phone: '', owner_email: '',
+      password: '', store_pin: '', address: '', city: '', license_number: '',
+    });
     setError(null);
-  }, [view]); // Reset when switching between login/register views
-
-  // Registration state
-  const [regForm, setRegForm] = useState({
-    store_name: '', owner_name: '', owner_phone: '', owner_email: '',
-    password: '', store_pin: '', address: '', city: '', license_number: '',
-  });
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [showPricingModal, setShowPricingModal] = useState(false);
+    setLoading(false);
+    setPinLoading(false);
+  }, [view]); // Reset when switching between login/register views (and on mount)
 
   // Step 1: Verify Store Name + PIN (both must match)
   const handlePinSubmit = async (e: React.FormEvent) => {

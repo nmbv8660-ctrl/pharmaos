@@ -5787,3 +5787,113 @@ NON-NEGOTIABLES CONFIRMED:
 
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: login-logout-bugs-final-fix
+Agent: main
+Task: Fix BUG 2 (two arrow/back buttons — one bypasses auth) + BUG 1 (stale text on Login AND Registration)
+
+ROOT CAUSE ANALYSIS:
+
+BUG 2 — TWO different LogOut icons in the header:
+  1. RED "End shift and log out" button (pharma-app-shell.tsx line ~702)
+     — Only visible when activeSeller is set (seller/manager shift active).
+     — Calls handleSellerLogout().
+     — **WAS BROKEN**: handleSellerLogout checked `if (preSellerRole === 'owner')`
+       to decide whether to return to Owner dashboard or fully logout. BUT
+       preSellerRole is initialized to 'owner' by DEFAULT (line 451) and is
+       ONLY updated by setPreSellerRole() inside handleSellerPINSubmit (the
+       in-app Seller Login modal). So a Seller/Manager who logged in DIRECTLY
+       via AccountGate (3-step login) had preSellerRole === 'owner' (default),
+       and clicking the red button elevated them to OWNER DASHBOARD without
+       re-authentication. This was the "second arrow" that bypassed login.
+  2. GRAY "Logout Store Account" button (line ~713)
+     — Always visible when onLogout is provided.
+     — Calls onLogout() after confirm.
+     — Worked correctly (goes to login screen).
+
+  FIRST FIX ATTEMPT (failed): Tried checking `activeSeller?.id === 'session'`
+  to detect direct AccountGate login. BUT the useEffect at line ~130 calls
+  getActiveSeller() on mount, which OVERWRITES activeSeller with the REAL
+  seller object (real id like 'sel-test-1', NOT 'session'). So the sentinel
+  check always returned false, and the Seller was STILL elevated to Owner.
+
+  FINAL FIX: Use `initialRole` (the prop passed from AccountGate) instead.
+  This is STABLE for the component's lifetime and accurately reflects how
+  the user logged in:
+    - initialRole === 'owner' → Owner started shift in-app → return to Owner dashboard ✓
+    - initialRole === 'seller' or 'manager' → direct AccountGate login → full logout ✓
+
+BUG 1 — Stale/pre-filled text on Login AND Registration:
+  Root causes:
+  1. The useEffect in AccountAuthScreen reset login fields but did NOT reset
+     regForm (registration form state). So switching Register → Login → Register
+     kept the previous registration values.
+  2. Browser autofill (Chrome ignores autoComplete="off") could repopulate
+     fields even after React state was cleared.
+  3. The previous fix only added autoComplete="off" to Login inputs — the
+     Registration inputs already had it, but regForm was never reset.
+
+  FIX:
+  1. Added `key={authSessionKey}` to AccountAuthScreen — incremented on every
+     logout, forcing a FULL unmount/remount. This clears ALL React state AND
+     discards the underlying DOM <input> elements (defeats browser autofill).
+  2. Moved regForm declaration BEFORE the reset useEffect and added
+     setRegForm({store_name: '', ...}) to the useEffect body.
+  3. The useEffect now resets ALL fields (login + registration) on mount
+     AND whenever `view` changes (login ↔ register tab switch).
+  4. Added confirm dialog to the red "End shift" button (defense in depth).
+
+CHANGES:
+
+1. src/components/pharma/account-gate.tsx:
+   - Added `authSessionKey` state (line ~36), incremented in handleLogout.
+   - Passed `key={authSessionKey}` to AccountAuthScreen (line ~126).
+   - Moved regForm/error/loading/showPricingModal declarations BEFORE the
+     reset useEffect.
+   - Added setRegForm({...}) + setLoading(false) + setPinLoading(false) to
+     the useEffect body (lines ~185-191).
+
+2. src/components/pharma/pharma-app-shell.tsx:
+   - Rewrote handleSellerLogout (lines ~453-487) to use `initialRole` check
+     instead of `preSellerRole` / `activeSeller.id`.
+   - Added confirm dialog to the red "End shift" button onClick.
+   - Updated button title/aria-label to "End shift & log out".
+
+VERIFICATION (Agent Browser tests):
+
+| Test | Scenario | Expected | Result |
+|------|----------|----------|--------|
+| 1 | "Back to Store PIN" button (Step 2→1) | Returns to Step 1, no dashboard | ✅ PASS |
+| 2 | "Back to Role Selection" button (Step 3→2) | Returns to Step 2, no dashboard | ✅ PASS |
+| 3 | Login fields empty on fresh load | All empty | ✅ PASS |
+| 4 | Registration fields empty on fresh load | All 8 fields empty | ✅ PASS |
+| 5 | Fill registration → switch to Login → switch back | All reg fields cleared | ✅ PASS |
+| 6 | Owner logs in → only GRAY logout visible | One button | ✅ PASS |
+| 7 | Owner → in-app Seller shift → RED End shift | Returns to Owner dashboard | ✅ PASS |
+| 8 | Owner → GRAY Logout Store Account | Goes to login screen | ✅ PASS |
+| 9 | **Direct Seller login via AccountGate → RED End shift** | **Goes to login screen (NOT Owner dashboard)** | ✅ PASS |
+| 10 | Direct Seller login → GRAY Logout Store Account | Goes to login screen | ✅ PASS |
+| 11 | After logout → Login fields empty | All empty | ✅ PASS |
+| 12 | After logout → switch to Register → all empty | All 8 fields empty | ✅ PASS |
+
+SCREENSHOTS:
+- test-screenshots/01-registration-empty.png
+- test-screenshots/02-two-logout-buttons.png (Owner + in-app seller shift)
+- test-screenshots/03-seller-login-two-buttons.png (direct Seller login)
+- test-screenshots/04-seller-direct-login.png
+- test-screenshots/05-after-red-button-login-screen.png (BUG 2 FIXED)
+- test-screenshots/06-owner-started-shift.png
+- test-screenshots/07-after-gray-button-login-screen.png
+- test-screenshots/08-registration-empty-after-switch.png
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+KEY INSIGHT: The `preSellerRole` state variable was a red herring — it's
+initialized to 'owner' by default and only updated by the in-app Seller Login
+modal. The ONLY reliable signal for "how did this user log in?" is the
+`initialRole` prop from AccountGate, which is immutable for the component's
+lifetime. The `activeSeller.id === 'session'` sentinel doesn't work because
+the session-restore useEffect overwrites activeSeller with the real seller
+object on mount.
