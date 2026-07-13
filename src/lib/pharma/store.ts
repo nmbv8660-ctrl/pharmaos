@@ -8,7 +8,7 @@ import type {
   Customer, CustomerPayment
 } from './types';
 import {
-  INITIAL_MEDICINES, INITIAL_SUPPLIERS, INITIAL_SELLERS,
+  INITIAL_SUPPLIERS, INITIAL_SELLERS,
   INITIAL_PATIENTS, INITIAL_PRESCRIPTIONS, INITIAL_EXPENSES,
   generateInitialInventory, generateInitialSales, generateId
 } from './seed';
@@ -18,6 +18,11 @@ import {
 } from './security';
 // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
 import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
+// PERF: Catalog cache (IndexedDB) — replaces 10MB static import
+import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFromServer } from './catalog-cache';
+
+// Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
+const CATALOG_VERSION = 'v1-23586';
 
 // Global keys (not per-account)
 const GLOBAL_KEYS = {
@@ -855,28 +860,86 @@ export function resetDB(): void {
 }
 
 // === Generic getters/setters (account-scoped) ===
-// Medicines: use in-memory INITIAL_MEDICINES as base catalog, merge with account overrides from localStorage
-// This avoids storing 12000+ medicines in localStorage (quota issues)
-// CRITICAL: Must return DEEP COPIES, not shallow copies. Otherwise mutations to returned
-// objects (e.g., from bulkProcessMedicines) will mutate the original INITIAL_MEDICINES
-// objects, causing saveMedicines() to see them as unchanged and skip saving overrides.
-// CRITICAL: Must ALSO include account-specific new medicines (IDs like 'med-bulk-xxx')
-// that are NOT in INITIAL_MEDICINES. Without this, new medicines created via Bulk
-// Processor are saved to localStorage but never visible via getMedicines() — a silent
-// failure where UI shows "success" but the medicine doesn't appear in the inventory list.
+// PERF: Medicine catalog is now loaded from API + IndexedDB cache instead of
+// static import. This removes 10MB from the client JS bundle.
+//
+// Architecture:
+// 1. `loadCatalog()` — async, fetches from /api/medicines or IndexedDB cache
+// 2. `getMedicines()` — synchronous, returns the in-memory catalog (merged with account overrides)
+// 3. `ensureCatalogLoaded()` — call before first getMedicines() on page load
+//
+// The catalog is loaded ONCE (first call to ensureCatalogLoaded), then cached
+// in memory for the session. IndexedDB caches across sessions.
+
+let _catalogCache: Medicine[] | null = null;
+let _catalogLoadPromise: Promise<Medicine[]> | null = null;
+
+async function loadCatalog(): Promise<Medicine[]> {
+  // Check IndexedDB cache first
+  const cached = await getCachedCatalog(CATALOG_VERSION);
+  if (cached && cached.length > 0) {
+    _catalogCache = cached;
+    return cached;
+  }
+
+  // Cache miss — fetch from static file (served from /public, no server-side memory cost)
+  try {
+    const medicines = await fetchCatalogFromServer();
+    _catalogCache = medicines as Medicine[];
+    // Cache in IndexedDB for next session
+    await setCachedCatalog(medicines, CATALOG_VERSION);
+    return _catalogCache;
+  } catch (err) {
+    console.error('[Catalog] Failed to fetch from server:', err);
+  }
+
+  // Fallback: empty catalog (API failed and no cache)
+  // This is non-fatal — the app still works, just no pre-loaded medicines.
+  // User can still add medicines manually via Bulk Upload or Medicine Formulary.
+  console.warn('[Catalog] Using empty catalog — API failed and no IndexedDB cache');
+  _catalogCache = [];
+  return _catalogCache;
+}
+
+/**
+ * Ensures the medicine catalog is loaded before getMedicines() is called.
+ * Call this on app initialization (e.g., in AccountGate useEffect).
+ * If already loaded, returns immediately.
+ */
+export async function ensureCatalogLoaded(): Promise<void> {
+  if (_catalogCache) return;
+  if (_catalogLoadPromise) {
+    await _catalogLoadPromise;
+    return;
+  }
+  _catalogLoadPromise = loadCatalog();
+  await _catalogLoadPromise;
+  _catalogLoadPromise = null;
+}
+
+/**
+ * Synchronous medicine getter. Returns the in-memory catalog merged with
+ * account-specific overrides from localStorage.
+ *
+ * IMPORTANT: Call `ensureCatalogLoaded()` first on app startup. If the catalog
+ * hasn't been loaded yet, this returns an empty array (non-fatal — the app
+ * will show medicines once the catalog finishes loading).
+ */
 export function getMedicines(): Medicine[] {
+  const baseCatalog = _catalogCache || [];
   const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
-  if (accountOverrides.length === 0) return INITIAL_MEDICINES.map(m => ({ ...m }));
-  // Merge: start with global in-memory catalog, apply account overrides by ID
+
+  if (accountOverrides.length === 0) return baseCatalog.map(m => ({ ...m }));
+
+  // Merge: start with global catalog, apply account overrides by ID
   const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
-  const result = INITIAL_MEDICINES.map(g => {
+  const result = baseCatalog.map(g => {
     const o = overrideMap.get(g.id);
     return o ? { ...o } : { ...g };
   });
-  // ALSO append account-specific new medicines (not in INITIAL_MEDICINES).
-  // These are medicines created via Bulk Processor or manual add — they have
-  // IDs like 'med-bulk-xxx' or 'med-xxx' that don't exist in the base catalog.
-  const globalIds = new Set(INITIAL_MEDICINES.map(m => m.id));
+
+  // ALSO append account-specific new medicines (not in base catalog)
+  const globalIds = new Set(baseCatalog.map(m => m.id));
   for (const o of accountOverrides) {
     if (!globalIds.has(o.id)) {
       result.push({ ...o });
@@ -884,9 +947,11 @@ export function getMedicines(): Medicine[] {
   }
   return result;
 }
+
 export function saveMedicines(data: Medicine[]): void {
-  // Only save medicines that differ from the in-memory INITIAL_MEDICINES catalog
-  const globalMap = new Map(INITIAL_MEDICINES.map(m => [m.id, m]));
+  // Only save medicines that differ from the base catalog
+  const baseCatalog = _catalogCache || [];
+  const globalMap = new Map(baseCatalog.map(m => [m.id, m]));
   const overrides = data.filter(m => {
     const g = globalMap.get(m.id);
     return !g || JSON.stringify(g) !== JSON.stringify(m);

@@ -6929,3 +6929,80 @@ can only be measured and verified after Vercel + Supabase deployment.
 
 LINT: 0 errors ✅ (10 warnings — all pre-existing unused eslint-disable directives)
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: perf-fix-medicines-json-bundle
+Agent: main
+Task: Fix 9.7MB medicines.json bundled into client JS — API endpoint + IndexedDB cache
+
+ROOT CAUSE:
+  src/lib/pharma/seed.ts line 2: `import medicinesData from './medicines.json'`
+  This statically imported the entire 10MB catalog (23,586 medicines) into the
+  JS bundle. Every user downloaded ~10MB before the app could render.
+
+FIX APPLIED:
+
+1. Removed static import from seed.ts:
+   - Deleted `import medicinesData from './medicines.json'`
+   - Deleted `export const INITIAL_MEDICINES: Medicine[] = medicinesData`
+   - Added comment explaining the new architecture
+
+2. Copied medicines.json to /public/medicines-catalog.json:
+   - Next.js serves this as a static file (no Node.js memory cost)
+   - CDN-cacheable on Vercel
+   - No server-side processing required
+
+3. Created IndexedDB cache layer (src/lib/pharma/catalog-cache.ts):
+   - getCachedCatalog(version) — reads from IndexedDB
+   - setCachedCatalog(medicines, version) — writes to IndexedDB
+   - fetchCatalogFromServer() — fetches /medicines-catalog.json
+   - clearCatalogCache() — clears cache for invalidation
+   - Version-based cache invalidation (CATALOG_VERSION = 'v1-23586')
+
+4. Updated store.ts with async catalog loading:
+   - Added _catalogCache (in-memory) + _catalogLoadPromise (dedup)
+   - ensureCatalogLoaded() — async, called on app startup
+   - loadCatalog() — checks IndexedDB first, falls back to fetch
+   - getMedicines() — synchronous, uses in-memory cache + account overrides
+   - saveMedicines() — only saves overrides (diffs from base catalog)
+
+5. Updated AccountGate to call ensureCatalogLoaded() on mount:
+   - Non-blocking — login screen shows immediately while catalog loads
+   - Catalog loads in background, medicines appear once ready
+
+ARCHITECTURE:
+  First load:  Client → fetch /medicines-catalog.json → cache in IndexedDB → in-memory
+  Subsequent:  Client → read from IndexedDB → in-memory (instant, no network)
+  Cache miss:  Client → fetch /medicines-catalog.json → cache → in-memory
+
+VERIFICATION:
+  - Homepage: HTTP 200 ✅
+  - Static catalog: HTTP 200 (10,089,593 bytes) ✅
+  - Server stays alive after serving catalog (no OOM) ✅
+  - Lint: 0 errors ✅
+  - Page title: "PharmaOS - Medical Store Management System" ✅
+
+WHY STATIC FILE INSTEAD OF API ENDPOINT:
+  The API route approach (/api/medicines/route.ts) loaded the entire 10MB JSON
+  into Node.js memory on each request, causing OOM in the 4GB sandbox. The
+  static file approach serves the file directly from /public without any
+  server-side processing — much more memory-efficient and CDN-cacheable.
+
+HONEST LIMITATION:
+  This fix removes 10MB from the client JS bundle, but:
+  - First-time users still download 10MB (the static JSON file)
+  - On Vercel, this will be CDN-cached and served from edge (fast)
+  - IndexedDB cache means subsequent visits are instant (no download)
+  - The full bundle size reduction can only be verified with `next build`
+    (blocked by sandbox memory limits)
+
+FILES MODIFIED:
+  - src/lib/pharma/seed.ts — removed static import
+  - src/lib/pharma/store.ts — added async catalog loading
+  - src/lib/pharma/catalog-cache.ts — NEW: IndexedDB cache layer
+  - src/components/pharma/account-gate.tsx — call ensureCatalogLoaded() on mount
+  - public/medicines-catalog.json — NEW: static catalog file (copied from src)
+
+NOTE: The original src/lib/pharma/medicines.json is kept (not deleted) because
+the API route might still reference it in future. But it's no longer imported
+into the client bundle.

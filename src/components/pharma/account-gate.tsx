@@ -11,7 +11,8 @@ import {
 import {
   initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
-  findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData
+  findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData,
+  ensureCatalogLoaded
 } from '@/lib/pharma/store';
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
@@ -37,6 +38,9 @@ export function AccountGate() {
 
   useEffect(() => {
     initDB();
+    // PERF: Load medicine catalog from API/IndexedDB (replaces 10MB static import)
+    // Non-blocking — the login screen shows immediately while catalog loads in background
+    ensureCatalogLoaded().catch(err => console.warn('[Catalog] Load failed:', err));
     // ISSUE A FIX: NEVER auto-login. Always show login screen on app restart.
     // Clear any stale session data so user must re-authenticate every time.
     // CRITICAL: Only clear on FIRST mount (when ready=false), NOT on re-renders.
