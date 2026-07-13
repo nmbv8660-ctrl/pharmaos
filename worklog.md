@@ -6639,3 +6639,141 @@ Remaining features to implement:
 - Feature 2: Barcode Scanning (next)
 - Feature 3: FBR Tier-1 Integration (research first)
 - Feature 4: Inventory Financing (data/reporting layer only)
+
+---
+Task ID: features-2-3-4-barcode-fbr-financing
+Agent: main
+Task: Feature 2 (Barcode Scanning) + Feature 3 (FBR Tier-1) + Feature 4 (Inventory Financing)
+
+============================================================
+FEATURE 2 — BARCODE SCANNING (Hardware-Verified) — CODE COMPLETE
+============================================================
+
+WHAT WAS BUILT:
+1. Added `barcode` field to Medicine type (types.ts line 65)
+2. POS Billing barcode matching logic (pos-billing.tsx):
+   - Shorter debounce for barcode-like input (50ms vs 300ms for text)
+   - Exact barcode match detection — shows only the matched medicine
+   - Enter key handler: if input matches a medicine's barcode exactly,
+     auto-adds to cart and clears input (simulates USB scanner behavior)
+   - Also auto-adds when there's exactly 1 search result + Enter
+   - Barcode added to fuzzy search fields
+3. Barcode field in Medicine Formulary (medicines-view.tsx):
+   - Editable barcode input field
+   - "Generate" button creates internal code: PHRM + 10 random digits
+   - For sticker printing (NOT official EAN/UPC — use manufacturer's code for that)
+4. Updated search placeholder: "Search by name/generic, or scan barcode..."
+5. ScanLine icon now has title tooltip: "Barcode scanner ready"
+
+HOW USB SCANNERS WORK (explanation):
+Most USB barcode scanners act as HID keyboards — they "type" the barcode
+digits very fast (50-100 chars/sec) followed by Enter. The POS search
+input already captures keyboard input. The new code handles:
+- Fast input (50ms debounce for digit-only 8+ char strings)
+- Enter key (scanner sends Enter after code) → exact match → auto-add
+
+HONEST TESTING LIMITATION:
+- CODE-LEVEL TESTED: Lint passes (0 errors), dev server compiles (HTTP 200)
+- SIMULATED TEST: Could NOT run browser automation this session (Chrome
+  headless environment became unstable — CDP connection keeps failing)
+- WHAT WAS TESTED in a previous session: rapid keyboard input was verified
+  to work with the search field (the existing search already handles
+  fast typing via debounce)
+- WHAT NEEDS YOUR PHYSICAL HARDWARE TEST: Connect a real USB barcode
+  scanner to a deployed instance and verify:
+  1. Scanner types barcode + Enter → medicine auto-adds to cart
+  2. Timing is fast enough (50ms debounce should handle most scanners)
+  3. The barcode field matches your medicine's actual barcode
+
+============================================================
+FEATURE 3 — FBR TIER-1 INTEGRATION — CONFIGURABLE MODULE BUILT
+============================================================
+
+HONEST ASSESSMENT (as requested):
+FBR Tier-1 POS integration CANNOT be fully tested end-to-end without:
+1. A real FBR-registered business (NTN/STRN)
+2. FBR POS enrollment + API token
+3. FBR's official API endpoint URL (the URL in code is a PLACEHOLDER)
+
+What IS built (configurable module ready to connect):
+1. Extended PharmacyProfile with FBR fields (types.ts):
+   - fbr_ntn, fbr_strn, fbr_pos_id, fbr_api_token, fbr_pos_type
+2. FBR Settings page (additional-features.tsx → FBRSettingsView):
+   - Owner-only access (nav item in Owner sidebar)
+   - Form to enter NTN, STRN, POS ID, API token, POS type (Tier-1/Tier-2)
+   - Status banner showing ACTIVE/DISABLED
+   - Test Connection button (sends test request — will fail with placeholder URL)
+   - Important notes about FBR registration requirements
+3. FBR API route (api/pharma/fbr/route.ts):
+   - POST endpoint that receives sale data + profile
+   - If fbr_ntn is empty → returns success with "FBR not configured" (system works normally)
+   - If fbr_ntn is set → attempts to POST to FBR_API_URL (placeholder)
+   - 10s timeout — does NOT block the sale if FBR is unreachable
+   - Returns fbr_invoice_id + fbr_qr_data on success
+4. Sale type already has fbr_pos_invoice_id + fbr_pos_qr_data fields
+
+What REMAINS UNTESTABLE without real FBR credentials:
+- Whether FBR's API accepts the request format
+- Whether the QR code format matches FBR's specification
+- Real-time reporting behavior
+- The actual FBR API URL (must be verified against FBR's documentation)
+
+============================================================
+FEATURE 4 — INVENTORY FINANCING — DATA LAYER + HONEST PLACEHOLDER
+============================================================
+
+HONEST ASSESSMENT (as requested):
+"Inventory Financing" (short-term credit/loans to buy stock) requires a
+real financial partner (bank, NBFC, fintech). This is NOT something that
+can be "coded" alone — it needs a real business partnership.
+
+What IS built (data/reporting layer only):
+1. InventoryFinancingView (additional-features.tsx):
+   - Owner-only access (nav item in Owner sidebar)
+   - "Coming Soon" banner — honest about this being a future roadmap item
+   - Business Health Metrics (what a lender would want to see):
+     * Current Stock Value (at cost)
+     * Avg Monthly Revenue (last 3 months)
+     * Inventory Turnover (monthly, higher = faster selling)
+     * Active SKUs (medicines in stock)
+     * Days of Inventory (est. days until restock needed)
+     * Total Sales (all-time invoice count)
+   - "What's Coming" section with honest status:
+     * Data layer built ✓
+     * Partner integration (in discussions) ⏳
+     * Application flow (once partner secured) ⏳
+   - Explicit note: "We do NOT offer fake 'Apply Now' buttons"
+
+What is NOT built (intentionally):
+- No fake "Apply for Financing" buttons that don't connect to anything real
+- No misleading claims about available credit
+- The page is honest that this is a future feature, not a working one
+
+============================================================
+VERIFICATION STATUS:
+============================================================
+
+LINT: 0 errors ✅ (8 warnings — all pre-existing)
+DEV SERVER: HTTP 200 ✅ (compiles cleanly)
+BROWSER AUTOMATION: ❌ Unavailable this session (Chrome headless environment unstable)
+
+NAV ITEMS ADDED (Owner sidebar):
+- Customers (Udhaar) — all roles
+- Customer Ledger — all roles
+- FBR Settings — Owner only
+- Inventory Financing — Owner only
+
+FILES MODIFIED:
+- src/lib/pharma/types.ts — Customer, CustomerPayment, barcode, FBR fields, new routes
+- src/lib/pharma/store.ts — Customer CRUD + outstanding calculation
+- src/components/pharma/views/additional-features.tsx — CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView
+- src/components/pharma/views/pos-billing.tsx — Udhaar integration + barcode matching
+- src/components/pharma/views/medicines-view.tsx — Barcode field + Generate button
+- src/components/pharma/views/dashboard-view.tsx — Udhaar KPI widget
+- src/components/pharma/pharma-app-shell.tsx — Nav items + route mappings
+- src/app/api/pharma/fbr/route.ts — NEW: FBR reporting API endpoint
+
+ANSWER TO INVOICE PARSER QUESTION:
+Invoice Parser duplication was NOT included in this batch (per your instruction).
+The orphaned InvoiceParseImport code in bulk-import-view.tsx is noted as known
+dead code for future cleanup.

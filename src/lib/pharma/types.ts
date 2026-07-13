@@ -203,6 +203,14 @@ export interface PharmacyProfile {
   tax_rate: number;
   currency: string;
   is_setup_complete: boolean;
+  // FBR Tier-1 POS Integration (optional — per store)
+  // Store owner enters these once they have FBR registration.
+  // When fbr_ntn is empty, FBR reporting is skipped (system works normally).
+  fbr_ntn?: string;                // National Tax Number
+  fbr_strn?: string;               // Sales Tax Registration Number
+  fbr_pos_id?: string;             // POS Registration Number (assigned by FBR)
+  fbr_api_token?: string;          // API token from FBR portal
+  fbr_pos_type?: 'tier-1' | 'tier-2';  // Tier-1 = real-time reporting
 }
 
 export interface Patient {
@@ -408,7 +416,9 @@ export type AppRoute =
   | 'payment-requests'
   | 'renew-plan'
   | 'customers'
-  | 'customer-ledger';
+  | 'customer-ledger'
+  | 'fbr-settings'
+  | 'inventory-financing';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

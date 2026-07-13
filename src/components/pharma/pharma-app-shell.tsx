@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, ShoppingCart, LayoutDashboard, Package,
   DollarSign, BarChart3, Settings, Shield,
-  LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users,
+  LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
   ShoppingBag, Brain, Download, User
 } from 'lucide-react';
@@ -21,7 +21,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
@@ -558,6 +558,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
+      { route: 'fbr-settings' as AppRoute, label: 'FBR Settings', icon: FileText },
+      { route: 'inventory-financing' as AppRoute, label: 'Inventory Financing', icon: TrendingUp },
       { route: 'pricing' as AppRoute, label: 'Pricing & Plans', icon: CreditCardIcon },
       // PLATFORM ADMIN ONLY: Payment Requests panel (approve/reject client payments)
       ...(isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
@@ -851,6 +853,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'customer-ledger' && (
                 <CustomerLedgerView currentRole={currentRole} />
+              )}
+
+              {currentRoute === 'fbr-settings' && currentRole === 'owner' && (
+                <FBRSettingsView />
+              )}
+
+              {currentRoute === 'inventory-financing' && currentRole === 'owner' && (
+                <InventoryFinancingView />
               )}
 
               {currentRoute === 'expiry-alerts' && (

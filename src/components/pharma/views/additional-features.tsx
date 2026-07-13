@@ -17,7 +17,7 @@ import {
   getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
   getSellers, addSeller, deleteSeller, getAllSellerStats, loadDemoStaff,
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
-  exportAllData, importAllData, getProfile, getInventory,
+  exportAllData, importAllData, getProfile, getInventory, saveProfile,
   // Udhaar (Customer Credit)
   getCustomers, addCustomer, updateCustomer, deleteCustomer,
   getCustomerOutstanding, getTotalUdhaarOutstanding,
@@ -1793,6 +1793,311 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
 }
 
 // ============================================================
+// ============================================================
+// FBR TIER-1 POS INTEGRATION (Settings + Reporting)
+// ============================================================
+// HONEST SCOPE: This is a configurable module. Store owners enter their
+// own FBR credentials (NTN, STRN, POS ID, API token) once they have them.
+// Without credentials, the system works normally (FBR reporting is skipped).
+// The actual FBR API call cannot be tested without real FBR registration.
+// ============================================================
+
+export function FBRSettingsView() {
+  const [profile, setProfile] = useState(getProfile());
+  const [fbrEnabled, setFbrEnabled] = useState(!!profile.fbr_ntn);
+  const [saving, setSaving] = useState(false);
+  const [testResult, setTestResult] = useState<string | null>(null);
+
+  const handleSave = () => {
+    setSaving(true);
+    saveProfile(profile);
+    setFbrEnabled(!!profile.fbr_ntn);
+    setTimeout(() => {
+      setSaving(false);
+      alert('FBR settings saved. ' + (profile.fbr_ntn ? 'FBR reporting is now ACTIVE.' : 'FBR reporting is DISABLED.'));
+    }, 500);
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div>
+        <h2 className="text-lg font-bold text-slate-200">FBR Tier-1 POS Integration</h2>
+        <p className="text-xs text-slate-400">Pakistan Federal Board of Revenue — real-time invoice reporting (optional per store)</p>
+      </div>
+
+      {/* Status Banner */}
+      <div className={`immersive-card rounded-xl p-4 border ${fbrEnabled ? 'border-brand/30 bg-brand/5' : 'border-slate-700 bg-slate-950/40'}`}>
+        <div className="flex items-center gap-3">
+          <div className={`p-2.5 rounded-lg ${fbrEnabled ? 'bg-brand/10 text-brand' : 'bg-slate-800 text-slate-400'}`}>
+            <CheckCircle className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-200">
+              {fbrEnabled ? 'FBR Reporting: ACTIVE' : 'FBR Reporting: DISABLED'}
+            </p>
+            <p className="text-[10px] text-slate-400">
+              {fbrEnabled
+                ? `NTN: ${profile.fbr_ntn} | POS ID: ${profile.fbr_pos_id || 'Not set'} | Type: ${profile.fbr_pos_type || 'tier-1'}`
+                : 'System works normally without FBR. Configure credentials below to enable.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Important Note */}
+      <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+        <p className="text-[10px] text-amber-400 font-bold mb-1">⚠️ IMPORTANT — Read before configuring:</p>
+        <ul className="text-[10px] text-slate-400 space-y-0.5 list-disc list-inside">
+          <li>FBR Tier-1 integration requires your business to be NTN/STRN registered with FBR.</li>
+          <li>You must enroll your POS at FBR's portal and get an API token.</li>
+          <li>Each invoice will be reported to FBR in real-time with a unique FBR invoice number + QR code.</li>
+          <li>This is an OPTIONAL module — not all stores need Tier-1 compliance immediately.</li>
+          <li>The API endpoint URL may need updating based on FBR's latest documentation.</li>
+        </ul>
+      </div>
+
+      {/* FBR Credentials Form */}
+      <div className="immersive-card rounded-xl p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-slate-200">FBR Credentials</h3>
+        <Field label="NTN (National Tax Number) *">
+          <input
+            type="text"
+            value={profile.fbr_ntn || ''}
+            onChange={e => setProfile({...profile, fbr_ntn: e.target.value})}
+            placeholder="e.g. 1234567-8"
+            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+          />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="STRN (Sales Tax Reg. No.)">
+            <input
+              type="text"
+              value={profile.fbr_strn || ''}
+              onChange={e => setProfile({...profile, fbr_strn: e.target.value})}
+              placeholder="e.g. 1234567890123"
+              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+            />
+          </Field>
+          <Field label="POS ID (from FBR)">
+            <input
+              type="text"
+              value={profile.fbr_pos_id || ''}
+              onChange={e => setProfile({...profile, fbr_pos_id: e.target.value})}
+              placeholder="e.g. POS-001234"
+              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+            />
+          </Field>
+        </div>
+        <Field label="API Token (from FBR portal)">
+          <input
+            type="password"
+            value={profile.fbr_api_token || ''}
+            onChange={e => setProfile({...profile, fbr_api_token: e.target.value})}
+            placeholder="Enter FBR API token"
+            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+          />
+        </Field>
+        <Field label="POS Type">
+          <select
+            value={profile.fbr_pos_type || 'tier-1'}
+            onChange={e => setProfile({...profile, fbr_pos_type: e.target.value as 'tier-1' | 'tier-2'})}
+            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand"
+          >
+            <option value="tier-1">Tier-1 (Real-time reporting — integrated POS)</option>
+            <option value="tier-2">Tier-2 (Periodic reporting — standalone POS)</option>
+          </select>
+        </Field>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer disabled:opacity-50"
+        >
+          {saving ? 'Saving...' : 'Save FBR Settings'}
+        </button>
+      </div>
+
+      {/* Test Connection */}
+      {fbrEnabled && (
+        <div className="immersive-card rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-200 mb-2">Test FBR Connection</h3>
+          <p className="text-[10px] text-slate-400 mb-2">Sends a test request to verify credentials. NOTE: Will fail with placeholder API URL — real FBR URL needed.</p>
+          <button
+            onClick={async () => {
+              setTestResult('Testing...');
+              try {
+                const res = await authFetch('/api/pharma/fbr', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    profile,
+                    sale: { invoice_number: 'TEST-001', invoice_date: new Date().toISOString(), total_amount: 0, tax_amount: 0, items: [] },
+                  }),
+                });
+                const json = await res.json();
+                setTestResult(JSON.stringify(json, null, 2));
+              } catch (err: any) {
+                setTestResult('Error: ' + err.message);
+              }
+            }}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+          >
+            Send Test Request
+          </button>
+          {testResult && (
+            <pre className="mt-2 bg-slate-950 border border-slate-800 p-2 rounded text-[10px] text-slate-400 max-h-40 overflow-y-auto whitespace-pre-wrap">{testResult}</pre>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// INVENTORY FINANCING (Data/Reporting Layer + Coming Soon)
+// ============================================================
+// HONEST SCOPE: "Inventory Financing" (short-term credit/loans to buy
+// stock) requires a real financial partner (bank, NBFC, fintech). This
+// is NOT something that can be "coded" alone.
+//
+// What IS built: A data/reporting layer showing metrics a future lending
+// partner would want to see (inventory turnover, monthly revenue, stock
+// value). Plus an honest "Coming Soon" placeholder.
+//
+// What is NOT built: No fake "Apply for Financing" buttons that don't
+// connect to anything real — that would mislead customers.
+// ============================================================
+
+export function InventoryFinancingView() {
+  const [sales] = useState(getSales());
+  const [medicines] = useState(getMedicines());
+  const [inventory] = useState(getInventory());
+  const profile = getProfile();
+  const currency = profile.currency || 'PKR';
+
+  // Calculate financing-eligibility metrics
+  const metrics = useMemo(() => {
+    const totalStockValue = inventory.reduce((s, i) => s + (i.quantity * i.purchase_price), 0);
+    const totalRevenue = sales.reduce((s, sale) => s + sale.total_amount, 0);
+
+    // Monthly average revenue (last 3 months or all available)
+    const now = Date.now();
+    const threeMonthsAgo = now - (90 * 24 * 60 * 60 * 1000);
+    const recentSales = sales.filter(s => new Date(s.sale_date).getTime() > threeMonthsAgo);
+    const recentRevenue = recentSales.reduce((s, sale) => s + sale.total_amount, 0);
+    const avgMonthlyRevenue = recentSales.length > 0 ? recentRevenue / 3 : 0;
+
+    // Inventory turnover (cost of goods sold / average inventory)
+    // Simplified: monthly sales / stock value
+    const monthlyCOGS = recentRevenue * 0.85; // approximate COGS as 85% of revenue
+    const inventoryTurnover = totalStockValue > 0 ? (monthlyCOGS / totalStockValue) : 0;
+
+    // Active SKUs (medicines with stock > 0)
+    const activeSKUs = medicines.filter(m => m.total_stock > 0).length;
+
+    // Days of inventory remaining (stock value / daily COGS)
+    const dailyCOGS = monthlyCOGS / 30;
+    const daysOfInventory = dailyCOGS > 0 ? Math.round(totalStockValue / dailyCOGS) : 0;
+
+    return {
+      totalStockValue,
+      totalRevenue,
+      avgMonthlyRevenue,
+      inventoryTurnover: inventoryTurnover.toFixed(2),
+      activeSKUs,
+      daysOfInventory,
+      totalSales: sales.length,
+    };
+  }, [sales, medicines, inventory]);
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div>
+        <h2 className="text-lg font-bold text-slate-200">Inventory Financing</h2>
+        <p className="text-xs text-slate-400">Business health metrics for lending partners + future financing roadmap</p>
+      </div>
+
+      {/* Coming Soon Banner */}
+      <div className="bg-gradient-to-r from-brand/5 via-slate-950/70 to-slate-950/40 border border-brand/20 rounded-xl p-5">
+        <div className="flex items-start gap-3">
+          <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-sm font-bold text-slate-100">Inventory Financing — Coming Soon</h3>
+            <p className="text-[10px] text-slate-400 mt-1">
+              We're building partnerships with banks and fintechs to offer short-term inventory credit based on your
+              pharmacy's sales history and stock value. This is a <span className="text-amber-400 font-semibold">future roadmap item</span> —
+              not a working feature yet. No applications can be submitted at this time.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Financing Eligibility Data (what a lender would want to see) */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-1">Business Health Metrics</h3>
+        <p className="text-[10px] text-slate-400 mb-4">These are the metrics a lending partner would evaluate. Keep your data accurate for future eligibility.</p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Current Stock Value</span>
+            <span className="text-lg font-bold text-slate-100 font-mono">{currency} {metrics.totalStockValue.toLocaleString()}</span>
+            <span className="text-[9px] text-slate-500 block">At cost price</span>
+          </div>
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Avg Monthly Revenue</span>
+            <span className="text-lg font-bold text-brand font-mono">{currency} {Math.round(metrics.avgMonthlyRevenue).toLocaleString()}</span>
+            <span className="text-[9px] text-slate-500 block">Last 3 months average</span>
+          </div>
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Inventory Turnover</span>
+            <span className="text-lg font-bold text-amber-400 font-mono">{metrics.inventoryTurnover}x</span>
+            <span className="text-[9px] text-slate-500 block">Monthly (higher = faster selling)</span>
+          </div>
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Active SKUs</span>
+            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.activeSKUs}</span>
+            <span className="text-[9px] text-slate-500 block">Medicines in stock</span>
+          </div>
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Days of Inventory</span>
+            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.daysOfInventory}</span>
+            <span className="text-[9px] text-slate-500 block">Est. days until restock needed</span>
+          </div>
+          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+            <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Sales (All Time)</span>
+            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.totalSales}</span>
+            <span className="text-[9px] text-slate-500 block">Invoices processed</span>
+          </div>
+        </div>
+      </div>
+
+      {/* What's Next */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-2">What's Coming</h3>
+        <div className="space-y-2">
+          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+            <CheckCircle className="h-3.5 w-3.5 text-brand mt-0.5 flex-shrink-0" />
+            <span><span className="text-slate-200 font-semibold">Data layer built:</span> Your inventory value, sales history, and turnover are now tracked — ready to share with a lending partner.</span>
+          </div>
+          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+            <span><span className="text-slate-200 font-semibold">Partner integration:</span> We're in discussions with Pakistani fintechs and banks to offer inventory credit lines.</span>
+          </div>
+          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+            <span><span className="text-slate-200 font-semibold">Application flow:</span> Once a partner is secured, you'll be able to apply for financing directly from this page.</span>
+          </div>
+        </div>
+        <div className="mt-3 pt-3 border-t border-slate-800">
+          <p className="text-[10px] text-slate-500 italic">
+            Note: We do NOT offer fake "Apply Now" buttons. When financing is genuinely available, this page will be updated with a real application flow connected to our lending partner.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // SHARED COMPONENTS
 // ============================================================
 function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
