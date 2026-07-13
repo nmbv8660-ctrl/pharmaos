@@ -6393,3 +6393,114 @@ Q3: Other duplications found:
 
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: cleanup-remove-duplicate-features
+Agent: main
+Task: Remove 4 duplicate/redundant features (UI/navigation only — backend intact)
+
+EXPLICIT BACKEND DISTINCTION CONFIRMED:
+  Before making any changes, I confirmed:
+  - REMOVE (UI only): Oracle Assistant tab, Audit Analysis tab, Expiry Analysis tab,
+    Bulk CSV Import nav item
+  - DO NOT TOUCH (backend): /api/pharma/ai route, 'oracle' agentType logic,
+    Oracle system prompt, resilientStream library
+  - Sales Insights (ai-features-view.tsx) depends on the exact same /api/pharma/ai
+    route with agentType: 'oracle' — so the backend MUST stay intact.
+
+CHANGES:
+
+1. src/components/pharma/views/ai-agents-view.tsx:
+   - Removed 'oracle', 'expiry', 'audit' from AgentTab type (now: 'invoice' | 'stock' | 'bulk')
+   - Changed default activeTab from 'oracle' to 'stock'
+   - Removed Oracle chat state (chatMessages, chatInput, chatEndRef)
+   - Removed useEffect for chatEndRef scroll
+   - Removed handleExpiryAnalysis function (~75 lines)
+   - Removed handleAuditAnalysis function (~95 lines)
+   - Removed handleOracleChat function (~130 lines)
+   - Removed Oracle/Expiry/Audit tab definitions from tabs array
+   - Removed Oracle/Expiry/Audit UI panels (input + results sections)
+   - Changed tab grid from md:grid-cols-5 to md:grid-cols-3 (3 tabs instead of 6)
+   - Cleaned up unused imports: useEffect, Calendar, MessageSquare, Send, Brain,
+     Activity, ShoppingBag, Package, CheckCircle, Trash2, getMedicines, getSales,
+     getProfile, getExpenses, saveMedicines, getSellers, getReturns, resilientStream
+
+2. src/components/pharma/pharma-app-shell.tsx:
+   - Removed 'bulk-import' nav item from seller nav array (line ~520)
+   - Removed 'bulk-import' nav item from manager nav array (line ~535)
+   - Removed {currentRoute === 'bulk-import' && <BulkImportView />} route mapping
+   - Removed unused BulkImportView import
+   - Removed unused ShieldAlert icon import
+
+3. /api/pharma/ai/route.ts — UNMODIFIED ✅ (Oracle backend intact)
+4. /lib/pharma/resilient-stream.ts — UNMODIFIED ✅
+
+VERIFICATION (4 tests, all passed):
+
+TEST 1 — 4 removed items gone from navigation:
+  | Item | Where | Result |
+  |------|-------|--------|
+  | Bulk CSV Import | Sidebar (seller + manager) | ✅ Gone |
+  | Oracle Assistant | AI Agents Hub tab | ✅ Gone |
+  | Expiry Analysis | AI Agents Hub tab | ✅ Gone |
+  | Audit Analysis | AI Agents Hub tab | ✅ Gone |
+  
+  AI Agents Hub now has only 3 tabs:
+  - Invoice Parser ✅ (kept)
+  - Bulk Upload ✅ (kept — this is Bulk Medicine Processor)
+  - Stock Advisor ✅ (kept)
+  
+  Sidebar check: hasBulkCSVImport = false ✅
+
+TEST 2 — Sales Insights still works (Oracle backend intact):
+  - Navigated to AI Features Hub → Sales Insights tab
+  - Heading "Sales Insights (Oracle)" displayed ✅
+  - Typed test message: "Hello, what can you tell me about my store?"
+  - Clicked "Ask Oracle" button
+  - Oracle responded: "Aapka pharmacy abhi tak bilkul fresh hai — koi sale nahi
+    hui, aur stock bhi abhi add nahi hui. Aapke..."
+  - Backend /api/pharma/ai with agentType:'oracle' is CONFIRMED WORKING ✅
+
+TEST 3 — Stock Advisor and Auto Purchase Order remain SEPARATE:
+  - Stock Advisor: in AI Agents Hub → "Get Reorder Plan" button (advice/recommendations) ✅
+  - Auto Purchase Order: in AI Features Hub → "Poore catalog se PO banayein" button
+    (creates actual full purchase order) ✅
+  - They are in DIFFERENT hubs with DIFFERENT functionality — NOT merged ✅
+
+TEST 4 — Full app smoke test (nothing else broke):
+  | Feature | Status |
+  |---------|--------|
+  | Dashboard | ✅ Loads |
+  | AI Store Manager (all 4 roles) | ✅ Loads |
+  | Supplier Payments | ✅ Loads |
+  | Expiry Alerts | ✅ Loads |
+  | Fraud Detection | ✅ Loads |
+  | Expiry Discount | ✅ Loads |
+  | Console errors | ✅ None |
+  | Page errors | ✅ None |
+
+SCREENSHOTS:
+- cleanup-01-ai-agents-hub-3-tabs.png (3 tabs: Invoice Parser, Bulk Upload, Stock Advisor)
+- cleanup-02-sales-insights-works.png (Oracle responded via Sales Insights)
+- cleanup-03a-stock-advisor.png (Stock Advisor in AI Agents Hub)
+- cleanup-03b-auto-purchase-order.png (Auto PO in AI Features Hub)
+- cleanup-04-all-features-working.png (all kept features verified)
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+
+ANSWER TO USER'S QUESTION:
+  "Should Invoice Parser duplication be a separate task for later?"
+  
+  YES — the Invoice Parser duplication was NOT included in this cleanup request,
+  so I did NOT touch it. It still exists in 4 places (as identified in the
+  previous audit):
+  1. AI Agents Hub → Invoice Parser tab (text + image + CSV + Excel)
+  2. Bulk CSV Import view → InvoiceParseImport mode (text only) — but the
+     Bulk CSV Import nav item has now been removed, so this code is no longer
+     reachable via navigation. It still exists in the file but is orphaned.
+  3. Bulk Processor → image upload (in AI Agents Hub → Bulk Upload tab)
+  4. Stock Receiving → text + image scanner (separate nav item)
+  
+  This should be a separate cleanup task. The recommendation from the audit
+  was to consolidate into ONE invoice parsing entry point.

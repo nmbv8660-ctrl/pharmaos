@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, ShoppingCart, LayoutDashboard, Package,
-  DollarSign, BarChart3, Settings, Shield, ShieldAlert,
+  DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
   ShoppingBag, Brain, Download, User
@@ -20,7 +20,6 @@ import { POSBilling } from './views/pos-billing';
 import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
-import { BulkImportView } from './views/bulk-import-view';
 import { StockReceivingView } from './views/stock-receiving-view';
 import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
@@ -517,7 +516,6 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
-      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
     ] : []),
 
     // === MANAGER PAGES (Manager sees these — includes Seller pages + AI + Expiry + Supplier) ===
@@ -532,7 +530,6 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
-      { route: 'bulk-import' as AppRoute, label: 'Bulk CSV Import', icon: ShieldAlert },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
     ] : []),
@@ -828,10 +825,6 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'store-manager' && currentRole === 'owner' && (
                 <StoreManagerView userRole={currentRole} />
-              )}
-
-              {currentRoute === 'bulk-import' && (
-                <BulkImportView />
               )}
 
               {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
