@@ -7,9 +7,8 @@ generator client {
 }
 
 datasource db {
-  // For sandbox testing: sqlite
-  // For production (Vercel + Supabase): change to "postgresql"
-  provider = "sqlite"
+  // Production: Vercel + Supabase (PostgreSQL)
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

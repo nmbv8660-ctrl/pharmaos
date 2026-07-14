@@ -7145,3 +7145,68 @@ with Vercel deployment. On Vercel, memory is a non-issue.
 
 LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
+
+---
+Task ID: supabase-database-connection
+Agent: main
+Task: Connect Supabase database + create all tables + verify with real data
+
+WHAT WAS DONE:
+
+1. Updated .env with Supabase DATABASE_URL:
+   DATABASE_URL=postgresql://postgres.okzueodczieadpfzniel:Joai24626%40%40@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres
+   Note: No quotes around the URL (Prisma doesn't like quotes in .env)
+
+2. Updated prisma/schema.prisma:
+   Changed provider from "sqlite" to "postgresql"
+
+3. Ran `DATABASE_URL=... npx prisma db push`:
+   ✅ All 14 tables created successfully on Supabase in 7.69s
+   ✅ Prisma Client generated
+
+4. Verified tables exist on Supabase:
+   ✅ AccountPlan (16 columns)
+   ✅ Branch (11 columns)
+   ✅ DeviceRegistration (8 columns)
+   ✅ Expense (7 columns)
+   ✅ Inventory (12 columns)
+   ✅ Medicine (26 columns)
+   ✅ PaymentRequest (19 columns)
+   ✅ PurchaseOrder (11 columns)
+   ✅ Return (10 columns)
+   ✅ Sale (19 columns)
+   ✅ Seller (14 columns)
+   ✅ StoreAccount (14 columns)
+   ✅ Supplier (10 columns)
+   ✅ UploadHistory (12 columns)
+   Total: 14 tables
+
+5. Test: Inserted account into Supabase + verified read-back:
+   ✅ Account created: ID=acct-supabase-test-1784003897333
+   ✅ Store: Supabase Test Pharmacy
+   ✅ Owner: Test Owner
+   ✅ Email: test@supabase.test
+   ✅ Account found when queried back from Supabase
+   ✅ StoreAccount table now has 1 row
+
+6. Connection confirmed working:
+   Host: aws-1-ap-northeast-2.pooler.supabase.com:5432
+   Database: postgres
+   Schema: public
+   Status: CONNECTED ✅
+
+ALSO FIXED:
+- Removed `log: ['query']` from db.ts — was logging every SQL query to console
+  in development, causing excessive memory usage and console spam
+
+NOTE ON .env LOADING:
+Prisma's .env parser had issues with quoted URLs. The DATABASE_URL must be
+set WITHOUT quotes in .env. For the dev server, the env var is also set
+explicitly in the setsid command to ensure it's available to the Next.js
+process. On Vercel, this will be set in the Vercel dashboard environment
+variables — no .env file needed.
+
+DEV SERVER: HTTP 200 ✅
+SUPABASE: CONNECTED ✅
+ALL TABLES: CREATED ✅
+TEST DATA: VERIFIED ✅
