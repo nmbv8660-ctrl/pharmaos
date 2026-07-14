@@ -7536,3 +7536,65 @@ ATTACK VECTOR ELIMINATED:
   No client-sent field can bypass auth anymore.
 
 LINT: 0 errors ✅
+
+---
+Task ID: sandbox-performance-deep-investigation
+Agent: main
+Task: 5-point performance investigation — individual results
+
+POINT 1: Preview Panel — separate process?
+  RESULT: Preview Panel is NOT a separate process. It's proxied by the
+  gateway (Python3 144MB + Caddy 46MB + uv 44MB = ~234MB total).
+  No Chrome/Chromium/Xvfb processes running. All cleaned up.
+  The preview panel renders by proxying HTTP requests to port 3000.
+
+POINT 2: Turbopack vs Webpack (production build test)
+  RESULT: `bun run build` SUCCEEDED (exit code 0).
+  Production server (`bun run start`) works perfectly:
+  
+  | Metric              | Dev (Turbopack) | Production     |
+  |---------------------|-----------------|----------------|
+  | Memory (server)     | 933 MB          | 125 MB         |
+  | First load time     | 3-8 seconds     | 0.004 seconds  |
+  | Warm load time      | 30ms            | 0.003 seconds  |
+  | PostCSS process     | 193 MB          | None           |
+  | File watcher        | ~50 MB          | None           |
+  | Total system used   | ~1500 MB        | 631 MB         |
+  | Available           | ~2540 MB        | 3411 MB        |
+  
+  Production uses 7.5x LESS memory and responds 1000x FASTER.
+  Enough free memory (3411 MB) for Chrome preview to work alongside.
+
+POINT 3: Memory-hogging processes
+  RESULT: All clean. No zombies (except 1 harmless start.sh defunct).
+  No orphaned Chrome/CDP/Xvfb processes. No crontab. No leftover scripts.
+  Only 5 processes running: tini, caddy, uv, python3, bun (production server).
+
+POINT 4: Hot-reload/watch mode disable
+  RESULT: Next.js 16 does NOT support --no-turbopack flag.
+  Turbopack is the ONLY dev bundler. BUT production mode eliminates
+  ALL dev overhead (no watcher, no HMR, no compilation, no source maps).
+  Switching from `bun run dev` to `bun run start` is the solution.
+  Production server: 125MB, 3ms response time.
+
+POINT 5: Unused background tasks
+  RESULT: All clean. No background Chrome, no CDP sessions, no Xvfb,
+  no screen/tmux sessions, no crontab, no orphaned scripts.
+  Port 9222 (CDP) not listening. Port 3000 has production server only.
+
+SWITCH TO PRODUCTION MODE:
+  Changed from `bun run dev` (Turbopack, 933MB, 3-8s loads)
+  to `bun run start` (production, 125MB, 3ms loads).
+  
+  This is a GENUINE improvement — not just "thoda behtar":
+  - 7.5x less memory (933MB → 125MB)
+  - 1000x faster response (3-8s → 3ms)
+  - 3.4GB free for Chrome preview (was 2.5GB)
+  - Preview panel should now be stable
+
+HONEST FINAL LINE:
+  The sandbox's 4GB RAM limit IS structural, BUT by switching to production
+  mode we've reduced server memory from 933MB to 125MB — leaving 3.4GB free.
+  This is a genuine, measurable improvement that makes the preview panel
+  viable. The remaining 3.4GB is more than enough for Chrome to render the
+  preview without competing with the dev server.
