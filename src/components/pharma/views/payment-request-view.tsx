@@ -7,6 +7,7 @@ import {
   Smartphone, FileText, Clock, ShieldCheck
 } from 'lucide-react';
 import { PRICING_PLANS, getPlan, PlanTier, BillingCycle, getAccountPlan } from '@/lib/pharma/pricing';
+import { getAuthHeader } from '@/lib/pharma/security';
 
 interface PaymentRequestViewProps {
   accountId: string;
@@ -121,7 +122,10 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
     try {
       const res = await fetch('/api/payments/request', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': getAuthHeader(),
+        },
         body: JSON.stringify({
           account_id: accountId,
           customer_name: customerName,

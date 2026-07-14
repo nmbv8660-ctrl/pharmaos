@@ -475,7 +475,11 @@ function AccountAuthScreen({
                 >
                   <X className="h-5 w-5" />
                 </button>
-                <PricingView />
+                <PricingView
+                  onContactSales={() => {
+                    alert('📞 Contact Sales:\n\nEmail: jouna863@gmail.com\nPhone: +923494117212\n\nHamari team aapko custom Enterprise quote provide karegi.');
+                  }}
+                />
               </div>
             </div>
           </div>

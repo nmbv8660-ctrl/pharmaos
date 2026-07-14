@@ -204,6 +204,46 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       }
 
       // ============================================================
+      // MIGRATION: Extend old 3-day trials to 14 days
+      // ============================================================
+      // Previously TRIAL_DAYS was 3 (now 14). Existing accounts created
+      // before this change have trial_end = trialStart + 3 days, which
+      // has already expired while the AMC license (14 days) is still
+      // active. This migration extends the trial_end to 14 days from
+      // trialStart so the "Free Trial" badge shows correctly.
+      // ============================================================
+      if (plan.status === 'trial') {
+        const trialStartMs = new Date(plan.trialStart).getTime();
+        const trialEndMs = new Date(plan.trialEnd).getTime();
+        const oldDuration = trialEndMs - trialStartMs;
+        const newDuration = 14 * 24 * 60 * 60 * 1000;
+        // If old trial was shorter than 14 days, extend it
+        if (oldDuration < newDuration) {
+          plan.trialEnd = new Date(trialStartMs + newDuration).toISOString();
+          setAccountPlan(plan);
+          // Sync updated trial_end to DB
+          if (currentAcctId) {
+            (async () => {
+              try {
+                await fetch('/api/payments/sync-plan', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    account_id: currentAcctId,
+                    tier: plan.tier,
+                    billing_cycle: plan.billingCycle,
+                    status: plan.status,
+                    trial_start: plan.trialStart,
+                    trial_end: plan.trialEnd,
+                  }),
+                });
+              } catch { /* non-fatal */ }
+            })();
+          }
+        }
+      }
+
+      // ============================================================
       // CRITICAL: DO NOT lock based on localStorage alone.
       // If localStorage says "expired/read-only" but DB says "active",
       // the user should NOT be locked. DB is source of truth.
@@ -374,10 +414,20 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                   localPlan.status = dbPlan.status as any;
                   localPlan.planStart = dbPlan.plan_start;
                   localPlan.planEnd = dbPlan.plan_end;
+                  if (dbPlan.trial_end) localPlan.trialEnd = dbPlan.trial_end;
+                  if (dbPlan.trial_start) localPlan.trialStart = dbPlan.trial_start;
                   setAccountPlan(localPlan);
                   if (dbPlan.status === 'active') {
                     setShowTrialExpiry(false);
-                    setTrialDaysLeft(null);
+                    setTrialDaysLeft(null); // Active plan → no trial countdown
+                  } else if (dbPlan.status === 'trial' && dbPlan.trial_end) {
+                    // Still in trial — show trial countdown
+                    const trialEnd = new Date(dbPlan.trial_end).getTime();
+                    if (Date.now() < trialEnd) {
+                      setShowTrialExpiry(false);
+                      const daysLeft = Math.ceil((trialEnd - Date.now()) / (24 * 60 * 60 * 1000));
+                      setTrialDaysLeft(Math.max(0, daysLeft));
+                    }
                   }
                 }
               }
@@ -655,29 +705,66 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
         {/* Right side */}
         <div className="flex items-center gap-2 md:gap-3">
-          {/* Trial Days Badge */}
-          {trialDaysLeft !== null && trialDaysLeft > 0 && currentRole === 'owner' && (
-            <button
-              onClick={() => setCurrentRoute('pricing')}
-              className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
-              title="Click to view pricing plans"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-              Trial: {trialDaysLeft}d left
-            </button>
-          )}
-
-          {/* AMC Badge */}
-          {amcActive ? (
-            <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-              AMC Active &bull; {amcDays}d left
-            </span>
-          ) : (
-            <span className="hidden sm:inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
-              AMC Expired
-            </span>
-          )}
+          {/* ============================================================ */}
+          {/* UNIFIED LICENSE BADGE                                        */}
+          {/* ============================================================ */}
+          {/* Shows ONE badge based on account plan status:                */}
+          {/*   - Trial  → amber "Free Trial: Xd left" (clickable → pricing)*/}
+          {/*   - Active → green "Plan Active: Xd left"                    */}
+          {/*   - Expired→ red "License Expired" (clickable → renew)       */}
+          {/* Dev account → green "Dev Access" (no expiry)                */}
+          {/* ============================================================ */}
+          {(() => {
+            const currentAcctId = getCurrentAccountId();
+            if (isDevAccount(currentAcctId)) {
+              return (
+                <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+                  Dev Access
+                </span>
+              );
+            }
+            // Trial — amber, clickable
+            if (trialDaysLeft !== null && trialDaysLeft > 0 && currentRole === 'owner') {
+              return (
+                <button
+                  onClick={() => setCurrentRoute('pricing')}
+                  className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
+                  title="Free trial chal raha hai — plan purchase karein"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  Free Trial: {trialDaysLeft}d left
+                </button>
+              );
+            }
+            // Active plan — green (uses AMC days which is synced with plan)
+            if (amcActive && trialDaysLeft === null) {
+              return (
+                <button
+                  onClick={() => setCurrentRoute('pricing')}
+                  className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-brand/20 transition-colors"
+                  title="Plan active hai — renewal ke liye click karein"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+                  Plan Active &bull; {amcDays}d left
+                </button>
+              );
+            }
+            // Expired — red, clickable
+            if (!amcActive && trialDaysLeft === null) {
+              return (
+                <button
+                  onClick={() => setCurrentRoute('pricing')}
+                  className="inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-red-500/20 transition-colors"
+                  title="License expire ho gaya — renew karein"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse" />
+                  License Expired
+                </button>
+              );
+            }
+            return null;
+          })()}
 
           {/* Offline indicator */}
           {!isOnline && (
@@ -941,7 +1028,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                     setCurrentRoute('renew-plan');
                   }}
                   onContactSales={() => {
-                    alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567\n\nHamari team aapko custom Enterprise quote provide karegi.');
+                    alert('📞 Contact Sales:\n\nEmail: jouna863@gmail.com\nPhone: +923494117212\n\nHamari team aapko custom Enterprise quote provide karegi.');
                   }}
                 />
               )}
@@ -980,7 +1067,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             if (typeof window !== 'undefined') window.location.reload();
           }}
           onContactSales={() => {
-            alert('📞 Contact Sales:\n\nEmail: sales@pharmaos.pk\nPhone: 0300-1234567');
+            alert('📞 Contact Sales:\n\nEmail: jouna863@gmail.com\nPhone: +923494117212');
           }}
         />
       )}

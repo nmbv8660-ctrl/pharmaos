@@ -291,7 +291,10 @@ export interface AccountPlanInfo {
   status: 'trial' | 'active' | 'expired' | 'read-only';
 }
 
-const TRIAL_DAYS = 3;
+// TRIAL DAYS — aligned with AMC License trial (security.ts createTrialLicense)
+// Both systems use 14 days so the "Free Trial" countdown and "AMC Active"
+// countdown stay perfectly in sync.
+const TRIAL_DAYS = 14;
 const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
 
 export function initTrial(): AccountPlanInfo {

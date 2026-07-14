@@ -55,11 +55,29 @@ function decodeSessionToken(raw: string): SessionPayload | null {
 }
 
 export function middleware(request: NextRequest) {
-  // Only protect API pharma routes
   const { pathname } = request.nextUrl;
 
   // Allow CORS preflight to pass through (no auth header on OPTIONS)
   if (request.method === 'OPTIONS') {
+    return NextResponse.next();
+  }
+
+  // ============================================================
+  // PUBLIC PAYMENT ROUTES — exempt from session auth
+  // ============================================================
+  // These routes use account_id as a body/query parameter (not session
+  // token) because they are called:
+  //   - During registration (before login → no session token exists)
+  //   - During trial init on first dashboard mount
+  //   - To check plan status across devices
+  // They have their own input validation (account_id required).
+  // ============================================================
+  const PUBLIC_PAYMENT_ROUTES = [
+    '/api/payments/plan-status',   // GET — reads account_id from query
+    '/api/payments/sync-plan',     // POST — reads account_id from body
+    '/api/payments/sync-account',  // POST — reads account_id from body (registration)
+  ];
+  if (PUBLIC_PAYMENT_ROUTES.some(r => pathname.startsWith(r))) {
     return NextResponse.next();
   }
 

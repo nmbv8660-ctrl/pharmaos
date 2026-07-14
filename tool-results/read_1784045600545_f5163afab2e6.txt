@@ -1,0 +1,787 @@
+     1→'use client';
+     2→
+     3→/**
+     4→ * PharmaOS Pricing System — plans, usage tracking, device limits
+     5→ *
+     6→ * This module provides:
+     7→ *   1. PRICING_PLANS — the 3-tier plan definitions (Starter / Pro / Enterprise)
+     8→ *   2. AI usage tracking — countAIUsage(), getAIUsageThisMonth(), checkAIUsageLimit()
+     9→ *   3. Device limit tracking — registerDevice(), getDeviceCount(), checkDeviceLimit()
+    10→ *   4. Trial management — isTrialExpired(), getTrialDaysRemaining()
+    11→ *   5. Plan management — getCurrentPlan(), setCurrentPlan()
+    12→ *
+    13→ * All data is account-scoped (po_{accountId}_ prefix) for data isolation.
+    14→ * This module does NOT touch any existing functionality — it's a NEW layer.
+    15→ */
+    16→
+    17→// Helper to get localStorage safely
+    18→function getLS(): Storage | null {
+    19→  if (typeof window === 'undefined') return null;
+    20→  try {
+    21→    return window.localStorage;
+    22→  } catch {
+    23→    return null;
+    24→  }
+    25→}
+    26→
+    27→import { getCurrentAccountId } from './store';
+    28→// INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+    29→import { isDevAccount } from './dev-account';
+    30→
+    31→// ============================================================
+    32→// TYPES
+    33→// ============================================================
+    34→
+    35→export type PlanTier = 'starter' | 'pro' | 'enterprise';
+    36→export type BillingCycle = 'monthly' | 'yearly';
+    37→
+    38→export interface PricingPlan {
+    39→  tier: PlanTier;
+    40→  name: string;
+    41→  tagline: string;
+    42→  popular?: boolean; // Pro gets "Most Popular" badge
+    43→  setupFee: number;
+    44→  monthlyPrice: number;
+    45→  yearlyPrice: number; // 2 months free = 10x monthly
+    46→  branchesIncluded: number;
+    47→  sellersIncluded: number;
+    48→  managersIncluded: number;
+    49→  extraSellerPrice: number; // per month
+    50→  devicesPerBranch: number;
+    51→  aiCallsPerMonth: number; // 0 = no AI features
+    52→  bulkUploadLimit: number; // items per upload, 0 = no bulk
+    53→  bulkUploadMonthlyLimit: number; // uploads per month, 0 = none
+    54→  features: {
+    55→    // Core (all tiers)
+    56→    posBilling: boolean;
+    57→    batchTracking: boolean;
+    58→    perUnitSelling: boolean;
+    59→    expiryAlerts: boolean;          // 4-window (30/60/90/150 days)
+    60→    sellersStats: boolean;
+    61→    supplierPayments: boolean;
+    62→    branches: boolean;
+    63→    auditLog: boolean;
+    64→    udhaarTracking: boolean;        // Customer Credit
+    65→    barcodeScanning: boolean;
+    66→    refillReminders: boolean;       // Feature 2 — all tiers
+    67→    fraudPrevention: boolean;       // Rule-based (non-AI) — all tiers
+    68→    // Pro+ features
+    69→    bulkProcessor: boolean;
+    70→    aiAgentsHub: boolean;
+    71→    aiFeaturesHub: boolean;
+    72→    aiStoreManager: boolean;
+    73→    smartReorder: boolean;          // Feature 1 — Pro+
+    74→    dailyReport: boolean;           // Feature 3 — Pro+
+    75→    expiryDiscount: boolean;        // Feature 4 — Pro+
+    76→    fbrIntegration: boolean;        // Pro+
+    77→    inventoryFinancing: boolean;    // Pro+ (Coming Soon)
+    78→    // Enterprise extras (in addition to Pro)
+    79→    multiBranch: boolean;           // Enterprise only
+    80→    consolidatedReport: boolean;    // Enterprise only
+    81→    dedicatedSupport: boolean;      // Enterprise only
+    82→  };
+    83→  support: string;
+    84→  amcYearly: number; // AMC cost per year (if one-time+AMC route)
+    85→}
+    86→
+    87→// ============================================================
+    88→// PLAN DEFINITIONS
+    89→// ============================================================
+    90→
+    91→export const PRICING_PLANS: PricingPlan[] = [
+    92→  {
+    93→    tier: 'starter',
+    94→    name: 'Starter',
+    95→    tagline: 'Small pharmacy ke liye — billing aur inventory basics',
+    96→    setupFee: 12000,
+    97→    monthlyPrice: 2000,
+    98→    yearlyPrice: 20000,
+    99→    branchesIncluded: 1,
+   100→    sellersIncluded: 2,
+   101→    managersIncluded: 1,
+   102→    extraSellerPrice: 500,
+   103→    devicesPerBranch: 3,
+   104→    aiCallsPerMonth: 0,
+   105→    bulkUploadLimit: 0,
+   106→    bulkUploadMonthlyLimit: 0,
+   107→    features: {
+   108→      // Core (all tiers)
+   109→      posBilling: true,
+   110→      batchTracking: true,
+   111→      perUnitSelling: true,
+   112→      expiryAlerts: true,
+   113→      sellersStats: true,
+   114→      supplierPayments: true,
+   115→      branches: true,
+   116→      auditLog: true,
+   117→      udhaarTracking: true,
+   118→      barcodeScanning: true,
+   119→      refillReminders: true,
+   120→      fraudPrevention: true,
+   121→      // Pro+ (locked)
+   122→      bulkProcessor: false,
+   123→      aiAgentsHub: false,
+   124→      aiFeaturesHub: false,
+   125→      aiStoreManager: false,
+   126→      smartReorder: false,
+   127→      dailyReport: false,
+   128→      expiryDiscount: false,
+   129→      fbrIntegration: false,
+   130→      inventoryFinancing: false,
+   131→      // Enterprise (locked)
+   132→      multiBranch: false,
+   133→      consolidatedReport: false,
+   134→      dedicatedSupport: false,
+   135→    },
+   136→    support: 'Email / WhatsApp (business hours)',
+   137→    amcYearly: 6000,
+   138→  },
+   139→  {
+   140→    tier: 'pro',
+   141→    name: 'Pro',
+   142→    tagline: 'Growing pharmacy — AI features + bulk processing + automation',
+   143→    popular: true,
+   144→    setupFee: 24000,
+   145→    monthlyPrice: 5500,
+   146→    yearlyPrice: 55000,
+   147→    branchesIncluded: 1,
+   148→    sellersIncluded: 5,
+   149→    managersIncluded: 2,
+   150→    extraSellerPrice: 500,
+   151→    devicesPerBranch: 5,
+   152→    aiCallsPerMonth: 300,
+   153→    bulkUploadLimit: 50,
+   154→    bulkUploadMonthlyLimit: 20,
+   155→    features: {
+   156→      // Core (all tiers)
+   157→      posBilling: true,
+   158→      batchTracking: true,
+   159→      perUnitSelling: true,
+   160→      expiryAlerts: true,
+   161→      sellersStats: true,
+   162→      supplierPayments: true,
+   163→      branches: true,
+   164→      auditLog: true,
+   165→      udhaarTracking: true,
+   166→      barcodeScanning: true,
+   167→      refillReminders: true,
+   168→      fraudPrevention: true,
+   169→      // Pro+ (unlocked)
+   170→      bulkProcessor: true,
+   171→      aiAgentsHub: true,
+   172→      aiFeaturesHub: true,
+   173→      aiStoreManager: true,
+   174→      smartReorder: true,
+   175→      dailyReport: true,
+   176→      expiryDiscount: true,
+   177→      fbrIntegration: true,
+   178→      inventoryFinancing: true,
+   179→      // Enterprise (locked)
+   180→      multiBranch: false,
+   181→      consolidatedReport: false,
+   182→      dedicatedSupport: false,
+   183→    },
+   184→    support: 'Priority WhatsApp',
+   185→    amcYearly: 15000,
+   186→  },
+   187→  {
+   188→    tier: 'enterprise',
+   189→    name: 'Enterprise',
+   190→    tagline: 'Multi-branch chain — unlimited staff + higher AI limits',
+   191→    setupFee: 60000,
+   192→    monthlyPrice: 5000, // per branch
+   193→    yearlyPrice: 50000, // per branch
+   194→    branchesIncluded: 2,
+   195→    sellersIncluded: -1, // unlimited
+   196→    managersIncluded: -1, // unlimited
+   197→    extraSellerPrice: 0,
+   198→    devicesPerBranch: 5,
+   199→    aiCallsPerMonth: 1000, // per branch
+   200→    bulkUploadLimit: 100,
+   201→    bulkUploadMonthlyLimit: -1, // unlimited
+   202→    features: {
+   203→      // Core (all tiers)
+   204→      posBilling: true,
+   205→      batchTracking: true,
+   206→      perUnitSelling: true,
+   207→      expiryAlerts: true,
+   208→      sellersStats: true,
+   209→      supplierPayments: true,
+   210→      branches: true,
+   211→      auditLog: true,
+   212→      udhaarTracking: true,
+   213→      barcodeScanning: true,
+   214→      refillReminders: true,
+   215→      fraudPrevention: true,
+   216→      // Pro+ (unlocked)
+   217→      bulkProcessor: true,
+   218→      aiAgentsHub: true,
+   219→      aiFeaturesHub: true,
+   220→      aiStoreManager: true,
+   221→      smartReorder: true,
+   222→      dailyReport: true,
+   223→      expiryDiscount: true,
+   224→      fbrIntegration: true,
+   225→      inventoryFinancing: true,
+   226→      // Enterprise (unlocked)
+   227→      multiBranch: true,
+   228→      consolidatedReport: true,
+   229→      dedicatedSupport: true,
+   230→    },
+   231→    support: 'Dedicated support + phone',
+   232→    amcYearly: 15000, // per branch
+   233→  },
+   234→];
+   235→
+   236→export function getPlan(tier: PlanTier): PricingPlan {
+   237→  return PRICING_PLANS.find(p => p.tier === tier) || PRICING_PLANS[0];
+   238→}
+   239→
+   240→/**
+   241→ * FEATURE ACCESS CHECK — checks if a feature is available for the current account's tier.
+   242→ * Dev account bypasses ALL restrictions.
+   243→ *
+   244→ * Usage: hasFeatureAccess('smartReorder') → true/false
+   245→ * If false, UI should show "Upgrade to Pro" prompt.
+   246→ */
+   247→export function hasFeatureAccess(feature: keyof PricingPlan['features']): boolean {
+   248→  // Dev account — unlimited access to everything
+   249→  if (isDevAccount(getCurrentAccountId())) return true;
+   250→
+   251→  const plan = getAccountPlan();
+   252→  if (!plan) return true; // backward compat — old accounts get everything
+   253→
+   254→  const pricingPlan = getPlan(plan.tier);
+   255→  return pricingPlan.features[feature] === true;
+   256→}
+   257→
+   258→/**
+   259→ * Returns the minimum tier required for a feature.
+   260→ * Useful for "Upgrade to Pro" prompts.
+   261→ */
+   262→export function getMinimumTierForFeature(feature: keyof PricingPlan['features']): PlanTier | null {
+   263→  for (const tier of ['starter', 'pro', 'enterprise'] as PlanTier[]) {
+   264→    if (getPlan(tier).features[feature]) return tier;
+   265→  }
+   266→  return null;
+   267→}
+   268→
+   269→// ============================================================
+   270→// STORAGE KEYS (account-scoped)
+   271→// ============================================================
+   272→
+   273→function pricingKey(suffix: string): string {
+   274→  const acctId = getCurrentAccountId();
+   275→  return `po_${acctId}_pricing_${suffix}`;
+   276→}
+   277→
+   278→// ============================================================
+   279→// PLAN MANAGEMENT
+   280→// ============================================================
+   281→
+   282→export interface AccountPlanInfo {
+   283→  tier: PlanTier;
+   284→  billingCycle: BillingCycle;
+   285→  trialStart: string; // ISO timestamp
+   286→  trialEnd: string; // ISO timestamp (trialStart + 3 days)
+   287→  planStart?: string; // ISO timestamp when plan was purchased
+   288→  planEnd?: string; // ISO timestamp when plan expires (monthly/yearly)
+   289→  extraSellers: number; // additional sellers purchased
+   290→  extraAICredits: number; // additional AI calls purchased (Rs. 800 per 100)
+   291→  status: 'trial' | 'active' | 'expired' | 'read-only';
+   292→}
+   293→
+   294→const TRIAL_DAYS = 3;
+   295→const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+   296→
+   297→export function initTrial(): AccountPlanInfo {
+   298→  const now = new Date();
+   299→  const trialStart = now.toISOString();
+   300→  const trialEnd = new Date(now.getTime() + TRIAL_MS).toISOString();
+   301→  return {
+   302→    tier: 'pro', // trial gets Pro features for 3 days
+   303→    billingCycle: 'monthly',
+   304→    trialStart,
+   305→    trialEnd,
+   306→    extraSellers: 0,
+   307→    extraAICredits: 0,
+   308→    status: 'trial',
+   309→  };
+   310→}
+   311→
+   312→export function getAccountPlan(): AccountPlanInfo | null {
+   313→  if (typeof window === 'undefined') return null;
+   314→  const ls = getLS();
+   315→  if (!ls) return null;
+   316→  try {
+   317→    const raw = ls.getItem(pricingKey('plan'));
+   318→    if (!raw) return null;
+   319→    return JSON.parse(raw);
+   320→  } catch {
+   321→    return null;
+   322→  }
+   323→}
+   324→
+   325→export function setAccountPlan(plan: AccountPlanInfo): void {
+   326→  if (typeof window === 'undefined') return;
+   327→  const ls = getLS();
+   328→  if (!ls) return;
+   329→  try {
+   330→    ls.setItem(pricingKey('plan'), JSON.stringify(plan));
+   331→  } catch {
+   332→    // quota exceeded — non-fatal
+   333→  }
+   334→}
+   335→
+   336→export function purchasePlan(tier: PlanTier, billingCycle: BillingCycle): AccountPlanInfo {
+   337→  const existing = getAccountPlan();
+   338→  const now = new Date();
+   339→  const duration = billingCycle === 'yearly' ? 365 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000;
+   340→  const plan: AccountPlanInfo = {
+   341→    tier,
+   342→    billingCycle,
+   343→    trialStart: existing?.trialStart || now.toISOString(),
+   344→    trialEnd: existing?.trialEnd || new Date(now.getTime() + TRIAL_MS).toISOString(),
+   345→    planStart: now.toISOString(),
+   346→    planEnd: new Date(now.getTime() + duration).toISOString(),
+   347→    extraSellers: existing?.extraSellers || 0,
+   348→    extraAICredits: existing?.extraAICredits || 0,
+   349→    status: 'active',
+   350→  };
+   351→  setAccountPlan(plan);
+   352→  return plan;
+   353→}
+   354→
+   355→// ============================================================
+   356→// TRIAL MANAGEMENT
+   357→// ============================================================
+   358→
+   359→export function getTrialDaysRemaining(): number {
+   360→  const plan = getAccountPlan();
+   361→  if (!plan || plan.status !== 'trial') return 0;
+   362→  const now = Date.now();
+   363→  const trialEnd = new Date(plan.trialEnd).getTime();
+   364→  const remaining = Math.ceil((trialEnd - now) / (24 * 60 * 60 * 1000));
+   365→  return Math.max(0, remaining);
+   366→}
+   367→
+   368→/**
+   369→ * Get days remaining on an ACTIVE plan (after payment approved).
+   370→ * Returns 0 if plan is trial, read-only, or expired.
+   371→ * Used for the dashboard countdown + 2-day renewal reminder.
+   372→ */
+   373→export function getLicenseDaysRemaining(): number {
+   374→  // Dev account — unlimited
+   375→  if (isDevAccount(getCurrentAccountId())) return 999;
+   376→
+   377→  const plan = getAccountPlan();
+   378→  if (!plan || plan.status !== 'active') return 0;
+   379→  if (!plan.planEnd) return 0;
+   380→  const now = Date.now();
+   381→  const planEnd = new Date(plan.planEnd).getTime();
+   382→  const remaining = Math.ceil((planEnd - now) / (24 * 60 * 60 * 1000));
+   383→  return Math.max(0, remaining);
+   384→}
+   385→
+   386→/**
+   387→ * Check if license is about to expire (≤2 days remaining).
+   388→ * Used to show the dashboard renewal reminder banner.
+   389→ */
+   390→export function isLicenseExpiringSoon(): boolean {
+   391→  const days = getLicenseDaysRemaining();
+   392→  return days > 0 && days <= 2;
+   393→}
+   394→
+   395→export function isTrialExpired(): boolean {
+   396→  // INTERNAL DEV ACCOUNT BYPASS — unlimited free access, no trial/license checks
+   397→  if (isDevAccount(getCurrentAccountId())) return false;
+   398→
+   399→  const plan = getAccountPlan();
+   400→  if (!plan) return false; // No plan = old account, don't block (backward compat)
+   401→  if (plan.status === 'active') {
+   402→    // Check if plan subscription itself expired
+   403→    if (plan.planEnd) {
+   404→      const planEnd = new Date(plan.planEnd).getTime();
+   405→      if (Date.now() > planEnd) {
+   406→        // Plan expired — mark read-only
+   407→        plan.status = 'read-only';
+   408→        setAccountPlan(plan);
+   409→        return true;
+   410→      }
+   411→    }
+   412→    return false;
+   413→  }
+   414→  if (plan.status === 'trial') {
+   415→    const trialEnd = new Date(plan.trialEnd).getTime();
+   416→    if (Date.now() > trialEnd) {
+   417→      // Trial expired — mark read-only
+   418→      plan.status = 'read-only';
+   419→      setAccountPlan(plan);
+   420→      return true;
+   421→    }
+   422→    return false;
+   423→  }
+   424→  if (plan.status === 'read-only' || plan.status === 'expired') return true;
+   425→  return false;
+   426→}
+   427→
+   428→export function isReadOnly(): boolean {
+   429→  // INTERNAL DEV ACCOUNT BYPASS — never read-only
+   430→  if (isDevAccount(getCurrentAccountId())) return false;
+   431→
+   432→  const plan = getAccountPlan();
+   433→  if (!plan) return false; // backward compat — old accounts unaffected
+   434→  return plan.status === 'read-only' || plan.status === 'expired';
+   435→}
+   436→
+   437→// ============================================================
+   438→// AI USAGE TRACKING
+   439→// ============================================================
+   440→
+   441→export interface AIUsageInfo {
+   442→  used: number;
+   443→  limit: number; // plan limit + extra credits
+   444→  remaining: number;
+   445→  extraCredits: number;
+   446→  resetDate: string; // ISO date when counter resets (next month)
+   447→}
+   448→
+   449→/**
+   450→ * Get the current month key (YYYY-MM) for usage tracking.
+   451→ */
+   452→function getMonthKey(): string {
+   453→  return new Date().toISOString().slice(0, 7);
+   454→}
+   455→
+   456→export function getAIUsageThisMonth(): AIUsageInfo {
+   457→  const plan = getAccountPlan();
+   458→  if (!plan) {
+   459→    // Backward compat: old accounts (no plan info) get unlimited AI
+   460→    return { used: 0, limit: -1, remaining: -1, extraCredits: 0, resetDate: '' };
+   461→  }
+   462→  const pricingPlan = getPlan(plan.tier);
+   463→  const monthKey = getMonthKey();
+   464→  const ls = getLS();
+   465→  let used = 0;
+   466→  if (ls) {
+   467→    try {
+   468→      const raw = ls.getItem(pricingKey(`ai_usage_${monthKey}`));
+   469→      if (raw) used = parseInt(raw, 10) || 0;
+   470→    } catch {
+   471→      // ignore
+   472→    }
+   473→  }
+   474→  const baseLimit = pricingPlan.aiCallsPerMonth;
+   475→  const totalLimit = baseLimit + plan.extraAICredits;
+   476→  const remaining = totalLimit === -1 ? -1 : Math.max(0, totalLimit - used);
+   477→  // Reset date = first day of next month
+   478→  const now = new Date();
+   479→  const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
+   480→  return { used, limit: totalLimit, remaining, extraCredits: plan.extraAICredits, resetDate };
+   481→}
+   482→
+   483→/**
+   484→ * Increment AI usage counter. Returns true if the call is allowed,
+   485→ * false if the limit has been reached.
+   486→ *
+   487→ * Call this BEFORE making any AI request (Oracle message, OCR scan,
+   488→ * bulk batch run, fraud detection, etc.).
+   489→ */
+   490→export function checkAndIncrementAIUsage(): boolean {
+   491→  // INTERNAL DEV ACCOUNT BYPASS — unlimited AI usage, no cap
+   492→  if (isDevAccount(getCurrentAccountId())) return true;
+   493→
+   494→  const plan = getAccountPlan();
+   495→  if (!plan) return true; // backward compat — old accounts unlimited
+   496→  // Starter plan has no AI features at all
+   497→  if (plan.tier === 'starter') return false;
+   498→  const usage = getAIUsageThisMonth();
+   499→  if (usage.limit === -1) {
+   500→    // Unlimited (Enterprise)
+   501→    incrementAIUsageCounter();
+   502→    return true;
+   503→  }
+   504→  if (usage.remaining <= 0) return false;
+   505→  incrementAIUsageCounter();
+   506→  return true;
+   507→}
+   508→
+   509→function incrementAIUsageCounter(): void {
+   510→  if (typeof window === 'undefined') return;
+   511→  const ls = getLS();
+   512→  if (!ls) return;
+   513→  const monthKey = getMonthKey();
+   514→  try {
+   515→    const raw = ls.getItem(pricingKey(`ai_usage_${monthKey}`));
+   516→    const current = raw ? parseInt(raw, 10) || 0 : 0;
+   517→    ls.setItem(pricingKey(`ai_usage_${monthKey}`), String(current + 1));
+   518→  } catch {
+   519→    // ignore
+   520→  }
+   521→}
+   522→
+   523→/**
+   524→ * Add extra AI credits (Rs. 800 per 100 calls).
+   525→ */
+   526→export function addExtraAICredits(credits: number): void {
+   527→  const plan = getAccountPlan();
+   528→  if (!plan) return;
+   529→  plan.extraAICredits += credits;
+   530→  setAccountPlan(plan);
+   531→}
+   532→
+   533→// ============================================================
+   534→// DEVICE LIMIT TRACKING
+   535→// ============================================================
+   536→
+   537→/**
+   538→ * Generate a simple device fingerprint from browser properties.
+   539→ * This is NOT a security-grade fingerprint — it's for soft limit enforcement.
+   540→ */
+   541→function getDeviceFingerprint(): string {
+   542→  if (typeof window === 'undefined') return 'server';
+   543→  const nav = window.navigator;
+   544→  const screen = window.screen;
+   545→  // Generate or retrieve a persistent random ID per browser instance.
+   546→  // This ensures different browsers (even on same machine) get different fingerprints.
+   547→  // Stored in localStorage so it's stable across sessions in the same browser.
+   548→  let browserId = '';
+   549→  try {
+   550→    browserId = window.localStorage.getItem('po_browser_id') || '';
+   551→    if (!browserId) {
+   552→      browserId = Math.random().toString(36).substring(2, 12);
+   553→      window.localStorage.setItem('po_browser_id', browserId);
+   554→    }
+   555→  } catch { browserId = 'unknown'; }
+   556→
+   557→  const parts = [
+   558→    nav.userAgent,
+   559→    nav.language,
+   560→    `${screen.width}x${screen.height}`,
+   561→    `${screen.colorDepth}`,
+   562→    new Date().getTimezoneOffset().toString(),
+   563→    nav.hardwareConcurrency?.toString() || '0',
+   564→    browserId, // unique per browser instance
+   565→  ];
+   566→  // Simple hash
+   567→  let hash = 0;
+   568→  const str = parts.join('|');
+   569→  for (let i = 0; i < str.length; i++) {
+   570→    const char = str.charCodeAt(i);
+   571→    hash = ((hash << 5) - hash) + char;
+   572→    hash = hash & hash;
+   573→  }
+   574→  return `dev-${Math.abs(hash).toString(36)}-${str.length}`;
+   575→}
+   576→
+   577→export interface DeviceInfo {
+   578→  fingerprint: string;
+   579→  firstLogin: string; // ISO timestamp
+   580→  lastLogin: string; // ISO timestamp
+   581→  label?: string; // user-friendly name (e.g., "Front Counter PC")
+   582→}
+   583→
+   584→// ============================================================
+   585→// DB-BACKED DEVICE REGISTRATION (cross-browser, cross-device)
+   586→// ============================================================
+   587→// Previous version used localStorage — didn't work across browsers.
+   588→// Now all device operations go through the /api/devices API which
+   589→// reads/writes to the DeviceRegistration table in the DB.
+   590→// Old localStorage data is migrated on first DB call (no duplicates
+   591→// because DB has @@unique([account_id, fingerprint])).
+   592→
+   593→/**
+   594→ * Get all registered devices for the current account FROM THE DB.
+   595→ * Also migrates any old localStorage devices to DB on first call.
+   596→ */
+   597→export async function getRegisteredDevicesDB(): Promise<DeviceInfo[]> {
+   598→  if (typeof window === 'undefined') return [];
+   599→  const acctId = getCurrentAccountId();
+   600→  if (!acctId) return [];
+   601→
+   602→  // Migrate old localStorage devices to DB (one-time, idempotent)
+   603→  try {
+   604→    const ls = getLS();
+   605→    if (ls) {
+   606→      const oldKey = `po_${acctId}_pricing_devices`;
+   607→      const oldDevices = JSON.parse(ls.getItem(oldKey) || '[]');
+   608→      if (oldDevices.length > 0) {
+   609→        for (const d of oldDevices) {
+   610→          await fetch('/api/devices', {
+   611→            method: 'POST',
+   612→            headers: { 'Content-Type': 'application/json' },
+   613→            body: JSON.stringify({
+   614→              account_id: acctId,
+   615→              fingerprint: d.fingerprint,
+   616→              label: d.label,
+   617→              device_limit: 99, // allow migration regardless of limit
+   618→            }),
+   619→          }).catch(() => {});
+   620→        }
+   621→        // Clear old localStorage devices after migration
+   622→        ls.removeItem(oldKey);
+   623→      }
+   624→    }
+   625→  } catch { /* non-fatal */ }
+   626→
+   627→  // Fetch from DB
+   628→  try {
+   629→    const res = await fetch(`/api/devices?account_id=${acctId}`);
+   630→    const json = await res.json();
+   631→    if (json.success && json.devices) {
+   632→      return json.devices.map((d: any) => ({
+   633→        fingerprint: d.fingerprint,
+   634→        firstLogin: d.first_login,
+   635→        lastLogin: d.last_login,
+   636→        label: d.label,
+   637→      }));
+   638→    }
+   639→  } catch { /* non-fatal */ }
+   640→  return [];
+   641→}
+   642→
+   643→/**
+   644→ * Register the current device in the DB (cross-browser).
+   645→ * Returns { success, blocked, message, current_count, limit }.
+   646→ */
+   647→export async function registerDeviceDB(label?: string): Promise<{
+   648→  success: boolean;
+   649→  blocked: boolean;
+   650→  message?: string;
+   651→  current_count: number;
+   652→  limit: number;
+   653→}> {
+   654→  if (typeof window === 'undefined') return { success: true, blocked: false, current_count: 0, limit: 99 };
+   655→
+   656→  const acctId = getCurrentAccountId();
+   657→  if (!acctId) return { success: true, blocked: false, current_count: 0, limit: 99 };
+   658→
+   659→  // Dev account — unlimited, always allow
+   660→  if (isDevAccount(acctId)) return { success: true, blocked: false, current_count: 0, limit: 99 };
+   661→
+   662→  // Get plan — if no plan in localStorage, use trial defaults (Pro = 5 devices)
+   663→  const plan = getAccountPlan();
+   664→  const tier = plan?.tier || 'pro';
+   665→  const pricingPlan = getPlan(tier);
+   666→  const limit = pricingPlan.devicesPerBranch;
+   667→  const fingerprint = getDeviceFingerprint();
+   668→
+   669→  try {
+   670→    const res = await fetch('/api/devices', {
+   671→      method: 'POST',
+   672→      headers: { 'Content-Type': 'application/json' },
+   673→      body: JSON.stringify({
+   674→        account_id: acctId,
+   675→        fingerprint,
+   676→        label: label || `Device ${new Date().toLocaleDateString()}`,
+   677→        device_limit: limit,
+   678→      }),
+   679→    });
+   680→    const json = await res.json();
+   681→    if (json.blocked) {
+   682→      return {
+   683→        success: false,
+   684→        blocked: true,
+   685→        message: json.message,
+   686→        current_count: json.current_count,
+   687→        limit: json.limit,
+   688→      };
+   689→    }
+   690→    return {
+   691→      success: true,
+   692→      blocked: false,
+   693→      current_count: json.current_count,
+   694→      limit: json.limit || limit,
+   695→    };
+   696→  } catch {
+   697→    // Network error — graceful fallback (don't block on network failure)
+   698→    return { success: true, blocked: false, current_count: 0, limit };
+   699→  }
+   700→}
+   701→
+   702→/**
+   703→ * Remove a device from the DB (frees up a slot).
+   704→ */
+   705→export async function removeDeviceDB(fingerprint: string): Promise<boolean> {
+   706→  if (typeof window === 'undefined') return false;
+   707→  const acctId = getCurrentAccountId();
+   708→  if (!acctId) return false;
+   709→
+   710→  try {
+   711→    const res = await fetch('/api/devices', {
+   712→      method: 'DELETE',
+   713→      headers: { 'Content-Type': 'application/json' },
+   714→      body: JSON.stringify({ account_id: acctId, fingerprint }),
+   715→    });
+   716→    const json = await res.json();
+   717→    return json.success;
+   718→  } catch {
+   719→    return false;
+   720→  }
+   721→}
+   722→
+   723→// ============================================================
+   724→// BACKWARD COMPAT — old sync functions still exist for UI
+   725→// but now proxy to DB functions
+   726→// ============================================================
+   727→
+   728→export function getRegisteredDevices(): DeviceInfo[] {
+   729→  // Returns empty — use getRegisteredDevicesDB() instead
+   730→  // Kept for backward compat with SecurityView UI
+   731→  return [];
+   732→}
+   733→
+   734→export function removeDevice(fingerprint: string): void {
+   735→  // Proxy to DB — fire and forget
+   736→  removeDeviceDB(fingerprint).catch(() => {});
+   737→}
+   738→
+   739→export function getDeviceCount(): number {
+   740→  return 0; // Use getRegisteredDevicesDB() for real count
+   741→}
+   742→
+   743→export function checkDeviceLimit(): { allowed: boolean; count: number; limit: number } {
+   744→  const plan = getAccountPlan();
+   745→  if (!plan) return { allowed: true, count: 0, limit: 99 };
+   746→  if (isDevAccount(getCurrentAccountId())) return { allowed: true, count: 0, limit: 99 };
+   747→  const pricingPlan = getPlan(plan.tier);
+   748→  return { allowed: true, count: 0, limit: pricingPlan.devicesPerBranch };
+   749→}
+   750→
+   751→// ============================================================
+   752→// SELLER LIMIT
+   753→// ============================================================
+   754→
+   755→export function getSellerLimit(): { included: number; extra: number; total: number } {
+   756→  const plan = getAccountPlan();
+   757→  if (!plan) return { included: 99, extra: 0, total: 99 }; // backward compat
+   758→  const pricingPlan = getPlan(plan.tier);
+   759→  const included = pricingPlan.sellersIncluded; // -1 = unlimited
+   760→  const extra = plan.extraSellers;
+   761→  if (included === -1) return { included: -1, extra: 0, total: -1 };
+   762→  return { included, extra, total: included + extra };
+   763→}
+   764→
+   765→export function canAddSeller(): boolean {
+   766→  const limit = getSellerLimit();
+   767→  if (limit.total === -1) return true; // unlimited
+   768→  // Check actual seller count from store
+   769→  const ls = getLS();
+   770→  if (!ls) return true;
+   771→  try {
+   772→    const acctId = getCurrentAccountId();
+   773→    const raw = ls.getItem(`po_${acctId}_sellers`);
+   774→    const sellers = raw ? JSON.parse(raw) : [];
+   775→    return sellers.length < limit.total;
+   776→  } catch {
+   777→    return true;
+   778→  }
+   779→}
+   780→
+   781→export function addExtraSeller(): void {
+   782→  const plan = getAccountPlan();
+   783→  if (!plan) return;
+   784→  plan.extraSellers += 1;
+   785→  setAccountPlan(plan);
+   786→}
+   787→
