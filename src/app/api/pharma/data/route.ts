@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
 export const runtime = 'nodejs';
-export const maxDuration = 10;
+export const maxDuration = 10  // VERCEL FREE TIER;
 
 /**
  * GET /api/pharma/data?type=expenses&account_id=xxx

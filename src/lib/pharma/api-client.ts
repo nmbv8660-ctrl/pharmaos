@@ -2,16 +2,14 @@
 
 import { getAuthHeader } from './security';
 
-// Default timeout for text-based AI requests (chat agents, forecasts, etc.).
-// 50s is plenty for text generation which typically completes in 5-20s.
-const AI_REQUEST_TIMEOUT_MS = 50000;
+// VERCEL FREE TIER: Server functions have 10s maxDuration.
+// Client timeout should be slightly longer to allow for network latency.
+// 12s gives the server 10s + 2s network buffer.
+const AI_REQUEST_TIMEOUT_MS = 12000;
 
-// Extended timeout for image-based AI requests (OCR, vision analysis).
-// VLMs are inherently slower than text LLMs — complex handwritten prescriptions
-// can legitimately take 60-80s to process. We give 120s so the client doesn't
-// abort while the server is still working. The server still has its own
-// internal ZAI timeout to prevent infinite hangs.
-const AI_IMAGE_REQUEST_TIMEOUT_MS = 120000;
+// Image requests: same 12s — server will timeout at 8s internally,
+// client gives 4s buffer for network + JSON parsing.
+const AI_IMAGE_REQUEST_TIMEOUT_MS = 12000;
 
 function getTimeoutForUrl(url: string): number {
   // Image/vision endpoints get the extended timeout.

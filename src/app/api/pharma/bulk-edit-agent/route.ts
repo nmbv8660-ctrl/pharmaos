@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max;
 
 /**
  * Bulk Edit Agent API (Owner-only)
@@ -149,7 +149,7 @@ Return ONLY the JSON object, no other text.`;
       { role: 'user', content: message },
     ];
 
-    const raw = await callZAIWithTimeout({ messages: messages as any }, 45000);
+    const raw = await callZAIWithTimeout({ messages: messages as any }, 8000);  // 8s — Vercel free tier (was 45s);
 
     // Parse the JSON response
     let response: BulkEditResponse;

@@ -71,7 +71,7 @@ export async function callZAIWithTimeout(
     thinking?: { type: string };
     model?: string; // optional override
   },
-  timeoutMs: number = 40000
+  timeoutMs: number = 8000  // VERCEL FREE TIER: 8s default (was 40s)
 ): Promise<string> {
   let zai: any;
   try {
@@ -116,7 +116,7 @@ export async function callZAIVisionWithTimeout(
     thinking?: { type: string };
     model?: string; // optional override
   },
-  timeoutMs: number = 55000 // 55s — leaves 5s buffer before Vercel's 60s limit
+  timeoutMs: number = 8000  // VERCEL FREE TIER: 8s default (was 55s)
 ): Promise<string> {
   let zai: any;
   try {

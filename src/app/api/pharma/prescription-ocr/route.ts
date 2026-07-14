@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIVisionWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60; // 5 minutes — vision processing can be slow on complex images
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max; // 5 minutes — vision processing can be slow on complex images
 
 /**
  * Prescription OCR API
@@ -47,7 +47,7 @@ interface PrescriptionOcrRequest {
 // Complex handwritten images can take 50-80s. 85s gives headroom without
 // being so long that the user gives up. The client allows 120s total for
 // the whole request (including both retry attempts).
-const VISION_TIMEOUT_MS = 85000;
+const VISION_TIMEOUT_MS = 8000  // 8s — Vercel free tier (was 85s, unreachable);
 const MAX_ATTEMPTS = 2;
 
 const SYSTEM_PROMPT = `You are a pharmaceutical prescription OCR and extraction expert. You are given a photo or scan of a doctor's prescription. Read the image carefully and extract EVERY medicine line item into a structured JSON array.

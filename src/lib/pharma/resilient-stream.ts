@@ -36,7 +36,7 @@ const CACHE_PREFIX = 'po_agent_cache_v5_'; // v5: bumped to invalidate v4 caches
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
-const HARD_TIMEOUT_MS = 20000; // 20s — maximum wait for AI response
+const HARD_TIMEOUT_MS = 12000; // 12s — VERCEL FREE TIER (was 20s)
 
 export interface StreamResult {
   text: string;

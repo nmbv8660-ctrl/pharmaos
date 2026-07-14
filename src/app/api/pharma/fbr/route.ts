@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max;
 
 /**
  * FBR Tier-1 POS Integration API

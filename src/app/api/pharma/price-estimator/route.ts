@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max;
 
 /**
  * AI Price Estimator API
@@ -72,7 +72,7 @@ Return ONLY a valid JSON array, no markdown, no explanation. Array length must m
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-    }, 35000);
+    }, 8000);  // 8s — Vercel free tier (was 35s);
 
     try {
       const cleaned = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();

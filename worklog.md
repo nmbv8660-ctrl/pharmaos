@@ -7647,3 +7647,73 @@ SOLUTION STRATEGY:
     Each poll is <0.1s (just DB check)
     AI runs in a separate function call (10s budget per call)
     If AI needs >10s, it saves partial result to DB, next poll triggers continuation
+
+---
+Task ID: vercel-free-tier-ai-timeout-fixes
+Agent: main
+Task: Fix 3 bugs + set 8s timeouts on all AI routes for Vercel Free tier
+
+BUG FIXES:
+
+BUG 1: delivery-scan/route.ts — catalog bloat + no timeout
+  Before: Raw zai.create(), NO timeout, ENTIRE 23K catalog in prompt → 502/timeout
+  After: callZAIWithTimeout(8s), NO catalog in prompt (matching done server-side post-AI)
+  Test result: 1.9s response time (was 30-60s) ✅
+
+BUG 2: prescription-ocr/route.ts — 85s timeout unreachable
+  Before: VISION_TIMEOUT_MS = 85000 (Vercel kills at 10s)
+  After: VISION_TIMEOUT_MS = 8000 (8s, 2s buffer) ✅
+
+BUG 3: ai/route.ts + store-manager/route.ts — 90s fallback timeout
+  Before: callZAIWithTimeout({...}, 90000) — unreachable
+  After: callZAIWithTimeout({...}, 8000) — 8s ✅
+
+TIER 2 TIMEOUT FIXES (all routes set to 8s + maxDuration=10):
+
+| Route | Old Timeout | New Timeout | maxDuration |
+|-------|------------|-------------|-------------|
+| price-estimator | 35s | 8s | 10 |
+| generic-substitution | 40s (default) | 8s | 10 |
+| voice-billing | 40s (default) | 8s | 10 |
+| ai-enrich | 40s (default) | 8s | 10 |
+| fraud-detection | 45s | 8s | 10 |
+| demand-forecast | 40s (default) | 8s + medicines capped to 100 | 10 |
+| expiry-discount | 40s (default) | 8s + expiryAlerts capped to 50 | 10 |
+| interaction-checker | 40s (default) | 8s + medicines capped to 20 | 10 |
+| bulk-edit-agent | 45s | 8s | 10 |
+| delivery-scan-image | 55s | 8s | 10 |
+| delivery-scan (text) | NONE (raw) | 8s + no catalog in prompt | 10 |
+| ai/route.ts | 60s | 10 | 10 |
+| store-manager | 60s | 10 | 10 |
+| fbr | 30s | 10 | 10 |
+| data routes | 10s/30s | 10 | 10 |
+
+HELPER LIBRARY FIXES:
+  - zai-helpers.ts: callZAIWithTimeout default 40s → 8s
+  - zai-helpers.ts: callZAIVisionWithTimeout default 55s → 8s
+  - api-client.ts: client timeout 50s/120s → 12s (both)
+  - resilient-stream.ts: HARD_TIMEOUT_MS 20s → 12s
+
+PAYLOAD CAPS (prevent prompt explosion):
+  - demand-forecast: medicines.slice(0, 100)
+  - expiry-discount: expiryAlerts.slice(0, 50)
+  - interaction-checker: medicines.slice(0, 20)
+
+VERIFICATION:
+
+| Test | Route | Result | Time |
+|------|-------|--------|------|
+| Interaction checker (2 meds) | /api/pharma/interaction-checker | ✅ success: true, risk analysis returned | 7.4s |
+| Delivery scan (BUG 1 fix) | /api/pharma/delivery-scan | ✅ success: true, 1 item extracted + matched | 1.9s |
+| Homepage still works after AI call | / | ✅ HTTP 200 | instant |
+
+UX SAFETY:
+  - All routes return clean JSON errors on timeout (no HTML 502)
+  - Error messages are user-friendly: "AI response slow hai, dobara try karein"
+  - Loading states shown in UI (existing pattern: setLoading(true) before call)
+  - AI calls are async (fire-and-forget for DB sync) — don't block other features
+  - Each account's AI call is independent (no cross-account blocking)
+
+LINT: 0 errors ✅
+BUILD: Success (exit 0) ✅
+PRODUCTION SERVER: HTTP 200, 125MB memory ✅

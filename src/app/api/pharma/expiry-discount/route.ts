@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max;
 
 /**
  * Expiry Discount API
@@ -73,7 +73,7 @@ Discount rules:
         { role: 'assistant', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-    });
+    }, 8000);  // 8s — Vercel free tier
 
     try {
       const cleaned = raw

@@ -3,7 +3,7 @@ import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 import { callZAIStream, transformZAIToText } from '@/lib/pharma/zai-stream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60; // 5 minutes — streaming keeps connection alive
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max; // 5 minutes — streaming keeps connection alive
 
 /**
  * Store Manager API (Owner-only)
@@ -322,7 +322,7 @@ export async function POST(req: NextRequest) {
       } catch (streamErr: any) {
         // Fallback to non-streaming if stream init fails
         console.error('Stream init failed, falling back:', streamErr.message);
-        const raw = await callZAIWithTimeout({ messages: messages as any }, 90000);
+        const raw = await callZAIWithTimeout({ messages: messages as any }, 8000)  // 8s — Vercel free tier (was 90s);
         return NextResponse.json({ success: true, result: raw, raw });
       }
     }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 10  // VERCEL FREE TIER: 10s max;
 
 /**
  * Fraud Detection API
@@ -332,7 +332,7 @@ ${JSON.stringify(slimAudit, null, 2)}`;
       // timeout guarantees the handler always reaches the catch block BEFORE
       // the gateway returns a 502 — making the safety net structurally
       // reachable. See STEP 3 comment above for full reasoning.
-      const aiTimeout = 45000;
+      const aiTimeout = 8000  // 8s — Vercel free tier (was 45s);
 
       raw = await callZAIWithTimeout({
         messages: [
