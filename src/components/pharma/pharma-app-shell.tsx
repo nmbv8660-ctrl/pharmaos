@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
-  getMedicines, getCurrentAccountId
+  getMedicines, getCurrentAccountId, retryPendingSyncs, getPendingSyncCount as getDbPendingSyncCount
 } from '@/lib/pharma/store';
 import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
@@ -84,8 +84,32 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
   const [showPricingRoute, setShowPricingRoute] = useState(false);
   const [deviceBlocked, setDeviceBlocked] = useState(false);
+  // DB Sync indicator — shows when data failed to sync to Supabase
+  const [dbSyncPending, setDbSyncPending] = useState(0);
   // Pending plan selection from Pricing page — passed to Renew Plan page
   const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
+
+  // DB SYNC: Auto-retry on page focus + online event + sync-status-change
+  useEffect(() => {
+    const checkPending = () => setDbSyncPending(getDbPendingSyncCount());
+    const handleRetry = () => { retryPendingSyncs().then(checkPending); };
+
+    // Check on mount
+    checkPending();
+
+    // Listen for sync status changes (dispatched by dbSave on failure)
+    window.addEventListener('po-sync-status-change', checkPending);
+    // Retry on page focus (user returns to tab)
+    window.addEventListener('focus', handleRetry);
+    // Retry when network restored
+    window.addEventListener('online', handleRetry);
+
+    return () => {
+      window.removeEventListener('po-sync-status-change', checkPending);
+      window.removeEventListener('focus', handleRetry);
+      window.removeEventListener('online', handleRetry);
+    };
+  }, []);
 
   // Initialize DB on mount
   useEffect(() => {
@@ -663,6 +687,18 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             <span className="inline-flex items-center gap-1 bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
               Syncing {pendingSyncCount}...
             </span>
+          )}
+
+          {/* DB Sync Issue indicator — shows when Supabase sync failed */}
+          {dbSyncPending > 0 && (
+            <button
+              onClick={() => { retryPendingSyncs().then(() => setDbSyncPending(getDbPendingSyncCount())); }}
+              className="inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-red-500/20 transition-colors"
+              title={`${dbSyncPending} data type(s) failed to sync to Supabase. Click to retry.`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse" />
+              Sync Issue ({dbSyncPending})
+            </button>
           )}
 
           {(currentRole === 'owner' || currentRole === 'manager') && !activeSeller && (

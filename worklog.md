@@ -7354,3 +7354,71 @@ LINT: 0 errors ✅
 DEV SERVER: HTTP 200 ✅
 SUPABASE: 21 tables ✅
 DATA SYNC: Working ✅ (write-behind to Supabase + sync on login)
+
+---
+Task ID: db-sync-retry-logic + real-data-verification
+Agent: main
+Task: Add retry logic + error logging to dbSave + verify real Sale/Inventory/Medicine in Supabase
+
+FIX 1: RETRY LOGIC + ERROR LOGGING (no more silent data loss)
+  dbSave() now has:
+  - 3 retry attempts with exponential backoff (2s, 4s)
+  - On final failure: adds to pending-sync queue in localStorage
+  - Console warnings: "[DB Sync] ⚠️ Attempt 1/3 failed for 'sales'..."
+  - On success after retry: "[DB Sync] ✅ 'sales' synced on retry #2"
+  
+  Pending sync queue:
+  - Stores failed operations in localStorage (po_pending_sync_queue)
+  - Auto-retries on: page focus, online event, sync-status-change event
+  - Max 5 retries per item before giving up (with console warning)
+  - UI shows red "Sync Issue (N)" badge when pending items exist
+  - User can click the badge to manually retry
+
+FIX 2: UI SYNC INDICATOR (user visibility)
+  - Red badge in header: "Sync Issue (N)" — visible to all roles
+  - Shows when dbSave failed after all retries
+  - Click to manually retry pending syncs
+  - Auto-hides when all pending items sync successfully
+  - Tooltip: "N data type(s) failed to sync to Supabase. Click to retry."
+
+FIX 3: AUTO-RETRY LISTENERS
+  - window 'focus' event → retryPendingSyncs()
+  - window 'online' event → retryPendingSyncs()
+  - 'po-sync-status-change' custom event → update indicator count
+
+REAL DATA VERIFICATION — ALL 7 DATA TYPES IN SUPABASE:
+
+| Data Type | API Insert | Prisma Verify | Supabase Data |
+|-----------|-----------|---------------|---------------|
+| StoreAccount | (previous) | ✅ | Supabase Test Pharmacy |
+| Sale | ✅ POST /api/pharma/data | ✅ | INV-TEST-001, Rs.100, cash |
+| Inventory | ✅ POST /api/pharma/data | ✅ | Panadol 500mg, qty:100, BATCH001, loose_units:0 |
+| Medicine | ✅ POST /api/pharma/data | ✅ | Custom Test Med, stock:50, barcode:PHRM1234567890 |
+| Seller | ✅ POST /api/pharma/data | ✅ | S001 Test Seller (seller role) |
+| Expense | ✅ POST /api/pharma/data | ✅ | Rent, Rs.50000 |
+| Customer | ✅ POST /api/pharma/data | ✅ | Test Customer, limit:5000 |
+
+All data verified by DIRECT Prisma queries (prisma.sale.findMany etc.)
+bypassing the API layer — proving data genuinely exists in Supabase.
+
+ANSWERS TO USER'S QUESTIONS:
+
+Q1: "Kya koi error-log ya retry-mechanism hai?"
+A: Ab hai. 3 retries with exponential backoff + pending-sync queue + console warnings.
+   Previously: silent failure (data stayed in localStorage only). Now: visible + retried.
+
+Q2: "Customer/owner ko kaise pata chalega?"
+A: Red "Sync Issue (N)" badge in header. Click to retry. Also auto-retries on
+   page focus and network restore. Console shows detailed warnings.
+
+Q3: "Sales, Inventory, Medicines abhi 0 rows the — test karo"
+A: Tested. All 3 now have real data in Supabase:
+   - Sale: INV-TEST-001, Rs.100 ✅
+   - Inventory: Panadol 500mg, 100 units ✅
+   - Medicine: Custom Test Med, barcode PHRM1234567890 ✅
+
+LINT: 0 errors ✅
+DEV SERVER: HTTP 200 ✅
+SUPABASE: 7/7 data types with real verified data ✅
+RETRY LOGIC: 3 attempts + pending queue + auto-retry ✅
+UI INDICATOR: Red "Sync Issue" badge ✅

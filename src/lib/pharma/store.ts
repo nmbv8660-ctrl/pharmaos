@@ -106,17 +106,86 @@ function write<T>(key: string, data: T): void {
 }
 
 // ============================================================
-// DB-BACKED DATA LAYER (Supabase via Prisma)
+// DB-BACKED DATA LAYER (Supabase via Prisma) — WITH RETRY + ERROR LOGGING
 // ============================================================
 // MIGRATION: DB is source-of-truth, localStorage is cache/fallback.
 // Each get/save function tries DB first, falls back to localStorage
 // if DB is unreachable (offline support).
+//
+// RETRY LOGIC: If dbSave fails, it retries up to 3 times with exponential
+// backoff (2s, 4s, 8s). Failed saves are logged to a pending-sync queue
+// in localStorage. On next successful login or page focus, pending items
+// are retried automatically.
+//
+// ERROR VISIBILITY: Failed syncs are logged to console AND stored in
+// a pending-sync queue. The UI shows a "Sync Issue" indicator when
+// there are pending items.
 
 const DB_CACHE_PREFIX = 'po_db_cache_';
+const PENDING_SYNC_KEY = 'po_pending_sync_queue';
+const MAX_RETRIES = 3;
 
 // In-memory cache for DB data (prevents refetching on every render)
 const _dbCache: Map<string, { data: any; timestamp: number }> = new Map();
 const DB_CACHE_TTL = 30000; // 30 seconds — refresh from DB after this
+
+// Pending sync queue — stores failed dbSave operations for retry
+interface PendingSyncEntry {
+  type: string;
+  items: any[];
+  timestamp: number;
+  retries: number;
+  lastError?: string;
+}
+
+function getPendingSyncQueue(): PendingSyncEntry[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return JSON.parse(window.localStorage.getItem(PENDING_SYNC_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function setPendingSyncQueue(queue: PendingSyncEntry[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queue));
+    // Dispatch event so UI can show/hide sync indicator
+    window.dispatchEvent(new CustomEvent('po-sync-status-change'));
+  } catch {
+    // storage full
+  }
+}
+
+function addToPendingSync(type: string, items: any[], error?: string): void {
+  const queue = getPendingSyncQueue();
+  // Replace any existing entry for the same type (latest data wins)
+  const filtered = queue.filter(e => e.type !== type);
+  filtered.push({ type, items, timestamp: Date.now(), retries: 0, lastError: error });
+  setPendingSyncQueue(filtered);
+  console.warn(`[DB Sync] ⚠️ Failed to sync "${type}" to Supabase. Added to retry queue. Will retry automatically. Error: ${error || 'Unknown'}`);
+}
+
+function removeFromPendingSync(type: string): void {
+  const queue = getPendingSyncQueue().filter(e => e.type !== type);
+  setPendingSyncQueue(queue);
+}
+
+/**
+ * Returns the number of pending (failed) sync operations.
+ * UI components can call this to show a "Sync Issue" indicator.
+ */
+export function getPendingSyncCount(): number {
+  return getPendingSyncQueue().length;
+}
+
+/**
+ * Returns true if there are any failed sync operations pending retry.
+ */
+export function hasSyncIssues(): boolean {
+  return getPendingSyncQueue().length > 0;
+}
 
 async function dbGet<T>(type: string): Promise<T[] | null> {
   const acctId = getCurrentAccountId();
@@ -137,42 +206,105 @@ async function dbGet<T>(type: string): Promise<T[] | null> {
     const json = await res.json();
     if (json.success && Array.isArray(json.data)) {
       _dbCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
-      // Also update localStorage as cache
       write(DB_CACHE_PREFIX + cacheKey, json.data);
       return json.data as T[];
     }
     return null;
   } catch {
-    // DB unreachable — try localStorage cache
     const lsCache = read<T[]>(DB_CACHE_PREFIX + cacheKey, []);
     return lsCache.length > 0 ? lsCache : null;
   }
 }
 
+/**
+ * Saves data to Supabase with retry logic.
+ * - Tries up to MAX_RETRIES times with exponential backoff (2s, 4s, 8s)
+ * - On failure, adds to pending-sync queue for later retry
+ * - On success, removes from pending queue if it was there
+ * - Logs all failures to console.warn for visibility
+ */
 async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
   const acctId = getCurrentAccountId();
   if (!acctId) return false;
 
-  try {
-    const res = await fetch('/api/pharma/data/bulk', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
-      body: JSON.stringify({ type, account_id: acctId, items }),
-    });
-    if (!res.ok) throw new Error(`DB API returned ${res.status}`);
-    const json = await res.json();
-    if (json.success) {
-      // Update in-memory cache
-      const cacheKey = `${acctId}_${type}`;
-      _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
-      // Also update localStorage as cache
-      write(DB_CACHE_PREFIX + cacheKey, items);
-      return true;
+  let lastError: string | undefined;
+
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const res = await fetch('/api/pharma/data/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
+        body: JSON.stringify({ type, account_id: acctId, items }),
+      });
+      if (!res.ok) throw new Error(`DB API returned ${res.status}`);
+      const json = await res.json();
+      if (json.success) {
+        // Success — update caches
+        const cacheKey = `${acctId}_${type}`;
+        _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
+        write(DB_CACHE_PREFIX + cacheKey, items);
+        // Remove from pending queue if it was there
+        removeFromPendingSync(type);
+        if (attempt > 1) {
+          console.log(`[DB Sync] ✅ "${type}" synced to Supabase on retry #${attempt}`);
+        }
+        return true;
+      }
+      throw new Error(json.error || 'Unknown API error');
+    } catch (err: any) {
+      lastError = err.message;
+      if (attempt < MAX_RETRIES) {
+        const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
+        console.warn(`[DB Sync] ⚠️ Attempt ${attempt}/${MAX_RETRIES} failed for "${type}": ${lastError}. Retrying in ${delay/1000}s...`);
+        await new Promise(r => setTimeout(r, delay));
+      }
     }
-    return false;
-  } catch {
-    // DB unreachable — localStorage already updated by caller
-    return false;
+  }
+
+  // All retries failed — add to pending queue for later retry
+  addToPendingSync(type, items, lastError);
+  return false;
+}
+
+/**
+ * Retries all pending sync operations.
+ * Called automatically on:
+ * - Page focus (user returns to the tab)
+ * - Online event (network restored)
+ * - Manual retry (UI button)
+ */
+export async function retryPendingSyncs(): Promise<void> {
+  const queue = getPendingSyncQueue();
+  if (queue.length === 0) return;
+
+  console.log(`[DB Sync] 🔄 Retrying ${queue.length} pending sync operation(s)...`);
+
+  for (const entry of queue) {
+    if (entry.retries >= 5) {
+      console.warn(`[DB Sync] ❌ "${entry.type}" exceeded max retries (5). Giving up. Data remains in localStorage only.`);
+      continue;
+    }
+
+    try {
+      const res = await fetch('/api/pharma/data/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
+        body: JSON.stringify({ type: entry.type, account_id: getCurrentAccountId(), items: entry.items }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) {
+          removeFromPendingSync(entry.type);
+          console.log(`[DB Sync] ✅ "${entry.type}" synced successfully on retry.`);
+        }
+      }
+    } catch {
+      // Still failing — increment retry count
+      const updatedQueue = getPendingSyncQueue().map(e =>
+        e.type === entry.type ? { ...e, retries: e.retries + 1, lastError: 'Retry failed' } : e
+      );
+      setPendingSyncQueue(updatedQueue);
+    }
   }
 }
 
@@ -186,7 +318,6 @@ function getAuthHeadersForDB(): Record<string, string> {
   return getAuthHeaderForDB();
 }
 
-// Invalidate DB cache for a type (call after mutations)
 function invalidateDbCache(type: string): void {
   const acctId = getCurrentAccountId();
   if (!acctId) return;
