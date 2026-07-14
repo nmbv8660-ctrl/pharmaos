@@ -344,7 +344,7 @@ function AccountAuthScreen({
     try {
       // Use sync registration (legacy hash — avoids crypto.subtle issues)
       const res = registerStoreAccount(regForm);
-      console.log('[Registration] Result:', res.success, res.account?.id);
+      // PERF: Removed console.log — was logging account ID (PII) to browser console
       setLoading(false);
       if (res.success && res.account) {
         // Auto-login: directly set active account (password was just set, no need to re-verify)

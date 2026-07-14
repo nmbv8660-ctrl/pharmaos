@@ -86,6 +86,17 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
     setAmcLocked(!isAMCActive());
   }, []);
 
+  // PERF: Clean up Oracle timer on unmount — prevents interval leak when user
+  // navigates away from Sales Insights while AI is still streaming.
+  useEffect(() => {
+    return () => {
+      if (oracleTimerRef.current) {
+        clearInterval(oracleTimerRef.current);
+        oracleTimerRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, loading]);
@@ -485,8 +496,15 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
             return updated;
           });
         },
-        onProgress: (msg) => console.log('[Sales Insights Progress]', msg),
+        onProgress: () => {}, // PERF: removed console.log — was producing 50+ log lines per AI query
         onError: (err) => {
+          // PERF: Clear the timer on error too (was only cleared on success — interval leaked)
+          if (oracleTimerRef.current) {
+            clearInterval(oracleTimerRef.current);
+            oracleTimerRef.current = null;
+          }
+          setOracleElapsed(0);
+          setLoading(false);
           setChatMessages(prev => {
             const updated = [...prev];
             const last = updated[updated.length - 1];

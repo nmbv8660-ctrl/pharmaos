@@ -182,7 +182,7 @@ function useToast() {
         listeners.splice(index, 1)
       }
     }
-  }, [state])
+  }, []) // PERF: was [state] — caused listener churn on every toast change. Should be [].
 
   return {
     ...state,

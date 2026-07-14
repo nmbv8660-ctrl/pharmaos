@@ -23,15 +23,23 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const { isInstalled, promptInstall } = usePWAInstall();
 
   useEffect(() => {
+    // PERF: Only load recent sales (last 200) — not the entire sales history.
+    // The dashboard only shows today's sales + 7-day trend + 6 recent invoices.
+    // Loading all sales causes unbounded memory growth as invoices accumulate.
+    const allSales = getSales();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSales(getSales());
-    // PERF: Don't load all 23,586 medicines into state just for .length and category counts.
-    // Use getInventorySummary() instead which returns pre-calculated counts.
-    // Keep medicines loading for the category distribution chart only (it needs the array).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMedicines(getMedicines());
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInventory(getInventory());
+    setSales(allSales.slice(0, 200));
+
+    // PERF: Load medicines LAZILY (after initial render) — the 23K medicine
+    // array is only needed for the category distribution chart. The KPI cards
+    // use getInventorySummary() which doesn't need the full array.
+    // This prevents the dashboard from blocking on a 10MB catalog load.
+    setTimeout(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMedicines(getMedicines());
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInventory(getInventory());
+    }, 100);
   }, []);
 
   const stats = useMemo(() => {

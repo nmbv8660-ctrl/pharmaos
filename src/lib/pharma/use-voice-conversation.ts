@@ -77,6 +77,21 @@ export function useVoiceConversation() {
     setIsSupported(!!SR && 'speechSynthesis' in window);
   }, []);
 
+  // PERF: Clean up SpeechRecognition and SpeechSynthesis on unmount.
+  // Without this, the microphone stays active and utterances keep firing
+  // setState on an unmounted component — memory + privacy leak.
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.abort(); } catch { /* ignore */ }
+        recognitionRef.current = null;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
   /**
    * Start recording from microphone using browser's SpeechRecognition
    * Language set to 'ur-PK' (Urdu Pakistan) — falls back to 'en-US' if unsupported
