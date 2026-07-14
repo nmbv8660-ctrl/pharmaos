@@ -546,3 +546,24 @@ model DeviceRegistration {
   @@unique([account_id, fingerprint])
   @@index([account_id])
 }
+
+// ============================================================
+// AI JOBS — for split-request pattern (Vercel Free tier 10s limit)
+// Used by: Prescription OCR, Delivery Scan Image
+// Flow: POST /start → returns job_id → poll /status → result
+// ============================================================
+
+model AiJob {
+  id              String   @id @default(cuid())
+  account_id      String
+  job_type        String   // "prescription-ocr" | "delivery-scan-image"
+  status          String   @default("pending") // pending | processing | completed | failed
+  input_data      String   // JSON: { imageData, catalog, patientInfo, etc. }
+  result_data     String?  // JSON: AI response (when completed)
+  error_message   String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, status])
+  @@index([account_id, created_at])
+}

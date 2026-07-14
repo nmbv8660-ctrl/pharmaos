@@ -205,36 +205,36 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       setError('Please upload a prescription image first');
       return;
     }
-    // Automatic retry on timeout: VLM can be slow on complex/handwritten
-    // images. We retry once before showing the user-facing error.
-    let lastErr: string | null = null;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      if (attempt === 2) {
-        // Brief pause before retry so the user sees the retry happening
-        setOcrProgress('Pehli koshish timeout hui. Dobara try kar rahe hain...');
-        await new Promise(r => setTimeout(r, 1500));
-      } else {
-        setOcrProgress('Prescription padha ja raha hai... (AI Vision model)');
-      }
-      const r = await callAPI(
-        '/api/pharma/prescription-ocr',
-        { image: imageData },
-        'Prescription OCR'
+    // TIER 3 SPLIT-PATTERN: Use job-based approach for Vercel Free tier (10s limit).
+    // Instead of a single blocking call (which times out at 10s for vision model),
+    // we submit a job, poll for result, and trigger processing in separate calls.
+    setOcrProgress('Prescription upload ho raha hai...');
+    setError(null);
+    setLoading(true);
+
+    try {
+      const { submitAiJob } = await import('@/lib/pharma/ai-job-client');
+      const jobResult = await submitAiJob(
+        'prescription-ocr',
+        { imageData },
+        (message, elapsed) => {
+          setOcrProgress(`${message}`);
+        }
       );
-      if (r) {
-        setResult(r);
+
+      if (jobResult.success && jobResult.result) {
+        setResult(jobResult.result);
         setOcrProgress(null);
-        return;
+      } else {
+        setError(jobResult.error || 'OCR failed. Dobara try karein.');
+        setOcrProgress(null);
       }
-      // Capture the error from callAPI (it set it via setError already)
-      lastErr = null; // callAPI already set the error message
-      // If this was attempt 1, clear the error so we can retry silently
-      if (attempt === 1) {
-        setError(null);
-      }
+    } catch (err: any) {
+      setError(err.message || 'OCR failed. Dobara try karein.');
+      setOcrProgress(null);
+    } finally {
+      setLoading(false);
     }
-    // Both attempts failed — callAPI has already set the final error
-    setOcrProgress(null);
   };
 
   // ---- Generic Substitution ----

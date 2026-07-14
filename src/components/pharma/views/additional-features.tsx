@@ -405,6 +405,7 @@ export function SupplierPaymentsView() {
 export function ExpiryAlertsView() {
   const [alerts, setAlerts] = useState<ExpiryAlert[]>([]);
   const [scanning, setScanning] = useState(false);
+  const [activeWindow, setActiveWindow] = useState<'30' | '60' | '90' | '150'>('30');
   const profile = getProfile();
 
   useEffect(() => {
@@ -425,57 +426,98 @@ export function ExpiryAlertsView() {
     setAlerts(getExpiryAlerts());
   };
 
-  const critical = alerts.filter(a => a.severity === 'critical' && !a.acknowledged);
-  const warning = alerts.filter(a => a.severity === 'warning' && !a.acknowledged);
-  const notice = alerts.filter(a => a.severity === 'notice' && !a.acknowledged);
-  const totalValueAtRisk = alerts.filter(a => !a.acknowledged).reduce((a, al) => a + al.value_at_risk, 0);
+  // FEATURE 0: 4 time-windows — cumulative (30d shows ≤30, 60d shows ≤60, etc.)
+  // Each alert is classified into the SMALLEST window it falls into.
+  const unacknowledged = alerts.filter(a => !a.acknowledged);
 
-  const severityConfig = {
-    critical: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', label: 'CRITICAL (30 days)' },
-    warning: { color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20', label: 'WARNING (60 days)' },
-    notice: { color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20', label: 'NOTICE (90 days)' },
+  const computeDaysLeft = (expiryDate: string): number => {
+    const diff = new Date(expiryDate).getTime() - Date.now();
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
   };
+
+  const window30 = unacknowledged.filter(a => {
+    const days = computeDaysLeft(a.expiry_date);
+    return days <= 30;
+  });
+  const window60 = unacknowledged.filter(a => {
+    const days = computeDaysLeft(a.expiry_date);
+    return days > 30 && days <= 60;
+  });
+  const window90 = unacknowledged.filter(a => {
+    const days = computeDaysLeft(a.expiry_date);
+    return days > 60 && days <= 90;
+  });
+  const window150 = unacknowledged.filter(a => {
+    const days = computeDaysLeft(a.expiry_date);
+    return days > 90 && days <= 150;
+  });
+
+  // Cumulative counts (30d tab shows ≤30, 60d tab shows 31-60, etc. — non-cumulative)
+  const windowData: Record<string, { items: typeof unacknowledged; color: string; bg: string; border: string; label: string }> = {
+    '30': { items: window30, color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', label: '30 Days (Critical)' },
+    '60': { items: window60, color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20', label: '60 Days (Warning)' },
+    '90': { items: window90, color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20', label: '90 Days (Notice)' },
+    '150': { items: window150, color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20', label: '150 Days (Early Warning)' },
+  };
+
+  const totalValueAtRisk = unacknowledged.reduce((a, al) => a + al.value_at_risk, 0);
+  const currentItems = windowData[activeWindow].items;
 
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-lg font-bold text-slate-200">Expiry Alerts Automation</h2>
-          <p className="text-xs text-slate-400">Auto-scan inventory for expiring items — actionable alerts before losses</p>
+          <p className="text-xs text-slate-400">4 time-windows: 30d (Critical) → 60d (Warning) → 90d (Notice) → 150d (Early Warning)</p>
         </div>
         <button onClick={handleScan} disabled={scanning} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
           {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Re-scan Inventory
         </button>
       </div>
 
-      <div className="grid grid-cols-4 gap-3">
-        <div className="immersive-card p-4 rounded-xl border border-red-500/20">
-          <span className="text-[10px] text-slate-400 uppercase font-mono block">Critical (30d)</span>
-          <span className="text-lg font-bold text-red-400 font-mono">{critical.length}</span>
-        </div>
-        <div className="immersive-card p-4 rounded-xl border border-amber-500/20">
-          <span className="text-[10px] text-slate-400 uppercase font-mono block">Warning (60d)</span>
-          <span className="text-lg font-bold text-amber-400 font-mono">{warning.length}</span>
-        </div>
-        <div className="immersive-card p-4 rounded-xl border border-blue-500/20">
-          <span className="text-[10px] text-slate-400 uppercase font-mono block">Notice (90d)</span>
-          <span className="text-lg font-bold text-blue-400 font-mono">{notice.length}</span>
-        </div>
+      {/* 4 summary cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <button onClick={() => setActiveWindow('30')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '30' ? 'border-red-500/40 ring-1 ring-red-500/20' : 'border-red-500/20'} cursor-pointer transition-all hover:bg-red-500/5`}>
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">🔴 30 Days</span>
+          <span className="text-lg font-bold text-red-400 font-mono">{window30.length}</span>
+        </button>
+        <button onClick={() => setActiveWindow('60')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '60' ? 'border-orange-500/40 ring-1 ring-orange-500/20' : 'border-orange-500/20'} cursor-pointer transition-all hover:bg-orange-500/5`}>
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">🟠 60 Days</span>
+          <span className="text-lg font-bold text-orange-400 font-mono">{window60.length}</span>
+        </button>
+        <button onClick={() => setActiveWindow('90')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '90' ? 'border-yellow-500/40 ring-1 ring-yellow-500/20' : 'border-yellow-500/20'} cursor-pointer transition-all hover:bg-yellow-500/5`}>
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">🟡 90 Days</span>
+          <span className="text-lg font-bold text-yellow-400 font-mono">{window90.length}</span>
+        </button>
+        <button onClick={() => setActiveWindow('150')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '150' ? 'border-blue-500/40 ring-1 ring-blue-500/20' : 'border-blue-500/20'} cursor-pointer transition-all hover:bg-blue-500/5`}>
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">🔵 150 Days</span>
+          <span className="text-lg font-bold text-blue-400 font-mono">{window150.length}</span>
+        </button>
         <div className="immersive-card p-4 rounded-xl">
           <span className="text-[10px] text-slate-400 uppercase font-mono block">Value at Risk</span>
           <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalValueAtRisk.toLocaleString()}</span>
         </div>
       </div>
 
-      {alerts.filter(a => !a.acknowledged).length === 0 ? (
+      {/* Active window label */}
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-slate-400">Showing:</span>
+        <span className={`text-xs font-bold px-2 py-0.5 rounded ${windowData[activeWindow].bg} ${windowData[activeWindow].color} border ${windowData[activeWindow].border}`}>
+          {windowData[activeWindow].label}
+        </span>
+        <span className="text-[10px] text-slate-500">({currentItems.length} items)</span>
+      </div>
+
+      {currentItems.length === 0 ? (
         <div className="immersive-card rounded-xl p-12 text-center">
           <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
-          <p className="text-sm text-brand font-bold">All clear! No items expiring within 90 days.</p>
+          <p className="text-sm text-brand font-bold">No items in this window. All clear!</p>
         </div>
       ) : (
         <div className="space-y-2 max-h-[600px] overflow-y-auto">
-          {alerts.filter(a => !a.acknowledged).map(alert => {
-            const cfg = severityConfig[alert.severity];
+          {currentItems.map(alert => {
+            const daysLeft = computeDaysLeft(alert.expiry_date);
+            const cfg = windowData[activeWindow];
             return (
               <div key={alert.id} className={`immersive-card rounded-xl p-4 border ${cfg.border}`}>
                 <div className="flex justify-between items-start">
@@ -491,7 +533,7 @@ export function ExpiryAlertsView() {
                       <span>Value: <span className="text-red-400 font-mono">{profile.currency} {alert.value_at_risk.toLocaleString()}</span></span>
                     </div>
                     <p className={`text-xs mt-1.5 font-bold ${cfg.color}`}>
-                      {alert.days_until_expiry <= 0 ? 'ALREADY EXPIRED!' : `${alert.days_until_expiry} days until expiry`}
+                      {daysLeft <= 0 ? '⚠️ ALREADY EXPIRED!' : `⏰ ${daysLeft} days remaining`}
                     </p>
                   </div>
                   <button onClick={() => handleAcknowledge(alert.id)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer ml-2">

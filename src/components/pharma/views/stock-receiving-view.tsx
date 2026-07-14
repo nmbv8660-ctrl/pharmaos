@@ -135,30 +135,31 @@ export function StockReceivingView() {
 
     try {
       const catalog = medicines.map(m => `${m.id} | ${m.name}`).join('\n');
-      const res = await authFetch('/api/pharma/delivery-scan-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageData: uploadedImage, catalog }),
-      });
-      // BUG 2 PATTERN FIX: Guard against HTML error pages (gateway 502/504)
-      // before attempting JSON parse — prevents "Unexpected token <" crash.
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        const text = await res.text();
-        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
-          throw new Error('Server timeout (gateway). AI service load par hai. Thodi der baad try karein.');
-        }
-        throw new Error(`Server error (${res.status}). AI service temporarily unavailable. Thodi der baad try karein.`);
-      }
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error || 'Image scan failed');
 
-      setScannedItems(json.items);
-      setSupplierInfo({
-        supplier_name: json.supplier_name || '',
-        invoice_number: json.invoice_number || '',
-        invoice_date: json.invoice_date || '',
-      });
+      // TIER 3 SPLIT-PATTERN: Use job-based approach for Vercel Free tier.
+      // Vision model takes 15-30s — too long for single 10s request.
+      const { submitAiJob } = await import('@/lib/pharma/ai-job-client');
+      const jobResult = await submitAiJob(
+        'delivery-scan-image',
+        { imageData: uploadedImage, catalog },
+        (message) => {
+          setError(null); // Clear any previous error
+          // Update scanning message via a state if available, or just use console
+          console.log('[Scan Image]', message);
+        }
+      );
+
+      if (jobResult.success && jobResult.result) {
+        const result = jobResult.result;
+        setScannedItems(result.items || []);
+        setSupplierInfo({
+          supplier_name: result.supplier_name || '',
+          invoice_number: result.invoice_number || '',
+          invoice_date: result.invoice_date || '',
+        });
+      } else {
+        throw new Error(jobResult.error || 'Image scan failed');
+      }
     } catch (err: any) {
       setError(err.message || 'Image scan failed');
     } finally {

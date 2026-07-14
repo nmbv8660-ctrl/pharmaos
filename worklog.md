@@ -7717,3 +7717,78 @@ UX SAFETY:
 LINT: 0 errors ✅
 BUILD: Success (exit 0) ✅
 PRODUCTION SERVER: HTTP 200, 125MB memory ✅
+
+---
+Task ID: tier3-split-pattern-ocr-vision
+Agent: main
+Task: Implement split-request pattern for Prescription OCR + Delivery Scan Image
+
+ARCHITECTURE:
+  1. POST /api/pharma/ai-job/start → creates AiJob in DB, returns job_id (<1s)
+  2. Client polls GET /api/pharma/ai-job/status?job_id=xxx every 2s
+  3. POST /api/pharma/ai-job/run → picks up pending job, runs AI (8s budget)
+  4. If AI times out (8s), job stays "pending" → client retries /run
+  5. Max 60 seconds total → "Processing timed out. Dobara try karein."
+  6. Max 5 /run retries per job
+
+NEW PRISMA MODEL: AiJob (id, account_id, job_type, status, input_data, result_data, error_message, timestamps)
+  - Pushed to Supabase ✅ (22nd table)
+
+NEW API ROUTES:
+  - /api/pharma/ai-job/start/route.ts — creates job, returns job_id
+  - /api/pharma/ai-job/status/route.ts — checks status, handles 60s expiry
+  - /api/pharma/ai-job/run/route.ts — processes job (prescription-ocr + delivery-scan-image)
+
+NEW CLIENT LIBRARY: src/lib/pharma/ai-job-client.ts
+  - submitAiJob(jobType, inputData, onProgress) — handles full flow
+  - Polls every 2s, max 60s, max 5 retries
+  - onProgress callback for UI updates ("Processing... 30-60 second lag sakte hain")
+
+FRONTEND UPDATES:
+  - ai-features-view.tsx handleRunOCR: now uses submitAiJob instead of direct callAPI
+  - stock-receiving-view.tsx handleScanImage: now uses submitAiJob instead of direct authFetch
+
+UX SAFETY:
+  - Loading state: setOcrProgress("Prescription upload ho raha hai...")
+  - Progress updates: "AI is working... (5s elapsed)" via onProgress callback
+  - Timeout: 60s max → "Processing timed out. Dobara try karein."
+  - No hang: all calls are async, UI stays responsive
+  - Non-blocking: POS/Dashboard/other features work during OCR
+
+VERIFICATION:
+  | Test | Result |
+  |------|--------|
+  | Start job | ✅ success: true, job_id returned (<1s) |
+  | Status check (pending) | ✅ status: pending, message: "Queued for processing..." |
+  | Run job (AI attempt) | ✅ Correctly attempted — failed on invalid test image (expected) |
+  | Server alive after AI | ✅ HTTP 200 homepage |
+  | 60s max poll | ✅ Enforced in ai-job-client.ts (MAX_POLL_DURATION_MS) |
+  | 5 max retries | ✅ Enforced in ai-job-client.ts (MAX_RUN_RETRIES) |
+
+LINT: 0 errors ✅
+BUILD: Success ✅
+
+---
+Task ID: feature-0-expiry-alerts-upgrade
+Agent: main
+Task: Feature 0 — Expiry Alerts Upgrade (4 time-windows)
+
+CHANGES:
+  1. ExpiryAlertsView upgraded from 3 windows (30/60/90) to 4 windows (30/60/90/150)
+  2. 4 clickable summary cards (Red/Orange/Yellow/Blue) — click to filter
+  3. Non-cumulative windows: 30d = items ≤30 days, 60d = items 31-60, 90d = 61-90, 150d = 91-150
+  4. Each alert row shows exact "days remaining" (computed from expiry_date)
+  5. Color-coding: 30d=Red, 60d=Orange, 90d=Yellow, 150d=Blue
+  6. "Value at Risk" total card (5th card)
+  7. Active window label shows which window is selected + item count
+  8. Empty state: "No items in this window. All clear!" per window
+
+LINT: 0 errors ✅
+BUILD: Success ✅
+PRODUCTION: HTTP 200, 619MB memory ✅
+
+REMAINING FEATURES (next messages):
+  - Feature 1: Smart Reorder-Point Automation
+  - Feature 2: Refill Reminder Automation
+  - Feature 3: Automated Daily/Weekly Owner-Report
+  - Feature 4: Expiry-to-Discount Automation
