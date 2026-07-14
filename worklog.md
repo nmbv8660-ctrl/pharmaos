@@ -7598,3 +7598,52 @@ HONEST FINAL LINE:
   This is a genuine, measurable improvement that makes the preview panel
   viable. The remaining 3.4GB is more than enough for Chrome to render the
   preview without competing with the dev server.
+
+---
+Task ID: ai-features-vercel-free-tier-analysis
+Agent: main
+Task: Make AI features work on Vercel Free tier (10s timeout)
+
+AUDIT RESULTS — 14 AI routes classified:
+
+ALREADY FIT IN 10s (7 routes) — NO CHANGES NEEDED:
+  1. ai/route.ts → oracle (streaming, ~1KB payload, 3-8s typical) ✅
+  2. ai/route.ts → expiry (streaming, pre-calc JSON) ✅
+  3. ai/route.ts → stock (streaming, pre-calc JSON) ✅
+  4. ai/route.ts → audit (streaming, truncated 30+5 items) ✅
+  5. store-manager → query (streaming, ~1KB context) ✅
+  6. store-manager → draft_purchase_order (NO AI — code-calculated, <1s) ✅
+  7. ai/route.ts → invoice (blocking, small text, typically 5-10s) ✅
+
+FIT WITH MINOR OPTIMIZATION (4 routes) — convert to streaming or reduce timeout:
+  8. price-estimator (35s timeout → set 8s, batch=15, typically 5-8s) ⚡
+  9. generic-substitution (40s → set 8s, batch=50, typically 5-8s) ⚡
+  10. voice-billing (40s → set 8s, batch=50, typically 5-8s) ⚡
+  11. ai-enrich (40s → set 8s, batch=50, typically 5-10s) ⚡
+
+NEED SPLIT-REQUEST PATTERN (3 routes) — too slow for single 10s request:
+  12. prescription-ocr (vision model, 15-55s) → SPLIT: start job → poll → result
+  13. delivery-scan-image (vision model, 15-55s) → SPLIT: same pattern
+  14. fraud-detection (complex reasoning, 10-40s) → SPLIT or rely on code-level safety net
+
+BUGGY ROUTES (must fix regardless of timeout):
+  - delivery-scan/route.ts: raw zai.create, NO timeout, ENTIRE CATALOG in prompt
+  - prescription-ocr: 85s timeout > 60s maxDuration (unreachable)
+  - ai/route.ts + store-manager fallback: 90s timeout > 60s maxDuration
+
+VERCEL FREE TIER FACTS:
+  - maxDuration = 10s (Hobby/free), 60s (Pro $20/mo)
+  - Streaming does NOT bypass 10s limit (function process killed at 10s)
+  - waitUntil does NOT bypass 10s limit (background work still limited)
+  - Cron: free = 1/day (useless for real-time AI)
+  - No background function queue on free tier
+
+SOLUTION STRATEGY:
+  Tier 1 (7 routes): Already work — streaming + small payloads + GLM-4-Flash = 3-8s
+  Tier 2 (4 routes): Reduce timeout to 8s + clean JSON error on timeout
+  Tier 3 (3 routes): Split-request pattern:
+    POST /api/ai/job → save request to DB, return job_id (1s)
+    Client polls GET /api/ai/job?id=xxx every 2s
+    Each poll is <0.1s (just DB check)
+    AI runs in a separate function call (10s budget per call)
+    If AI needs >10s, it saves partial result to DB, next poll triggers continuation
