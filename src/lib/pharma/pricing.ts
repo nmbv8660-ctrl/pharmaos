@@ -52,18 +52,33 @@ export interface PricingPlan {
   bulkUploadLimit: number; // items per upload, 0 = no bulk
   bulkUploadMonthlyLimit: number; // uploads per month, 0 = none
   features: {
+    // Core (all tiers)
     posBilling: boolean;
     batchTracking: boolean;
     perUnitSelling: boolean;
-    expiryAlerts: boolean;
+    expiryAlerts: boolean;          // 4-window (30/60/90/150 days)
     sellersStats: boolean;
     supplierPayments: boolean;
     branches: boolean;
     auditLog: boolean;
+    udhaarTracking: boolean;        // Customer Credit
+    barcodeScanning: boolean;
+    refillReminders: boolean;       // Feature 2 — all tiers
+    fraudPrevention: boolean;       // Rule-based (non-AI) — all tiers
+    // Pro+ features
     bulkProcessor: boolean;
     aiAgentsHub: boolean;
     aiFeaturesHub: boolean;
     aiStoreManager: boolean;
+    smartReorder: boolean;          // Feature 1 — Pro+
+    dailyReport: boolean;           // Feature 3 — Pro+
+    expiryDiscount: boolean;        // Feature 4 — Pro+
+    fbrIntegration: boolean;        // Pro+
+    inventoryFinancing: boolean;    // Pro+ (Coming Soon)
+    // Enterprise extras (in addition to Pro)
+    multiBranch: boolean;           // Enterprise only
+    consolidatedReport: boolean;    // Enterprise only
+    dedicatedSupport: boolean;      // Enterprise only
   };
   support: string;
   amcYearly: number; // AMC cost per year (if one-time+AMC route)
@@ -80,16 +95,17 @@ export const PRICING_PLANS: PricingPlan[] = [
     tagline: 'Small pharmacy ke liye — billing aur inventory basics',
     setupFee: 12000,
     monthlyPrice: 2000,
-    yearlyPrice: 20000, // 2 months free (10x monthly instead of 12x)
+    yearlyPrice: 20000,
     branchesIncluded: 1,
     sellersIncluded: 2,
     managersIncluded: 1,
     extraSellerPrice: 500,
     devicesPerBranch: 3,
-    aiCallsPerMonth: 0, // No AI features
+    aiCallsPerMonth: 0,
     bulkUploadLimit: 0,
     bulkUploadMonthlyLimit: 0,
     features: {
+      // Core (all tiers)
       posBilling: true,
       batchTracking: true,
       perUnitSelling: true,
@@ -98,10 +114,24 @@ export const PRICING_PLANS: PricingPlan[] = [
       supplierPayments: true,
       branches: true,
       auditLog: true,
+      udhaarTracking: true,
+      barcodeScanning: true,
+      refillReminders: true,
+      fraudPrevention: true,
+      // Pro+ (locked)
       bulkProcessor: false,
       aiAgentsHub: false,
       aiFeaturesHub: false,
       aiStoreManager: false,
+      smartReorder: false,
+      dailyReport: false,
+      expiryDiscount: false,
+      fbrIntegration: false,
+      inventoryFinancing: false,
+      // Enterprise (locked)
+      multiBranch: false,
+      consolidatedReport: false,
+      dedicatedSupport: false,
     },
     support: 'Email / WhatsApp (business hours)',
     amcYearly: 6000,
@@ -109,20 +139,21 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     tier: 'pro',
     name: 'Pro',
-    tagline: 'Growing pharmacy — AI features + bulk processing',
+    tagline: 'Growing pharmacy — AI features + bulk processing + automation',
     popular: true,
     setupFee: 24000,
     monthlyPrice: 5500,
-    yearlyPrice: 55000, // 2 months free
+    yearlyPrice: 55000,
     branchesIncluded: 1,
     sellersIncluded: 5,
     managersIncluded: 2,
     extraSellerPrice: 500,
     devicesPerBranch: 5,
     aiCallsPerMonth: 300,
-    bulkUploadLimit: 50, // items per upload
-    bulkUploadMonthlyLimit: 20, // uploads per month
+    bulkUploadLimit: 50,
+    bulkUploadMonthlyLimit: 20,
     features: {
+      // Core (all tiers)
       posBilling: true,
       batchTracking: true,
       perUnitSelling: true,
@@ -131,10 +162,24 @@ export const PRICING_PLANS: PricingPlan[] = [
       supplierPayments: true,
       branches: true,
       auditLog: true,
+      udhaarTracking: true,
+      barcodeScanning: true,
+      refillReminders: true,
+      fraudPrevention: true,
+      // Pro+ (unlocked)
       bulkProcessor: true,
       aiAgentsHub: true,
       aiFeaturesHub: true,
       aiStoreManager: true,
+      smartReorder: true,
+      dailyReport: true,
+      expiryDiscount: true,
+      fbrIntegration: true,
+      inventoryFinancing: true,
+      // Enterprise (locked)
+      multiBranch: false,
+      consolidatedReport: false,
+      dedicatedSupport: false,
     },
     support: 'Priority WhatsApp',
     amcYearly: 15000,
@@ -143,18 +188,19 @@ export const PRICING_PLANS: PricingPlan[] = [
     tier: 'enterprise',
     name: 'Enterprise',
     tagline: 'Multi-branch chain — unlimited staff + higher AI limits',
-    setupFee: 60000, // base
+    setupFee: 60000,
     monthlyPrice: 5000, // per branch
-    yearlyPrice: 50000, // per branch, 2 months free
-    branchesIncluded: 2, // minimum 2 branches
-    sellersIncluded: -1, // -1 = unlimited
-    managersIncluded: -1, // -1 = unlimited
-    extraSellerPrice: 0, // included
+    yearlyPrice: 50000, // per branch
+    branchesIncluded: 2,
+    sellersIncluded: -1, // unlimited
+    managersIncluded: -1, // unlimited
+    extraSellerPrice: 0,
     devicesPerBranch: 5,
     aiCallsPerMonth: 1000, // per branch
-    bulkUploadLimit: 100, // items per upload
-    bulkUploadMonthlyLimit: -1, // -1 = unlimited
+    bulkUploadLimit: 100,
+    bulkUploadMonthlyLimit: -1, // unlimited
     features: {
+      // Core (all tiers)
       posBilling: true,
       batchTracking: true,
       perUnitSelling: true,
@@ -163,10 +209,24 @@ export const PRICING_PLANS: PricingPlan[] = [
       supplierPayments: true,
       branches: true,
       auditLog: true,
+      udhaarTracking: true,
+      barcodeScanning: true,
+      refillReminders: true,
+      fraudPrevention: true,
+      // Pro+ (unlocked)
       bulkProcessor: true,
       aiAgentsHub: true,
       aiFeaturesHub: true,
       aiStoreManager: true,
+      smartReorder: true,
+      dailyReport: true,
+      expiryDiscount: true,
+      fbrIntegration: true,
+      inventoryFinancing: true,
+      // Enterprise (unlocked)
+      multiBranch: true,
+      consolidatedReport: true,
+      dedicatedSupport: true,
     },
     support: 'Dedicated support + phone',
     amcYearly: 15000, // per branch
@@ -175,6 +235,35 @@ export const PRICING_PLANS: PricingPlan[] = [
 
 export function getPlan(tier: PlanTier): PricingPlan {
   return PRICING_PLANS.find(p => p.tier === tier) || PRICING_PLANS[0];
+}
+
+/**
+ * FEATURE ACCESS CHECK — checks if a feature is available for the current account's tier.
+ * Dev account bypasses ALL restrictions.
+ *
+ * Usage: hasFeatureAccess('smartReorder') → true/false
+ * If false, UI should show "Upgrade to Pro" prompt.
+ */
+export function hasFeatureAccess(feature: keyof PricingPlan['features']): boolean {
+  // Dev account — unlimited access to everything
+  if (isDevAccount(getCurrentAccountId())) return true;
+
+  const plan = getAccountPlan();
+  if (!plan) return true; // backward compat — old accounts get everything
+
+  const pricingPlan = getPlan(plan.tier);
+  return pricingPlan.features[feature] === true;
+}
+
+/**
+ * Returns the minimum tier required for a feature.
+ * Useful for "Upgrade to Pro" prompts.
+ */
+export function getMinimumTierForFeature(feature: keyof PricingPlan['features']): PlanTier | null {
+  for (const tier of ['starter', 'pro', 'enterprise'] as PlanTier[]) {
+    if (getPlan(tier).features[feature]) return tier;
+  }
+  return null;
 }
 
 // ============================================================

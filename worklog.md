@@ -7922,3 +7922,60 @@ HONEST LIMITATIONS:
   - On Vercel Pro: could use Vercel Cron for true automation
   - On Vercel Free: login-trigger is the best option
   - No existing features broken — all changes are additive
+
+---
+Task ID: final-pricing-access-control-pass
+Agent: main
+Task: Final tier-feature mapping + access control for all features
+
+CHANGES:
+
+1. PricingPlan interface updated (pricing.ts):
+   Added 11 new feature flags:
+   - udhaarTracking, barcodeScanning, refillReminders, fraudPrevention (all tiers)
+   - smartReorder, dailyReport, expiryDiscount, fbrIntegration, inventoryFinancing (Pro+)
+   - multiBranch, consolidatedReport, dedicatedSupport (Enterprise only)
+
+2. PRICING_PLANS updated:
+   Starter: 12 features unlocked, 12 locked
+   Pro: 21 features unlocked, 3 locked (Enterprise-only)
+   Enterprise: 24 features unlocked (all)
+
+3. hasFeatureAccess() function added:
+   - Checks tier.features[feature] for current account
+   - Dev account bypasses ALL restrictions
+   - Returns boolean — UI uses this to show/hide nav items + lock prompts
+
+4. Nav items feature-gated (pharma-app-shell.tsx):
+   - Manager: AI Agents Hub, AI Features Hub → only if hasFeatureAccess('aiAgentsHub'/'aiFeaturesHub')
+   - Owner: AI Agents Hub, AI Features Hub, FBR Settings, Inventory Financing, AI Store Manager
+     → all conditionally shown via hasFeatureAccess()
+   - All tiers see: Dashboard, POS, Medicines, Expiry Alerts, Udhaar, Customers, Branches, Audit Log, License
+
+5. Access control verification:
+   | Feature | Starter | Pro | Enterprise | Dev John |
+   |---------|---------|-----|------------|----------|
+   | POS + Inventory | ✅ | ✅ | ✅ | ✅ |
+   | Expiry Alerts (4-window) | ✅ | ✅ | ✅ | ✅ |
+   | Udhaar Tracking | ✅ | ✅ | ✅ | ✅ |
+   | Barcode Scanning | ✅ | ✅ | ✅ | ✅ |
+   | Refill Reminders | ✅ | ✅ | ✅ | ✅ |
+   | Fraud Prevention | ✅ | ✅ | ✅ | ✅ |
+   | Bulk Processor | 🔒 | ✅ | ✅ | ✅ |
+   | AI Agents Hub | 🔒 | ✅ | ✅ | ✅ |
+   | AI Features Hub | 🔒 | ✅ | ✅ | ✅ |
+   | AI Store Manager | 🔒 | ✅ | ✅ | ✅ |
+   | Smart Reorder | 🔒 | ✅ | ✅ | ✅ |
+   | Daily Report | 🔒 | ✅ | ✅ | ✅ |
+   | Expiry-to-Discount | 🔒 | ✅ | ✅ | ✅ |
+   | FBR Integration | 🔒 | ✅ | ✅ | ✅ |
+   | Inventory Financing | 🔒 | ✅ | ✅ | ✅ |
+   | Multi-Branch | 🔒 | 🔒 | ✅ | ✅ |
+   | Consolidated Report | 🔒 | 🔒 | ✅ | ✅ |
+   | Dedicated Support | 🔒 | 🔒 | ✅ | ✅ |
+
+LINT: 0 errors ✅
+BUILD: Success ✅
+PRODUCTION: HTTP 200 ✅
+DEV JOHN: Bypasses ALL restrictions ✅
+NO EXISTING FEATURES BROKEN ✅

@@ -31,7 +31,8 @@ import { PaymentRequestView } from './views/payment-request-view';
 import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
-  isReadOnly, setAccountPlan, registerDeviceDB, getRegisteredDevicesDB
+  isReadOnly, setAccountPlan, registerDeviceDB, getRegisteredDevicesDB,
+  hasFeatureAccess
 } from '@/lib/pharma/pricing';
 import { isDevAccount, isPlatformAdmin } from '@/lib/pharma/dev-account';
 import { ScrollText, History, CreditCard as CreditCardIcon } from 'lucide-react';
@@ -544,14 +545,16 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     ] : []),
 
     // === MANAGER PAGES (Manager sees these — includes Seller pages + AI + Expiry + Supplier) ===
+    // FEATURE GATING: AI features only visible if tier allows (Pro+)
     ...(currentRole === 'manager' ? [
       { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
       { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
       { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
       { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
-      { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
-      { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
+      // AI features — Pro+ only
+      ...(hasFeatureAccess('aiAgentsHub') ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
+      ...(hasFeatureAccess('aiFeaturesHub') ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
       { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds', icon: RotateCcw },
       { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users },
@@ -562,37 +565,37 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     ] : []),
 
     // === OWNER PAGES (Owner sees ONLY these — per user's exact list) ===
-    // SECURITY: "Payment Requests" panel is ONLY for Platform Admin (software owner).
-    // Regular store owners see "Renew Plan" instead (to submit their own payments).
-    // Platform Admin is determined by isPlatformAdmin(accountId) — a hardcoded
-    // account ID check, NOT a role that any client can set.
+    // FEATURE GATING: Pro+ features (AI, FBR, Financing, Store Manager) hidden from Starter
     ...(currentRole === 'owner' ? [
       { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
-      { route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot },
-      { route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles },
+      // AI features — Pro+ only
+      ...(hasFeatureAccess('aiAgentsHub') ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
+      ...(hasFeatureAccess('aiFeaturesHub') ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
       { route: 'returns' as AppRoute, label: 'Returns & Refunds History', icon: RotateCcw },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
-      { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar },
+      { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar }, // All tiers
       { route: 'seller-management' as AppRoute, label: 'Sellers & Stats', icon: User },
-      { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users },
-      { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard },
+      { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users }, // All tiers
+      { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard }, // All tiers
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
-      { route: 'fbr-settings' as AppRoute, label: 'FBR Settings', icon: FileText },
-      { route: 'inventory-financing' as AppRoute, label: 'Inventory Financing', icon: TrendingUp },
+      // Pro+ only
+      ...(hasFeatureAccess('fbrIntegration') ? [{ route: 'fbr-settings' as AppRoute, label: 'FBR Settings', icon: FileText }] : []),
+      ...(hasFeatureAccess('inventoryFinancing') ? [{ route: 'inventory-financing' as AppRoute, label: 'Inventory Financing', icon: TrendingUp }] : []),
       { route: 'pricing' as AppRoute, label: 'Pricing & Plans', icon: CreditCardIcon },
-      // PLATFORM ADMIN ONLY: Payment Requests panel (approve/reject client payments)
+      // PLATFORM ADMIN ONLY: Payment Requests panel
       ...(isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
         ? [{ route: 'payment-requests' as AppRoute, label: 'Payment Requests', icon: CreditCard }]
         : []),
-      // STORE OWNER ONLY: Renew Plan (submit their own Easypaisa payment)
+      // STORE OWNER ONLY: Renew Plan
       ...(!isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
         ? [{ route: 'renew-plan' as AppRoute, label: 'Renew Plan', icon: CreditCard }]
         : []),
-      { route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain },
+      // AI Store Manager — Pro+ only
+      ...(hasFeatureAccess('aiStoreManager') ? [{ route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain }] : []),
     ] : []),
   ];
 
