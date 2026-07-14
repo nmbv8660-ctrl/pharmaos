@@ -1006,6 +1006,50 @@ export async function ensureCatalogLoaded(): Promise<void> {
 }
 
 /**
+ * Syncs ALL data types from Supabase to localStorage cache.
+ * Call this on login to get the latest cross-device data.
+ * Non-blocking — updates localStorage in background, UI reads from
+ * localStorage (which may be slightly stale for a few seconds).
+ */
+export async function syncAllFromDb(): Promise<void> {
+  const types = [
+    'expenses', 'suppliers', 'customers', 'customer_payments',
+    'sellers', 'inventory', 'returns',
+    'supplier_payments', 'supplier_purchases',
+  ];
+  const acctId = getCurrentAccountId();
+  if (!acctId) return;
+
+  // Fetch all data types in parallel
+  const promises = types.map(async (type) => {
+    try {
+      const data = await dbGet<any>(type);
+      if (data && data.length >= 0) {
+        // Map API type name to DATA_KEY
+        const dataKeyMap: Record<string, string> = {
+          expenses: DATA_KEYS.EXPENSES,
+          suppliers: DATA_KEYS.SUPPLIERS,
+          customers: DATA_KEYS.CUSTOMERS,
+          customer_payments: DATA_KEYS.CUSTOMER_PAYMENTS,
+          sellers: DATA_KEYS.SELLERS,
+          inventory: DATA_KEYS.INVENTORY,
+          returns: DATA_KEYS.RETURNS,
+          supplier_payments: DATA_KEYS.SUPPLIER_PAYMENTS,
+          supplier_purchases: DATA_KEYS.SUPPLIER_PURCHASES,
+        };
+        const key = dataKeyMap[type];
+        if (key) {
+          write(acctKey(key), data);
+        }
+      }
+    } catch {
+      // Non-fatal — localStorage cache will be used
+    }
+  });
+  await Promise.all(promises);
+}
+
+/**
  * Synchronous medicine getter. Returns the in-memory catalog merged with
  * account-specific overrides from localStorage.
  *
@@ -1045,15 +1089,28 @@ export function saveMedicines(data: Medicine[]): void {
     return !g || JSON.stringify(g) !== JSON.stringify(m);
   });
   write(acctKey(DATA_KEYS.MEDICINES), overrides);
+  // DB sync — save account-specific overrides + custom medicines to Supabase
+  dbSave('medicines', overrides).catch(() => {});
 }
 
 export function getSales(): Sale[] { return read<Sale[]>(acctKey(DATA_KEYS.SALES), []); }
-export function saveSales(data: Sale[]): void { write(acctKey(DATA_KEYS.SALES), data); }
+export function saveSales(data: Sale[]): void {
+  write(acctKey(DATA_KEYS.SALES), data);
+  // DB sync (write-behind) — fire and forget, don't block UI
+  dbSave('sales', data).catch(() => {});
+}
 
 export function getSuppliers(): Supplier[] { return read<Supplier[]>(acctKey(DATA_KEYS.SUPPLIERS), []); }
-export function saveSuppliers(data: Supplier[]): void { write(acctKey(DATA_KEYS.SUPPLIERS), data); }
+export function saveSuppliers(data: Supplier[]): void {
+  write(acctKey(DATA_KEYS.SUPPLIERS), data);
+  dbSave('suppliers', data).catch(() => {});
+}
 
 export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
+export function saveInventory(data: Inventory[]): void {
+  write(acctKey(DATA_KEYS.INVENTORY), data);
+  dbSave('inventory', data).catch(() => {});
+}
 
 /**
  * Get all inventory batches for a specific medicine.
@@ -1136,10 +1193,8 @@ export function getInventorySummary(): InventorySummary {
   };
 }
 
-export function saveInventory(data: Inventory[]): void { write(acctKey(DATA_KEYS.INVENTORY), data); }
-
 export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }
-export function saveSellers(data: Seller[]): void { write(acctKey(DATA_KEYS.SELLERS), data); }
+export function saveSellers(data: Seller[]): void { write(acctKey(DATA_KEYS.SELLERS), data); dbSave('sellers', data).catch(() => {}); }
 
 export function getSessions(): SellerSession[] { return read<SellerSession[]>(acctKey(DATA_KEYS.SESSIONS), []); }
 export function saveSessions(data: SellerSession[]): void { write(acctKey(DATA_KEYS.SESSIONS), data); }
@@ -1151,10 +1206,10 @@ export function getPrescriptions(): Prescription[] { return read<Prescription[]>
 export function savePrescriptions(data: Prescription[]): void { write(acctKey(DATA_KEYS.PRESCRIPTIONS), data); }
 
 export function getExpenses(): Expense[] { return read<Expense[]>(acctKey(DATA_KEYS.EXPENSES), []); }
-export function saveExpenses(data: Expense[]): void { write(acctKey(DATA_KEYS.EXPENSES), data); }
+export function saveExpenses(data: Expense[]): void { write(acctKey(DATA_KEYS.EXPENSES), data); dbSave('expenses', data).catch(() => {}); }
 
 export function getReturns(): Return[] { return read<Return[]>(acctKey(DATA_KEYS.RETURNS), []); }
-export function saveReturns(data: Return[]): void { write(acctKey(DATA_KEYS.RETURNS), data); }
+export function saveReturns(data: Return[]): void { write(acctKey(DATA_KEYS.RETURNS), data); dbSave('returns', data).catch(() => {}); }
 
 export function getProfile(): PharmacyProfile { return read<PharmacyProfile>(acctKey(DATA_KEYS.PROFILE), DEFAULT_PROFILE); }
 export function saveProfile(profile: PharmacyProfile): void { write(acctKey(DATA_KEYS.PROFILE), profile); }
@@ -1992,10 +2047,10 @@ export function processReturn(
 // SUPPLIER PAYMENTS & PURCHASES (Credit Management)
 // ============================================================
 export function getSupplierPayments(): SupplierPayment[] { return read<SupplierPayment[]>(acctKey(DATA_KEYS.SUPPLIER_PAYMENTS), []); }
-export function saveSupplierPayments(data: SupplierPayment[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PAYMENTS), data); }
+export function saveSupplierPayments(data: SupplierPayment[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PAYMENTS), data); dbSave('supplier_payments', data).catch(() => {}); }
 
 export function getSupplierPurchases(): SupplierPurchase[] { return read<SupplierPurchase[]>(acctKey(DATA_KEYS.SUPPLIER_PURCHASES), []); }
-export function saveSupplierPurchases(data: SupplierPurchase[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PURCHASES), data); }
+export function saveSupplierPurchases(data: SupplierPurchase[]): void { write(acctKey(DATA_KEYS.SUPPLIER_PURCHASES), data); dbSave('supplier_purchases', data).catch(() => {}); }
 
 export function addSupplierPurchase(purchase: Omit<SupplierPurchase, 'id'>): SupplierPurchase {
   const purchases = getSupplierPurchases();
@@ -2042,7 +2097,7 @@ export function getSupplierOutstanding(supplierId: string): number {
 // Outstanding balance = sum of credit sales (amount_due) − sum of customer payments.
 
 export function getCustomers(): Customer[] { return read<Customer[]>(acctKey(DATA_KEYS.CUSTOMERS), []); }
-export function saveCustomers(data: Customer[]): void { write(acctKey(DATA_KEYS.CUSTOMERS), data); }
+export function saveCustomers(data: Customer[]): void { write(acctKey(DATA_KEYS.CUSTOMERS), data); dbSave('customers', data).catch(() => {}); }
 
 export function addCustomer(c: Omit<Customer, 'id' | 'created_at'>): Customer {
   const customers = getCustomers();
@@ -2073,7 +2128,7 @@ export function deleteCustomer(id: string): void {
 // --- Customer Payments ---
 
 export function getCustomerPayments(): CustomerPayment[] { return read<CustomerPayment[]>(acctKey(DATA_KEYS.CUSTOMER_PAYMENTS), []); }
-export function saveCustomerPayments(data: CustomerPayment[]): void { write(acctKey(DATA_KEYS.CUSTOMER_PAYMENTS), data); }
+export function saveCustomerPayments(data: CustomerPayment[]): void { write(acctKey(DATA_KEYS.CUSTOMER_PAYMENTS), data); dbSave('customer_payments', data).catch(() => {}); }
 
 export function addCustomerPayment(payment: Omit<CustomerPayment, 'id'>): CustomerPayment {
   const payments = getCustomerPayments();

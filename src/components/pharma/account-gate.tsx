@@ -12,7 +12,7 @@ import {
   initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
   findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData,
-  ensureCatalogLoaded
+  ensureCatalogLoaded, syncAllFromDb
 } from '@/lib/pharma/store';
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
@@ -134,6 +134,9 @@ export function AccountGate() {
         setLoginRole(role);
         setLoginSellerName(sellerName);
         setLoggedIn(true);
+        // DB SYNC: Fetch latest data from Supabase → localStorage cache
+        // Non-blocking — UI shows immediately from localStorage, DB updates in background
+        syncAllFromDb().catch(() => {});
       }}
     />
   );
