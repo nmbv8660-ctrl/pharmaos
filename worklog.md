@@ -8041,3 +8041,87 @@ Stage Summary:
 - Public payment routes (plan-status, sync-plan, sync-account) exempted from
   session auth since they use account_id parameter (not session-based)
 - Contact info updated everywhere to jouna863@gmail.com / +923494117212
+
+---
+Task ID: tier-access-control-live-test
+Agent: main
+Task: Live-test access-control with 3 tier-specific accounts + fix direct-access gap
+
+Work Log:
+- Read current nav-items access control in pharma-app-shell.tsx (lines 583-650)
+- Found GAP: view-render blocks only checked currentRole (owner/manager/seller),
+  NOT tier-based feature access. A Starter owner could access AI Agents Hub by
+  manipulating React state (harder than URL but still possible).
+- Created AccessRestrictedView component (lines 66-110) showing "Upgrade to Pro"
+  message with "View Pricing Plans" button.
+- Added tier guards to 5 restricted view-render blocks:
+  * ai-agents → hasFeatureAccess('aiAgentsHub')
+  * ai-features → hasFeatureAccess('aiFeaturesHub')
+  * store-manager → hasFeatureAccess('aiStoreManager')
+  * fbr-settings → hasFeatureAccess('fbrIntegration')
+  * inventory-financing → hasFeatureAccess('inventoryFinancing')
+- Imported getMinimumTierForFeature for dynamic tier-name display.
+
+TEST ACCOUNTS CREATED (3 tiers):
+  1. "Starter Test Pharmacy" — acct-2dhqw885yi8bg — tier:starter, status:active
+  2. "Pro Test Pharmacy" — acct-aeax38y18kpnp — tier:pro, status:active
+  3. "Enterprise Test Pharmacy" — acct-9rtl1w4enmaqb — tier:enterprise, status:active
+
+LIVE TEST RESULTS (Agent Browser end-to-end):
+
+STARTER TIER (screenshot: tier-test-starter.png):
+  Badge: "Plan Active • 30d left"
+  Sidebar shows (14 items):
+    ✅ Dashboard, Online Orders, Returns & Refunds History, Operations Panel
+    ✅ Expiry Alerts (4-window), Sellers & Stats, Customers (Udhaar)
+    ✅ Customer Ledger, Supplier Payments, Branches, Audit Log
+    ✅ License & Security, Pricing & Plans, Renew Plan
+  Hidden (5 items — Pro+ only):
+    ❌ AI Agents Hub, AI Features Hub, AI Store Manager
+    ❌ FBR Settings, Inventory Financing
+
+PRO TIER (screenshot: tier-test-pro.png):
+  Badge: "Plan Active • 30d left"
+  Sidebar shows (19 items — all Starter + Pro+):
+    ✅ All Starter items PLUS:
+    ✅ AI Agents Hub, AI Features Hub, AI Store Manager
+    ✅ FBR Settings, Inventory Financing
+  Verified: Clicked "AI Agents Hub" → full AIAgentsView rendered (no block)
+  Hidden: Multi-Branch & Consolidated-Report are feature flags (not nav items)
+
+ENTERPRISE TIER (screenshot: tier-test-enterprise.png):
+  Badge: "Plan Active • 30d left"
+  Sidebar shows (19 items — same as Pro since Enterprise features are in-view):
+    ✅ All Pro items (Enterprise = Pro + feature flags)
+  Verified: Clicked "AI Agents Hub" → full AIAgentsView rendered (no block)
+
+DIRECT-ACCESS GAP TEST (screenshot: tier-test-starter-blocked.png):
+  Method: Manipulated React fiber state to set currentRoute='ai-agents'
+  (simulating what a determined user could do via console)
+  BEFORE FIX: Would have rendered full AIAgentsView (security gap)
+  AFTER FIX: Shows AccessRestrictedView with:
+    "AI Agents Hub"
+    "Yeh feature aapke current plan mein available nahi hai."
+    "Upgrade to Pro tier to unlock this feature."
+    [View Pricing Plans] button
+  ✅ Gap FIXED — view-render-level guard blocks access even via state manipulation
+
+LINT: 0 errors ✅
+BUILD: Success ✅ (dev server running, HTTP 200)
+ALL 3 TIERS VERIFIED ✅
+DIRECT-ACCESS GAP FIXED ✅
+
+Stage Summary:
+- 3 test accounts created with correct tier configurations
+- All tier-access rules verified live via Agent Browser:
+  * Starter: 14 nav items (5 Pro+ hidden)
+  * Pro: 19 nav items (all Pro+ unlocked)
+  * Enterprise: 19 nav items (all unlocked)
+- Direct-access gap IDENTIFIED and FIXED:
+  * Added AccessRestrictedView component
+  * Added tier guards to 5 restricted view-render blocks
+  * Verified: Starter accessing AI Agents Hub via state manipulation
+    now sees "Upgrade to Pro" message instead of the actual feature
+- Security model now has TWO layers:
+  1. Nav-item hiding (UI-level — hides restricted features from sidebar)
+  2. View-render guard (component-level — blocks access even via state/URL)

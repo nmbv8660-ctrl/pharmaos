@@ -32,7 +32,7 @@ import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
   isReadOnly, setAccountPlan, registerDeviceDB, getRegisteredDevicesDB,
-  hasFeatureAccess
+  hasFeatureAccess, getMinimumTierForFeature
 } from '@/lib/pharma/pricing';
 import { isDevAccount, isPlatformAdmin } from '@/lib/pharma/dev-account';
 import { ScrollText, History, CreditCard as CreditCardIcon } from 'lucide-react';
@@ -41,6 +41,72 @@ interface PharmaAppShellProps {
   onLogout?: () => void;
   initialRole?: UserRole;
   initialSellerName?: string;
+}
+
+// ============================================================
+// AccessRestrictedView — shown when a user tries to access a
+// feature their tier doesn't include (e.g., Starter accessing
+// AI Agents Hub). This is the VIEW-RENDER-LEVEL guard that
+// complements the nav-item hiding.
+// ============================================================
+const FEATURE_LABELS: Record<string, { name: string; icon: any }> = {
+  aiAgentsHub: { name: 'AI Agents Hub', icon: Bot },
+  aiFeaturesHub: { name: 'AI Features Hub', icon: Sparkles },
+  aiStoreManager: { name: 'AI Store Manager', icon: Brain },
+  fbrIntegration: { name: 'FBR Settings', icon: FileText },
+  inventoryFinancing: { name: 'Inventory Financing', icon: TrendingUp },
+  bulkProcessor: { name: 'Bulk Medicine Processor', icon: Package },
+  smartReorder: { name: 'Smart Reorder Automation', icon: Package },
+  dailyReport: { name: 'Daily Owner Report', icon: BarChart3 },
+  expiryDiscount: { name: 'Expiry-to-Discount Automation', icon: Calendar },
+  multiBranch: { name: 'Multi-Branch Management', icon: Building2 },
+  consolidatedReport: { name: 'Consolidated Reports', icon: BarChart3 },
+};
+
+function AccessRestrictedView({
+  feature,
+  onUpgrade,
+}: {
+  feature: string;
+  onUpgrade: () => void;
+}) {
+  const minTier = getMinimumTierForFeature(feature as any);
+  const minTierName = minTier
+    ? minTier.charAt(0).toUpperCase() + minTier.slice(1)
+    : 'Pro';
+  const label = FEATURE_LABELS[feature] || { name: 'This feature', icon: Lock };
+  const Icon = label.icon;
+
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="immersive-card rounded-2xl p-8 max-w-md w-full text-center border-amber-500/30"
+      >
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-500/15 border border-amber-500/40 mb-4">
+          <Lock className="h-8 w-8 text-amber-400" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-100 mb-2 flex items-center justify-center gap-2">
+          <Icon className="h-5 w-5 text-amber-400" />
+          {label.name}
+        </h2>
+        <p className="text-sm text-slate-400 mb-1">
+          Yeh feature aapke current plan mein available nahi hai.
+        </p>
+        <p className="text-xs text-slate-500 mb-6">
+          Upgrade to <span className="text-amber-400 font-bold">{minTierName}</span> tier to unlock this feature.
+        </p>
+        <button
+          onClick={onUpgrade}
+          className="glow-btn px-6 py-2.5 rounded-lg text-sm font-bold cursor-pointer inline-flex items-center gap-2"
+        >
+          <CreditCard className="h-4 w-4" />
+          View Pricing Plans
+        </button>
+      </motion.div>
+    </div>
+  );
 }
 
 export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: PharmaAppShellProps) {
@@ -941,11 +1007,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
 
               {currentRoute === 'ai-agents' && (
-                <AIAgentsView />
+                hasFeatureAccess('aiAgentsHub') ? (
+                  <AIAgentsView />
+                ) : (
+                  <AccessRestrictedView feature="aiAgentsHub" onUpgrade={() => setCurrentRoute('pricing')} />
+                )
               )}
 
               {currentRoute === 'ai-features' && currentRole !== 'seller' && (
-                <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                hasFeatureAccess('aiFeaturesHub') ? (
+                  <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                ) : (
+                  <AccessRestrictedView feature="aiFeaturesHub" onUpgrade={() => setCurrentRoute('pricing')} />
+                )
               )}
 
               {currentRoute === 'audit-log' && currentRole !== 'seller' && (
@@ -957,7 +1031,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
 
               {currentRoute === 'store-manager' && currentRole === 'owner' && (
-                <StoreManagerView userRole={currentRole} />
+                hasFeatureAccess('aiStoreManager') ? (
+                  <StoreManagerView userRole={currentRole} />
+                ) : (
+                  <AccessRestrictedView feature="aiStoreManager" onUpgrade={() => setCurrentRoute('pricing')} />
+                )
               )}
 
               {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
@@ -981,11 +1059,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
 
               {currentRoute === 'fbr-settings' && currentRole === 'owner' && (
-                <FBRSettingsView />
+                hasFeatureAccess('fbrIntegration') ? (
+                  <FBRSettingsView />
+                ) : (
+                  <AccessRestrictedView feature="fbrIntegration" onUpgrade={() => setCurrentRoute('pricing')} />
+                )
               )}
 
               {currentRoute === 'inventory-financing' && currentRole === 'owner' && (
-                <InventoryFinancingView />
+                hasFeatureAccess('inventoryFinancing') ? (
+                  <InventoryFinancingView />
+                ) : (
+                  <AccessRestrictedView feature="inventoryFinancing" onUpgrade={() => setCurrentRoute('pricing')} />
+                )
               )}
 
               {currentRoute === 'expiry-alerts' && (
