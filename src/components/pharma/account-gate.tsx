@@ -12,7 +12,8 @@ import {
   initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
   findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData,
-  ensureCatalogLoaded, syncAllFromDb, checkAndAutoGenerateReorderDraft
+  ensureCatalogLoaded, syncAllFromDb, checkAndAutoGenerateReorderDraft,
+  shouldGenerateDailyReport, generateDailyReport, checkAndGenerateExpiryDiscounts
 } from '@/lib/pharma/store';
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
@@ -139,6 +140,12 @@ export function AccountGate() {
         // FEATURE 1: Auto-check for reorder drafts on login
         if (role === 'owner' || role === 'manager') {
           checkAndAutoGenerateReorderDraft();
+          // FEATURE 3: Auto-generate daily report if 24h since last
+          if (shouldGenerateDailyReport()) {
+            generateDailyReport();
+          }
+          // FEATURE 4: Auto-generate expiry discounts
+          checkAndGenerateExpiryDiscounts();
         }
       }}
     />

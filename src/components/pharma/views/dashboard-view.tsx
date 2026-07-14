@@ -4,9 +4,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   TrendingUp, AlertTriangle, Calendar, Printer,
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
-  Clock, DollarSign, Activity, Download, Monitor
+  Clock, DollarSign, Activity, Download, Monitor, Phone
 } from 'lucide-react';
-import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts } from '@/lib/pharma/store';
+import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
@@ -419,6 +419,117 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
           )}
         </div>
       </div>
+
+      {/* FEATURE 2: Refill Due Section */}
+      {(() => {
+        const refillsDue = getRefillsDueWithin(3);
+        if (refillsDue.length === 0) return null;
+        return (
+          <div className="immersive-card rounded-xl p-5 border border-sky-500/20">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
+                <Clock className="h-4 w-4 text-sky-400" />
+                Refill Due (Next 3 Days)
+                <span className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded-full font-bold">{refillsDue.length}</span>
+              </h3>
+              <button
+                onClick={() => window.print()}
+                className="text-[10px] text-slate-400 hover:text-brand font-semibold flex items-center gap-1 cursor-pointer"
+              >
+                <Printer className="h-3 w-3" /> Print Slips
+              </button>
+            </div>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {refillsDue.map(r => {
+                const daysLeft = Math.ceil((new Date(r.expected_refill_date).getTime() - Date.now()) / 86400000);
+                const isOverdue = daysLeft < 0;
+                return (
+                  <div key={r.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-200">{r.customer_name}</p>
+                      <p className="text-[10px] text-slate-500">
+                        {r.customer_phone} | {r.medicine_name} | Refill: {r.expected_refill_date}
+                      </p>
+                      <p className={`text-[10px] font-bold mt-0.5 ${isOverdue ? 'text-red-400' : daysLeft <= 1 ? 'text-orange-400' : 'text-sky-400'}`}>
+                        {isOverdue ? `⚠️ ${Math.abs(daysLeft)} days OVERDUE` : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        markRefillReminderSent(r.id);
+                        alert(`Reminder marked as sent for ${r.customer_name} (${r.medicine_name})`);
+                        window.location.reload();
+                      }}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                    >
+                      <Phone className="h-3 w-3" /> Call Done
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* FEATURE 3: Daily Summary Report Card */}
+      {(() => {
+        const report = getLatestDailyReport();
+        if (!report) return null;
+        return (
+          <div className={`immersive-card rounded-xl p-5 ${!report.viewed ? 'border-amber-500/30 bg-amber-500/5' : ''}`}>
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
+                <Activity className="h-4 w-4 text-amber-400" />
+                Daily Summary — {report.report_date}
+                {!report.viewed && <span className="text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-full font-bold">NEW</span>}
+              </h3>
+              {!report.viewed && (
+                <button
+                  onClick={() => { markReportViewed(report.id); window.location.reload(); }}
+                  className="text-[10px] text-slate-500 hover:text-brand cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Sales</span>
+                <span className="text-sm font-bold text-brand font-mono">{currency} {report.total_sales_amount.toLocaleString()}</span>
+                <span className="text-[9px] text-slate-500 block">{report.total_invoices} invoices</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Net Profit</span>
+                <span className={`text-sm font-bold font-mono ${report.net_profit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{currency} {report.net_profit.toLocaleString()}</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Low Stock</span>
+                <span className="text-sm font-bold text-amber-400 font-mono">{report.low_stock_count}</span>
+                <span className="text-[9px] text-slate-500 block">{report.out_of_stock_count} out of stock</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Expiring (30d)</span>
+                <span className="text-sm font-bold text-red-400 font-mono">{report.expiring_30_days}</span>
+                <span className="text-[9px] text-slate-500 block">{report.expiring_90_days} in 90d</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Udhaar Outstanding</span>
+                <span className="text-sm font-bold text-red-400 font-mono">{currency} {report.udhaar_outstanding.toLocaleString()}</span>
+                <span className="text-[9px] text-slate-500 block">{report.udhaar_overdue_count} overdue</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Expenses</span>
+                <span className="text-sm font-bold text-slate-300 font-mono">{currency} {report.total_expenses.toLocaleString()}</span>
+              </div>
+              <div className="bg-slate-950/40 rounded-lg p-2">
+                <span className="text-[9px] text-slate-500 uppercase block">Fraud Flags</span>
+                <span className={`text-sm font-bold font-mono ${report.fraud_flags > 0 ? 'text-red-400' : 'text-brand'}`}>{report.fraud_flags}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Invoice Detail Modal */}
       {selectedInvoice && (

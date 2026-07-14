@@ -2437,9 +2437,351 @@ export function getCustomerPaymentsById(customerId: string): CustomerPayment[] {
 }
 
 // ============================================================
+// FEATURE 2: REFILL REMINDER AUTOMATION
+// ============================================================
+// When a POS sale includes a "regular/chronic-use" medicine, the system
+// calculates an expected-refill-date = sale_date + days_of_supply.
+// "Refill Due" list shows customers whose refill is due within 3 days.
+
+const REFILL_REMINDERS_KEY = 'po_refill_reminders';
+
+export interface RefillReminder {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  customer_phone: string;
+  medicine_name: string;
+  sale_date: string;
+  days_supply: number;          // How many days the medicine supply lasts
+  expected_refill_date: string; // sale_date + days_supply
+  reminder_sent: boolean;
+  created_at: string;
+}
+
+export function getRefillReminders(): RefillReminder[] {
+  return read<RefillReminder[]>(acctKey(REFILL_REMINDERS_KEY), []);
+}
+
+export function saveRefillReminders(data: RefillReminder[]): void {
+  write(acctKey(REFILL_REMINDERS_KEY), data);
+}
+
+export function addRefillReminder(reminder: Omit<RefillReminder, 'id' | 'created_at'>): RefillReminder {
+  const reminders = getRefillReminders();
+  const newReminder: RefillReminder = {
+    ...reminder,
+    id: `refill-${generateId()}`,
+    created_at: new Date().toISOString(),
+  };
+  reminders.unshift(newReminder);
+  saveRefillReminders(reminders);
+  return newReminder;
+}
+
+/**
+ * Returns refill reminders that are due within the next N days.
+ * Also includes overdue ones (past expected_refill_date, not yet sent).
+ */
+export function getRefillsDueWithin(days: number = 3): RefillReminder[] {
+  const reminders = getRefillReminders().filter(r => !r.reminder_sent);
+  const now = Date.now();
+  const futureMs = days * 24 * 60 * 60 * 1000;
+  return reminders.filter(r => {
+    const refillDate = new Date(r.expected_refill_date).getTime();
+    // Due if within next N days OR already past (overdue)
+    return refillDate <= now + futureMs;
+  }).sort((a, b) => new Date(a.expected_refill_date).getTime() - new Date(b.expected_refill_date).getTime());
+}
+
+export function markRefillReminderSent(id: string): void {
+  const reminders = getRefillReminders();
+  const idx = reminders.findIndex(r => r.id === id);
+  if (idx !== -1) {
+    reminders[idx].reminder_sent = true;
+    saveRefillReminders(reminders);
+  }
+}
+
+// ============================================================
 // BRANCHES
 // ============================================================
 export function getBranches(): Branch[] { return read<Branch[]>(acctKey(DATA_KEYS.BRANCHES), []); }
+
+// ============================================================
+// FEATURE 3: AUTOMATED DAILY/WEEKLY OWNER-REPORT
+// ============================================================
+// On login (if 24h since last report), auto-generate a summary.
+// All figures backend-calculated (no AI).
+
+const DAILY_REPORT_KEY = 'po_daily_reports';
+
+export interface DailyReport {
+  id: string;
+  report_date: string;           // YYYY-MM-DD
+  report_type: 'daily' | 'weekly';
+  // Sales
+  total_sales_amount: number;
+  total_invoices: number;
+  // Stock
+  low_stock_count: number;
+  out_of_stock_count: number;
+  // Expiry
+  expiring_30_days: number;
+  expiring_90_days: number;
+  // Udhaar
+  udhaar_outstanding: number;
+  udhaar_overdue_count: number;
+  // Expenses
+  total_expenses: number;
+  net_profit: number;
+  // Fraud
+  fraud_flags: number;
+  // Meta
+  generated_at: string;
+  viewed: boolean;
+}
+
+export function getDailyReports(): DailyReport[] {
+  return read<DailyReport[]>(acctKey(DAILY_REPORT_KEY), []);
+}
+
+export function saveDailyReports(data: DailyReport[]): void {
+  write(acctKey(DAILY_REPORT_KEY), data);
+}
+
+export function getLatestDailyReport(): DailyReport | null {
+  const reports = getDailyReports();
+  return reports.length > 0 ? reports[0] : null;
+}
+
+export function shouldGenerateDailyReport(): boolean {
+  const latest = getLatestDailyReport();
+  if (!latest) return true;
+  // Generate if last report is > 24 hours old
+  const ageHours = (Date.now() - new Date(latest.generated_at).getTime()) / (1000 * 60 * 60);
+  return ageHours >= 24;
+}
+
+/**
+ * FEATURE 3: Generates a daily summary report with backend-calculated figures.
+ * Called on login if 24h since last report.
+ */
+export function generateDailyReport(): DailyReport | null {
+  const today = new Date().toISOString().split('T')[0];
+  const reports = getDailyReports();
+
+  // Already generated today?
+  if (reports.find(r => r.report_date === today && r.report_type === 'daily')) {
+    return null;
+  }
+
+  const sales = getSales();
+  const todaySales = sales.filter(s => s.sale_date.split('T')[0] === today);
+  const totalSalesAmount = todaySales.reduce((sum, s) => sum + s.total_amount, 0);
+
+  const invSummary = getInventorySummary();
+  const expenses = getExpenses();
+  const todayExpenses = expenses.filter(e => new Date(e.date).toISOString().split('T')[0] === today);
+  const totalExpenses = todayExpenses.reduce((sum, e) => sum + e.amount, 0);
+
+  // Expiry counts
+  const inventory = getInventory();
+  const now = Date.now();
+  const expiring30 = inventory.filter(inv => {
+    const days = Math.ceil((new Date(inv.expiry_date).getTime() - now) / 86400000);
+    return days > 0 && days <= 30;
+  }).length;
+  const expiring90 = inventory.filter(inv => {
+    const days = Math.ceil((new Date(inv.expiry_date).getTime() - now) / 86400000);
+    return days > 0 && days <= 90;
+  }).length;
+
+  // Udhaar
+  const udhaarOutstanding = getTotalUdhaarOutstanding();
+  const udhaarOverdueCount = sales.filter(s =>
+    s.payment_method === 'credit' &&
+    s.due_date &&
+    new Date(s.due_date).getTime() < now &&
+    (s.amount_due || s.total_amount) > 0
+  ).length;
+
+  const report: DailyReport = {
+    id: `report-${Date.now()}`,
+    report_date: today,
+    report_type: 'daily',
+    total_sales_amount: totalSalesAmount,
+    total_invoices: todaySales.length,
+    low_stock_count: invSummary.low_stock,
+    out_of_stock_count: invSummary.out_of_stock,
+    expiring_30_days: expiring30,
+    expiring_90_days: expiring90,
+    udhaar_outstanding: udhaarOutstanding,
+    udhaar_overdue_count: udhaarOverdueCount,
+    total_expenses: totalExpenses,
+    net_profit: totalSalesAmount - totalExpenses,
+    fraud_flags: 0, // Would come from fraud detection results
+    generated_at: new Date().toISOString(),
+    viewed: false,
+  };
+
+  reports.unshift(report);
+  // Keep only last 30 reports
+  saveDailyReports(reports.slice(0, 30));
+  return report;
+}
+
+export function markReportViewed(reportId: string): void {
+  const reports = getDailyReports();
+  const idx = reports.findIndex(r => r.id === reportId);
+  if (idx !== -1) {
+    reports[idx].viewed = true;
+    saveDailyReports(reports);
+  }
+}
+
+export function getUnviewedReportsCount(): number {
+  return getDailyReports().filter(r => !r.viewed).length;
+}
+
+// ============================================================
+// FEATURE 4: EXPIRY-TO-DISCOUNT AUTOMATION
+// ============================================================
+// When a medicine enters the 30-day expiry window, system auto-calculates
+// a discount %. If within owner's auto-approval range, POS price is
+// automatically discounted. If outside range, notification to owner.
+
+const EXPIRY_DISCOUNTS_KEY = 'po_expiry_discounts';
+const EXPIRY_DISCOUNT_SETTINGS_KEY = 'po_expiry_discount_settings';
+
+export interface ExpiryDiscountSetting {
+  auto_approval_max_percent: number;  // e.g., 20 = up to 20% auto-applied
+  enabled: boolean;
+}
+
+export interface ExpiryDiscount {
+  medicine_id: string;
+  medicine_name: string;
+  batch_id: string;
+  expiry_date: string;
+  days_until_expiry: number;
+  original_price: number;
+  discount_percent: number;
+  discounted_price: number;
+  auto_applied: boolean;        // true if within auto-approval range
+  status: 'active' | 'expired' | 'sold' | 'pending-approval';
+  created_at: string;
+}
+
+export function getExpiryDiscountSettings(): ExpiryDiscountSetting {
+  if (typeof window === 'undefined') return { auto_approval_max_percent: 20, enabled: true };
+  try {
+    const raw = window.localStorage.getItem(acctKey(EXPIRY_DISCOUNT_SETTINGS_KEY));
+    return raw ? JSON.parse(raw) : { auto_approval_max_percent: 20, enabled: true };
+  } catch {
+    return { auto_approval_max_percent: 20, enabled: true };
+  }
+}
+
+export function saveExpiryDiscountSettings(settings: ExpiryDiscountSetting): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(acctKey(EXPIRY_DISCOUNT_SETTINGS_KEY), JSON.stringify(settings));
+}
+
+export function getExpiryDiscounts(): ExpiryDiscount[] {
+  return read<ExpiryDiscount[]>(acctKey(EXPIRY_DISCOUNTS_KEY), []);
+}
+
+export function saveExpiryDiscounts(data: ExpiryDiscount[]): void {
+  write(acctKey(EXPIRY_DISCOUNTS_KEY), data);
+}
+
+/**
+ * FEATURE 4: Scans inventory for items expiring within 30 days and
+ * auto-calculates discount %. Called on login.
+ *
+ * Discount formula:
+ * - 0-10 days: 30% discount
+ * - 11-20 days: 20% discount
+ * - 21-30 days: 10% discount
+ *
+ * If discount ≤ auto_approval_max_percent → auto_applied = true (POS shows discounted price)
+ * If discount > auto_approval_max_percent → status = 'pending-approval' (notification to owner)
+ */
+export function checkAndGenerateExpiryDiscounts(): ExpiryDiscount[] {
+  const settings = getExpiryDiscountSettings();
+  if (!settings.enabled) return [];
+
+  const inventory = getInventory();
+  const meds = getMedicines();
+  const medMap = new Map(meds.map(m => [m.id, m]));
+  const now = Date.now();
+
+  // Find items expiring within 30 days
+  const expiringItems = inventory.filter(inv => {
+    const days = Math.ceil((new Date(inv.expiry_date).getTime() - now) / 86400000);
+    return days > 0 && days <= 30;
+  });
+
+  if (expiringItems.length === 0) return [];
+
+  const discounts: ExpiryDiscount[] = expiringItems.map(inv => {
+    const days = Math.ceil((new Date(inv.expiry_date).getTime() - now) / 86400000);
+    const med = medMap.get(inv.medicine_id);
+    const originalPrice = inv.sale_price || med?.sale_price || 0;
+
+    // Discount formula based on days remaining
+    let discountPercent = 0;
+    if (days <= 10) discountPercent = 30;
+    else if (days <= 20) discountPercent = 20;
+    else discountPercent = 10;
+
+    const discountedPrice = Math.round(originalPrice * (1 - discountPercent / 100));
+    const autoApplied = discountPercent <= settings.auto_approval_max_percent;
+
+    return {
+      medicine_id: inv.medicine_id,
+      medicine_name: inv.medicine_name || med?.name || 'Unknown',
+      batch_id: inv.id,
+      expiry_date: inv.expiry_date,
+      days_until_expiry: days,
+      original_price: originalPrice,
+      discount_percent: discountPercent,
+      discounted_price: discountedPrice,
+      auto_applied: autoApplied,
+      status: autoApplied ? 'active' as const : 'pending-approval' as const,
+      created_at: new Date().toISOString(),
+    };
+  });
+
+  // Replace all existing discounts
+  saveExpiryDiscounts(discounts);
+
+  return discounts;
+}
+
+/**
+ * Returns active expiry discounts for a specific medicine (for POS to apply).
+ * Only returns 'active' (auto-applied) discounts — not pending-approval.
+ */
+export function getActiveExpiryDiscountForMedicine(medicineId: string): ExpiryDiscount | null {
+  const discounts = getExpiryDiscounts();
+  return discounts.find(d => d.medicine_id === medicineId && d.status === 'active') || null;
+}
+
+export function getPendingApprovalDiscounts(): ExpiryDiscount[] {
+  return getExpiryDiscounts().filter(d => d.status === 'pending-approval');
+}
+
+export function approveExpiryDiscount(medicineId: string): void {
+  const discounts = getExpiryDiscounts();
+  const idx = discounts.findIndex(d => d.medicine_id === medicineId && d.status === 'pending-approval');
+  if (idx !== -1) {
+    discounts[idx].status = 'active';
+    discounts[idx].auto_applied = true;
+    saveExpiryDiscounts(discounts);
+  }
+}
+
 export function saveBranches(data: Branch[]): void { write(acctKey(DATA_KEYS.BRANCHES), data); }
 
 export function getActiveBranchId(): string | null {

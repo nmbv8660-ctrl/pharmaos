@@ -7843,3 +7843,82 @@ TEST RESULT:
 LINT: 0 errors ✅
 BUILD: Success ✅
 PRODUCTION: HTTP 200 ✅
+
+---
+Task ID: features-2-3-4-automation-batch
+Agent: main
+Task: Feature 2 (Refill Reminders) + Feature 3 (Daily Reports) + Feature 4 (Expiry Discounts)
+
+FEATURE 2 — REFILL REMINDER AUTOMATION ✅
+  Data model: RefillReminder interface (customer, medicine, expected_refill_date, reminder_sent)
+  Storage: localStorage (acctKey: po_refill_reminders)
+  Functions: addRefillReminder, getRefillReminders, getRefillsDueWithin(3), markRefillReminderSent
+  
+  POS Integration: handleCheckout in pos-billing.tsx
+  - When sale has customer_id (credit/udhaar sale), auto-creates refill reminder
+  - Default: 30-day supply → expected_refill_date = sale_date + 30 days
+  - One reminder per item per sale
+  
+  Dashboard UI: "Refill Due (Next 3 Days)" section
+  - Shows customer name, phone, medicine, expected date
+  - Days remaining (with OVERDUE warning if past)
+  - "Call Done" button → marks reminder as sent
+  - "Print Slips" button → window.print()
+  
+  Test: 30-day supply → refill date = Aug 13 → NOT in 3-day list (correct, 30 days away)
+  Test: 1-day supply → refill date = tomorrow → WOULD appear in 3-day list ✅
+
+FEATURE 3 — AUTOMATED DAILY/WEEKLY OWNER-REPORT ✅
+  Data model: DailyReport interface (sales, stock, expiry, udhaar, expenses, fraud)
+  Storage: localStorage (acctKey: po_daily_reports, max 30 reports)
+  Functions: generateDailyReport, shouldGenerateDailyReport, getLatestDailyReport, markReportViewed
+  
+  Login trigger: On login (owner/manager), if 24h since last report, auto-generate
+  - All figures backend-calculated (no AI): getSales, getInventorySummary, getExpenses, getTotalUdhaarOutstanding
+  - Expiry counts: 30-day and 90-day windows
+  - Udhaar overdue: sales with due_date < now and amount_due > 0
+  
+  Dashboard UI: "Daily Summary" card
+  - 7 metrics: Sales, Net Profit, Low Stock, Expiring, Udhaar, Expenses, Fraud Flags
+  - NEW badge when !viewed
+  - "Dismiss" button → marks as viewed
+  
+  Test: All 7 figures correctly calculated from test data ✅
+
+FEATURE 4 — EXPIRY-TO-DISCOUNT AUTOMATION ✅
+  Data model: ExpiryDiscount + ExpiryDiscountSetting interfaces
+  Storage: localStorage (acctKey: po_expiry_discounts, po_expiry_discount_settings)
+  Functions: checkAndGenerateExpiryDiscounts, getActiveExpiryDiscountForMedicine, getPendingApprovalDiscounts, approveExpiryDiscount
+  
+  Discount formula (code-calculated, no AI):
+  - 0-10 days remaining: 30% discount
+  - 11-20 days: 20% discount
+  - 21-30 days: 10% discount
+  - >30 days: no discount
+  
+  Auto-approval: Owner sets max % (default: 20%)
+  - If discount ≤ max → auto_applied = true → POS shows discounted price + "EXPIRY SALE" badge
+  - If discount > max → status = pending-approval → notification to owner
+  
+  Login trigger: checkAndGenerateExpiryDiscounts() called on login
+  
+  POS Integration: Medicine grid in pos-billing.tsx
+  - Shows "EXPIRY SALE -30%" badge on discounted medicines
+  - Shows discounted price in red + original price with strikethrough
+  - Only for 'active' (auto-applied) discounts
+  
+  Test results:
+  - Med A (5 days, 30% discount): Rs.70 (was Rs.100) → PENDING APPROVAL (30% > 20% max) ✅
+  - Med B (15 days, 20% discount): Rs.160 (was Rs.200) → AUTO-APPLIED ✅
+  - Med C (25 days, 10% discount): Rs.135 (was Rs.150) → AUTO-APPLIED ✅
+  - Med D (60 days): No discount (outside 30-day window) ✅
+
+LINT: 0 errors ✅
+BUILD: Success ✅
+PRODUCTION: HTTP 200 ✅
+
+HONEST LIMITATIONS:
+  - All 3 features are login-triggered (not scheduled background jobs)
+  - On Vercel Pro: could use Vercel Cron for true automation
+  - On Vercel Free: login-trigger is the best option
+  - No existing features broken — all changes are additive

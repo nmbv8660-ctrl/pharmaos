@@ -6,7 +6,7 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
@@ -449,6 +449,24 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     setCreditWarning(null);
     setCreditOverride(false);
     setMedicines(getMedicines()); // refresh stock
+
+    // FEATURE 2: Refill Reminder — if sale has a customer linked (udhaar or regular),
+    // create a refill reminder for each item (default 30-day supply)
+    if (sale.customer_id && sale.customer_name) {
+      const customer = customers.find(c => c.id === sale.customer_id);
+      sale.items.forEach(item => {
+        addRefillReminder({
+          customer_id: sale.customer_id!,
+          customer_name: sale.customer_name!,
+          customer_phone: customer?.phone || patientPhone || '',
+          medicine_name: item.medicine_name,
+          sale_date: sale.sale_date.split('T')[0],
+          days_supply: 30, // Default: 30-day supply. Could be customized per medicine.
+          expected_refill_date: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
+          reminder_sent: false,
+        });
+      });
+    }
   };
 
   const paymentMethods = [
@@ -517,6 +535,16 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                   >
                     <div className="flex justify-between items-start mb-1">
                       <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
+                      {/* FEATURE 4: EXPIRY SALE badge */}
+                      {(() => {
+                        const expiryDiscount = getActiveExpiryDiscountForMedicine(med.id);
+                        if (!expiryDiscount) return null;
+                        return (
+                          <span className="text-[8px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold whitespace-nowrap">
+                            EXPIRY SALE -{expiryDiscount.discount_percent}%
+                          </span>
+                        );
+                      })()}
                     </div>
                     <p className="text-[10px] text-slate-500 mb-2">{med.generic_name || med.category}</p>
                     {med.sub_category && (
@@ -524,7 +552,19 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     )}
                     <div className="flex justify-between items-end">
                       <div>
-                        <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>
+                        {/* FEATURE 4: Show discounted price if expiry discount active */}
+                        {(() => {
+                          const expiryDiscount = getActiveExpiryDiscountForMedicine(med.id);
+                          if (expiryDiscount) {
+                            return (
+                              <>
+                                <p className="text-sm font-bold text-red-400 font-mono">{profile.currency} {expiryDiscount.discounted_price}</p>
+                                <p className="text-[10px] text-slate-500 line-through font-mono">{profile.currency} {expiryDiscount.original_price}</p>
+                              </>
+                            );
+                          }
+                          return <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>;
+                        })()}
                         <p className={`text-[10px] font-mono ${med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-500'}`}>
                           Stock: {med.total_stock} {med.unit}
                         </p>
