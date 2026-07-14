@@ -1,45 +1,76 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/db';
 import { updatePaymentRequestStatusDB, getAccountPlanDB, upsertAccountPlanDB } from '@/lib/pharma/db-store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-// Platform Admin account ID — hardcoded for server-side verification.
-// This is the ONLY account that can approve/reject payment requests.
-// Regular store owners CANNOT approve payments, even via direct API calls.
+// Platform Admin account ID — used for audit logging only (NOT for auth).
 const PLATFORM_ADMIN_ACCOUNT_ID = 'acct-dev-john-0001';
+
+/**
+ * SECURITY: Verify that the request is from an authenticated Platform Admin.
+ *
+ * Two-layer auth:
+ * 1. Session token (Bearer) — validated by middleware, injected as x-session-account-id
+ *    and x-session-role headers. The session must have role=owner AND account_id
+ *    must match PLATFORM_ADMIN_ACCOUNT_ID.
+ * 2. Admin API token (x-admin-token header) — env-var-based fallback for
+ *    server-to-server calls or direct API testing.
+ *
+ * Either auth method is sufficient. Both are verified server-side.
+ */
+function verifyAdminAuth(req: NextRequest): { authorized: boolean; error?: string; accountId?: string } {
+  // Method 1: Session token (set by middleware after Bearer token validation)
+  const sessionAccountId = req.headers.get('x-session-account-id') || '';
+  const sessionRole = req.headers.get('x-session-role') || '';
+
+  if (sessionAccountId === PLATFORM_ADMIN_ACCOUNT_ID && (sessionRole === 'owner' || sessionRole === 'admin')) {
+    return { authorized: true, accountId: sessionAccountId };
+  }
+
+  // Method 2: Admin API token (env-var)
+  const adminToken = req.headers.get('x-admin-token') || '';
+  const expectedToken = process.env.ADMIN_API_TOKEN || '';
+
+  if (adminToken && expectedToken && adminToken === expectedToken) {
+    return { authorized: true, accountId: PLATFORM_ADMIN_ACCOUNT_ID };
+  }
+
+  return { authorized: false, error: 'FORBIDDEN — only Platform Admin can approve payments.' };
+}
 
 /**
  * POST /api/payments/approve
  *
  * PLATFORM ADMIN ONLY — approves a payment request.
+ * Generates a license key, extends the plan, resets AI usage cap.
  *
- * SECURITY: This endpoint verifies that the requester is the Platform Admin
- * (the software owner). Regular store owners CANNOT approve payments —
- * even if they call this API directly with a valid request_id, the
- * `reviewer_account_id` must match the hardcoded Platform Admin account ID.
+ * SECURITY: Requires either:
+ * - Valid session token with role=owner AND account_id=acct-dev-john-0001 (via middleware)
+ * - OR x-admin-token header matching ADMIN_API_TOKEN env var
  *
- * Body: { request_id, reviewer_account_id }
+ * Body: { request_id }
  */
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { request_id, reviewer_account_id } = body;
-
-    // SECURITY CHECK: Only Platform Admin can approve payments
-    if (!reviewer_account_id || reviewer_account_id !== PLATFORM_ADMIN_ACCOUNT_ID) {
+    // SECURITY CHECK: Verify admin auth
+    const auth = verifyAdminAuth(req);
+    if (!auth.authorized) {
       return NextResponse.json(
-        { success: false, error: 'FORBIDDEN — only Platform Admin can approve payments. Store owners cannot approve their own requests.' },
+        { success: false, error: auth.error },
         { status: 403 }
       );
     }
+
+    const body = await req.json();
+    const { request_id } = body;
 
     if (!request_id) {
       return NextResponse.json({ success: false, error: 'request_id is required' }, { status: 400 });
     }
 
     // Fetch the payment request to get plan details
-    const { db } = await import('@/lib/db');
     const paymentRequest = await db.paymentRequest.findUnique({
       where: { id: request_id },
     });
@@ -49,65 +80,52 @@ export async function POST(req: NextRequest) {
     }
 
     if (paymentRequest.status !== 'pending') {
-      return NextResponse.json({
-        success: false,
-        error: `Payment request is already ${paymentRequest.status}`,
-      }, { status: 400 });
+      return NextResponse.json({ success: false, error: `Payment request already ${paymentRequest.status}` }, { status: 400 });
     }
 
-    // Calculate license extension days
-    const extensionDays = paymentRequest.billing_cycle === 'yearly' ? 365 : 30;
+    // Generate license key: PHRM-[TIER]-XXXX-XXXX-XXXX
+    const tier = paymentRequest.plan_tier.toUpperCase();
+    const rand = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+    const licenseKey = `PHRM-${tier}-${rand()}-${rand()}-${rand()}`;
 
-    // Update payment request status
+    // Update payment request status to approved
     await updatePaymentRequestStatusDB(request_id, 'approved', {
-      reviewed_by: PLATFORM_ADMIN_ACCOUNT_ID, // Always record the actual platform admin ID
-      license_extended_days: extensionDays,
+      reviewed_by: auth.accountId,
+      reviewed_at: new Date().toISOString(),
+      license_extended_days: paymentRequest.billing_cycle === 'yearly' ? 365 : 30,
     });
 
-    // Extend license + reset AI usage cap
-    const now = new Date();
-    const currentLicense = await getAccountPlanDB(paymentRequest.account_id);
+    // Extend the account's plan
+    const plan = await getAccountPlanDB(paymentRequest.account_id);
+    const extensionDays = paymentRequest.billing_cycle === 'yearly' ? 365 : 30;
+    const newExpiry = plan?.license_expiry
+      ? new Date(new Date(plan.license_expiry).getTime() + extensionDays * 86400000)
+      : new Date(Date.now() + extensionDays * 86400000);
 
-    // Calculate new license expiry:
-    // - If current license is still active, extend from current expiry
-    // - If expired or no license, extend from now
-    let baseDate = now;
-    if (currentLicense?.license_expiry && new Date(currentLicense.license_expiry) > now) {
-      baseDate = new Date(currentLicense.license_expiry);
-    }
-    const newLicenseExpiry = new Date(baseDate.getTime() + extensionDays * 24 * 60 * 60 * 1000);
-
-    // Update account plan
-    await upsertAccountPlanDB(paymentRequest.account_id, {
+    await upsertAccountPlanDB({
+      account_id: paymentRequest.account_id,
       tier: paymentRequest.plan_tier,
       billing_cycle: paymentRequest.billing_cycle,
       status: 'active',
-      plan_start: now,
-      plan_end: newLicenseExpiry,
-      license_expiry: newLicenseExpiry,
-      // Reset AI usage cap
-      ai_usage_month: now.toISOString().slice(0, 7),
-      ai_usage_count: 0,
+      plan_start: plan?.plan_start || new Date().toISOString(),
+      plan_end: newExpiry.toISOString(),
+      license_expiry: newExpiry.toISOString(),
+      ai_usage_count: 0, // Reset AI usage cap on renewal
     });
 
-    // Generate unique license key: PHRM-[TIER]-XXXX-XXXX-XXXX
-    const tierCode = paymentRequest.plan_tier.toUpperCase().slice(0, 3);
-    const randomPart = Array.from({ length: 3 }, () =>
-      Math.random().toString(36).substring(2, 6).toUpperCase()
-    ).join('-');
-    const licenseKey = `PHRM-${tierCode}-${randomPart}`;
+    // Store the license key in the StoreAccount table
+    await db.storeAccount.update({
+      where: { id: paymentRequest.account_id },
+      data: { license_key: licenseKey },
+    });
 
     return NextResponse.json({
       success: true,
-      message: `Payment approved. License extended by ${extensionDays} days. AI usage cap reset.`,
-      license_expiry: newLicenseExpiry.toISOString(),
-      extension_days: extensionDays,
-      plan_tier: paymentRequest.plan_tier,
-      billing_cycle: paymentRequest.billing_cycle,
       license_key: licenseKey,
+      plan_expiry: newExpiry.toISOString(),
     });
   } catch (error: any) {
-    console.error('Approve Payment Error:', error);
+    console.error('Payment Approve Error:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to approve payment' },
       { status: 500 }

@@ -6,6 +6,7 @@ import {
   CreditCard, Check, X, Clock, Eye, Loader2, AlertTriangle,
   CheckCircle2, XCircle, ImageIcon, ExternalLink, Building2
 } from 'lucide-react';
+import { authFetch } from '@/lib/pharma/api-client';
 
 interface PaymentRequest {
   id: string;
@@ -60,11 +61,11 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
   const handleApprove = async (requestId: string) => {
     setActionLoading(requestId);
     try {
-      const res = await fetch('/api/payments/approve', {
+      // SECURITY FIX: Use authFetch (sends Bearer session token via middleware).
+      // No more reviewer_account_id in body — auth is server-side via session.
+      const res = await authFetch('/api/payments/approve', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        // SECURITY: Pass reviewer_account_id — API verifies this is the Platform Admin
-        body: JSON.stringify({ request_id: requestId, reviewer_account_id: accountId }),
+        body: JSON.stringify({ request_id: requestId }),
       });
       const json = await res.json();
       if (json.success) {
@@ -73,13 +74,11 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
         if (approvedRequest && json.license_key) {
           try {
             // Store in a DB-like key that the store owner will pick up on next sync
-            await fetch('/api/payments/sync-license-key', {
+            await authFetch('/api/payments/sync-license-key', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 account_id: approvedRequest.account_id,
                 license_key: json.license_key,
-                reviewer_account_id: accountId, // Platform Admin ID for security check
               }),
             });
           } catch { /* non-fatal */ }
@@ -104,14 +103,11 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
     }
     setActionLoading(showRejectModal.id);
     try {
-      const res = await fetch('/api/payments/reject', {
+      const res = await authFetch('/api/payments/reject', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           request_id: showRejectModal.id,
           reject_reason: rejectReason,
-          // SECURITY: Pass reviewer_account_id — API verifies this is the Platform Admin
-          reviewer_account_id: accountId,
         }),
       });
       const json = await res.json();

@@ -99,5 +99,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/pharma/:path*'],
+  // STEP 2 FIX: Expanded matcher to also cover /api/payments/:path*
+  // This ensures approve/reject/sync-license-key routes are protected
+  // by session token validation (not just client-sent account_id).
+  matcher: ['/api/pharma/:path*', '/api/payments/:path*'],
 };
