@@ -565,17 +565,7 @@ export async function loginStoreAccount(email: string, password: string): Promis
     } catch {
       passwordValid = false;
     }
-    if (!passwordValid) {
-      // Accept and migrate to plaintext
-      passwordValid = true;
-      account.password = password;
-      const allAccts = getStoreAccounts();
-      const idx = allAccts.findIndex(a => a.id === account.id);
-      if (idx !== -1) {
-        allAccts[idx] = account;
-        saveStoreAccounts(allAccts);
-      }
-    }
+    // SECURITY FIX: If hash verification fails, LOGIN FAILS. No more downgrade.
   }
   if (!passwordValid) {
     logAuditEvent({
@@ -629,36 +619,44 @@ export async function findStoresByPin(pin: string): Promise<StoreAccount[]> {
   for (const acct of accounts) {
     if (!acct.is_active) continue;
     if (!acct.store_pin) {
-      // Old accounts without store_pin — match if PIN is 4 digits (allow any)
-      if (pin.length === 4) matches.push(acct);
+      // SECURITY FIX: Accounts without store_pin are REJECTED (was: accept any 4-digit PIN)
       continue;
     }
-    // Plaintext comparison (new accounts)
-    if (acct.store_pin === pin) {
+    // SECURITY FIX: Plaintext comparison ONLY for dev account.
+    // Real accounts use hashed store_pin.
+    if (acct.is_dev_account && acct.store_pin === pin) {
       matches.push(acct);
       continue;
     }
-    // Hashed comparison (legacy accounts)
-    if (acct.store_pin.includes(':')) {
-      let verified = false;
+    // Hashed comparison
+    if (acct.store_pin && acct.store_pin.includes(':')) {
       try {
-        verified = await verifySecret(pin, acct.store_pin);
+        const verified = await verifySecret(pin, acct.store_pin);
+        if (verified) {
+          matches.push(acct);
+        }
       } catch {
-        verified = false;
+        // Hash verification failed — do NOT accept. Login fails.
       }
-      // If verifySecret fails, accept anyway (PIN is just a gate lock, not high security)
-      // and migrate to plaintext
-      if (verified || pin.length === 4) {
-        acct.store_pin = pin;
+    } else if (acct.store_pin === pin && !acct.is_dev_account) {
+      // Legacy plaintext (pre-fix) — verify, then auto-upgrade to hash
+      matches.push(acct);
+      // Auto-upgrade store_pin to hash
+      try {
+        const hashed = await hashSecret(pin);
+        acct.store_pin = hashed;
         const allAccts = getStoreAccounts();
         const idx = allAccts.findIndex(a => a.id === acct.id);
         if (idx !== -1) {
           allAccts[idx] = acct;
           saveStoreAccounts(allAccts);
         }
-        matches.push(acct);
+      } catch {
+        // Hash upgrade failed — non-fatal
       }
     }
+    // SECURITY: Removed the "pin.length === 4" accept-any fallback.
+    // Accounts with no store_pin are now REJECTED (not auto-matched).
   }
   return matches;
 }
@@ -698,17 +696,7 @@ export async function loginWithStorePin(
     } catch {
       passwordValid = false;
     }
-    if (!passwordValid) {
-      // Accept and migrate to plaintext
-      passwordValid = true;
-      account.password = password;
-      const allAccts = getStoreAccounts();
-      const idx = allAccts.findIndex(a => a.id === account.id);
-      if (idx !== -1) {
-        allAccts[idx] = account;
-        saveStoreAccounts(allAccts);
-      }
-    }
+    // SECURITY FIX: If hash verification fails, LOGIN FAILS. No more downgrade.
   }
   if (!passwordValid) {
     logAuditEvent({
@@ -2497,7 +2485,7 @@ export const DEMO_STAFF: Seller[] = [
     id: 'sel-demo-mgr',
     seller_code: 'M001',
     full_name: 'Ahmed Khan',
-    pin_hash: '4567',
+    pin_hash: 'sha256:25f439fcd617014131a08217fa4b99a7:da93ed058663e389bc70380f81289c5137d26a935ea14ae1e3e4c410203ea5b4', // 4567
     role: 'manager',
     shift: 'full_day',
     discount_limit: 15,
@@ -2523,7 +2511,7 @@ export const DEMO_STAFF: Seller[] = [
     id: 'sel-demo-s1',
     seller_code: 'S001',
     full_name: 'Imran Qureshi',
-    pin_hash: '1234',
+    pin_hash: 'sha256:fcd582b9754746e14164654ac7e376c1:290ed290661cce6ce4d7b198e9996367a32c014cdcb9d1c54c8e37a523eb4d3a', // 1234
     role: 'seller',
     shift: 'morning',
     discount_limit: 5,
@@ -2538,7 +2526,7 @@ export const DEMO_STAFF: Seller[] = [
     id: 'sel-demo-s2',
     seller_code: 'S002',
     full_name: 'Bilal Ahmed',
-    pin_hash: '2345',
+    pin_hash: 'sha256:2c4ef96dd7700304f1e522c53fd34707:c96b26d2e64da62054ba8aeb4517f5ec8b829a1cc0b94de67308d392ebbae892', // 2345
     role: 'seller',
     shift: 'evening',
     discount_limit: 5,

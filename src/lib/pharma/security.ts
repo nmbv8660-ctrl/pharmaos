@@ -30,8 +30,11 @@ export async function hashSecret(secret: string): Promise<string> {
 }
 
 export async function verifySecret(secret: string, stored: string): Promise<boolean> {
+  // SECURITY FIX: Removed plaintext fallback (old line: if (!stored.includes(':')) return stored === secret;)
+  // Now ONLY accepts hashed formats (sha256:salt:hash or legacy:salt:hash).
+  // Plaintext passwords are handled by the calling code (auto-upgraded to hash on first login).
   if (!stored.includes(':')) {
-    return stored === secret;
+    return false; // Reject plaintext — must be hashed
   }
   const parts = stored.split(':');
   const format = parts[0];

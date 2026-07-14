@@ -253,25 +253,39 @@ function AccountAuthScreen({
           setError('Email ya password ghalat hai');
           return;
         }
-        // Verify password (plaintext or legacy hash)
+        // SECURITY FIX: Verify password — no more plaintext downgrade.
+        // Hashed passwords (sha256:salt:hash) are verified via verifySecret.
+        // Legacy plaintext passwords are verified then auto-upgraded to hash.
+        // If verification fails, LOGIN FAILS.
         let passwordOk = false;
-        if (account.password === userPassword) {
+        if (account.is_dev_account && account.password === userPassword) {
+          // Dev account only — hardcoded plaintext in localStorage (not in DB)
           passwordOk = true;
         } else if (account.password.includes(':')) {
+          // Hashed password
           try {
             const { verifySecret } = await import('@/lib/pharma/security');
             passwordOk = await verifySecret(userPassword, account.password);
           } catch {
             passwordOk = false;
           }
-          if (!passwordOk) {
+          // SECURITY: If hash fails, login fails. No downgrade.
+        } else {
+          // Legacy plaintext — verify, then auto-upgrade to hash
+          if (account.password === userPassword) {
             passwordOk = true;
-            account.password = userPassword;
-            const allAccts = JSON.parse(localStorage.getItem('po_store_accounts') || '[]');
-            const idx = allAccts.findIndex((a: any) => a.id === account.id);
-            if (idx !== -1) {
-              allAccts[idx] = account;
-              localStorage.setItem('po_store_accounts', JSON.stringify(allAccts));
+            try {
+              const { hashSecret } = await import('@/lib/pharma/security');
+              const hashed = await hashSecret(userPassword);
+              account.password = hashed;
+              const allAccts = JSON.parse(localStorage.getItem('po_store_accounts') || '[]');
+              const idx = allAccts.findIndex((a: any) => a.id === account.id);
+              if (idx !== -1) {
+                allAccts[idx] = account;
+                localStorage.setItem('po_store_accounts', JSON.stringify(allAccts));
+              }
+            } catch {
+              // Hash upgrade failed — non-fatal
             }
           }
         }
@@ -345,9 +359,9 @@ function AccountAuthScreen({
     }
     setLoading(true);
     try {
-      // Use sync registration (legacy hash — avoids crypto.subtle issues)
-      const res = registerStoreAccount(regForm);
-      // PERF: Removed console.log — was logging account ID (PII) to browser console
+      // SECURITY FIX: Use async registration (hashes password + store_pin via SHA-256+salt)
+      // Previously used sync registerStoreAccount which stored plaintext.
+      const res = await registerStoreAccountAsync(regForm);
       setLoading(false);
       if (res.success && res.account) {
         // Auto-login: directly set active account (password was just set, no need to re-verify)
