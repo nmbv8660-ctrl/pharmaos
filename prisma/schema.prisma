@@ -1,5 +1,5 @@
 // PharmaOS Prisma Schema
-// SQLite provider for sandbox testing — swap to "postgres" for Supabase/production
+// PostgreSQL provider for Supabase/production
 // Every table has account_id for multi-tenant isolation (RLS equivalent at app layer)
 
 generator client {
@@ -46,6 +46,13 @@ model StoreAccount {
   purchase_orders PurchaseOrder[]
   devices         DeviceRegistration[]
   plan_info       AccountPlan?
+  customers       Customer[]
+  customer_payments CustomerPayment[]
+  supplier_payments SupplierPayment[]
+  supplier_purchases SupplierPurchase[]
+  sessions        SellerSession[]
+  patients        Patient[]
+  prescriptions   Prescription[]
 }
 
 // ============================================================
@@ -102,6 +109,8 @@ model Medicine {
   total_stock     Int      @default(0)
   nearest_expiry  String?
   status          String   @default("active")
+  barcode         String?  // for barcode scanning
+  storage_conditions String?
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
@@ -125,6 +134,13 @@ model Inventory {
   initial_quantity Int
   purchase_price   Float?
   sale_price       Float?
+  loose_units      Int      @default(0) // partial pack units for unit-level selling
+  location         String?
+  supplier_id      String?
+  supplier_name    String?
+  purchase_date    String?
+  purchase_invoice_number String?
+  units_per_pack   Int?
   created_at       DateTime @default(now())
   updated_at       DateTime @updatedAt
 
@@ -156,11 +172,21 @@ model Sale {
   buyer_cnic      String?
   has_controlled_items Boolean @default(false)
   prescription_ref String?
+  // Udhaar (Customer Credit) fields
+  customer_id     String?
+  customer_name   String?
+  amount_paid     Float?
+  amount_due      Float?
+  due_date        String?
+  // FBR POS fields
+  fbr_pos_invoice_id String?
+  fbr_pos_qr_data    String?
   created_at      DateTime @default(now())
 
   @@index([account_id, sale_date])
   @@index([account_id, seller_id])
   @@index([account_id, invoice_number])
+  @@index([account_id, customer_id])
 }
 
 // ============================================================
@@ -177,15 +203,40 @@ model Seller {
   shift           String   @default("full_day")
   discount_limit  Float    @default(0)
   commission_rate Float    @default(0)
+  sales_target    Float    @default(0)
   is_active       Boolean  @default(true)
   is_locked       Boolean  @default(false)
+  locked_until    DateTime?
+  last_login      DateTime?
   failed_attempts Int      @default(0)
   pin_hash        String
+  permissions     String?  // JSON string of permissions object
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
   @@index([account_id, role])
   @@unique([account_id, seller_code])
+}
+
+// ============================================================
+// SELLER SESSIONS — shift login/logout tracking
+// ============================================================
+
+model SellerSession {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  seller_id       String
+  seller_name     String?
+  login_time      DateTime @default(now())
+  logout_time     DateTime?
+  status          String   @default("active") // active | closed | force_closed
+  total_sales_amount Float @default(0)
+  total_invoices  Int      @default(0)
+  created_at      DateTime @default(now())
+
+  @@index([account_id, seller_id])
+  @@index([account_id, status])
 }
 
 // ============================================================
@@ -203,6 +254,8 @@ model Return {
   seller_id       String?
   seller_name     String?
   items           String?  // JSON array
+  processed_by    String?
+  restocked       Boolean  @default(false)
   created_at      DateTime @default(now())
 
   @@index([account_id, return_date])
@@ -238,11 +291,146 @@ model Supplier {
   phone           String?
   email           String?
   address         String?
+  city            String?
+  credit_days     Int      @default(0)
+  payment_terms   String?
   is_active       Boolean  @default(true)
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
   @@index([account_id, name])
+}
+
+// ============================================================
+// SUPPLIER PURCHASES — credit purchases from suppliers
+// ============================================================
+
+model SupplierPurchase {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  supplier_id     String
+  supplier_name   String
+  invoice_number  String
+  purchase_date   String
+  total_amount    Float
+  paid_amount     Float    @default(0)
+  status          String   @default("unpaid") // unpaid | partial | paid
+  due_date        String?
+  notes           String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, supplier_id])
+  @@index([account_id, status])
+}
+
+// ============================================================
+// SUPPLIER PAYMENTS — payments to suppliers
+// ============================================================
+
+model SupplierPayment {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  supplier_id     String
+  supplier_name   String
+  amount          Float
+  payment_date    String
+  payment_method  String   @default("cash") // cash | bank_transfer | cheque | easypaisa
+  reference_number String?
+  notes           String?
+  recorded_by     String?
+  created_at      DateTime @default(now())
+
+  @@index([account_id, supplier_id])
+}
+
+// ============================================================
+// CUSTOMERS — Udhaar (Customer Credit) tracking
+// ============================================================
+
+model Customer {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  name            String
+  phone           String
+  cnic            String?
+  address         String?
+  city            String?
+  credit_limit    Float    @default(0) // 0 = no limit / unlimited
+  notes           String?
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, name])
+  @@index([account_id, phone])
+}
+
+// ============================================================
+// CUSTOMER PAYMENTS — payments received against udhaar
+// ============================================================
+
+model CustomerPayment {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  customer_id     String
+  customer_name   String
+  amount          Float
+  payment_date    String
+  payment_method  String   @default("cash") // cash | card | upi | easypaisa | bank_transfer
+  reference_number String?
+  notes           String?
+  recorded_by     String?
+  created_at      DateTime @default(now())
+
+  @@index([account_id, customer_id])
+}
+
+// ============================================================
+// PATIENTS — patient CRM (optional, linked to sales)
+// ============================================================
+
+model Patient {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  full_name       String
+  phone           String
+  age             Int?
+  gender          String?
+  address         String?
+  city            String?
+  total_purchases Float    @default(0)
+  visit_count     Int      @default(0)
+  last_visit      DateTime?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@index([account_id, phone])
+}
+
+// ============================================================
+// PRESCRIPTIONS — prescription tracking
+// ============================================================
+
+model Prescription {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  patient_name    String
+  patient_phone   String?
+  doctor_name     String?
+  date            DateTime @default(now())
+  medicines_json  String   // JSON array of prescribed medicines
+  status          String   @default("pending") // pending | dispensed | partially_dispensed
+  notes           String?
+  created_at      DateTime @default(now())
+
+  @@index([account_id, date])
 }
 
 // ============================================================
@@ -289,34 +477,28 @@ model UploadHistory {
 }
 
 // ============================================================
-// PAYMENT REQUESTS — Easypaisa payment system (Task 2)
+// PAYMENT REQUESTS — Easypaisa payment system
 // ============================================================
 
 model PaymentRequest {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
-  // Customer info
   customer_name   String
   customer_email  String?
   customer_phone  String?
-  // Payment details
-  plan_tier       String   // starter | pro | enterprise
-  billing_cycle   String   // monthly | yearly
-  amount          Float    // PKR
-  easypaisa_account String  // Easypaisa account number customer sent to
-  transaction_id  String   // customer-provided TID
-  screenshot_path String?  // uploaded screenshot filename/path
-  screenshot_data String?  // base64 of screenshot (for sandbox)
-  // Status
-  status          String   @default("pending") // pending | approved | rejected
+  plan_tier       String
+  billing_cycle   String
+  amount          Float
+  easypaisa_account String
+  transaction_id  String
+  screenshot_path String?
+  screenshot_data String?
+  status          String   @default("pending")
   reject_reason   String?
-  // Admin actions
-  reviewed_by     String?  // admin email
+  reviewed_by     String?
   reviewed_at     DateTime?
-  // License extension applied on approval
   license_extended_days Int?
-  // Timestamps
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
@@ -332,12 +514,12 @@ model PurchaseOrder {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
-  po_date         String   // YYYY-MM-DD
+  po_date         String
   expected_delivery_date String
-  items_json      String   // JSON array of PO items
+  items_json      String
   grand_total     Float
   notes           String?
-  status          String   @default("pending-delivery") // pending-delivery | delivered | cancelled
+  status          String   @default("pending-delivery")
   code_calculated Boolean  @default(true)
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
@@ -354,13 +536,13 @@ model DeviceRegistration {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
-  fingerprint     String   // browser fingerprint hash
-  label           String?  // user-friendly name (e.g., "Front Counter PC")
+  fingerprint     String
+  label           String?
   first_login     DateTime @default(now())
   last_login      DateTime @default(now())
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
-  @@unique([account_id, fingerprint]) // one device per account
+  @@unique([account_id, fingerprint])
   @@index([account_id])
 }

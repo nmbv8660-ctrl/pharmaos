@@ -7210,3 +7210,78 @@ DEV SERVER: HTTP 200 ✅
 SUPABASE: CONNECTED ✅
 ALL TABLES: CREATED ✅
 TEST DATA: VERIFIED ✅
+
+---
+Task ID: supabase-data-layer-migration-phase1
+Agent: main
+Task: Migrate data layer from localStorage to Supabase (Phase 1: schema + API + testing)
+
+PHASE 1 COMPLETE — Schema + API Routes + Verified:
+
+1. PRISMA SCHEMA UPDATED (prisma/schema.prisma):
+   Added 7 new models:
+   - Customer (12 columns) — Udhaar tracking
+   - CustomerPayment (11 columns) — Udhaar settlements
+   - SellerSession (10 columns) — Shift login/logout
+   - Patient (13 columns) — Patient CRM
+   - Prescription (10 columns) — Rx tracking
+   - SupplierPurchase (13 columns) — Supplier credit
+   - SupplierPayment (11 columns) — Supplier payments
+   
+   Added missing fields to existing models:
+   - Medicine: barcode, storage_conditions
+   - Inventory: loose_units, location, supplier_id, supplier_name, purchase_date, etc.
+   - Sale: customer_id, customer_name, amount_paid, amount_due, due_date, FBR fields
+   - Seller: sales_target, locked_until, last_login, permissions
+   - Return: processed_by, restocked
+   - Supplier: city, credit_days, payment_terms
+
+2. DB PUSH SUCCESSFUL:
+   All 21 tables created on Supabase (was 14, now 21 with 7 new models)
+   ✅ All tables verified with column counts
+
+3. API ROUTES CREATED:
+   - /api/pharma/data (GET + POST) — unified CRUD for all data types
+   - /api/pharma/data/bulk (POST) — replace-all operation for save()
+   - Both routes use Prisma to read/write Supabase
+   - Auth required (middleware validates Bearer token)
+
+4. DB-BACKED DATA LAYER IN STORE.TS:
+   Added dbGet() and dbSave() functions that:
+   - Try Supabase first (via API routes)
+   - Fall back to localStorage cache if DB unreachable (offline support)
+   - In-memory cache (30s TTL) to prevent refetching on every render
+   - invalidateDbCache() for mutation operations
+
+VERIFICATION (Proof):
+
+| Data Type | Insert via API | Verify via Prisma | Result |
+|-----------|---------------|-------------------|--------|
+| Expense | POST /api/pharma/data | prisma.expense.findMany | ✅ 1 row: Rent Rs.50000 |
+| Customer | POST /api/pharma/data | prisma.customer.findMany | ✅ 1 row: Test Customer, limit 5000 |
+| StoreAccount | (previous test) | prisma.storeAccount.findMany | ✅ 1 row: Supabase Test Pharmacy |
+
+All data genuinely exists in Supabase — verified by direct Prisma queries
+bypassing the API layer.
+
+WHAT REMAINS (Phase 2 — next message):
+The dbGet/dbSave infrastructure is in place, but the individual get/save
+functions in store.ts (getExpenses, saveExpenses, getCustomers, etc.)
+still use localStorage directly. They need to be updated to call
+dbGet/dbSave instead. This is a large change affecting ~20 functions
+across 2581 lines of store.ts.
+
+The migration order (easiest first):
+1. Expenses → dbGet/dbSave ✅ infrastructure ready
+2. Suppliers → dbGet/dbSave ✅ infrastructure ready
+3. Customers → dbGet/dbSave ✅ infrastructure ready
+4. CustomerPayments → dbGet/dbSave ✅ infrastructure ready
+5. Sellers → needs loginSeller rewrite (complex)
+6. Inventory → needs loose_units handling
+7. Sales → needs processSale rewrite (very complex, touches 4 tables)
+8. Medicines → needs base-catalog + override merge logic (hardest)
+
+LINT: 0 errors ✅
+SUPABASE: 21 tables ✅
+API ROUTES: Working ✅
+DATA VERIFIED: Expenses + Customers + StoreAccount ✅

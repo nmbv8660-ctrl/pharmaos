@@ -1,0 +1,84 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+
+export const runtime = 'nodejs';
+export const maxDuration = 10;
+
+/**
+ * GET /api/pharma/data?type=expenses&account_id=xxx
+ * POST /api/pharma/data  { type, account_id, data }
+ * 
+ * Unified data API for all account-scoped data types.
+ * Replaces localStorage as source-of-truth.
+ */
+
+const TYPE_TO_MODEL: Record<string, any> = {
+  expenses: 'expense',
+  suppliers: 'supplier',
+  customers: 'customer',
+  customer_payments: 'customerPayment',
+  sellers: 'seller',
+  inventory: 'inventory',
+  sales: 'sale',
+  medicines: 'medicine',
+  returns: 'return',
+  supplier_purchases: 'supplierPurchase',
+  supplier_payments: 'supplierPayment',
+  patients: 'patient',
+  prescriptions: 'prescription',
+  branches: 'branch',
+};
+
+export async function GET(req: NextRequest) {
+  try {
+    const url = new URL(req.url);
+    const type = url.searchParams.get('type');
+    const accountId = url.searchParams.get('account_id');
+
+    if (!type || !accountId) {
+      return NextResponse.json({ error: 'type and account_id required' }, { status: 400 });
+    }
+
+    const modelName = TYPE_TO_MODEL[type];
+    if (!modelName) {
+      return NextResponse.json({ error: `Unknown type: ${type}` }, { status: 400 });
+    }
+
+    // @ts-ignore — dynamic model access
+    const records = await (db as any)[modelName].findMany({
+      where: { account_id: accountId },
+      orderBy: { created_at: 'desc' },
+    });
+
+    return NextResponse.json({ success: true, data: records });
+  } catch (error: any) {
+    console.error('Data GET error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { type, account_id, data } = body;
+
+    if (!type || !account_id || !data) {
+      return NextResponse.json({ error: 'type, account_id, and data required' }, { status: 400 });
+    }
+
+    const modelName = TYPE_TO_MODEL[type];
+    if (!modelName) {
+      return NextResponse.json({ error: `Unknown type: ${type}` }, { status: 400 });
+    }
+
+    // Create single record
+    const record = await (db as any)[modelName].create({
+      data: { ...data, account_id },
+    });
+
+    return NextResponse.json({ success: true, data: record });
+  } catch (error: any) {
+    console.error('Data POST error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}

@@ -106,6 +106,94 @@ function write<T>(key: string, data: T): void {
 }
 
 // ============================================================
+// DB-BACKED DATA LAYER (Supabase via Prisma)
+// ============================================================
+// MIGRATION: DB is source-of-truth, localStorage is cache/fallback.
+// Each get/save function tries DB first, falls back to localStorage
+// if DB is unreachable (offline support).
+
+const DB_CACHE_PREFIX = 'po_db_cache_';
+
+// In-memory cache for DB data (prevents refetching on every render)
+const _dbCache: Map<string, { data: any; timestamp: number }> = new Map();
+const DB_CACHE_TTL = 30000; // 30 seconds — refresh from DB after this
+
+async function dbGet<T>(type: string): Promise<T[] | null> {
+  const acctId = getCurrentAccountId();
+  if (!acctId) return null;
+
+  // Check in-memory cache first
+  const cacheKey = `${acctId}_${type}`;
+  const cached = _dbCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < DB_CACHE_TTL) {
+    return cached.data as T[];
+  }
+
+  try {
+    const res = await fetch(`/api/pharma/data?type=${type}&account_id=${acctId}`, {
+      headers: getAuthHeaderForDB(),
+    });
+    if (!res.ok) throw new Error(`DB API returned ${res.status}`);
+    const json = await res.json();
+    if (json.success && Array.isArray(json.data)) {
+      _dbCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
+      // Also update localStorage as cache
+      write(DB_CACHE_PREFIX + cacheKey, json.data);
+      return json.data as T[];
+    }
+    return null;
+  } catch {
+    // DB unreachable — try localStorage cache
+    const lsCache = read<T[]>(DB_CACHE_PREFIX + cacheKey, []);
+    return lsCache.length > 0 ? lsCache : null;
+  }
+}
+
+async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
+  const acctId = getCurrentAccountId();
+  if (!acctId) return false;
+
+  try {
+    const res = await fetch('/api/pharma/data/bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
+      body: JSON.stringify({ type, account_id: acctId, items }),
+    });
+    if (!res.ok) throw new Error(`DB API returned ${res.status}`);
+    const json = await res.json();
+    if (json.success) {
+      // Update in-memory cache
+      const cacheKey = `${acctId}_${type}`;
+      _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
+      // Also update localStorage as cache
+      write(DB_CACHE_PREFIX + cacheKey, items);
+      return true;
+    }
+    return false;
+  } catch {
+    // DB unreachable — localStorage already updated by caller
+    return false;
+  }
+}
+
+function getAuthHeaderForDB(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const token = window.localStorage.getItem('po_session_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function getAuthHeadersForDB(): Record<string, string> {
+  return getAuthHeaderForDB();
+}
+
+// Invalidate DB cache for a type (call after mutations)
+function invalidateDbCache(type: string): void {
+  const acctId = getCurrentAccountId();
+  if (!acctId) return;
+  _dbCache.delete(`${acctId}_${type}`);
+}
+
+// ============================================================
 // ACCOUNT SYSTEM — Multi-store isolation
 // ============================================================
 
