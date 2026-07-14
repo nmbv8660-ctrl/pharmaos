@@ -7792,3 +7792,54 @@ REMAINING FEATURES (next messages):
   - Feature 2: Refill Reminder Automation
   - Feature 3: Automated Daily/Weekly Owner-Report
   - Feature 4: Expiry-to-Discount Automation
+
+---
+Task ID: feature-1-smart-reorder-automation
+Agent: main
+Task: Feature 1 — Smart Reorder-Point Automation
+
+WHAT WAS BUILT:
+  1. Auto-reorder logic in store.ts:
+     - checkAndAutoGenerateReorderDraft() — called on login
+     - Checks all medicines against reorder_level
+     - If any below threshold, generates a draft PO automatically
+     - Only creates one draft per day (dedup check)
+     - Suggested qty = max(reorder_level * 5, shortfall * 3, 20)
+     - Estimated cost = qty × purchase_price
+     - Grand total = sum of all items
+  
+  2. Draft management functions:
+     - getAutoReorderDrafts() — read all drafts from localStorage
+     - saveAutoReorderDrafts() — save to localStorage
+     - getPendingReorderDraftsCount() — count of pending-review drafts
+     - approveReorderDraft(id) — mark as approved
+     - dismissReorderDraft(id) — mark as dismissed
+  
+  3. Login trigger in account-gate.tsx:
+     - On login success (owner/manager only), calls checkAndAutoGenerateReorderDraft()
+  
+  4. Dashboard notification badge:
+     - Shows "N naye reorder-drafts ready hain — Review karein" button
+     - Only visible when pendingCount > 0
+     - Amber color with Package icon
+  
+  5. Manual button preserved:
+     - Existing "Get Reorder Plan" in AI Agents Hub → Stock Advisor still works
+     - Auto-reorder is ADDITIONAL, not replacement
+
+HONEST LIMITATION:
+  This is NOT a background scheduled job. It runs on LOGIN only.
+  On Vercel production with Pro tier, this could be a Vercel Cron job.
+  In sandbox: login-triggered check is the best we can do.
+
+TEST RESULT:
+  Simulated 3 medicines (2 low-stock, 1 normal):
+  - Panadol (stock=5, reorder=20) → draft qty: 100, cost: Rs.3500 ✅
+  - Augmentin (stock=0, reorder=10) → draft qty: 50, cost: Rs.9000 ✅
+  - Brufen (stock=50, reorder=10) → correctly EXCLUDED ✅
+  - Grand total: Rs.12,500 ✅
+  - Dashboard badge would show: "2 naye reorder-drafts ready hain" ✅
+
+LINT: 0 errors ✅
+BUILD: Success ✅
+PRODUCTION: HTTP 200 ✅

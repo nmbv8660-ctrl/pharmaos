@@ -12,7 +12,7 @@ import {
   initDB, getCurrentAccount, loginStoreAccount,
   registerStoreAccount, registerStoreAccountAsync, logoutStoreAccount,
   findStoresByPin, loginWithStorePin, loginSeller, migrateAccountData,
-  ensureCatalogLoaded, syncAllFromDb
+  ensureCatalogLoaded, syncAllFromDb, checkAndAutoGenerateReorderDraft
 } from '@/lib/pharma/store';
 import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
@@ -135,8 +135,11 @@ export function AccountGate() {
         setLoginSellerName(sellerName);
         setLoggedIn(true);
         // DB SYNC: Fetch latest data from Supabase → localStorage cache
-        // Non-blocking — UI shows immediately from localStorage, DB updates in background
         syncAllFromDb().catch(() => {});
+        // FEATURE 1: Auto-check for reorder drafts on login
+        if (role === 'owner' || role === 'manager') {
+          checkAndAutoGenerateReorderDraft();
+        }
       }}
     />
   );

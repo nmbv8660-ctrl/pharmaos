@@ -6,7 +6,7 @@ import {
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
   Clock, DollarSign, Activity, Download, Monitor
 } from 'lucide-react';
-import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding } from '@/lib/pharma/store';
+import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
@@ -190,6 +190,20 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
           <p className="text-xs text-slate-400">
             System synchronized. <strong className="text-brand font-bold">{medicines.length} medicine formulas</strong> loaded with live batch inventory.
           </p>
+          {/* FEATURE 1: Auto-reorder notification badge */}
+          {(() => {
+            const pendingCount = getPendingReorderDraftsCount();
+            if (pendingCount === 0) return null;
+            return (
+              <button
+                onClick={() => onNavigate('pricing')}
+                className="mt-2 inline-flex items-center gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
+              >
+                <Package className="h-4 w-4 animate-pulse" />
+                {pendingCount} naye reorder-draft{pendingCount > 1 ? 's' : ''} ready hain — Review karein
+              </button>
+            );
+          })()}
         </div>
         <div className="flex gap-2.5 flex-wrap">
           <button

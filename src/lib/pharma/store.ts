@@ -1312,6 +1312,124 @@ export function getInventorySummary(): InventorySummary {
   };
 }
 
+// ============================================================
+// FEATURE 1: SMART REORDER-POINT AUTOMATION
+// ============================================================
+// On each login, check if any medicines are below reorder level.
+// If yes, auto-generate a draft PO and save to localStorage.
+// Dashboard shows a notification badge with count of pending drafts.
+
+const AUTO_REORDER_KEY = 'po_auto_reorder_drafts';
+
+export interface AutoReorderDraft {
+  id: string;
+  created_at: string;
+  status: 'pending-review' | 'approved' | 'dismissed';
+  items: Array<{
+    medicine_id: string;
+    medicine_name: string;
+    current_stock: number;
+    reorder_level: number;
+    suggested_quantity: number;
+    estimated_cost: number;
+    purchase_price: number;
+  }>;
+  grand_total: number;
+}
+
+export function getAutoReorderDrafts(): AutoReorderDraft[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return JSON.parse(window.localStorage.getItem(acctKey(AUTO_REORDER_KEY)) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+export function saveAutoReorderDrafts(drafts: AutoReorderDraft[]): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(acctKey(AUTO_REORDER_KEY), JSON.stringify(drafts));
+}
+
+export function getPendingReorderDraftsCount(): number {
+  return getAutoReorderDrafts().filter(d => d.status === 'pending-review').length;
+}
+
+/**
+ * FEATURE 1: Auto-generates a draft PO for all medicines below reorder level.
+ * Called on login (login-triggered check — not a scheduled job).
+ * Only creates a NEW draft if there isn't already a pending one from today.
+ *
+ * HONEST LIMITATION: This is NOT a background scheduled job. It runs on login.
+ * On Vercel production, this could be a Vercel Cron job (Pro tier: 1/min frequency).
+ */
+export function checkAndAutoGenerateReorderDraft(): AutoReorderDraft | null {
+  const invSummary = getInventorySummary();
+  const lowStockMeds = invSummary.low_stock_medicines.filter(
+    m => m.total_stock <= m.reorder_level && m.reorder_level > 0
+  );
+
+  if (lowStockMeds.length === 0) return null;
+
+  // Check if there's already a pending draft from today
+  const today = new Date().toISOString().split('T')[0];
+  const existingDrafts = getAutoReorderDrafts();
+  const todayDraft = existingDrafts.find(
+    d => d.status === 'pending-review' && d.created_at.startsWith(today)
+  );
+  if (todayDraft) return null; // Already generated today
+
+  // Build draft items
+  const items = lowStockMeds.map(m => {
+    const shortfall = Math.max(0, m.reorder_level - m.total_stock);
+    const suggestedQty = Math.max(m.reorder_level * 5, shortfall * 3, 20);
+    const purchasePrice = m.purchase_price || (m.sale_price || 0) * 0.85;
+    return {
+      medicine_id: m.id,
+      medicine_name: m.name,
+      current_stock: m.total_stock,
+      reorder_level: m.reorder_level,
+      suggested_quantity: suggestedQty,
+      estimated_cost: Math.round(suggestedQty * purchasePrice),
+      purchase_price: purchasePrice,
+    };
+  });
+
+  const grandTotal = items.reduce((sum, it) => sum + it.estimated_cost, 0);
+
+  const draft: AutoReorderDraft = {
+    id: `auto-po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    created_at: new Date().toISOString(),
+    status: 'pending-review',
+    items,
+    grand_total: grandTotal,
+  };
+
+  // Save to localStorage
+  existingDrafts.unshift(draft);
+  saveAutoReorderDrafts(existingDrafts);
+
+  return draft;
+}
+
+export function approveReorderDraft(draftId: string): void {
+  const drafts = getAutoReorderDrafts();
+  const idx = drafts.findIndex(d => d.id === draftId);
+  if (idx !== -1) {
+    drafts[idx].status = 'approved';
+    saveAutoReorderDrafts(drafts);
+  }
+}
+
+export function dismissReorderDraft(draftId: string): void {
+  const drafts = getAutoReorderDrafts();
+  const idx = drafts.findIndex(d => d.id === draftId);
+  if (idx !== -1) {
+    drafts[idx].status = 'dismissed';
+    saveAutoReorderDrafts(drafts);
+  }
+}
+
 export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }
 export function saveSellers(data: Seller[]): void { write(acctKey(DATA_KEYS.SELLERS), data); dbSave('sellers', data).catch(() => {}); }
 
