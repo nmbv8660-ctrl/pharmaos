@@ -8489,3 +8489,262 @@ LIVE VERIFICATION:
    ✅ Dashboard shows Refill Reminder section (was hidden)
    ✅ Auto-PO 7-day vs 28-day returns different results
    ✅ Lint: 0 errors
+
+---
+Task ID: bug-invoice-print-investigate
+Agent: Explore
+Task: Investigate invoice print layout cutoff + alignment
+
+Work Log:
+- Read worklog.md (read first ~100 lines) to understand project history; confirmed PharmaOS is Next.js 16 single-route state-based app with dark theme.
+- Located the invoice modal in src/components/pharma/views/pos-billing.tsx lines 833-880 ("{/* Invoice Modal */}" block).
+  * Outer modal wrapper (line 835): `<div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">`
+  * Inner print-area (line 836): `<div className="bg-white text-slate-900 rounded-xl p-6 max-w-sm w-full space-y-4 print-area">`
+  * Print button (line 871): `<button onClick={() => window.print()} ...>`
+  * Trigger: setShowInvoice(true) at line 440 after checkout completes.
+- Inspected print CSS in src/app/globals.css lines 190-203:
+    @media print {
+      body * { visibility: hidden; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area { position: absolute; left: 0; top: 0; width: 100%;
+                    background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+    }
+- Searched project for other `print-area` / `no-print` usages:
+  * pos-billing.tsx is the ONLY file using print-area / no-print.
+  * dashboard-view.tsx lines 552-592 has a separate Invoice Detail modal that calls window.print() at line 583 but does NOT have the `print-area` class on its container — so when printing from the dashboard invoice modal, the `body * { visibility: hidden }` rule hides EVERYTHING including the modal content (latent bug).
+- Checked app-shell layout (pharma-app-shell.tsx):
+  * Root: `<div className="min-h-screen flex flex-col bg-[#050a15] ...">`
+  * Top header (line 735): `<header className="h-16 border-b ...">` — 64px tall, NOT sticky/fixed (sits in normal flow).
+  * Main workspace (line 921): `<div className="flex-1 flex overflow-hidden">`
+  * The pos-billing view root (line 480): `<div className="space-y-4 animate-fade-in">`
+  * The invoice modal renders inside pos-billing view as a fixed overlay.
+- Checked layout.tsx (lines 51-53): `<body className="... antialiased bg-background text-foreground min-h-screen">` — no explicit margins; globals.css body has dark background + radial gradients (background-attachment: fixed).
+- Confirmed globals.css has NO `@page` rule — so the browser's default page margins apply (typically ~10mm / 0.4in).
+
+Stage Summary:
+- WHERE: Invoice is rendered in pos-billing.tsx lines 833-880 (modal opens after checkout). The print-area is the inner white card at line 836 (classes: `bg-white text-slate-900 rounded-xl p-6 max-w-sm w-full space-y-4 print-area`). Print triggered by `window.print()` at line 871.
+- CURRENT LAYOUT (print): The print CSS overrides the modal's flex centering and sets the print-area to `position: absolute; left: 0; top: 0; width: 100%`. The card's own `max-w-sm` (24rem / 384px) caps its actual width.
+- ALIGNMENT: LEFT-aligned. `left: 0` + `max-w-sm w-full` pins the 384px-wide invoice to the left edge of the page. On screen it is centered (flex justify-center on the parent), but the print CSS `left: 0` overrides that and pushes it to the left margin. THIS IS THE CENTER-ALIGN BUG.
+- TOP CUTOFF CAUSE: Three contributing factors:
+  1. The print-area uses `top: 0` with NO `margin-top`, so the invoice sits flush against the very top edge of the printable area. There is no `@page { margin }` rule in globals.css, so the only top spacing comes from the browser default print margin — which Chrome/Firefox often shrink to ~6-10mm, and the user's printer hardware margins can clip a few more mm. The result: the pharmacy name header at the top of the invoice gets cut off.
+  2. The outer modal is `position: fixed; inset: 0` — in print, fixed elements render at the top of the first page but the absolute print-area inside it is positioned relative to that fixed parent. Browser print engines sometimes add an extra offset / clip when a fixed-positioned ancestor is involved, especially when the page content (header h-16 + workspace) is also taking layout space (visibility: hidden preserves layout).
+  3. The `bg-slate-950/90` dark overlay on the outer modal may also bleed into the print output if the print-color-adjust isn't set, causing a dark band at the top.
+- ALIGNMENT FIX: Change print-area to `left: 50%; transform: translateX(-50%)` (and/or `margin: 0 auto` with `width: 24rem` instead of `w-full`).
+- TOP-CUTOFF FIX: Add an explicit `@page { margin: 14mm 12mm; }` rule to globals.css inside `@media print`, and add `margin-top` on the print-area (e.g., `top: 0` -> `margin-top: 6mm` or set the print-area to `position: static; margin: 8mm auto 0;` so it flows naturally inside the page's printable area). Also force `print-color-adjust: exact` is NOT needed since we want white-on-black; instead force `background: #fff !important` on the outer overlay too.
+
+RECOMMENDED FIX (drop-in replacement for globals.css lines 190-203):
+
+    @media print {
+      @page { margin: 12mm; }
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body * { visibility: hidden; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 24rem !important;        /* same as max-w-sm, gives consistent invoice width */
+        max-width: 90% !important;
+        margin: 8mm auto 0 auto !important;  /* top breathing room + horizontal centering */
+        padding: 6mm 8mm !important;    /* overrides p-6 with print-safe padding */
+        background: #fff !important;
+        color: #000 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+ALSO RECOMMENDED (separate latent bug):
+- Add `print-area` class to the dashboard Invoice Detail modal container at src/components/pharma/views/dashboard-view.tsx line 555 so its Print button (line 583) actually prints something instead of a blank page. Add `no-print` to its Close button row as well.
+
+NO CODE WAS WRITTEN — research only, awaiting the Fix agent to apply the changes.
+
+---
+Task ID: bug-ledger-credit-investigate
+Agent: Explore
+Task: Investigate Customer Ledger 45-day view + Credit-Limit Warning
+
+Work Log:
+- Read /home/z/my-project/worklog.md (overview + last ~90 lines) to understand prior work — confirmed PharmaOS is Next.js 16 single-route state-based app with localStorage store layer, role-based access (owner/manager/seller), and an existing `bug-invoice-print-investigate` Explore entry as the format template.
+- Read /home/z/my-project/src/lib/pharma/types.ts in full.
+  * `Customer` interface is at lines 323-334: `{ id, name, phone, cnic?, address?, city?, credit_limit (number; 0 = unlimited), notes?, is_active (boolean), created_at }`.
+  * `Sale` interface (lines 82-110) carries udhaar fields: `customer_id?, customer_name?, amount_paid?, amount_due?, due_date?`. No `credit_override_approved_by` / `_at` fields exist.
+  * `AppRoute` (line 390) already includes both `'customers'` and `'customer-ledger'` routes.
+- Read /home/z/my-project/src/lib/pharma/store.ts customer section (lines 2380-2485):
+  * `getCustomers`, `saveCustomers`, `addCustomer`, `updateCustomer`, `deleteCustomer` (HARD delete — filter+save, line 2408-2411; no soft-archive helper).
+  * `getCustomerOutstanding` (single) and `getAllCustomerOutstandings` (batched Map — used by ledger & POS).
+  * `getCustomerCreditSales(customerId)` returns ALL credit sales for a customer (NO date filter).
+  * `getCustomerPaymentsById(customerId)` returns ALL payments (NO date filter).
+  * No function returns a 45-day-windowed or cross-customer consolidated ledger.
+- Read /home/z/my-project/src/components/pharma/views/additional-features.tsx:
+  * `CustomersView` (line 1344) — CRUD list. Has Add/Edit modal (credit_limit field included), Delete (hard delete, confirm dialog at line 1388), search, summary cards, "OVER LIMIT" + "INACTIVE" badges. `canEditLimits = currentRole === 'owner' || currentRole === 'manager'` gates Edit/Delete. NO Archive button. NO filter for active vs archived customers.
+  * `CustomerLedgerView` (line 1566) — the view under investigation:
+    - Header (line 1648): "Customer Ledger (Udhaar Book)" + "Record Payment" button (only when selected customer has outstanding > 0).
+    - Summary cards (line 1659): Selected Customer Outstanding / Total Udhaar All Customers / Overdue Invoices.
+    - Customer selector dropdown (line 1677) — single-select, lists ALL customers with outstanding inline ("(Udhaar: PKR X)" or "(Clear)").
+    - Customer info card (line 1697): name, phone, cnic, city, credit_limit (only if > 0), outstanding.
+    - Transaction History table (line 1718) — shows ALL transactions for the SELECTED customer only (sales as Debit, payments as Credit), sorted desc, no date filter, capped by max-h-96 scroll.
+    - "Customers by Outstanding Udhaar (Report)" section (line 1762) — a small leaderboard of customers with outstanding > 0, no date filter, no per-customer transaction detail.
+    - Record Payment Modal (line 1783).
+  * NO consolidated 45-day cross-customer view exists. NO delete/archive action exists in the Ledger view (only in the separate CustomersView, and it's a hard delete, not archive).
+- Read /home/z/my-project/src/components/pharma/views/pos-billing.tsx credit-limit logic:
+  * State (lines 38-42): `selectedCustomerId`, `creditAmountPaid`, `creditDueDate`, `creditWarning: string | null`, `creditOverride: boolean`.
+  * `isManagerOrAbove = currentSellerRole === 'manager' || currentSellerRole === 'admin'` (line 344). NOTE: 'admin' here is the platform-admin role, but the Owner role in the app-shell maps to admin (per worklog architecture) — so owner IS treated as managerOrAbove and can override.
+  * `outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers, cart])` (line 105).
+  * Credit-limit check (lines 391-401 inside `handleCheckout`):
+      const currentOutstanding = outstandingMap.get(customer.id) || 0;
+      const newTotalOutstanding = currentOutstanding + (total - creditAmountPaid);
+      if (customer.credit_limit > 0 && newTotalOutstanding > customer.credit_limit) {
+        const overBy = newTotalOutstanding - customer.credit_limit;
+        if (!creditOverride) {
+          setCreditWarning(`⚠️ ... Sale complete karne ke liye Owner/Manager approval chahiye.`);
+          return; // BLOCKS sale
+        }
+        // Override granted — proceed
+      }
+  * Warning UI (lines 772-789): red box with the message + (if isManagerOrAbove) a checkbox "Owner/Manager override — limit exceed karne par bhi sale complete karein"; else "Override ke liye Owner/Manager login karein."
+  * Warning + override cleared on payment-method change (line 701), customer change (line 729), and successful checkout (lines 449-450).
+- Verified the credit-limit check is REAL and FUNCTIONAL — it does block over-limit udhaar sales. So Bug 2 is not "missing", it's "insufficient": no tiered/approval-range behavior, no owner-PIN re-entry, no audit trail, no approaching-limit warning, and customers with credit_limit=0 (the default in CustomersView form, line 1351) bypass the check entirely.
+
+Stage Summary:
+
+- Bug 1 (Customer Ledger) — Current state & gaps:
+  * The Ledger view shows transaction history for ONE selected customer at a time (all-time, no date window). There is NO consolidated cross-customer "last 45 days" view. The only cross-customer surface is a small "Customers by Outstanding" leaderboard with no dates and no transaction detail.
+  * There is NO delete/archive action inside CustomerLedgerView. Archive/delete lives only in the separate CustomersView, and `deleteCustomer` is a HARD delete (store.ts line 2408) — it removes the customer row entirely, orphaning their sales/payment records. There is no soft-archive flow.
+  * `Customer` interface already has `is_active: boolean` (usable as a soft-archive flag) and `credit_limit: number`, but NO explicit `archived` / `status` / `archived_at` / `settled_at` / `last_payment_date` fields.
+  * Owner-only gating is partially there: `canEditLimits = owner || manager` in CustomersView (so managers can also delete today). The bug asks specifically for OWNER-only archive of PAID customers.
+
+- Bug 1 — Recommended fixes:
+  1. Add a "45-Day Consolidated Udhaar Ledger" section at the top of CustomerLedgerView (or as a toggle/tab). Implementation:
+     - Compute cutoff = today - 45 days.
+     - Build a single merged+sorted list of {customer_id, customer_name, date, type:'sale'|'payment', description, debit, credit} from `getSales()` (filtered to payment_method==='credit' && sale_date >= cutoff) + `getCustomerPayments()` (filtered to payment_date >= cutoff).
+     - Render grouped by customer (with per-customer subtotals: total debits, total credits, net change) and a grand total row at the bottom.
+     - Add a store helper `getConsolidatedCustomerLedger(days: number)` in store.ts to keep the view lean and reuse the batched read pattern.
+  2. Add an "Archive" action (soft-archive) for customers with outstanding === 0:
+     - Gate to `currentRole === 'owner'` ONLY (not manager) per the bug text.
+     - Implement via `updateCustomer(id, { is_active: false })` (no schema change strictly required; optionally add `archived_at?: string` to Customer for clarity).
+     - Show the button in BOTH CustomersView (next to Edit/Delete) and CustomerLedgerView (in the customer info card) — only when `outstanding === 0` and role is owner.
+     - Add a "Show archived" toggle in CustomersView so archived customers can be viewed/restored (`updateCustomer(id, { is_active: true })`).
+  3. Rename/relabel the destructive `deleteCustomer` flow as "Permanent Delete" behind a second confirmation, and steer owners toward Archive for paid customers. Keep hard-delete available only for customers with zero sales AND zero payments (truly unused).
+
+- Bug 2 (Credit-Limit Warning) — Current state & gaps:
+  * A credit-limit check DOES exist (pos-billing.tsx lines 391-401): when `payment_method === 'credit'`, `customer.credit_limit > 0`, and `newTotalOutstanding > credit_limit`, the sale is BLOCKED and a red warning is shown. An `isManagerOrAbove` (manager or admin/owner) user can tick a checkbox to override and proceed. Sellers are told to get an owner/manager to log in.
+  * Gaps vs. the bug request:
+    a) No "approaching limit" warning — the check is binary (over or under). A customer at 95% of limit gets no alert.
+    b) No "Owner-approval-range" concept. The bug envisions a tiered model: warn when over limit, require owner approval when "Owner-approval-range se bahar" (i.e., exceeding by more than a configurable margin). Today ANY over-limit amount can be self-overridden by any manager/owner with a single checkbox — no tier, no margin, no second-factor.
+    c) The override is a plain checkbox with NO owner-PIN re-entry and NO audit record. The sale is saved without any `credit_override_approved_by` / `_at` field, so there is no trail of who approved the breach.
+    d) Sellers cannot request approval inline — they must log out so the owner can log in. There is no "request owner PIN" modal (contrast with the seller numpad login pattern in pharma-app-shell).
+    e) Customers with `credit_limit === 0` (the default in the Add Customer form, line 1351) bypass the check entirely — unlimited udhaar with no warning.
+    f) The customer dropdown (line 733-740) shows outstanding but NOT the credit limit or available balance, so the seller has no at-a-glance sense of headroom.
+
+- Bug 2 — Recommended fixes:
+  1. Add a default-credit-limit setting (e.g., a `default_customer_credit_limit` field on PharmacyProfile) and/or make credit_limit required in the Add Customer form so new customers don't silently start at 0/unlimited.
+  2. Introduce tiered thresholds in `handleCheckout`:
+     - `>= 80%` of limit: amber non-blocking warning ("Customer limit ke 80% pe hai").
+     - `> 100%` of limit AND within `owner_approval_range_percent` (e.g., ≤120%): hard block, requires owner approval.
+     - `> 100% + owner_approval_range_percent` (e.g., >120%): hard block, sale cannot proceed even with owner approval — must record a payment first or raise the limit.
+     Add `owner_approval_range_percent` (default 20) to PharmacyProfile so it's configurable per store.
+  3. Replace the `creditOverride` checkbox with a proper Owner-Approval modal:
+     - Modal asks for owner PIN (reuse the existing PIN-hash verify pattern from seller login).
+     - On success, set `creditOverride = true` AND capture `approverName`, `approverRole`, `approvedAt`.
+     - Persist these on the Sale record by adding optional fields to the Sale interface: `credit_limit_breach?: boolean`, `credit_override_approved_by?: string`, `credit_override_approved_at?: string`, `credit_override_amount_over?: number`.
+     - Write an entry to the existing audit log (there is an `audit-log` route).
+  4. Surface credit-limit info in the POS UI:
+     - In the customer dropdown option text, append `(Limit: PKR X | Avail: PKR Y)`.
+     - Below the dropdown, when a customer is selected, show a small bar/gauge: Outstanding vs Limit (green/amber/red zones).
+  5. Clear `creditOverride` (and the captured approver info) whenever the customer, amount-paid, or cart changes — currently it's only cleared on customer/payment-method change (lines 701, 729) and on checkout (line 450), but NOT when `creditAmountPaid` changes (line 751) even though that changes `newTotalOutstanding`. This is a latent bug: a seller could tick override, then increase the amount-paid to bring it under limit (fine), OR decrease amount-paid to push it further over (the captured override is now approving a larger breach than was reviewed). Recommend re-validating on every keystroke that affects `newTotalOutstanding`.
+
+NO CODE WAS WRITTEN — research only, awaiting the Fix agent to apply the changes.
+
+---
+Task ID: remaining-4-bugs-fix
+Agent: main
+Task: Fix remaining 4 bugs: Barcode verify, Invoice print, Customer Ledger 45-day, Credit-Limit Warning
+
+B3. BARCODE SYSTEM — VERIFIED ✅
+   Investigation: Barcode system EXISTS in code at 2 locations:
+   1. Medicine Form (medicines-view.tsx lines 579-604):
+      - "Barcode (for scanner / sticker printing)" field
+      - Input with placeholder "Scan or enter barcode (e.g. 8901234567890)"
+      - "Generate" button creates internal PHRM-prefixed 10-digit code
+      - Helper text: "Scan karne par auto-add to cart"
+   2. POS Search (pos-billing.tsx lines 94-147):
+      - Barcode-like input detection (8+ digits → 50ms debounce vs 300ms)
+      - Enter key handler: exact barcode match → auto-add to cart
+      - Fuzzy search includes barcode field (weight: 1)
+      - Placeholder: "Search by name/generic, or scan barcode..."
+   Screenshot: bug3-barcode-pos-search.png (POS search showing barcode placeholder)
+   Status: Genuinely present in UI. No fix needed.
+
+B8. INVOICE PRINT LAYOUT — FIXED ✅
+   Root Cause: 3 issues in globals.css @media print:
+   1. No @page margin rule — browser default clipped top
+   2. position: absolute; top: 0 — content flush against page edge
+   3. Left-aligned (not centered)
+   Fix (globals.css lines 190-211):
+   - Added @page { margin: 12mm }
+   - Changed position: absolute → position: static
+   - Added margin: 8mm auto 0 auto (top breathing room + horizontal centering)
+   - Added width: 24rem, max-width: 90%
+   - Reset border, border-radius, box-shadow for print
+   Bonus: Added print-area class to Dashboard Invoice Detail modal
+   (was missing → printing from there produced blank page)
+   Verification: PDF generated (bug2-invoice-print-fixed.pdf)
+   - All items visible (no top cutoff)
+   - Content starts at y=115 (12mm + 8mm margin)
+   - Centered with 24rem width
+
+B10. CUSTOMER LEDGER — 45-DAY CONSOLIDATED + ARCHIVE ✅
+   Added "45-Day Consolidated Udhaar Ledger" section to CustomerLedgerView:
+   - Shows ALL udhaar customers in a single table
+   - Columns: Customer, Debit (Sales), Credit (Payments), Net Activity, Outstanding, Action
+   - Debit/Credit computed from last 45 days of transactions
+   - Sorted by net activity (highest first)
+   - Footer row with TOTAL sums
+   - "Show Archived" toggle button
+   - Archive option (owner-only): only for customers with outstanding = 0
+   - Restore option for archived customers
+   - Empty state: "Pichle 45 din mein koi udhaar transaction nahi mila"
+   Screenshot: bug3-customer-ledger-45d.png
+
+B11. CREDIT-LIMIT WARNING — TIERED + OWNER-APPROVAL ✅
+   Replaced binary check with 3-tier system in pos-billing.tsx:
+   Tier 1 (≥80% utilization): Amber non-blocking warning
+     "💡 Credit utilization 85% — Limit ke kareeb hai"
+   Tier 2 (>100% within 20% over): Hard block, requires override
+     "⚠️ Limit exceed — Owner/Manager approval chahiye"
+     Owner/Manager can tick override checkbox to proceed
+   Tier 3 (>100% beyond 20% over): Hard block, CANNOT proceed
+     "🚫 Owner-approval range se bahar — limit increase karni hogi"
+     Override checkbox is force-cleared, sale blocked
+   Bonus: Added Credit Limit Gauge in POS customer section
+   - Visual progress bar (green < 80%, amber 80-100%, red > 100%)
+   - Shows current utilization %, outstanding amount, limit
+   - Updates in real-time as cart/amount-paid changes
+   Bonus: Reset creditOverride when amount-paid changes (closes stale-override bug)
+   Verification:
+   - 85% utilization → amber warning (non-blocking) ✅
+   - 115% utilization (within 20% range) → hard block, can override ✅
+   - 135% utilization (beyond 20% range) → hard block, CANNOT override ✅
+
+LIVE VERIFICATION:
+   ✅ Barcode: POS search shows "scan barcode" placeholder
+   ✅ Invoice print: PDF shows all items, no top cutoff, centered
+   ✅ Customer Ledger: 45-day section visible with Archive/Show Archived buttons
+   ✅ Credit-Limit: 3-tier logic verified (85% → warn, 115% → block+override, 135% → hard block)
+   ✅ Lint: 0 errors
+   ✅ Console: No errors
+
+Stage Summary:
+- All 4 remaining bugs FIXED and verified
+- Barcode system confirmed present in both Medicine form and POS search
+- Invoice print layout fixed: no top cutoff, centered, @page margin
+- Customer Ledger enhanced with 45-day consolidated view + archive option
+- Credit-Limit Warning upgraded to 3-tier system with visual gauge

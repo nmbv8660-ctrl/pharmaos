@@ -1,0 +1,2002 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useRef, useMemo } from 'react';
+     4→import {
+     5→  RotateCcw, Download, Upload, AlertTriangle, CheckCircle, X,
+     6→  Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
+     7→  Package, Truck, Shield, Loader2, Brain, Zap, AlertCircle,
+     8→  ChevronDown, Eye, Trash2, RefreshCw, User, Lock, TrendingUp,
+     9→  Award, AlertOctagon, Search, Users, UserCog, Sparkles,
+    10→  Edit, Wallet, Printer
+    11→} from 'lucide-react';
+    12→import {
+    13→  getMedicines, getSales, getReturns, processReturn,
+    14→  getSupplierPayments, addSupplierPayment, getSupplierPurchases, addSupplierPurchase,
+    15→  getSupplierOutstanding, getSuppliers,
+    16→  getBranches, saveBranches, getActiveBranch, setActiveBranchId,
+    17→  getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
+    18→  getSellers, addSeller, deleteSeller, getAllSellerStats, loadDemoStaff,
+    19→  getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
+    20→  exportAllData, importAllData, getProfile, getInventory, saveProfile,
+    21→  // Udhaar (Customer Credit)
+    22→  getCustomers, addCustomer, updateCustomer, deleteCustomer,
+    23→  getCustomerOutstanding, getTotalUdhaarOutstanding, getAllCustomerOutstandings,
+    24→  getCustomerPayments, addCustomerPayment,
+    25→  getCustomerCreditSales, getCustomerPaymentsById
+    26→} from '@/lib/pharma/store';
+    27→import { authFetch } from '@/lib/pharma/api-client';
+    28→import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats, Customer, CustomerPayment } from '@/lib/pharma/types';
+    29→
+    30→// ============================================================
+    31→// 1. SALES RETURNS / REFUNDS VIEW
+    32→// ============================================================
+    33→export function ReturnsView() {
+    34→  const [returns, setReturns] = useState<Return[]>([]);
+    35→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+    36→  const [sales, setSales] = useState<Sale[]>([]);
+    37→  const [showForm, setShowForm] = useState(false);
+    38→  const [formData, setFormData] = useState({
+    39→    medicine_id: '', medicine_name: '', quantity: 1, amount: 0,
+    40→    reason: 'wrong_medicine', original_invoice_number: '', refund_amount: 0,
+    41→  });
+    42→
+    43→  useEffect(() => {
+    44→    // eslint-disable-next-line react-hooks/set-state-in-effect
+    45→    setReturns(getReturns());
+    46→     
+    47→    setMedicines(getMedicines());
+    48→     
+    49→    setSales(getSales());
+    50→  }, []);
+    51→
+    52→  const handleSave = () => {
+    53→    const med = medicines.find(m => m.id === formData.medicine_id);
+    54→    if (!med) { alert('Medicine select karein'); return; }
+    55→    const ret = processReturn({
+    56→      ...formData,
+    57→      medicine_name: med.name,
+    58→      amount: formData.refund_amount || (med.sale_price * formData.quantity),
+    59→      status: 'approved',
+    60→      restocked: true,
+    61→    });
+    62→    setReturns([ret, ...returns]);
+    63→    setMedicines(getMedicines()); // refresh stock
+    64→    setShowForm(false);
+    65→    setFormData({ medicine_id: '', medicine_name: '', quantity: 1, amount: 0, reason: 'wrong_medicine', original_invoice_number: '', refund_amount: 0 });
+    66→  };
+    67→
+    68→  const totalRefunds = returns.filter(r => r.status === 'approved').reduce((a, r) => a + (r.refund_amount || r.amount), 0);
+    69→  const profile = getProfile();
+    70→
+    71→  return (
+    72→    <div className="space-y-4 animate-fade-in">
+    73→      <div className="flex justify-between items-center">
+    74→        <div>
+    75→          <h2 className="text-lg font-bold text-slate-200">Sales Returns & Refunds</h2>
+    76→          <p className="text-xs text-slate-400">Customer wapas medicine laya to return process karein — stock auto-restock hoga</p>
+    77→        </div>
+    78→        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+    79→          <Plus className="h-4 w-4" /> New Return
+    80→        </button>
+    81→      </div>
+    82→
+    83→      <div className="grid grid-cols-3 gap-3">
+    84→        <div className="immersive-card p-4 rounded-xl">
+    85→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Returns</span>
+    86→          <span className="text-lg font-bold text-slate-100 font-mono">{returns.length}</span>
+    87→        </div>
+    88→        <div className="immersive-card p-4 rounded-xl">
+    89→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Refund Amount</span>
+    90→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalRefunds.toLocaleString()}</span>
+    91→        </div>
+    92→        <div className="immersive-card p-4 rounded-xl">
+    93→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Items Restocked</span>
+    94→          <span className="text-lg font-bold text-brand font-mono">{returns.filter(r => r.restocked).reduce((a, r) => a + r.quantity, 0)}</span>
+    95→        </div>
+    96→      </div>
+    97→
+    98→      <div className="immersive-card rounded-xl overflow-hidden">
+    99→        <div className="overflow-x-auto">
+   100→          <table className="w-full text-xs">
+   101→            <thead><tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+   102→              <th className="text-left p-3">Date</th><th className="text-left p-3">Medicine</th>
+   103→              <th className="text-center p-3">Qty</th><th className="text-right p-3">Refund</th>
+   104→              <th className="text-left p-3 hidden md:table-cell">Reason</th><th className="text-left p-3 hidden lg:table-cell">Invoice</th>
+   105→              <th className="text-center p-3">Status</th>
+   106→            </tr></thead>
+   107→            <tbody>
+   108→              {returns.length === 0 ? (
+   109→                <tr><td colSpan={7} className="text-center py-12 text-slate-500"><RotateCcw className="h-8 w-8 mx-auto mb-2 opacity-50" />No returns yet</td></tr>
+   110→              ) : returns.map(r => (
+   111→                <tr key={r.id} className="border-b border-slate-800/30 hover:bg-slate-900/30">
+   112→                  <td className="p-3 text-slate-400">{new Date(r.return_date).toLocaleDateString()}</td>
+   113→                  <td className="p-3 text-slate-200 font-semibold">{r.medicine_name}</td>
+   114→                  <td className="p-3 text-center text-slate-300">{r.quantity}</td>
+   115→                  <td className="p-3 text-right font-mono text-red-400">{profile.currency} {(r.refund_amount || r.amount).toLocaleString()}</td>
+   116→                  <td className="p-3 hidden md:table-cell text-slate-400 capitalize">{r.reason.replace(/_/g, ' ')}</td>
+   117→                  <td className="p-3 hidden lg:table-cell text-slate-400 font-mono">{r.original_invoice_number || '-'}</td>
+   118→                  <td className="p-3 text-center">
+   119→                    <span className={`text-[9px] px-2 py-0.5 rounded font-bold ${r.status === 'approved' ? 'bg-brand/10 text-brand' : 'bg-amber-500/10 text-amber-400'}`}>{r.status}</span>
+   120→                  </td>
+   121→                </tr>
+   122→              ))}
+   123→            </tbody>
+   124→          </table>
+   125→        </div>
+   126→      </div>
+   127→
+   128→      {showForm && (
+   129→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+   130→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4">
+   131→            <div className="flex justify-between items-center">
+   132→              <h3 className="text-lg font-bold text-white">Process Return</h3>
+   133→              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+   134→            </div>
+   135→            <div className="space-y-3">
+   136→              <div>
+   137→                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Medicine</label>
+   138→                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.medicine_id} onChange={e => setFormData({...formData, medicine_id: e.target.value})}>
+   139→                  <option value="">Select medicine...</option>
+   140→                  {medicines.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+   141→                </select>
+   142→              </div>
+   143→              <div className="grid grid-cols-2 gap-3">
+   144→                <div>
+   145→                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Quantity</label>
+   146→                  <input type="number" min="1" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.quantity} onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} />
+   147→                </div>
+   148→                <div>
+   149→                  <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Refund Amount</label>
+   150→                  <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.refund_amount} onChange={e => setFormData({...formData, refund_amount: Number(e.target.value)})} />
+   151→                </div>
+   152→              </div>
+   153→              <div>
+   154→                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Reason</label>
+   155→                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})}>
+   156→                  <option value="wrong_medicine">Wrong Medicine</option>
+   157→                  <option value="expired">Expired</option>
+   158→                  <option value="customer_changed_mind">Customer Changed Mind</option>
+   159→                  <option value="doctor_changed_prescription">Doctor Changed Prescription</option>
+   160→                  <option value="damaged">Damaged</option>
+   161→                  <option value="other">Other</option>
+   162→                </select>
+   163→              </div>
+   164→              <div>
+   165→                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Original Invoice # (optional)</label>
+   166→                <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.original_invoice_number} onChange={e => setFormData({...formData, original_invoice_number: e.target.value})} placeholder="INV-123456" />
+   167→              </div>
+   168→              <div className="bg-brand/10 border border-brand/20 rounded-lg p-2 text-[10px] text-brand">
+   169→                ✓ Medicine stock automatically restock ho jayega
+   170→              </div>
+   171→            </div>
+   172→            <button onClick={handleSave} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Process Return & Restock</button>
+   173→          </div>
+   174→        </div>
+   175→      )}
+   176→    </div>
+   177→  );
+   178→}
+   179→
+   180→// ============================================================
+   181→// 2. SUPPLIER PAYMENTS TRACKING VIEW
+   182→// ============================================================
+   183→export function SupplierPaymentsView() {
+   184→  const [payments, setPayments] = useState<SupplierPayment[]>([]);
+   185→  const [purchases, setPurchases] = useState<SupplierPurchase[]>([]);
+   186→  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+   187→  const [showPaymentForm, setShowPaymentForm] = useState(false);
+   188→  const [showPurchaseForm, setShowPurchaseForm] = useState(false);
+   189→  const [payForm, setPayForm] = useState({ supplier_id: '', amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
+   190→  const [purForm, setPurForm] = useState({ supplier_id: '', invoice_number: '', total_amount: 0, due_date: '' });
+   191→  const [dbPurchaseOrders, setDbPurchaseOrders] = useState<any[]>([]);
+   192→  const profile = getProfile();
+   193→
+   194→  useEffect(() => {
+   195→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   196→    setPayments(getSupplierPayments());
+   197→
+   198→    setPurchases(getSupplierPurchases());
+   199→
+   200→    setSuppliers(getSuppliers());
+   201→
+   202→    // Fetch PO history from DATABASE (cross-device sync)
+   203→    // BUG 2 FIX: Changed from plain `fetch` to `authFetch` — the /api/pharma/*
+   204→    // middleware rejects requests without a valid Bearer session token with
+   205→    // 401 "Missing Authorization header". The previous plain fetch was silently
+   206→    // failing (catch block swallowed the error), so dbPurchaseOrders was always
+   207→    // empty — making approved POs invisible on the Supplier Payments page.
+   208→    const acctId = typeof window !== 'undefined' ? window.localStorage.getItem('po_active_account') : null;
+   209→    if (acctId) {
+   210→      (async () => {
+   211→        try {
+   212→          const res = await authFetch(`/api/pharma/purchase-orders?account_id=${acctId}`);
+   213→          const json = await res.json();
+   214→          if (json.success && json.orders) {
+   215→            setDbPurchaseOrders(json.orders);
+   216→          }
+   217→        } catch { /* non-fatal */ }
+   218→      })();
+   219→    }
+   220→  }, []);
+   221→
+   222→  const handleAddPayment = () => {
+   223→    if (!payForm.supplier_id || payForm.amount <= 0) { alert('Supplier aur amount required'); return; }
+   224→    const supplier = suppliers.find(s => s.id === payForm.supplier_id);
+   225→    const payment = addSupplierPayment({
+   226→      ...payForm,
+   227→      supplier_name: supplier?.name || '',
+   228→      payment_date: new Date().toISOString().split('T')[0],
+   229→    });
+   230→    setPayments([payment, ...payments]);
+   231→    setPurchases(getSupplierPurchases());
+   232→    setShowPaymentForm(false);
+   233→    setPayForm({ supplier_id: '', amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
+   234→  };
+   235→
+   236→  const handleAddPurchase = () => {
+   237→    if (!purForm.supplier_id || !purForm.invoice_number || purForm.total_amount <= 0) { alert('Sab fields required'); return; }
+   238→    const supplier = suppliers.find(s => s.id === purForm.supplier_id);
+   239→    const purchase = addSupplierPurchase({
+   240→      ...purForm,
+   241→      supplier_name: supplier?.name || '',
+   242→      purchase_date: new Date().toISOString().split('T')[0],
+   243→      paid_amount: 0,
+   244→      status: 'unpaid',
+   245→    });
+   246→    setPurchases([purchase, ...purchases]);
+   247→    setShowPurchaseForm(false);
+   248→    setPurForm({ supplier_id: '', invoice_number: '', total_amount: 0, due_date: '' });
+   249→  };
+   250→
+   251→  const totalOutstanding = suppliers.reduce((acc, s) => acc + getSupplierOutstanding(s.id), 0);
+   252→  const totalPaid = payments.reduce((a, p) => a + p.amount, 0);
+   253→
+   254→  return (
+   255→    <div className="space-y-4 animate-fade-in">
+   256→      <div className="flex justify-between items-center flex-wrap gap-2">
+   257→        <div>
+   258→          <h2 className="text-lg font-bold text-slate-200">Supplier Payments & Credit Management</h2>
+   259→          <p className="text-xs text-slate-400">Distributor ko kitna dena baqi hai — outstanding balances track karein</p>
+   260→        </div>
+   261→        <div className="flex gap-2">
+   262→          <button onClick={() => setShowPurchaseForm(true)} className="bg-slate-900 border border-slate-800 text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   263→            <Plus className="h-4 w-4" /> Add Purchase
+   264→          </button>
+   265→          <button onClick={() => setShowPaymentForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   266→            <DollarSign className="h-4 w-4" /> Record Payment
+   267→          </button>
+   268→        </div>
+   269→      </div>
+   270→
+   271→      <div className="grid grid-cols-3 gap-3">
+   272→        <div className="immersive-card p-4 rounded-xl">
+   273→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Outstanding</span>
+   274→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+   275→        </div>
+   276→        <div className="immersive-card p-4 rounded-xl">
+   277→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Paid</span>
+   278→          <span className="text-lg font-bold text-brand font-mono">{profile.currency} {totalPaid.toLocaleString()}</span>
+   279→        </div>
+   280→        <div className="immersive-card p-4 rounded-xl">
+   281→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Active Purchases</span>
+   282→          <span className="text-lg font-bold text-slate-100 font-mono">{purchases.filter(p => p.status !== 'paid').length}</span>
+   283→        </div>
+   284→      </div>
+   285→
+   286→      {/* Supplier Outstanding Summary */}
+   287→      <div className="immersive-card rounded-xl p-5">
+   288→        <h3 className="text-sm font-semibold text-slate-200 mb-3">Supplier-wise Outstanding</h3>
+   289→        <div className="space-y-2">
+   290→          {suppliers.map(s => {
+   291→            const outstanding = getSupplierOutstanding(s.id);
+   292→            const supplierPurchases = purchases.filter(p => p.supplier_id === s.id);
+   293→            const supplierPaid = supplierPurchases.reduce((a, p) => a + p.paid_amount, 0);
+   294→            return (
+   295→              <div key={s.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+   296→                <div>
+   297→                  <p className="text-xs font-semibold text-slate-200">{s.name}</p>
+   298→                  <p className="text-[10px] text-slate-500">{supplierPurchases.length} purchases • Paid: {profile.currency} {supplierPaid.toLocaleString()}</p>
+   299→                </div>
+   300→                <div className="text-right">
+   301→                  <p className={`text-sm font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+   302→                  <p className="text-[9px] text-slate-500">{outstanding > 0 ? 'OUTSTANDING' : '✓ CLEAR'}</p>
+   303→                </div>
+   304→              </div>
+   305→            );
+   306→          })}
+   307→        </div>
+   308→      </div>
+   309→
+   310→      {/* Recent Payments */}
+   311→      <div className="immersive-card rounded-xl p-5">
+   312→        <h3 className="text-sm font-semibold text-slate-200 mb-3">Recent Payments</h3>
+   313→        {payments.length === 0 ? (
+   314→          <p className="text-center py-8 text-slate-500 text-xs">No payments recorded yet</p>
+   315→        ) : (
+   316→          <div className="space-y-2 max-h-64 overflow-y-auto">
+   317→            {payments.slice(0, 20).map(p => (
+   318→              <div key={p.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+   319→                <div>
+   320→                  <p className="text-xs font-semibold text-slate-200">{p.supplier_name}</p>
+   321→                  <p className="text-[10px] text-slate-500">{p.payment_date} • {p.payment_method} {p.reference_number && `• ${p.reference_number}`}</p>
+   322→                </div>
+   323→                <span className="text-sm font-bold font-mono text-brand">{profile.currency} {p.amount.toLocaleString()}</span>
+   324→              </div>
+   325→            ))}
+   326→          </div>
+   327→        )}
+   328→      </div>
+   329→
+   330→      {showPaymentForm && (
+   331→        <Modal title="Record Payment" onClose={() => setShowPaymentForm(false)}>
+   332→          <div className="space-y-3">
+   333→            <Field label="Supplier">
+   334→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.supplier_id} onChange={e => setPayForm({...payForm, supplier_id: e.target.value})}>
+   335→                <option value="">Select supplier...</option>
+   336→                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+   337→              </select>
+   338→            </Field>
+   339→            <Field label={`Amount (${profile.currency})`}>
+   340→              <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.amount} onChange={e => setPayForm({...payForm, amount: Number(e.target.value)})} />
+   341→            </Field>
+   342→            <Field label="Payment Method">
+   343→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.payment_method} onChange={e => setPayForm({...payForm, payment_method: e.target.value as any})}>
+   344→                <option value="cash">Cash</option>
+   345→                <option value="bank_transfer">Bank Transfer</option>
+   346→                <option value="cheque">Cheque</option>
+   347→                <option value="easypaisa">EasyPaisa</option>
+   348→              </select>
+   349→            </Field>
+   350→            <Field label="Reference # (optional)">
+   351→              <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={payForm.reference_number} onChange={e => setPayForm({...payForm, reference_number: e.target.value})} />
+   352→            </Field>
+   353→            <button onClick={handleAddPayment} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Record Payment</button>
+   354→          </div>
+   355→        </Modal>
+   356→      )}
+   357→
+   358→      {showPurchaseForm && (
+   359→        <Modal title="Add Supplier Purchase (Credit)" onClose={() => setShowPurchaseForm(false)}>
+   360→          <div className="space-y-3">
+   361→            <Field label="Supplier">
+   362→              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.supplier_id} onChange={e => setPurForm({...purForm, supplier_id: e.target.value})}>
+   363→                <option value="">Select supplier...</option>
+   364→                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+   365→              </select>
+   366→            </Field>
+   367→            <Field label="Supplier Invoice #">
+   368→              <input type="text" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.invoice_number} onChange={e => setPurForm({...purForm, invoice_number: e.target.value})} />
+   369→            </Field>
+   370→            <Field label={`Total Amount (${profile.currency})`}>
+   371→              <input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.total_amount} onChange={e => setPurForm({...purForm, total_amount: Number(e.target.value)})} />
+   372→            </Field>
+   373→            <Field label="Due Date (optional)">
+   374→              <input type="date" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={purForm.due_date} onChange={e => setPurForm({...purForm, due_date: e.target.value})} />
+   375→            </Field>
+   376→            <button onClick={handleAddPurchase} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Purchase</button>
+   377→          </div>
+   378→        </Modal>
+   379→      )}
+   380→
+   381→      {/* ============================================================ */}
+   382→      {/* PURCHASE ORDER HISTORY (DB-backed, cross-device)              */}
+   383→      {/* Clickable to expand all items + Print button per PO           */}
+   384→      {/* ============================================================ */}
+   385→      {dbPurchaseOrders.length > 0 && (
+   386→        <div className="immersive-card rounded-xl p-5">
+   387→          <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+   388→            <Package className="h-4 w-4 text-brand" />
+   389→            Purchase Order History (DB-backed)
+   390→          </h3>
+   391→          <div className="space-y-2 max-h-[500px] overflow-y-auto">
+   392→            {dbPurchaseOrders.map(po => (
+   393→              <POCard key={po.id} po={po} currency={profile.currency} />
+   394→            ))}
+   395→          </div>
+   396→        </div>
+   397→      )}
+   398→    </div>
+   399→  );
+   400→}
+   401→
+   402→// ============================================================
+   403→// 3. EXPIRY ALERTS VIEW
+   404→// ============================================================
+   405→export function ExpiryAlertsView() {
+   406→  const [alerts, setAlerts] = useState<ExpiryAlert[]>([]);
+   407→  const [scanning, setScanning] = useState(false);
+   408→  const [activeWindow, setActiveWindow] = useState<'30' | '60' | '90' | '150'>('30');
+   409→  const profile = getProfile();
+   410→
+   411→  useEffect(() => {
+   412→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   413→    setAlerts(generateExpiryAlerts());
+   414→  }, []);
+   415→
+   416→  const handleScan = () => {
+   417→    setScanning(true);
+   418→    setTimeout(() => {
+   419→      setAlerts(generateExpiryAlerts());
+   420→      setScanning(false);
+   421→    }, 500);
+   422→  };
+   423→
+   424→  const handleAcknowledge = (id: string) => {
+   425→    acknowledgeAlert(id);
+   426→    setAlerts(getExpiryAlerts());
+   427→  };
+   428→
+   429→  // FEATURE 0: 4 time-windows — cumulative (30d shows ≤30, 60d shows ≤60, etc.)
+   430→  // Each alert is classified into the SMALLEST window it falls into.
+   431→  const unacknowledged = alerts.filter(a => !a.acknowledged);
+   432→
+   433→  const computeDaysLeft = (expiryDate: string): number => {
+   434→    const diff = new Date(expiryDate).getTime() - Date.now();
+   435→    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+   436→  };
+   437→
+   438→  const window30 = unacknowledged.filter(a => {
+   439→    const days = computeDaysLeft(a.expiry_date);
+   440→    return days <= 30;
+   441→  });
+   442→  const window60 = unacknowledged.filter(a => {
+   443→    const days = computeDaysLeft(a.expiry_date);
+   444→    return days > 30 && days <= 60;
+   445→  });
+   446→  const window90 = unacknowledged.filter(a => {
+   447→    const days = computeDaysLeft(a.expiry_date);
+   448→    return days > 60 && days <= 90;
+   449→  });
+   450→  const window150 = unacknowledged.filter(a => {
+   451→    const days = computeDaysLeft(a.expiry_date);
+   452→    return days > 90 && days <= 150;
+   453→  });
+   454→
+   455→  // Cumulative counts (30d tab shows ≤30, 60d tab shows 31-60, etc. — non-cumulative)
+   456→  const windowData: Record<string, { items: typeof unacknowledged; color: string; bg: string; border: string; label: string }> = {
+   457→    '30': { items: window30, color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', label: '30 Days (Critical)' },
+   458→    '60': { items: window60, color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20', label: '60 Days (Warning)' },
+   459→    '90': { items: window90, color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20', label: '90 Days (Notice)' },
+   460→    '150': { items: window150, color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20', label: '150 Days (Early Warning)' },
+   461→  };
+   462→
+   463→  const totalValueAtRisk = unacknowledged.reduce((a, al) => a + al.value_at_risk, 0);
+   464→  const currentItems = windowData[activeWindow].items;
+   465→
+   466→  return (
+   467→    <div className="space-y-4 animate-fade-in">
+   468→      <div className="flex justify-between items-center">
+   469→        <div>
+   470→          <h2 className="text-lg font-bold text-slate-200">Expiry Alerts Automation</h2>
+   471→          <p className="text-xs text-slate-400">4 time-windows: 30d (Critical) → 60d (Warning) → 90d (Notice) → 150d (Early Warning)</p>
+   472→        </div>
+   473→        <button onClick={handleScan} disabled={scanning} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+   474→          {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Re-scan Inventory
+   475→        </button>
+   476→      </div>
+   477→
+   478→      {/* 4 summary cards */}
+   479→      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+   480→        <button onClick={() => setActiveWindow('30')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '30' ? 'border-red-500/40 ring-1 ring-red-500/20' : 'border-red-500/20'} cursor-pointer transition-all hover:bg-red-500/5`}>
+   481→          <span className="text-[10px] text-slate-400 uppercase font-mono block">🔴 30 Days</span>
+   482→          <span className="text-lg font-bold text-red-400 font-mono">{window30.length}</span>
+   483→        </button>
+   484→        <button onClick={() => setActiveWindow('60')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '60' ? 'border-orange-500/40 ring-1 ring-orange-500/20' : 'border-orange-500/20'} cursor-pointer transition-all hover:bg-orange-500/5`}>
+   485→          <span className="text-[10px] text-slate-400 uppercase font-mono block">🟠 60 Days</span>
+   486→          <span className="text-lg font-bold text-orange-400 font-mono">{window60.length}</span>
+   487→        </button>
+   488→        <button onClick={() => setActiveWindow('90')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '90' ? 'border-yellow-500/40 ring-1 ring-yellow-500/20' : 'border-yellow-500/20'} cursor-pointer transition-all hover:bg-yellow-500/5`}>
+   489→          <span className="text-[10px] text-slate-400 uppercase font-mono block">🟡 90 Days</span>
+   490→          <span className="text-lg font-bold text-yellow-400 font-mono">{window90.length}</span>
+   491→        </button>
+   492→        <button onClick={() => setActiveWindow('150')} className={`immersive-card p-4 rounded-xl border ${activeWindow === '150' ? 'border-blue-500/40 ring-1 ring-blue-500/20' : 'border-blue-500/20'} cursor-pointer transition-all hover:bg-blue-500/5`}>
+   493→          <span className="text-[10px] text-slate-400 uppercase font-mono block">🔵 150 Days</span>
+   494→          <span className="text-lg font-bold text-blue-400 font-mono">{window150.length}</span>
+   495→        </button>
+   496→        <div className="immersive-card p-4 rounded-xl">
+   497→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Value at Risk</span>
+   498→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalValueAtRisk.toLocaleString()}</span>
+   499→        </div>
+   500→      </div>
+   501→
+   502→      {/* Active window label */}
+   503→      <div className="flex items-center gap-2">
+   504→        <span className="text-xs text-slate-400">Showing:</span>
+   505→        <span className={`text-xs font-bold px-2 py-0.5 rounded ${windowData[activeWindow].bg} ${windowData[activeWindow].color} border ${windowData[activeWindow].border}`}>
+   506→          {windowData[activeWindow].label}
+   507→        </span>
+   508→        <span className="text-[10px] text-slate-500">({currentItems.length} items)</span>
+   509→      </div>
+   510→
+   511→      {currentItems.length === 0 ? (
+   512→        <div className="immersive-card rounded-xl p-12 text-center">
+   513→          <CheckCircle className="h-12 w-12 mx-auto mb-3 text-brand" />
+   514→          <p className="text-sm text-brand font-bold">No items in this window. All clear!</p>
+   515→        </div>
+   516→      ) : (
+   517→        <div className="space-y-2 max-h-[600px] overflow-y-auto">
+   518→          {currentItems.map(alert => {
+   519→            const daysLeft = computeDaysLeft(alert.expiry_date);
+   520→            const cfg = windowData[activeWindow];
+   521→            return (
+   522→              <div key={alert.id} className={`immersive-card rounded-xl p-4 border ${cfg.border}`}>
+   523→                <div className="flex justify-between items-start">
+   524→                  <div className="flex-1">
+   525→                    <div className="flex items-center gap-2 mb-1">
+   526→                      <p className="text-sm font-semibold text-slate-200">{alert.medicine_name}</p>
+   527→                      <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${cfg.bg} ${cfg.color} ${cfg.border} border`}>{cfg.label}</span>
+   528→                    </div>
+   529→                    <div className="grid grid-cols-4 gap-2 text-[10px] text-slate-400">
+   530→                      <span>Batch: <span className="text-slate-300 font-mono">{alert.batch_number}</span></span>
+   531→                      <span>Expiry: <span className="text-slate-300 font-mono">{alert.expiry_date}</span></span>
+   532→                      <span>Qty: <span className="text-slate-300 font-mono">{alert.quantity}</span></span>
+   533→                      <span>Value: <span className="text-red-400 font-mono">{profile.currency} {alert.value_at_risk.toLocaleString()}</span></span>
+   534→                    </div>
+   535→                    <p className={`text-xs mt-1.5 font-bold ${cfg.color}`}>
+   536→                      {daysLeft <= 0 ? '⚠️ ALREADY EXPIRED!' : `⏰ ${daysLeft} days remaining`}
+   537→                    </p>
+   538→                  </div>
+   539→                  <button onClick={() => handleAcknowledge(alert.id)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer ml-2">
+   540→                    Acknowledge
+   541→                  </button>
+   542→                </div>
+   543→              </div>
+   544→            );
+   545→          })}
+   546→        </div>
+   547→      )}
+   548→    </div>
+   549→  );
+   550→}
+   551→
+   552→// ============================================================
+   553→// 4. MULTI-BRANCH VIEW
+   554→// ============================================================
+   555→export function BranchesView() {
+   556→  const [branches, setBranches] = useState<Branch[]>([]);
+   557→  const [activeBranch, setActiveBranch] = useState<Branch | null>(null);
+   558→  const [showForm, setShowForm] = useState(false);
+   559→  const [formData, setFormData] = useState({ name: '', address: '', city: '', phone: '', manager_name: '' });
+   560→
+   561→  useEffect(() => {
+   562→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   563→    setBranches(getBranches());
+   564→     
+   565→    setActiveBranch(getActiveBranch());
+   566→  }, []);
+   567→
+   568→  const handleSwitch = (id: string) => {
+   569→    setActiveBranchId(id);
+   570→    setActiveBranch(getBranches().find(b => b.id === id) || null);
+   571→    alert('Branch switched! Now viewing: ' + (getBranches().find(b => b.id === id)?.name));
+   572→  };
+   573→
+   574→  const handleAdd = () => {
+   575→    if (!formData.name) { alert('Branch name required'); return; }
+   576→    const newBranch: Branch = {
+   577→      id: `br-${Date.now().toString(36)}`,
+   578→      ...formData,
+   579→      is_active: true,
+   580→      is_main: false,
+   581→    };
+   582→    const updated = [...branches, newBranch];
+   583→    saveBranches(updated);
+   584→    setBranches(updated);
+   585→    setShowForm(false);
+   586→    setFormData({ name: '', address: '', city: '', phone: '', manager_name: '' });
+   587→  };
+   588→
+   589→  const handleDelete = (id: string) => {
+   590→    const branch = branches.find(b => b.id === id);
+   591→    if (branch?.is_main) { alert('Main branch delete nahi ho sakti'); return; }
+   592→    if (!confirm('Delete this branch?')) return;
+   593→    const updated = branches.filter(b => b.id !== id);
+   594→    saveBranches(updated);
+   595→    setBranches(updated);
+   596→  };
+   597→
+   598→  return (
+   599→    <div className="space-y-4 animate-fade-in">
+   600→      <div className="flex justify-between items-center">
+   601→        <div>
+   602→          <h2 className="text-lg font-bold text-slate-200">Multi-Branch Management</h2>
+   603→          <p className="text-xs text-slate-400">Ek se zyada stores ka management — branch switch karein aur data filter karein</p>
+   604→        </div>
+   605→        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   606→          <Plus className="h-4 w-4" /> Add Branch
+   607→        </button>
+   608→      </div>
+   609→
+   610→      {activeBranch && (
+   611→        <div className="bg-brand/10 border border-brand/30 rounded-xl p-4 flex items-center gap-3">
+   612→          <Building2 className="h-5 w-5 text-brand" />
+   613→          <div>
+   614→            <p className="text-[10px] text-brand font-mono uppercase">Active Branch</p>
+   615→            <p className="text-sm font-bold text-slate-200">{activeBranch.name} — {activeBranch.city}</p>
+   616→          </div>
+   617→        </div>
+   618→      )}
+   619→
+   620→      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+   621→        {branches.map(br => (
+   622→          <div key={br.id} className={`immersive-card rounded-xl p-4 space-y-2 ${activeBranch?.id === br.id ? 'border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]' : ''}`}>
+   623→            <div className="flex justify-between items-start">
+   624→              <div className="flex items-center gap-2">
+   625→                <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15"><Building2 className="h-4 w-4" /></div>
+   626→                <div>
+   627→                  <p className="text-sm font-semibold text-slate-200">{br.name}</p>
+   628→                  {br.is_main && <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded font-bold">MAIN</span>}
+   629→                </div>
+   630→              </div>
+   631→              {activeBranch?.id === br.id && <span className="text-[8px] bg-brand text-[#050a15] px-1.5 py-0.5 rounded font-bold">ACTIVE</span>}
+   632→            </div>
+   633→            <div className="space-y-1 text-[11px] text-slate-400 pt-2 border-t border-slate-800/50">
+   634→              {br.address && <p className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {br.address}, {br.city}</p>}
+   635→              {br.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {br.phone}</p>}
+   636→              {br.manager_name && <p className="flex items-center gap-1.5"><Shield className="h-3 w-3" /> {br.manager_name}</p>}
+   637→            </div>
+   638→            <div className="flex gap-2 pt-2">
+   639→              {activeBranch?.id !== br.id && (
+   640→                <button onClick={() => handleSwitch(br.id)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer">Switch to this</button>
+   641→              )}
+   642→              {!br.is_main && (
+   643→                <button onClick={() => handleDelete(br.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+   644→              )}
+   645→            </div>
+   646→          </div>
+   647→        ))}
+   648→      </div>
+   649→
+   650→      {showForm && (
+   651→        <Modal title="Add New Branch" onClose={() => setShowForm(false)}>
+   652→          <div className="space-y-3">
+   653→            <Field label="Branch Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g. Branch 3 - Johar Town" /></Field>
+   654→            <Field label="Address"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} /></Field>
+   655→            <Field label="City"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} /></Field>
+   656→            <Field label="Phone"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></Field>
+   657→            <Field label="Manager Name"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.manager_name} onChange={e => setFormData({...formData, manager_name: e.target.value})} /></Field>
+   658→            <button onClick={handleAdd} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Branch</button>
+   659→          </div>
+   660→        </Modal>
+   661→      )}
+   662→    </div>
+   663→  );
+   664→}
+   665→
+   666→// ============================================================
+   667→// 5. ONLINE ORDERS VIEW
+   668→// ============================================================
+   669→export function OnlineOrdersView() {
+   670→  const [orders, setOrders] = useState<OnlineOrder[]>([]);
+   671→  const [showForm, setShowForm] = useState(false);
+   672→  const [medicines, setMedicines] = useState<Medicine[]>([]);
+   673→  const [cart, setCart] = useState<any[]>([]);
+   674→  const [custForm, setCustForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', payment_method: 'cash_on_delivery' as const, delivery_charges: 0, notes: '' });
+   675→  const profile = getProfile();
+   676→
+   677→  useEffect(() => {
+   678→    // eslint-disable-next-line react-hooks/set-state-in-effect
+   679→    setOrders(getOnlineOrders());
+   680→     
+   681→    setMedicines(getMedicines());
+   682→  }, []);
+   683→
+   684→  const addToCart = (med: Medicine) => {
+   685→    const existing = cart.find(i => i.medicine_id === med.id);
+   686→    if (existing) {
+   687→      setCart(cart.map(i => i.medicine_id === med.id ? {...i, quantity: i.quantity + 1, total: (i.quantity + 1) * i.unit_price} : i));
+   688→    } else {
+   689→      setCart([...cart, { medicine_id: med.id, medicine_name: med.name, quantity: 1, unit_price: med.sale_price, discount: 0, total: med.sale_price }]);
+   690→    }
+   691→  };
+   692→
+   693→  const handleCreate = () => {
+   694→    if (!custForm.customer_name || !custForm.customer_phone || cart.length === 0) { alert('Customer info aur items required'); return; }
+   695→    const subtotal = cart.reduce((a, i) => a + i.total, 0);
+   696→    const order = createOnlineOrder({
+   697→      ...custForm,
+   698→      items: cart,
+   699→      total_amount: subtotal + (custForm.delivery_charges || 0),
+   700→    });
+   701→    setOrders([order, ...orders]);
+   702→    setShowForm(false);
+   703→    setCart([]);
+   704→    setCustForm({ customer_name: '', customer_phone: '', customer_address: '', payment_method: 'cash_on_delivery', delivery_charges: 0, notes: '' });
+   705→  };
+   706→
+   707→  const handleStatusUpdate = (id: string, status: OnlineOrder['status']) => {
+   708→    updateOnlineOrderStatus(id, status);
+   709→    setOrders(getOnlineOrders());
+   710→  };
+   711→
+   712→  const statusColors: Record<string, string> = {
+   713→    pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+   714→    confirmed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+   715→    preparing: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+   716→    out_for_delivery: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+   717→    delivered: 'bg-brand/10 text-brand border-brand/20',
+   718→    cancelled: 'bg-red-500/10 text-red-400 border-red-500/20',
+   719→  };
+   720→
+   721→  const pendingCount = orders.filter(o => o.status === 'pending').length;
+   722→  const totalRevenue = orders.filter(o => o.status === 'delivered').reduce((a, o) => a + o.total_amount, 0);
+   723→
+   724→  return (
+   725→    <div className="space-y-4 animate-fade-in">
+   726→      <div className="flex justify-between items-center">
+   727→        <div>
+   728→          <h2 className="text-lg font-bold text-slate-200">Online Orders</h2>
+   729→          <p className="text-xs text-slate-400">Customer orders receive karein, prepare karein, deliver karein — full lifecycle</p>
+   730→        </div>
+   731→        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+   732→          <Plus className="h-4 w-4" /> New Order
+   733→        </button>
+   734→      </div>
+   735→
+   736→      <div className="grid grid-cols-3 gap-3">
+   737→        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Pending Orders</span><span className="text-lg font-bold text-amber-400 font-mono">{pendingCount}</span></div>
+   738→        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Total Orders</span><span className="text-lg font-bold text-slate-100 font-mono">{orders.length}</span></div>
+   739→        <div className="immersive-card p-4 rounded-xl"><span className="text-[10px] text-slate-400 uppercase font-mono block">Delivered Revenue</span><span className="text-lg font-bold text-brand font-mono">{profile.currency} {totalRevenue.toLocaleString()}</span></div>
+   740→      </div>
+   741→
+   742→      <div className="space-y-2">
+   743→        {orders.length === 0 ? (
+   744→          <div className="immersive-card rounded-xl p-12 text-center text-slate-500 text-xs">
+   745→            <ShoppingBag className="h-10 w-10 mx-auto mb-2 opacity-50" /> No online orders yet
+   746→          </div>
+   747→        ) : orders.map(o => (
+   748→          <div key={o.id} className="immersive-card rounded-xl p-4">
+   749→            <div className="flex justify-between items-start mb-2">
+   750→              <div>
+   751→                <div className="flex items-center gap-2">
+   752→                  <p className="text-sm font-bold text-slate-200 font-mono">{o.order_number}</p>
+   753→                  <span className={`text-[8px] px-1.5 py-0.5 rounded border font-bold ${statusColors[o.status]}`}>{o.status.replace(/_/g, ' ').toUpperCase()}</span>
+   754→                </div>
+   755→                <p className="text-xs text-slate-300 mt-0.5">{o.customer_name} • {o.customer_phone}</p>
+   756→                {o.customer_address && <p className="text-[10px] text-slate-500"><MapPin className="h-3 w-3 inline" /> {o.customer_address}</p>}
+   757→              </div>
+   758→              <div className="text-right">
+   759→                <p className="text-sm font-bold text-brand font-mono">{profile.currency} {o.total_amount.toLocaleString()}</p>
+   760→                <p className="text-[9px] text-slate-500">{o.items.length} items • {o.payment_method.replace(/_/g, ' ')}</p>
+   761→              </div>
+   762→            </div>
+   763→            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/50">
+   764→              {o.status === 'pending' && <button onClick={() => handleStatusUpdate(o.id, 'confirmed')} className="bg-blue-500/10 border border-blue-500/20 text-blue-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Confirm</button>}
+   765→              {o.status === 'confirmed' && <button onClick={() => handleStatusUpdate(o.id, 'preparing')} className="bg-purple-500/10 border border-purple-500/20 text-purple-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Start Preparing</button>}
+   766→              {o.status === 'preparing' && <button onClick={() => handleStatusUpdate(o.id, 'out_for_delivery')} className="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Out for Delivery</button>}
+   767→              {o.status === 'out_for_delivery' && <button onClick={() => handleStatusUpdate(o.id, 'delivered')} className="glow-btn px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Mark Delivered</button>}
+   768→              {['pending', 'confirmed'].includes(o.status) && <button onClick={() => handleStatusUpdate(o.id, 'cancelled')} className="bg-red-500/10 border border-red-500/20 text-red-400 px-2 py-1 rounded text-[9px] font-bold cursor-pointer">Cancel</button>}
+   769→            </div>
+   770→          </div>
+   771→        ))}
+   772→      </div>
+   773→
+   774→      {showForm && (
+   775→        <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+   776→          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full my-8">
+   777→            <div className="flex justify-between items-center mb-4">
+   778→              <h3 className="text-lg font-bold text-white">New Online Order</h3>
+   779→              <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+   780→            </div>
+   781→            <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+   782→              <div className="grid grid-cols-2 gap-3">
+   783→                <Field label="Customer Name *"><input className="form-inp" value={custForm.customer_name} onChange={e => setCustForm({...custForm, customer_name: e.target.value})} /></Field>
+   784→                <Field label="Phone *"><input className="form-inp" value={custForm.customer_phone} onChange={e => setCustForm({...custForm, customer_phone: e.target.value})} /></Field>
+   785→              </div>
+   786→              <Field label="Delivery Address"><input className="form-inp" value={custForm.customer_address} onChange={e => setCustForm({...custForm, customer_address: e.target.value})} /></Field>
+   787→              <div className="grid grid-cols-2 gap-3">
+   788→                <Field label="Payment Method"><select className="form-inp" value={custForm.payment_method} onChange={e => setCustForm({...custForm, payment_method: e.target.value as any})}><option value="cash_on_delivery">Cash on Delivery</option><option value="online_paid">Online Paid</option><option value="card_on_delivery">Card on Delivery</option></select></Field>
+   789→                <Field label={`Delivery Charges (${profile.currency})`}><input type="number" className="form-inp" value={custForm.delivery_charges} onChange={e => setCustForm({...custForm, delivery_charges: Number(e.target.value)})} /></Field>
+   790→              </div>
+   791→              <div>
+   792→                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Add Medicines</label>
+   793→                <select className="form-inp" onChange={e => { const med = medicines.find(m => m.id === e.target.value); if (med) addToCart(med); e.target.value = ''; }}>
+   794→                  <option value="">Select medicine to add...</option>
+   795→                  {medicines.map(m => <option key={m.id} value={m.id}>{m.name} — {profile.currency} {m.sale_price}</option>)}
+   796→                </select>
+   797→              </div>
+   798→              {cart.length > 0 && (
+   799→                <div className="space-y-1.5 bg-slate-950/40 p-2 rounded border border-slate-800/50">
+   800→                  {cart.map((item, i) => (
+   801→                    <div key={i} className="flex justify-between text-xs">
+   802→                      <span className="text-slate-300">{item.medicine_name} × {item.quantity}</span>
+   803→                      <span className="font-mono text-brand">{profile.currency} {item.total.toLocaleString()}</span>
+   804→                    </div>
+   805→                  ))}
+   806→                  <div className="flex justify-between text-xs font-bold pt-1 border-t border-slate-800">
+   807→                    <span className="text-slate-200">Total + Delivery</span>
+   808→                    <span className="font-mono text-brand">{profile.currency} {(cart.reduce((a, i) => a + i.total, 0) + custForm.delivery_charges).toLocaleString()}</span>
+   809→                  </div>
+   810→                </div>
+   811→              )}
+   812→              <button onClick={handleCreate} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Create Order</button>
+   813→            </div>
+   814→            <style jsx>{`:global(.form-inp){width:100%;background:#020617;border:1px solid #1e293b;color:#f1f5f9;padding:0.5rem 0.75rem;border-radius:0.375rem;font-size:0.75rem;outline:none}:global(.form-inp:focus){border-color:#02c39a}`}</style>
+   815→          </div>
+   816→        </div>
+   817→      )}
+   818→    </div>
+   819→  );
+   820→}
+   821→
+   822→// ============================================================
+   823→// 6. MEDICINE INTERACTION CHECKER VIEW
+   824→// ============================================================
+   825→export function InteractionCheckerView() {
+   826→  const [allMedicines] = useState<Medicine[]>(() => getMedicines());
+   827→  const [searchQuery, setSearchQuery] = useState('');
+   828→  const [debouncedQuery, setDebouncedQuery] = useState('');
+   829→  const [selected, setSelected] = useState<string[]>([]);
+   830→  const [analysis, setAnalysis] = useState<any>(null);
+   831→  const [loading, setLoading] = useState(false);
+   832→  const [error, setError] = useState<string | null>(null);
+   833→
+   834→  // Debounce search
+   835→  useEffect(() => {
+   836→    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 300);
+   837→    return () => clearTimeout(timer);
+   838→  }, [searchQuery]);
+   839→
+   840→  // Filtered + capped results (max 30 shown for speed)
+   841→  const filteredMeds = useMemo(() => {
+   842→    const q = debouncedQuery.trim().toLowerCase();
+   843→    if (!q) return allMedicines.slice(0, 30);
+   844→    // Use simple includes for speed — no fuzzy search on this page
+   845→    const results: Medicine[] = [];
+   846→    for (const m of allMedicines) {
+   847→      if (results.length >= 30) break;
+   848→      if (m.name.toLowerCase().includes(q) ||
+   849→          (m.generic_name || '').toLowerCase().includes(q) ||
+   850→          (m.manufacturer || '').toLowerCase().includes(q)) {
+   851→        results.push(m);
+   852→      }
+   853→    }
+   854→    return results;
+   855→  }, [allMedicines, debouncedQuery]);
+   856→
+   857→  const handleToggle = (id: string) => {
+   858→    setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+   859→    setAnalysis(null);
+   860→  };
+   861→
+   862→  const handleCheck = async () => {
+   863→    if (selected.length < 2) { setError(' kam se kam 2 medicines select karein'); return; }
+   864→    setError(null); setLoading(true); setAnalysis(null);
+   865→    try {
+   866→      const medsData = selected.map(id => allMedicines.find(m => m.id === id)).filter(Boolean);
+   867→      const res = await authFetch('/api/pharma/interaction-checker', {
+   868→        method: 'POST', headers: { 'Content-Type': 'application/json' },
+   869→        body: JSON.stringify({ medicines: medsData }),
+   870→      });
+   871→      // BUG 2 PATTERN FIX: Guard against HTML error pages before JSON parse
+   872→      const contentType = res.headers.get('content-type') || '';
+   873→      if (!contentType.includes('application/json')) {
+   874→        const text = await res.text();
+   875→        if (res.status === 502 || res.status === 504 || text.includes('502 Bad Gateway') || text.includes('504 Gateway Time-out')) {
+   876→          throw new Error('Server timeout — AI service load par hai. Thodi der baad try karein.');
+   877→        }
+   878→        throw new Error(`Server error (${res.status}). AI service temporarily unavailable.`);
+   879→      }
+   880→      const json = await res.json();
+   881→      if (!json.success) throw new Error(json.error);
+   882→      setAnalysis(json.analysis);
+   883→    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+   884→  };
+   885→
+   886→  const riskConfig: Record<string, {color: string, bg: string, label: string}> = {
+   887→    safe: { color: 'text-brand', bg: 'bg-brand/10 border-brand/20', label: '✓ SAFE' },
+   888→    caution: { color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', label: 'CAUTION' },
+   889→    moderate: { color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', label: 'MODERATE RISK' },
+   890→    high_risk: { color: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20', label: 'HIGH RISK' },
+   891→    dangerous: { color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', label: '⚠ DANGEROUS' },
+   892→  };
+   893→
+   894→  return (
+   895→    <div className="space-y-4 animate-fade-in">
+   896→      <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
+   897→        <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow"><Brain className="h-6 w-6" /></div>
+   898→        <div>
+   899→          <h2 className="text-lg font-bold text-slate-200">Medicine Interaction Checker</h2>
+   900→          <p className="text-xs text-slate-400">AI check karega ke yeh medicines saath lein safe hain ya nahi — drug interactions, contraindications</p>
+   901→        </div>
+   902→      </div>
+   903→
+   904→      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   905→        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+   906→          <h3 className="text-sm font-semibold text-slate-200">Select Medicines ({selected.length})</h3>
+   907→          <p className="text-xs text-slate-400">Kam se kam 2 medicines select karein interaction check karne ke liye</p>
+   908→
+   909→          {/* Search input */}
+   910→          <div className="relative">
+   911→            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+   912→            <input
+   913→              type="text"
+   914→              placeholder="Search medicines..."
+   915→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+   916→              value={searchQuery}
+   917→              onChange={e => setSearchQuery(e.target.value)}
+   918→            />
+   919→          </div>
+   920→
+   921→          <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
+   922→            {filteredMeds.length === 0 ? (
+   923→              <p className="text-center text-slate-500 text-xs py-4">No medicines found</p>
+   924→            ) : filteredMeds.map(m => (
+   925→              <button
+   926→                key={m.id}
+   927→                onClick={() => handleToggle(m.id)}
+   928→                className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+   929→                  selected.includes(m.id) ? 'bg-brand/10 border-brand/40' : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-700'
+   930→                }`}
+   931→              >
+   932→                <div className="flex justify-between items-center">
+   933→                  <div>
+   934→                    <p className="text-xs font-semibold text-slate-200">{m.name}</p>
+   935→                    <p className="text-[9px] text-slate-500">{m.generic_name} • {m.category}</p>
+   936→                  </div>
+   937→                  {selected.includes(m.id) && <CheckCircle className="h-4 w-4 text-brand" />}
+   938→                </div>
+   939→              </button>
+   940→            ))}
+   941→          </div>
+   942→          <p className="text-[9px] text-slate-500 text-center">Showing {filteredMeds.length} of {allMedicines.length} medicines</p>
+   943→          <button onClick={handleCheck} disabled={loading || selected.length < 2} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+   944→            {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> AI Checking...</> : <><Zap className="h-4 w-4" /> Check Interactions</>}
+   945→          </button>
+   946→          {error && <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-[10px] text-red-400">{error}</div>}
+   947→        </div>
+   948→
+   949→        <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px]">
+   950→          {loading ? (
+   951→            <div className="flex flex-col items-center justify-center py-20">
+   952→              <Loader2 className="h-10 w-10 animate-spin text-brand mb-3" />
+   953→              <p className="text-xs text-slate-400">AI analyzing drug interactions...</p>
+   954→            </div>
+   955→          ) : !analysis ? (
+   956→            <div className="text-center py-16 text-slate-500 text-xs">
+   957→              <Shield className="h-10 w-10 mx-auto mb-3 opacity-50" />
+   958→              Select medicines aur "Check Interactions" dabayein
+   959→            </div>
+   960→          ) : (
+   961→            <div className="space-y-4">
+   962→              <div className={`rounded-xl p-4 border ${riskConfig[analysis.overall_risk]?.bg || 'bg-slate-800'}`}>
+   963→                <div className="flex justify-between items-center">
+   964→                  <div>
+   965→                    <p className="text-[10px] text-slate-400 font-mono uppercase">Overall Risk</p>
+   966→                    <p className={`text-xl font-bold ${riskConfig[analysis.overall_risk]?.color}`}>{riskConfig[analysis.overall_risk]?.label}</p>
+   967→                  </div>
+   968→                  <div className="text-right">
+   969→                    <p className="text-[10px] text-slate-400 font-mono uppercase">Risk Score</p>
+   970→                    <p className={`text-2xl font-bold font-mono ${riskConfig[analysis.overall_risk]?.color}`}>{analysis.risk_score}/10</p>
+   971→                  </div>
+   972→                </div>
+   973→              </div>
+   974→
+   975→              {analysis.general_advice && (
+   976→                <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+   977→                  <p className="text-[10px] text-slate-500 font-mono uppercase mb-1">General Advice</p>
+   978→                  <p className="text-xs text-slate-200">{analysis.general_advice}</p>
+   979→                </div>
+   980→              )}
+   981→
+   982→              {analysis.interactions && analysis.interactions.length > 0 ? (
+   983→                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+   984→                  <p className="text-xs font-semibold text-slate-200">Interactions Found ({analysis.interactions.length})</p>
+   985→                  {analysis.interactions.map((int: any, i: number) => (
+   986→                    <div key={i} className={`rounded-lg p-3 border ${
+   987→                      int.severity === 'contraindicated' ? 'bg-red-500/5 border-red-500/20' :
+   988→                      int.severity === 'severe' ? 'bg-orange-500/5 border-orange-500/20' :
+   989→                      int.severity === 'moderate' ? 'bg-amber-500/5 border-amber-500/20' :
+   990→                      'bg-slate-950/40 border-slate-800/50'
+   991→                    }`}>
+   992→                      <div className="flex justify-between items-start mb-1">
+   993→                        <p className="text-xs font-semibold text-slate-200">{int.medicine_a} ↔ {int.medicine_b}</p>
+   994→                        <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${
+   995→                          int.severity === 'contraindicated' ? 'bg-red-500/10 text-red-400' :
+   996→                          int.severity === 'severe' ? 'bg-orange-500/10 text-orange-400' :
+   997→                          int.severity === 'moderate' ? 'bg-amber-500/10 text-amber-400' :
+   998→                          'bg-slate-700/30 text-slate-300'
+   999→                        }`}>{int.severity.toUpperCase()}</span>
+  1000→                      </div>
+  1001→                      <p className="text-[10px] text-slate-400 mb-1">{int.description}</p>
+  1002→                      <p className="text-[10px] text-amber-400"><strong>Effect:</strong> {int.clinical_effect}</p>
+  1003→                      <p className="text-[10px] text-brand"><strong>Recommendation:</strong> {int.recommendation}</p>
+  1004→                    </div>
+  1005→                  ))}
+  1006→                </div>
+  1007→              ) : (
+  1008→                <div className="text-center py-8 text-brand text-xs"><CheckCircle className="h-8 w-8 mx-auto mb-2" />No interactions found — safe to take together</div>
+  1009→              )}
+  1010→
+  1011→              {analysis.patient_warnings && analysis.patient_warnings.length > 0 && (
+  1012→                <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+  1013→                  <p className="text-[10px] text-amber-400 font-mono uppercase mb-1">Patient Warnings</p>
+  1014→                  <ul className="space-y-1">
+  1015→                    {analysis.patient_warnings.map((w: string, i: number) => <li key={i} className="text-[10px] text-slate-300">• {w}</li>)}
+  1016→                  </ul>
+  1017→                </div>
+  1018→              )}
+  1019→
+  1020→              {analysis.timing_recommendations && (
+  1021→                <div className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3">
+  1022→                  <p className="text-[10px] text-blue-400 font-mono uppercase mb-1">Timing Recommendations</p>
+  1023→                  <p className="text-xs text-slate-200">{analysis.timing_recommendations}</p>
+  1024→                </div>
+  1025→              )}
+  1026→            </div>
+  1027→          )}
+  1028→        </div>
+  1029→      </div>
+  1030→    </div>
+  1031→  );
+  1032→}
+  1033→
+  1034→// ============================================================
+  1035→// 7. SELLER MANAGEMENT & ACCOUNTABILITY
+  1036→// ============================================================
+  1037→export function SellerManagementView() {
+  1038→  const [sellers, setSellers] = useState<Seller[]>([]);
+  1039→  const [stats, setStats] = useState<SellerStats[]>([]);
+  1040→  const [showForm, setShowForm] = useState(false);
+  1041→  const [formMode, setFormMode] = useState<'seller' | 'manager'>('seller');
+  1042→  const [formData, setFormData] = useState({
+  1043→    seller_code: '', full_name: '', pin_hash: '', role: 'seller' as const,
+  1044→    shift: 'morning' as const, discount_limit: 5, commission_rate: 0, sales_target: 0,
+  1045→  });
+  1046→  const profile = getProfile();
+  1047→
+  1048→  useEffect(() => {
+  1049→    // eslint-disable-next-line react-hooks/set-state-in-effect
+  1050→    setSellers(getSellers());
+  1051→     
+  1052→    setStats(getAllSellerStats());
+  1053→  }, []);
+  1054→
+  1055→  const openSellerForm = () => {
+  1056→    setFormMode('seller');
+  1057→    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+  1058→    setShowForm(true);
+  1059→  };
+  1060→
+  1061→  const openManagerForm = () => {
+  1062→    setFormMode('manager');
+  1063→    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'manager', shift: 'full_day', discount_limit: 15, commission_rate: 0, sales_target: 0 });
+  1064→    setShowForm(true);
+  1065→  };
+  1066→
+  1067→  const handleAdd = () => {
+  1068→    if (!formData.seller_code || !formData.full_name || !formData.pin_hash) {
+  1069→      alert(`${formMode === 'manager' ? 'Manager' : 'Seller'} code, name aur PIN required`);
+  1070→      return;
+  1071→    }
+  1072→    if (formData.pin_hash.length < 4) {
+  1073→      alert('PIN kam se kam 4 digits ka ho');
+  1074→      return;
+  1075→    }
+  1076→    addSeller({
+  1077→      ...formData,
+  1078→      role: formMode === 'manager' ? 'manager' : formData.role,
+  1079→      is_active: true,
+  1080→    });
+  1081→    setSellers(getSellers());
+  1082→    setStats(getAllSellerStats());
+  1083→    setShowForm(false);
+  1084→    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+  1085→  };
+  1086→
+  1087→  const handleDelete = (id: string) => {
+  1088→    if (!confirm('Confirm delete? Account data reh jayega lekin login nahi kar sakega.')) return;
+  1089→    deleteSeller(id);
+  1090→    setSellers(getSellers());
+  1091→    setStats(getAllSellerStats());
+  1092→  };
+  1093→
+  1094→  const handleLoadDemo = () => {
+  1095→    loadDemoStaff();
+  1096→    setSellers(getSellers());
+  1097→    setStats(getAllSellerStats());
+  1098→  };
+  1099→
+  1100→  const managers = sellers.filter(s => s.role === 'manager' || s.role === 'admin');
+  1101→  const pureSellers = sellers.filter(s => s.role !== 'manager' && s.role !== 'admin');
+  1102→
+  1103→  const roleBadge = (role: string) => {
+  1104→    if (role === 'manager' || role === 'admin') {
+  1105→      return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center gap-1"><UserCog className="h-2.5 w-2.5" /> MANAGER</span>;
+  1106→    }
+  1107→    if (role === 'senior_seller') {
+  1108→      return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">SENIOR</span>;
+  1109→    }
+  1110→    return <span className="text-[8px] px-1.5 py-0.5 rounded font-bold bg-brand/10 text-brand border border-brand/15 flex items-center gap-1"><User className="h-2.5 w-2.5" /> SELLER</span>;
+  1111→  };
+  1112→
+  1113→  return (
+  1114→    <div className="space-y-4 animate-fade-in">
+  1115→      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+  1116→        <div>
+  1117→          <h2 className="text-lg font-bold text-slate-200">Staff & Accountability</h2>
+  1118→          <p className="text-xs text-slate-400">Sellers aur Managers alag se add karein. Discount limit per seller LOCKED hoti hai.</p>
+  1119→        </div>
+  1120→        <div className="flex flex-wrap gap-2">
+  1121→          {sellers.length === 0 && (
+  1122→            <button onClick={handleLoadDemo} className="px-3 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all">
+  1123→              <Sparkles className="h-3.5 w-3.5" /> Load Demo Staff
+  1124→            </button>
+  1125→          )}
+  1126→          <button onClick={openManagerForm} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-sky-500/10 text-sky-400 border border-sky-500/30 hover:bg-sky-500/20 transition-all">
+  1127→            <UserCog className="h-4 w-4" /> Add Manager
+  1128→          </button>
+  1129→          <button onClick={openSellerForm} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+  1130→            <Plus className="h-4 w-4" /> Add Seller
+  1131→          </button>
+  1132→        </div>
+  1133→      </div>
+  1134→
+  1135→      {sellers.length === 0 ? (
+  1136→        <div className="immersive-card rounded-xl p-12 text-center">
+  1137→          <Users className="h-12 w-12 mx-auto mb-3 text-slate-500" />
+  1138→          <p className="text-sm text-slate-400 font-semibold">Abhi koi staff nahi hai</p>
+  1139→          <p className="text-xs text-slate-500 mt-1">Separately Sellers aur Managers add karein — har ek ka apna code + PIN hoga</p>
+  1140→          <div className="flex flex-wrap gap-2 justify-center mt-4">
+  1141→            <button onClick={openManagerForm} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-sky-500/10 text-sky-400 border border-sky-500/30 hover:bg-sky-500/20 transition-all">
+  1142→              <UserCog className="h-4 w-4" /> Add First Manager
+  1143→            </button>
+  1144→            <button onClick={openSellerForm} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+  1145→              <Plus className="h-4 w-4" /> Add First Seller
+  1146→            </button>
+  1147→            <button onClick={handleLoadDemo} className="px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all">
+  1148→              <Sparkles className="h-4 w-4" /> Load Demo Staff
+  1149→            </button>
+  1150→          </div>
+  1151→          <div className="mt-4 text-[10px] text-slate-500 font-mono bg-slate-950/50 p-2 rounded border border-slate-800 inline-block">
+  1152→            Demo: Manager M001/4567 • Sellers S001/1234, S002/2345
+  1153→          </div>
+  1154→        </div>
+  1155→      ) : (
+  1156→        <div className="space-y-5">
+  1157→          {/* MANAGERS SECTION */}
+  1158→          {managers.length > 0 && (
+  1159→            <div>
+  1160→              <div className="flex items-center gap-2 mb-2">
+  1161→                <UserCog className="h-4 w-4 text-sky-400" />
+  1162→                <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">Managers ({managers.length})</h3>
+  1163→                <span className="text-[9px] text-slate-500">Full store access • Discount up to 100%</span>
+  1164→              </div>
+  1165→              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+  1166→                {managers.map(seller => {
+  1167→                  const stat = stats.find(st => st.seller_id === seller.id);
+  1168→                  return (
+  1169→                    <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3 border-sky-500/15">
+  1170→                      <div className="flex justify-between items-start">
+  1171→                        <div className="flex items-center gap-3">
+  1172→                          <div className="bg-sky-500/10 p-2.5 rounded-lg text-sky-400 border border-sky-500/15">
+  1173→                            <UserCog className="h-5 w-5" />
+  1174→                          </div>
+  1175→                          <div>
+  1176→                            <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
+  1177→                            <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+  1178→                          </div>
+  1179→                        </div>
+  1180→                        <div className="flex items-center gap-2">
+  1181→                          {roleBadge(seller.role)}
+  1182→                          <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+  1183→                            <Trash2 className="h-3 w-3" />
+  1184→                          </button>
+  1185→                        </div>
+  1186→                      </div>
+  1187→                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
+  1188→                        <span className="flex items-center gap-1"><Award className="h-3 w-3" /> Discount Limit: {seller.discount_limit}% (Manager override)</span>
+  1189→                        <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold ${seller.is_active ? 'bg-brand/10 text-brand' : 'bg-slate-700/20 text-slate-500'}`}>
+  1190→                          {seller.is_active ? 'ACTIVE' : 'INACTIVE'}
+  1191→                        </span>
+  1192→                      </div>
+  1193→                    </div>
+  1194→                  );
+  1195→                })}
+  1196→              </div>
+  1197→            </div>
+  1198→          )}
+  1199→
+  1200→          {/* SELLERS SECTION */}
+  1201→          {pureSellers.length > 0 && (
+  1202→            <div>
+  1203→              <div className="flex items-center gap-2 mb-2">
+  1204→                <User className="h-4 w-4 text-brand" />
+  1205→                <h3 className="text-xs font-bold uppercase tracking-wider text-brand">Sellers ({pureSellers.length})</h3>
+  1206→                <span className="text-[9px] text-slate-500">Billing access • Discount LOCKED per seller</span>
+  1207→              </div>
+  1208→              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+  1209→                {pureSellers.map(seller => {
+  1210→                  const stat = stats.find(st => st.seller_id === seller.id);
+  1211→                  return (
+  1212→                    <div key={seller.id} className="immersive-card rounded-xl p-4 space-y-3">
+  1213→                      <div className="flex justify-between items-start">
+  1214→                        <div className="flex items-center gap-3">
+  1215→                          <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/15">
+  1216→                            <User className="h-5 w-5" />
+  1217→                          </div>
+  1218→                          <div>
+  1219→                            <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
+  1220→                            <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+  1221→                          </div>
+  1222→                        </div>
+  1223→                        <div className="flex items-center gap-2">
+  1224→                          {roleBadge(seller.role)}
+  1225→                          <button onClick={() => handleDelete(seller.id)} className="p-1 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer">
+  1226→                            <Trash2 className="h-3 w-3" />
+  1227→                          </button>
+  1228→                        </div>
+  1229→                      </div>
+  1230→                      {stat && (
+  1231→                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/50">
+  1232→                          <div className="text-center">
+  1233→                            <p className="text-[8px] text-slate-500 font-mono uppercase">Invoices</p>
+  1234→                            <p className="text-sm font-bold text-slate-200 font-mono">{stat.total_invoices}</p>
+  1235→                          </div>
+  1236→                          <div className="text-center">
+  1237→                            <p className="text-[8px] text-slate-500 font-mono uppercase">Revenue</p>
+  1238→                            <p className="text-sm font-bold text-brand font-mono">{profile.currency} {stat.total_revenue.toLocaleString()}</p>
+  1239→                          </div>
+  1240→                          <div className="text-center">
+  1241→                            <p className="text-[8px] text-slate-500 font-mono uppercase">Returns</p>
+  1242→                            <p className="text-sm font-bold text-red-400 font-mono">{stat.total_returns}</p>
+  1243→                          </div>
+  1244→                        </div>
+  1245→                      )}
+  1246→                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-800/50">
+  1247→                        <span className="flex items-center gap-1"><Lock className="h-3 w-3 text-amber-400" /> Discount LOCKED: {seller.discount_limit}%</span>
+  1248→                        <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> Comm: {seller.commission_rate}%</span>
+  1249→                      </div>
+  1250→                    </div>
+  1251→                  );
+  1252→                })}
+  1253→              </div>
+  1254→            </div>
+  1255→          )}
+  1256→        </div>
+  1257→      )}
+  1258→
+  1259→      {/* Fraud Prevention Info */}
+  1260→      <div className="immersive-card rounded-xl p-5">
+  1261→        <div className="flex items-start gap-3">
+  1262→          <div className="bg-amber-500/10 p-2 rounded-lg text-amber-400 border border-amber-500/15 flex-shrink-0">
+  1263→            <AlertOctagon className="h-4 w-4" />
+  1264→          </div>
+  1265→          <div className="text-xs text-slate-300 space-y-1">
+  1266→            <p className="font-semibold text-slate-200">Fraud Prevention System:</p>
+  1267→            <p className="text-slate-400">• Har seller ka apna code + 4-digit PIN — bina login ke billing nahi ho sakti</p>
+  1268→            <p className="text-slate-400">• Har sale record mein seller ka naam/code save hota hai</p>
+  1269→            <p className="text-slate-400">• Discount limit per seller — zyada discount nahi de sakte</p>
+  1270→            <p className="text-slate-400">• Returns bhi seller-attributed — kaunse seller zyada returns karta hai</p>
+  1271→            <p className="text-slate-400">• Commission rate se seller ki kamai track — profit/loss calculation</p>
+  1272→            <p className="text-slate-400">• 3 ghalat PIN attempts pe account lock ho jata hai</p>
+  1273→          </div>
+  1274→        </div>
+  1275→      </div>
+  1276→
+  1277→      {showForm && (
+  1278→        <Modal title={formMode === 'manager' ? 'Add Manager' : 'Add Seller'} onClose={() => setShowForm(false)}>
+  1279→          <div className="space-y-3">
+  1280→            {/* Role badge — LOCKED based on which button was clicked */}
+  1281→            <div className={`rounded-lg p-2.5 text-center border ${formMode === 'manager' ? 'bg-sky-500/10 border-sky-500/20 text-sky-400' : 'bg-brand/10 border-brand/20 text-brand'}`}>
+  1282→              <p className="text-[11px] font-bold flex items-center justify-center gap-1.5">
+  1283→                {formMode === 'manager' ? <UserCog className="h-4 w-4" /> : <User className="h-4 w-4" />}
+  1284→                Adding as: {formMode === 'manager' ? 'MANAGER' : 'SELLER'}
+  1285→                <Lock className="h-3 w-3 ml-1" />
+  1286→              </p>
+  1287→              <p className="text-[9px] text-slate-400 mt-0.5">
+  1288→                {formMode === 'manager'
+  1289→                  ? 'Manager ko poore store ka access milega (13 pages) • Discount up to 100%'
+  1290→                  : 'Seller ko billing + limited pages ka access milega • Discount LOCKED at limit'}
+  1291→              </p>
+  1292→            </div>
+  1293→            <div className="grid grid-cols-2 gap-3">
+  1294→              <Field label={`${formMode === 'manager' ? 'Manager' : 'Seller'} Code *`}><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder={formMode === 'manager' ? 'M001' : 'S001'} value={formData.seller_code} onChange={e => setFormData({...formData, seller_code: e.target.value.toUpperCase()})} /></Field>
+  1295→              <Field label="4-Digit PIN *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs font-mono focus:outline-none focus:border-brand" placeholder="1234" maxLength={4} value={formData.pin_hash} onChange={e => setFormData({...formData, pin_hash: e.target.value.replace(/[^0-9]/g, '')})} /></Field>
+  1296→            </div>
+  1297→            <Field label="Full Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder={formMode === 'manager' ? 'Ahmed Khan' : 'Imran Qureshi'} value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} /></Field>
+  1298→            <div className="grid grid-cols-2 gap-3">
+  1299→              <Field label="Role (Locked)">
+  1300→                <select disabled className="w-full bg-slate-950/50 border border-slate-800 text-slate-500 p-2 rounded text-xs cursor-not-allowed" value={formMode === 'manager' ? 'manager' : 'seller'}>
+  1301→                  {formMode === 'manager' ? <option value="manager">Manager</option> : <option value="seller">Seller</option>}
+  1302→                </select>
+  1303→              </Field>
+  1304→              <Field label="Shift">
+  1305→                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.shift} onChange={e => setFormData({...formData, shift: e.target.value as any})}>
+  1306→                  <option value="morning">Morning</option>
+  1307→                  <option value="evening">Evening</option>
+  1308→                  <option value="night">Night</option>
+  1309→                  <option value="full_day">Full Day</option>
+  1310→                </select>
+  1311→              </Field>
+  1312→            </div>
+  1313→            <div className="grid grid-cols-3 gap-3">
+  1314→              <Field label={formMode === 'manager' ? 'Discount Limit %' : 'Discount Limit % (LOCKED)'}><input type="number" className={`w-full bg-slate-950 border text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand ${formMode === 'manager' ? 'border-slate-800' : 'border-amber-500/30'}`} value={formData.discount_limit} onChange={e => setFormData({...formData, discount_limit: Number(e.target.value)})} /></Field>
+  1315→              <Field label="Commission %"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.commission_rate} onChange={e => setFormData({...formData, commission_rate: Number(e.target.value)})} /></Field>
+  1316→              <Field label="Sales Target"><input type="number" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.sales_target} onChange={e => setFormData({...formData, sales_target: Number(e.target.value)})} /></Field>
+  1317→            </div>
+  1318→            {formMode === 'seller' ? (
+  1319→              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 text-[10px] text-amber-400 flex items-center gap-1.5">
+  1320→                <Lock className="h-3 w-3" /> Yeh discount limit billing par LOCK hogi — seller is se zyada discount nahi de sakta
+  1321→              </div>
+  1322→            ) : (
+  1323→              <div className="bg-sky-500/10 border border-sky-500/20 rounded-lg p-2 text-[10px] text-sky-400">
+  1324→                Manager ko billing par full discount authority milegi (up to 100%)
+  1325→              </div>
+  1326→            )}
+  1327→            <button onClick={handleAdd} className={`w-full py-2.5 rounded-lg text-sm font-bold cursor-pointer ${formMode === 'manager' ? 'bg-sky-500 hover:bg-sky-400 text-slate-950' : 'glow-btn'}`}>Add {formMode === 'manager' ? 'Manager' : 'Seller'}</button>
+  1328→          </div>
+  1329→        </Modal>
+  1330→      )}
+  1331→    </div>
+  1332→  );
+  1333→}
+  1334→
+  1335→// ============================================================
+  1336→// CUSTOMERS (UDHAAR) MANAGEMENT VIEW
+  1337→// ============================================================
+  1338→// Add/list/edit customers. Shows outstanding balance per customer.
+  1339→// Role access: Sellers can view + create credit sales; Owner/Manager
+  1340→// can edit credit limits and delete customers.
+  1341→// The `currentRole` prop controls which actions are available.
+  1342→// ============================================================
+  1343→
+  1344→export function CustomersView({ currentRole }: { currentRole: 'owner' | 'manager' | 'seller' }) {
+  1345→  const [customers, setCustomers] = useState<Customer[]>([]);
+  1346→  const [showForm, setShowForm] = useState(false);
+  1347→  const [editId, setEditId] = useState<string | null>(null);
+  1348→  const [search, setSearch] = useState('');
+  1349→  const [form, setForm] = useState({
+  1350→    name: '', phone: '', cnic: '', address: '', city: '',
+  1351→    credit_limit: 0, notes: '', is_active: true,
+  1352→  });
+  1353→  const profile = getProfile();
+  1354→  const canEditLimits = currentRole === 'owner' || currentRole === 'manager';
+  1355→
+  1356→  useEffect(() => {
+  1357→    // eslint-disable-next-line react-hooks/set-state-in-effect
+  1358→    setCustomers(getCustomers());
+  1359→  }, []);
+  1360→
+  1361→  const handleSave = () => {
+  1362→    if (!form.name.trim() || !form.phone.trim()) {
+  1363→      alert('Name aur phone required hain');
+  1364→      return;
+  1365→    }
+  1366→    if (editId) {
+  1367→      updateCustomer(editId, form);
+  1368→    } else {
+  1369→      addCustomer(form);
+  1370→    }
+  1371→    setCustomers(getCustomers());
+  1372→    setShowForm(false);
+  1373→    setEditId(null);
+  1374→    setForm({ name: '', phone: '', cnic: '', address: '', city: '', credit_limit: 0, notes: '', is_active: true });
+  1375→  };
+  1376→
+  1377→  const handleEdit = (c: Customer) => {
+  1378→    setEditId(c.id);
+  1379→    setForm({
+  1380→      name: c.name, phone: c.phone, cnic: c.cnic || '', address: c.address || '',
+  1381→      city: c.city || '', credit_limit: c.credit_limit, notes: c.notes || '',
+  1382→      is_active: c.is_active,
+  1383→    });
+  1384→    setShowForm(true);
+  1385→  };
+  1386→
+  1387→  const handleDelete = (id: string) => {
+  1388→    if (confirm('Yeh customer delete karein? Iska udhaar record reh jayega lekin customer list se hat jayega.')) {
+  1389→      deleteCustomer(id);
+  1390→      setCustomers(getCustomers());
+  1391→    }
+  1392→  };
+  1393→
+  1394→  const filtered = customers.filter(c =>
+  1395→    c.name.toLowerCase().includes(search.toLowerCase()) ||
+  1396→    c.phone.includes(search) ||
+  1397→    (c.cnic || '').includes(search)
+  1398→  );
+  1399→
+  1400→  // PERF: Batch-compute all outstanding balances ONCE instead of per-customer N+1 reads
+  1401→  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+  1402→  const totalOutstanding = useMemo(() => {
+  1403→    let sum = 0;
+  1404→    for (const v of outstandingMap.values()) sum += v;
+  1405→    return sum;
+  1406→  }, [outstandingMap]);
+  1407→  const totalCreditLimit = customers.reduce((sum, c) => sum + c.credit_limit, 0);
+  1408→
+  1409→  return (
+  1410→    <div className="space-y-4 animate-fade-in">
+  1411→      <div className="flex justify-between items-center flex-wrap gap-2">
+  1412→        <div>
+  1413→          <h2 className="text-lg font-bold text-slate-200">Customers (Udhaar Management)</h2>
+  1414→          <p className="text-xs text-slate-400">Grahak ki list, unka outstanding udhaar, aur credit limits manage karein</p>
+  1415→        </div>
+  1416→        <button onClick={() => { setEditId(null); setForm({ name: '', phone: '', cnic: '', address: '', city: '', credit_limit: 0, notes: '', is_active: true }); setShowForm(true); }} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+  1417→          <Plus className="h-4 w-4" /> Add Customer
+  1418→        </button>
+  1419→      </div>
+  1420→
+  1421→      {/* Summary Cards */}
+  1422→      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  1423→        <div className="immersive-card p-4 rounded-xl">
+  1424→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Customers</span>
+  1425→          <span className="text-lg font-bold text-slate-100 font-mono">{customers.length}</span>
+  1426→        </div>
+  1427→        <div className="immersive-card p-4 rounded-xl">
+  1428→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Outstanding Udhaar</span>
+  1429→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+  1430→        </div>
+  1431→        <div className="immersive-card p-4 rounded-xl">
+  1432→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Credit Limits</span>
+  1433→          <span className="text-lg font-bold text-amber-400 font-mono">{profile.currency} {totalCreditLimit.toLocaleString()}</span>
+  1434→        </div>
+  1435→      </div>
+  1436→
+  1437→      {/* Search */}
+  1438→      <div className="relative">
+  1439→        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+  1440→        <input
+  1441→          type="text"
+  1442→          placeholder="Search by name, phone, or CNIC..."
+  1443→          value={search}
+  1444→          onChange={e => setSearch(e.target.value)}
+  1445→          className="w-full bg-slate-950 border border-slate-800 text-slate-100 pl-10 pr-3 py-2 rounded-lg text-sm focus:outline-none focus:border-brand"
+  1446→        />
+  1447→      </div>
+  1448→
+  1449→      {/* Customer List */}
+  1450→      <div className="immersive-card rounded-xl p-5">
+  1451→        <h3 className="text-sm font-semibold text-slate-200 mb-3">Customer List</h3>
+  1452→        {filtered.length === 0 ? (
+  1453→          <p className="text-center py-8 text-slate-500 text-xs">
+  1454→            {customers.length === 0 ? 'Abhi koi customer nahi hai. "Add Customer" button se naya customer banayein.' : 'No customers match your search.'}
+  1455→          </p>
+  1456→        ) : (
+  1457→          <div className="space-y-2 max-h-96 overflow-y-auto">
+  1458→            {filtered.map(c => {
+  1459→              const outstanding = outstandingMap.get(c.id) || 0;
+  1460→              const overLimit = c.credit_limit > 0 && outstanding > c.credit_limit;
+  1461→              return (
+  1462→                <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  1463→                  <div className="flex justify-between items-start gap-2">
+  1464→                    <div className="flex-1 min-w-0">
+  1465→                      <div className="flex items-center gap-2 flex-wrap">
+  1466→                        <p className="text-xs font-semibold text-slate-200">{c.name}</p>
+  1467→                        {overLimit && (
+  1468→                          <span className="text-[9px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold">OVER LIMIT</span>
+  1469→                        )}
+  1470→                        {!c.is_active && (
+  1471→                          <span className="text-[9px] bg-slate-700/40 text-slate-400 border border-slate-700 px-1.5 py-0.5 rounded font-bold">INACTIVE</span>
+  1472→                        )}
+  1473→                      </div>
+  1474→                      <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-500">
+  1475→                        <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>
+  1476→                        {c.cnic && <span>CNIC: {c.cnic}</span>}
+  1477→                        {c.city && <span>{c.city}</span>}
+  1478→                      </div>
+  1479→                    </div>
+  1480→                    <div className="text-right">
+  1481→                      <p className={`text-sm font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+  1482→                      <p className="text-[9px] text-slate-500">
+  1483→                        {c.credit_limit > 0 ? `Limit: ${profile.currency} ${c.credit_limit.toLocaleString()}` : 'No limit'}
+  1484→                      </p>
+  1485→                    </div>
+  1486→                  </div>
+  1487→                  {canEditLimits && (
+  1488→                    <div className="flex gap-1.5 mt-2 pt-2 border-t border-slate-800/50">
+  1489→                      <button onClick={() => handleEdit(c)} className="text-[10px] bg-slate-800/50 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded flex items-center gap-1 cursor-pointer">
+  1490→                        <Edit className="h-3 w-3" /> Edit
+  1491→                      </button>
+  1492→                      <button onClick={() => handleDelete(c.id)} className="text-[10px] bg-red-500/10 hover:bg-red-500/20 text-red-400 px-2 py-1 rounded flex items-center gap-1 cursor-pointer">
+  1493→                        <Trash2 className="h-3 w-3" /> Delete
+  1494→                      </button>
+  1495→                    </div>
+  1496→                  )}
+  1497→                </div>
+  1498→              );
+  1499→            })}
+  1500→          </div>
+  1501→        )}
+  1502→      </div>
+  1503→
+  1504→      {/* Add/Edit Customer Modal */}
+  1505→      {showForm && (
+  1506→        <Modal title={editId ? 'Edit Customer' : 'Add New Customer'} onClose={() => { setShowForm(false); setEditId(null); }}>
+  1507→          <div className="space-y-3">
+  1508→            <Field label="Customer Name *">
+  1509→              <input type="text" required value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+  1510→                placeholder="e.g. Ahmed Khan"
+  1511→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1512→            </Field>
+  1513→            <Field label="Phone *">
+  1514→              <input type="tel" required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}
+  1515→                placeholder="0300-1234567"
+  1516→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1517→            </Field>
+  1518→            <div className="grid grid-cols-2 gap-3">
+  1519→              <Field label="CNIC (optional)">
+  1520→                <input type="text" value={form.cnic} onChange={e => setForm({...form, cnic: e.target.value})}
+  1521→                  placeholder="35202-1234567-1"
+  1522→                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1523→              </Field>
+  1524→              <Field label={`Credit Limit (${profile.currency})`}>
+  1525→                <input type="number" value={form.credit_limit} onChange={e => setForm({...form, credit_limit: Number(e.target.value)})}
+  1526→                  placeholder="0 = no limit"
+  1527→                  disabled={!canEditLimits}
+  1528→                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand disabled:opacity-50" />
+  1529→                {!canEditLimits && <p className="text-[9px] text-slate-500 mt-0.5">Only Owner/Manager can set credit limits</p>}
+  1530→              </Field>
+  1531→            </div>
+  1532→            <Field label="Address (optional)">
+  1533→              <input type="text" value={form.address} onChange={e => setForm({...form, address: e.target.value})}
+  1534→                placeholder="House #, Street, Area"
+  1535→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1536→            </Field>
+  1537→            <Field label="City (optional)">
+  1538→              <input type="text" value={form.city} onChange={e => setForm({...form, city: e.target.value})}
+  1539→                placeholder="Lahore"
+  1540→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1541→            </Field>
+  1542→            <Field label="Notes (optional)">
+  1543→              <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
+  1544→                placeholder="Any notes about this customer..."
+  1545→                rows={2}
+  1546→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand resize-none" />
+  1547→            </Field>
+  1548→            <button onClick={handleSave} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+  1549→              {editId ? 'Update Customer' : 'Add Customer'}
+  1550→            </button>
+  1551→          </div>
+  1552→        </Modal>
+  1553→      )}
+  1554→    </div>
+  1555→  );
+  1556→}
+  1557→
+  1558→// ============================================================
+  1559→// CUSTOMER LEDGER VIEW
+  1560→// ============================================================
+  1561→// Shows a selected customer's transaction history (credit sales +
+  1562→// payments), outstanding balance, and a "Record Payment" button.
+  1563→// Role access: All roles can view; Owner/Manager see full totals.
+  1564→// ============================================================
+  1565→
+  1566→export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'manager' | 'seller' }) {
+  1567→  const [customers, setCustomers] = useState<Customer[]>([]);
+  1568→  const [selectedId, setSelectedId] = useState<string>('');
+  1569→  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  1570→  const [payForm, setPayForm] = useState({ amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
+  1571→  const profile = getProfile();
+  1572→
+  1573→  useEffect(() => {
+  1574→    const list = getCustomers();
+  1575→    // eslint-disable-next-line react-hooks/set-state-in-effect
+  1576→    setCustomers(list);
+  1577→    if (list.length > 0 && !selectedId) {
+  1578→      // eslint-disable-next-line react-hooks/set-state-in-effect
+  1579→      setSelectedId(list[0].id);
+  1580→    }
+  1581→  }, []);
+  1582→
+  1583→  const selected = customers.find(c => c.id === selectedId);
+  1584→  // PERF: Batch-compute all outstanding balances ONCE
+  1585→  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+  1586→  const outstanding = selected ? (outstandingMap.get(selected.id) || 0) : 0;
+  1587→  const creditSales = selected ? getCustomerCreditSales(selected.id) : [];
+  1588→  const payments = selected ? getCustomerPaymentsById(selected.id) : [];
+  1589→
+  1590→  // Build unified transaction list (sales + payments) sorted by date desc
+  1591→  const transactions: Array<{
+  1592→    date: string; type: 'sale' | 'payment'; description: string;
+  1593→    debit: number; credit: number; ref: string;
+  1594→  }> = [
+  1595→    ...creditSales.map(s => ({
+  1596→      date: s.sale_date, type: 'sale' as const,
+  1597→      description: `Sale ${s.invoice_number} (${s.items?.length || 0} items)`,
+  1598→      debit: s.amount_due || s.total_amount, credit: 0, ref: s.invoice_number,
+  1599→    })),
+  1600→    ...payments.map(p => ({
+  1601→      date: p.payment_date, type: 'payment' as const,
+  1602→      description: `Payment received (${p.payment_method})${p.reference_number ? ' ref: ' + p.reference_number : ''}`,
+  1603→      debit: 0, credit: p.amount, ref: p.id,
+  1604→    })),
+  1605→  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  1606→
+  1607→  const handleRecordPayment = () => {
+  1608→    if (!selected) return;
+  1609→    if (payForm.amount <= 0) { alert('Amount 0 se zyada honi chahiye'); return; }
+  1610→    if (payForm.amount > outstanding) {
+  1611→      if (!confirm(`Amount (${payForm.amount}) outstanding (${outstanding}) se zyada hai. Phir bhi record karein?`)) return;
+  1612→    }
+  1613→    addCustomerPayment({
+  1614→      customer_id: selected.id,
+  1615→      customer_name: selected.name,
+  1616→      amount: payForm.amount,
+  1617→      payment_date: new Date().toISOString().split('T')[0],
+  1618→      payment_method: payForm.payment_method,
+  1619→      reference_number: payForm.reference_number,
+  1620→      notes: payForm.notes,
+  1621→    });
+  1622→    setCustomers(getCustomers()); // refresh to update outstanding
+  1623→    setShowPaymentForm(false);
+  1624→    setPayForm({ amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
+  1625→  };
+  1626→
+  1627→  // Reports: customers sorted by highest outstanding (uses batched Map)
+  1628→  const customersByOutstanding = customers
+  1629→    .map(c => ({ ...c, outstanding: outstandingMap.get(c.id) || 0 }))
+  1630→    .filter(c => c.outstanding > 0)
+  1631→    .sort((a, b) => b.outstanding - a.outstanding);
+  1632→
+  1633→  const totalOutstanding = useMemo(() => {
+  1634→    let sum = 0;
+  1635→    for (const v of outstandingMap.values()) sum += v;
+  1636→    return sum;
+  1637→  }, [outstandingMap]);
+  1638→  const today = new Date();
+  1639→  // Overdue: credit sales with due_date < today and still outstanding
+  1640→  const overdueSales = creditSales.filter(s =>
+  1641→    s.due_date && new Date(s.due_date) < today && (s.amount_due || s.total_amount) > 0
+  1642→  );
+  1643→
+  1644→  return (
+  1645→    <div className="space-y-4 animate-fade-in">
+  1646→      <div className="flex justify-between items-center flex-wrap gap-2">
+  1647→        <div>
+  1648→          <h2 className="text-lg font-bold text-slate-200">Customer Ledger (Udhaar Book)</h2>
+  1649→          <p className="text-xs text-slate-400">Grahak ka transaction history, outstanding balance, aur payments record karein</p>
+  1650→        </div>
+  1651→        {selected && outstanding > 0 && (
+  1652→          <button onClick={() => setShowPaymentForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+  1653→            <Wallet className="h-4 w-4" /> Record Payment
+  1654→          </button>
+  1655→        )}
+  1656→      </div>
+  1657→
+  1658→      {/* Summary Cards */}
+  1659→      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  1660→        <div className="immersive-card p-4 rounded-xl">
+  1661→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Selected Customer Outstanding</span>
+  1662→          <span className={`text-lg font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</span>
+  1663→        </div>
+  1664→        <div className="immersive-card p-4 rounded-xl">
+  1665→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Udhaar (All Customers)</span>
+  1666→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+  1667→        </div>
+  1668→        <div className="immersive-card p-4 rounded-xl">
+  1669→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Overdue Invoices</span>
+  1670→          <span className="text-lg font-bold text-amber-400 font-mono">{overdueSales.length}</span>
+  1671→        </div>
+  1672→      </div>
+  1673→
+  1674→      {/* Customer Selector */}
+  1675→      <div className="immersive-card rounded-xl p-4">
+  1676→        <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Select Customer</label>
+  1677→        <select
+  1678→          value={selectedId}
+  1679→          onChange={e => setSelectedId(e.target.value)}
+  1680→          className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+  1681→        >
+  1682→          <option value="">-- Select Customer --</option>
+  1683→          {customers.map(c => {
+  1684→            const out = outstandingMap.get(c.id) || 0;
+  1685→            return (
+  1686→              <option key={c.id} value={c.id}>
+  1687→                {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : '(Clear)'}
+  1688→              </option>
+  1689→            );
+  1690→          })}
+  1691→        </select>
+  1692→      </div>
+  1693→
+  1694→      {selected ? (
+  1695→        <>
+  1696→          {/* Customer Info */}
+  1697→          <div className="immersive-card rounded-xl p-4">
+  1698→            <div className="flex justify-between items-start">
+  1699→              <div>
+  1700→                <p className="text-sm font-bold text-slate-200">{selected.name}</p>
+  1701→                <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-500">
+  1702→                  <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{selected.phone}</span>
+  1703→                  {selected.cnic && <span>CNIC: {selected.cnic}</span>}
+  1704→                  {selected.city && <span>{selected.city}</span>}
+  1705→                </div>
+  1706→                {selected.credit_limit > 0 && (
+  1707→                  <p className="text-[10px] text-amber-400 mt-1">Credit Limit: {profile.currency} {selected.credit_limit.toLocaleString()}</p>
+  1708→                )}
+  1709→              </div>
+  1710→              <div className="text-right">
+  1711→                <p className="text-[10px] text-slate-400 uppercase font-mono">Outstanding</p>
+  1712→                <p className={`text-xl font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+  1713→              </div>
+  1714→            </div>
+  1715→          </div>
+  1716→
+  1717→          {/* Transaction History */}
+  1718→          <div className="immersive-card rounded-xl p-5">
+  1719→            <h3 className="text-sm font-semibold text-slate-200 mb-3">Transaction History</h3>
+  1720→            {transactions.length === 0 ? (
+  1721→              <p className="text-center py-8 text-slate-500 text-xs">Abhi koi transaction nahi hai. POS se udhaar sale karein ya payment record karein.</p>
+  1722→            ) : (
+  1723→              <div className="overflow-x-auto max-h-96 overflow-y-auto">
+  1724→                <table className="w-full text-xs">
+  1725→                  <thead>
+  1726→                    <tr className="border-b border-slate-800 text-[10px] text-slate-400 uppercase font-mono">
+  1727→                      <th className="text-left p-2">Date</th>
+  1728→                      <th className="text-left p-2">Description</th>
+  1729→                      <th className="text-right p-2 text-red-400">Debit (Udhaar)</th>
+  1730→                      <th className="text-right p-2 text-brand">Credit (Payment)</th>
+  1731→                    </tr>
+  1732→                  </thead>
+  1733→                  <tbody>
+  1734→                    {transactions.map((t, i) => (
+  1735→                      <tr key={i} className="border-b border-slate-800/30">
+  1736→                        <td className="p-2 text-slate-400 font-mono text-[10px]">{new Date(t.date).toLocaleDateString()}</td>
+  1737→                        <td className="p-2 text-slate-200">{t.description}</td>
+  1738→                        <td className="p-2 text-right text-red-400 font-mono">{t.debit > 0 ? t.debit.toLocaleString() : '-'}</td>
+  1739→                        <td className="p-2 text-right text-brand font-mono">{t.credit > 0 ? t.credit.toLocaleString() : '-'}</td>
+  1740→                      </tr>
+  1741→                    ))}
+  1742→                  </tbody>
+  1743→                  <tfoot>
+  1744→                    <tr className="border-t-2 border-slate-700">
+  1745→                      <td colSpan={2} className="p-2 text-right font-bold text-slate-300">Balance:</td>
+  1746→                      <td colSpan={2} className={`p-2 text-right font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</td>
+  1747→                    </tr>
+  1748→                  </tfoot>
+  1749→                </table>
+  1750→              </div>
+  1751→            )}
+  1752→          </div>
+  1753→        </>
+  1754→      ) : (
+  1755→        <div className="immersive-card rounded-xl p-8 text-center">
+  1756→          <Users className="h-10 w-10 mx-auto mb-3 text-slate-600" />
+  1757→          <p className="text-xs text-slate-400">Customer select karein ya naya customer banayein.</p>
+  1758→        </div>
+  1759→      )}
+  1760→
+  1761→      {/* Reports: Customers by Outstanding */}
+  1762→      {customersByOutstanding.length > 0 && (
+  1763→        <div className="immersive-card rounded-xl p-5">
+  1764→          <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+  1765→            <TrendingUp className="h-4 w-4 text-amber-400" /> Customers by Outstanding Udhaar (Report)
+  1766→          </h3>
+  1767→          <div className="space-y-2 max-h-64 overflow-y-auto">
+  1768→            {customersByOutstanding.map((c, i) => (
+  1769→              <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5 flex justify-between items-center">
+  1770→                <div>
+  1771→                  <span className="text-[10px] text-slate-500 font-mono">#{i + 1}</span>
+  1772→                  <span className="text-xs font-semibold text-slate-200 ml-2">{c.name}</span>
+  1773→                  <span className="text-[10px] text-slate-500 ml-2">{c.phone}</span>
+  1774→                </div>
+  1775→                <span className="text-sm font-bold font-mono text-red-400">{profile.currency} {c.outstanding.toLocaleString()}</span>
+  1776→              </div>
+  1777→            ))}
+  1778→          </div>
+  1779→        </div>
+  1780→      )}
+  1781→
+  1782→      {/* Record Payment Modal */}
+  1783→      {showPaymentForm && selected && (
+  1784→        <Modal title={`Record Payment — ${selected.name}`} onClose={() => setShowPaymentForm(false)}>
+  1785→          <div className="space-y-3">
+  1786→            <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 text-center">
+  1787→              <p className="text-[10px] text-slate-400 uppercase font-mono">Current Outstanding</p>
+  1788→              <p className="text-xl font-bold text-red-400 font-mono">{profile.currency} {outstanding.toLocaleString()}</p>
+  1789→            </div>
+  1790→            <Field label={`Payment Amount (${profile.currency})`}>
+  1791→              <input type="number" value={payForm.amount} onChange={e => setPayForm({...payForm, amount: Number(e.target.value)})}
+  1792→                placeholder="Enter amount"
+  1793→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand" />
+  1794→            </Field>
+  1795→            <Field label="Payment Method">
+  1796→              <select value={payForm.payment_method} onChange={e => setPayForm({...payForm, payment_method: e.target.value as any})}
+  1797→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand">
+  1798→                <option value="cash">Cash</option>
+  1799→                <option value="card">Card</option>
+  1800→                <option value="upi">UPI / Transfer</option>
+  1801→                <option value="easypaisa">EasyPaisa</option>
+  1802→                <option value="bank_transfer">Bank Transfer</option>
+  1803→              </select>
+  1804→            </Field>
+  1805→            <Field label="Reference # (optional)">
+  1806→              <input type="text" value={payForm.reference_number} onChange={e => setPayForm({...payForm, reference_number: e.target.value})}
+  1807→                placeholder="Transaction ID / Receipt #"
+  1808→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1809→            </Field>
+  1810→            <Field label="Notes (optional)">
+  1811→              <input type="text" value={payForm.notes} onChange={e => setPayForm({...payForm, notes: e.target.value})}
+  1812→                placeholder="Any notes..."
+  1813→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1814→            </Field>
+  1815→            <button onClick={handleRecordPayment} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+  1816→              Record Payment
+  1817→            </button>
+  1818→          </div>
+  1819→        </Modal>
+  1820→      )}
+  1821→    </div>
+  1822→  );
+  1823→}
+  1824→
+  1825→// ============================================================
+  1826→// ============================================================
+  1827→// FBR TIER-1 POS INTEGRATION (Settings + Reporting)
+  1828→// ============================================================
+  1829→// HONEST SCOPE: This is a configurable module. Store owners enter their
+  1830→// own FBR credentials (NTN, STRN, POS ID, API token) once they have them.
+  1831→// Without credentials, the system works normally (FBR reporting is skipped).
+  1832→// The actual FBR API call cannot be tested without real FBR registration.
+  1833→// ============================================================
+  1834→
+  1835→export function FBRSettingsView() {
+  1836→  const [profile, setProfile] = useState(getProfile());
+  1837→  const [fbrEnabled, setFbrEnabled] = useState(!!profile.fbr_ntn);
+  1838→  const [saving, setSaving] = useState(false);
+  1839→  const [testResult, setTestResult] = useState<string | null>(null);
+  1840→
+  1841→  const handleSave = () => {
+  1842→    setSaving(true);
+  1843→    saveProfile(profile);
+  1844→    setFbrEnabled(!!profile.fbr_ntn);
+  1845→    setTimeout(() => {
+  1846→      setSaving(false);
+  1847→      alert('FBR settings saved. ' + (profile.fbr_ntn ? 'FBR reporting is now ACTIVE.' : 'FBR reporting is DISABLED.'));
+  1848→    }, 500);
+  1849→  };
+  1850→
+  1851→  return (
+  1852→    <div className="space-y-4 animate-fade-in">
+  1853→      <div>
+  1854→        <h2 className="text-lg font-bold text-slate-200">FBR Tier-1 POS Integration</h2>
+  1855→        <p className="text-xs text-slate-400">Pakistan Federal Board of Revenue — real-time invoice reporting (optional per store)</p>
+  1856→      </div>
+  1857→
+  1858→      {/* Status Banner */}
+  1859→      <div className={`immersive-card rounded-xl p-4 border ${fbrEnabled ? 'border-brand/30 bg-brand/5' : 'border-slate-700 bg-slate-950/40'}`}>
+  1860→        <div className="flex items-center gap-3">
+  1861→          <div className={`p-2.5 rounded-lg ${fbrEnabled ? 'bg-brand/10 text-brand' : 'bg-slate-800 text-slate-400'}`}>
+  1862→            <CheckCircle className="h-5 w-5" />
+  1863→          </div>
+  1864→          <div>
+  1865→            <p className="text-sm font-bold text-slate-200">
+  1866→              {fbrEnabled ? 'FBR Reporting: ACTIVE' : 'FBR Reporting: DISABLED'}
+  1867→            </p>
+  1868→            <p className="text-[10px] text-slate-400">
+  1869→              {fbrEnabled
+  1870→                ? `NTN: ${profile.fbr_ntn} | POS ID: ${profile.fbr_pos_id || 'Not set'} | Type: ${profile.fbr_pos_type || 'tier-1'}`
+  1871→                : 'System works normally without FBR. Configure credentials below to enable.'}
+  1872→            </p>
+  1873→          </div>
+  1874→        </div>
+  1875→      </div>
+  1876→
+  1877→      {/* Important Note */}
+  1878→      <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+  1879→        <p className="text-[10px] text-amber-400 font-bold mb-1">⚠️ IMPORTANT — Read before configuring:</p>
+  1880→        <ul className="text-[10px] text-slate-400 space-y-0.5 list-disc list-inside">
+  1881→          <li>FBR Tier-1 integration requires your business to be NTN/STRN registered with FBR.</li>
+  1882→          <li>You must enroll your POS at FBR's portal and get an API token.</li>
+  1883→          <li>Each invoice will be reported to FBR in real-time with a unique FBR invoice number + QR code.</li>
+  1884→          <li>This is an OPTIONAL module — not all stores need Tier-1 compliance immediately.</li>
+  1885→          <li>The API endpoint URL may need updating based on FBR's latest documentation.</li>
+  1886→        </ul>
+  1887→      </div>
+  1888→
+  1889→      {/* FBR Credentials Form */}
+  1890→      <div className="immersive-card rounded-xl p-5 space-y-3">
+  1891→        <h3 className="text-sm font-semibold text-slate-200">FBR Credentials</h3>
+  1892→        <Field label="NTN (National Tax Number) *">
+  1893→          <input
+  1894→            type="text"
+  1895→            value={profile.fbr_ntn || ''}
+  1896→            onChange={e => setProfile({...profile, fbr_ntn: e.target.value})}
+  1897→            placeholder="e.g. 1234567-8"
+  1898→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1899→          />
+  1900→        </Field>
+  1901→        <div className="grid grid-cols-2 gap-3">
+  1902→          <Field label="STRN (Sales Tax Reg. No.)">
+  1903→            <input
+  1904→              type="text"
+  1905→              value={profile.fbr_strn || ''}
+  1906→              onChange={e => setProfile({...profile, fbr_strn: e.target.value})}
+  1907→              placeholder="e.g. 1234567890123"
+  1908→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1909→            />
+  1910→          </Field>
+  1911→          <Field label="POS ID (from FBR)">
+  1912→            <input
+  1913→              type="text"
+  1914→              value={profile.fbr_pos_id || ''}
+  1915→              onChange={e => setProfile({...profile, fbr_pos_id: e.target.value})}
+  1916→              placeholder="e.g. POS-001234"
+  1917→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1918→            />
+  1919→          </Field>
+  1920→        </div>
+  1921→        <Field label="API Token (from FBR portal)">
+  1922→          <input
+  1923→            type="password"
+  1924→            value={profile.fbr_api_token || ''}
+  1925→            onChange={e => setProfile({...profile, fbr_api_token: e.target.value})}
+  1926→            placeholder="Enter FBR API token"
+  1927→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1928→          />
+  1929→        </Field>
+  1930→        <Field label="POS Type">
+  1931→          <select
+  1932→            value={profile.fbr_pos_type || 'tier-1'}
+  1933→            onChange={e => setProfile({...profile, fbr_pos_type: e.target.value as 'tier-1' | 'tier-2'})}
+  1934→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand"
+  1935→          >
+  1936→            <option value="tier-1">Tier-1 (Real-time reporting — integrated POS)</option>
+  1937→            <option value="tier-2">Tier-2 (Periodic reporting — standalone POS)</option>
+  1938→          </select>
+  1939→        </Field>
+  1940→        <button
+  1941→          onClick={handleSave}
+  1942→          disabled={saving}
+  1943→          className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer disabled:opacity-50"
+  1944→        >
+  1945→          {saving ? 'Saving...' : 'Save FBR Settings'}
+  1946→        </button>
+  1947→      </div>
+  1948→
+  1949→      {/* Test Connection */}
+  1950→      {fbrEnabled && (
+  1951→        <div className="immersive-card rounded-xl p-4">
+  1952→          <h3 className="text-sm font-semibold text-slate-200 mb-2">Test FBR Connection</h3>
+  1953→          <p className="text-[10px] text-slate-400 mb-2">Sends a test request to verify credentials. NOTE: Will fail with placeholder API URL — real FBR URL needed.</p>
+  1954→          <button
+  1955→            onClick={async () => {
+  1956→              setTestResult('Testing...');
+  1957→              try {
+  1958→                const res = await authFetch('/api/pharma/fbr', {
+  1959→                  method: 'POST',
+  1960→                  body: JSON.stringify({
+  1961→                    profile,
+  1962→                    sale: { invoice_number: 'TEST-001', invoice_date: new Date().toISOString(), total_amount: 0, tax_amount: 0, items: [] },
+  1963→                  }),
+  1964→                });
+  1965→                const json = await res.json();
+  1966→                setTestResult(JSON.stringify(json, null, 2));
+  1967→              } catch (err: any) {
+  1968→                setTestResult('Error: ' + err.message);
+  1969→              }
+  1970→            }}
+  1971→            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+  1972→          >
+  1973→            Send Test Request
+  1974→          </button>
+  1975→          {testResult && (
+  1976→            <pre className="mt-2 bg-slate-950 border border-slate-800 p-2 rounded text-[10px] text-slate-400 max-h-40 overflow-y-auto whitespace-pre-wrap">{testResult}</pre>
+  1977→          )}
+  1978→        </div>
+  1979→      )}
+  1980→    </div>
+  1981→  );
+  1982→}
+  1983→
+  1984→// ============================================================
+  1985→// INVENTORY FINANCING (Data/Reporting Layer + Coming Soon)
+  1986→// ============================================================
+  1987→// HONEST SCOPE: "Inventory Financing" (short-term credit/loans to buy
+  1988→// stock) requires a real financial partner (bank, NBFC, fintech). This
+  1989→// is NOT something that can be "coded" alone.
+  1990→//
+  1991→// What IS built: A data/reporting layer showing metrics a future lending
+  1992→// partner would want to see (inventory turnover, monthly revenue, stock
+  1993→// value). Plus an honest "Coming Soon" placeholder.
+  1994→//
+  1995→// What is NOT built: No fake "Apply for Financing" buttons that don't
+  1996→// connect to anything real — that would mislead customers.
+  1997→// ============================================================
+  1998→
+  1999→export function InventoryFinancingView() {
+  2000→  const [sales] = useState(getSales());
+
+[showing lines 1-2000 of 2287; use offset=2001 with limit to continue reading]

@@ -187,17 +187,25 @@
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* Print styles for invoices */
+/* Print styles for invoices — fixed: no top cutoff, center-aligned */
 @media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
   .print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    background: white !important;
-    color: black !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 24rem !important;
+    max-width: 90% !important;
+    margin: 8mm auto 0 auto !important; /* top breathing room + horizontal centering */
+    padding: 6mm 8mm !important;
+    background: #fff !important;
+    color: #000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
   .no-print { display: none !important; }
 }

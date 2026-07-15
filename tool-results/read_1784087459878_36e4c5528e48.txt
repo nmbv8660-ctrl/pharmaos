@@ -1,0 +1,722 @@
+  1566→export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'manager' | 'seller' }) {
+  1567→  const [customers, setCustomers] = useState<Customer[]>([]);
+  1568→  const [selectedId, setSelectedId] = useState<string>('');
+  1569→  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  1570→  const [payForm, setPayForm] = useState({ amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
+  1571→  const profile = getProfile();
+  1572→
+  1573→  useEffect(() => {
+  1574→    const list = getCustomers();
+  1575→    // eslint-disable-next-line react-hooks/set-state-in-effect
+  1576→    setCustomers(list);
+  1577→    if (list.length > 0 && !selectedId) {
+  1578→      // eslint-disable-next-line react-hooks/set-state-in-effect
+  1579→      setSelectedId(list[0].id);
+  1580→    }
+  1581→  }, []);
+  1582→
+  1583→  const selected = customers.find(c => c.id === selectedId);
+  1584→  // PERF: Batch-compute all outstanding balances ONCE
+  1585→  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+  1586→  const outstanding = selected ? (outstandingMap.get(selected.id) || 0) : 0;
+  1587→  const creditSales = selected ? getCustomerCreditSales(selected.id) : [];
+  1588→  const payments = selected ? getCustomerPaymentsById(selected.id) : [];
+  1589→
+  1590→  // Build unified transaction list (sales + payments) sorted by date desc
+  1591→  const transactions: Array<{
+  1592→    date: string; type: 'sale' | 'payment'; description: string;
+  1593→    debit: number; credit: number; ref: string;
+  1594→  }> = [
+  1595→    ...creditSales.map(s => ({
+  1596→      date: s.sale_date, type: 'sale' as const,
+  1597→      description: `Sale ${s.invoice_number} (${s.items?.length || 0} items)`,
+  1598→      debit: s.amount_due || s.total_amount, credit: 0, ref: s.invoice_number,
+  1599→    })),
+  1600→    ...payments.map(p => ({
+  1601→      date: p.payment_date, type: 'payment' as const,
+  1602→      description: `Payment received (${p.payment_method})${p.reference_number ? ' ref: ' + p.reference_number : ''}`,
+  1603→      debit: 0, credit: p.amount, ref: p.id,
+  1604→    })),
+  1605→  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  1606→
+  1607→  const handleRecordPayment = () => {
+  1608→    if (!selected) return;
+  1609→    if (payForm.amount <= 0) { alert('Amount 0 se zyada honi chahiye'); return; }
+  1610→    if (payForm.amount > outstanding) {
+  1611→      if (!confirm(`Amount (${payForm.amount}) outstanding (${outstanding}) se zyada hai. Phir bhi record karein?`)) return;
+  1612→    }
+  1613→    addCustomerPayment({
+  1614→      customer_id: selected.id,
+  1615→      customer_name: selected.name,
+  1616→      amount: payForm.amount,
+  1617→      payment_date: new Date().toISOString().split('T')[0],
+  1618→      payment_method: payForm.payment_method,
+  1619→      reference_number: payForm.reference_number,
+  1620→      notes: payForm.notes,
+  1621→    });
+  1622→    setCustomers(getCustomers()); // refresh to update outstanding
+  1623→    setShowPaymentForm(false);
+  1624→    setPayForm({ amount: 0, payment_method: 'cash', reference_number: '', notes: '' });
+  1625→  };
+  1626→
+  1627→  // Reports: customers sorted by highest outstanding (uses batched Map)
+  1628→  const customersByOutstanding = customers
+  1629→    .map(c => ({ ...c, outstanding: outstandingMap.get(c.id) || 0 }))
+  1630→    .filter(c => c.outstanding > 0)
+  1631→    .sort((a, b) => b.outstanding - a.outstanding);
+  1632→
+  1633→  const totalOutstanding = useMemo(() => {
+  1634→    let sum = 0;
+  1635→    for (const v of outstandingMap.values()) sum += v;
+  1636→    return sum;
+  1637→  }, [outstandingMap]);
+  1638→  const today = new Date();
+  1639→  // Overdue: credit sales with due_date < today and still outstanding
+  1640→  const overdueSales = creditSales.filter(s =>
+  1641→    s.due_date && new Date(s.due_date) < today && (s.amount_due || s.total_amount) > 0
+  1642→  );
+  1643→
+  1644→  return (
+  1645→    <div className="space-y-4 animate-fade-in">
+  1646→      <div className="flex justify-between items-center flex-wrap gap-2">
+  1647→        <div>
+  1648→          <h2 className="text-lg font-bold text-slate-200">Customer Ledger (Udhaar Book)</h2>
+  1649→          <p className="text-xs text-slate-400">Grahak ka transaction history, outstanding balance, aur payments record karein</p>
+  1650→        </div>
+  1651→        {selected && outstanding > 0 && (
+  1652→          <button onClick={() => setShowPaymentForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+  1653→            <Wallet className="h-4 w-4" /> Record Payment
+  1654→          </button>
+  1655→        )}
+  1656→      </div>
+  1657→
+  1658→      {/* Summary Cards */}
+  1659→      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  1660→        <div className="immersive-card p-4 rounded-xl">
+  1661→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Selected Customer Outstanding</span>
+  1662→          <span className={`text-lg font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</span>
+  1663→        </div>
+  1664→        <div className="immersive-card p-4 rounded-xl">
+  1665→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Udhaar (All Customers)</span>
+  1666→          <span className="text-lg font-bold text-red-400 font-mono">{profile.currency} {totalOutstanding.toLocaleString()}</span>
+  1667→        </div>
+  1668→        <div className="immersive-card p-4 rounded-xl">
+  1669→          <span className="text-[10px] text-slate-400 uppercase font-mono block">Overdue Invoices</span>
+  1670→          <span className="text-lg font-bold text-amber-400 font-mono">{overdueSales.length}</span>
+  1671→        </div>
+  1672→      </div>
+  1673→
+  1674→      {/* Customer Selector */}
+  1675→      <div className="immersive-card rounded-xl p-4">
+  1676→        <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Select Customer</label>
+  1677→        <select
+  1678→          value={selectedId}
+  1679→          onChange={e => setSelectedId(e.target.value)}
+  1680→          className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+  1681→        >
+  1682→          <option value="">-- Select Customer --</option>
+  1683→          {customers.map(c => {
+  1684→            const out = outstandingMap.get(c.id) || 0;
+  1685→            return (
+  1686→              <option key={c.id} value={c.id}>
+  1687→                {c.name} — {c.phone} {out > 0 ? `(Udhaar: ${profile.currency} ${out.toLocaleString()})` : '(Clear)'}
+  1688→              </option>
+  1689→            );
+  1690→          })}
+  1691→        </select>
+  1692→      </div>
+  1693→
+  1694→      {selected ? (
+  1695→        <>
+  1696→          {/* Customer Info */}
+  1697→          <div className="immersive-card rounded-xl p-4">
+  1698→            <div className="flex justify-between items-start">
+  1699→              <div>
+  1700→                <p className="text-sm font-bold text-slate-200">{selected.name}</p>
+  1701→                <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-500">
+  1702→                  <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{selected.phone}</span>
+  1703→                  {selected.cnic && <span>CNIC: {selected.cnic}</span>}
+  1704→                  {selected.city && <span>{selected.city}</span>}
+  1705→                </div>
+  1706→                {selected.credit_limit > 0 && (
+  1707→                  <p className="text-[10px] text-amber-400 mt-1">Credit Limit: {profile.currency} {selected.credit_limit.toLocaleString()}</p>
+  1708→                )}
+  1709→              </div>
+  1710→              <div className="text-right">
+  1711→                <p className="text-[10px] text-slate-400 uppercase font-mono">Outstanding</p>
+  1712→                <p className={`text-xl font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</p>
+  1713→              </div>
+  1714→            </div>
+  1715→          </div>
+  1716→
+  1717→          {/* Transaction History */}
+  1718→          <div className="immersive-card rounded-xl p-5">
+  1719→            <h3 className="text-sm font-semibold text-slate-200 mb-3">Transaction History</h3>
+  1720→            {transactions.length === 0 ? (
+  1721→              <p className="text-center py-8 text-slate-500 text-xs">Abhi koi transaction nahi hai. POS se udhaar sale karein ya payment record karein.</p>
+  1722→            ) : (
+  1723→              <div className="overflow-x-auto max-h-96 overflow-y-auto">
+  1724→                <table className="w-full text-xs">
+  1725→                  <thead>
+  1726→                    <tr className="border-b border-slate-800 text-[10px] text-slate-400 uppercase font-mono">
+  1727→                      <th className="text-left p-2">Date</th>
+  1728→                      <th className="text-left p-2">Description</th>
+  1729→                      <th className="text-right p-2 text-red-400">Debit (Udhaar)</th>
+  1730→                      <th className="text-right p-2 text-brand">Credit (Payment)</th>
+  1731→                    </tr>
+  1732→                  </thead>
+  1733→                  <tbody>
+  1734→                    {transactions.map((t, i) => (
+  1735→                      <tr key={i} className="border-b border-slate-800/30">
+  1736→                        <td className="p-2 text-slate-400 font-mono text-[10px]">{new Date(t.date).toLocaleDateString()}</td>
+  1737→                        <td className="p-2 text-slate-200">{t.description}</td>
+  1738→                        <td className="p-2 text-right text-red-400 font-mono">{t.debit > 0 ? t.debit.toLocaleString() : '-'}</td>
+  1739→                        <td className="p-2 text-right text-brand font-mono">{t.credit > 0 ? t.credit.toLocaleString() : '-'}</td>
+  1740→                      </tr>
+  1741→                    ))}
+  1742→                  </tbody>
+  1743→                  <tfoot>
+  1744→                    <tr className="border-t-2 border-slate-700">
+  1745→                      <td colSpan={2} className="p-2 text-right font-bold text-slate-300">Balance:</td>
+  1746→                      <td colSpan={2} className={`p-2 text-right font-bold font-mono ${outstanding > 0 ? 'text-red-400' : 'text-brand'}`}>{profile.currency} {outstanding.toLocaleString()}</td>
+  1747→                    </tr>
+  1748→                  </tfoot>
+  1749→                </table>
+  1750→              </div>
+  1751→            )}
+  1752→          </div>
+  1753→        </>
+  1754→      ) : (
+  1755→        <div className="immersive-card rounded-xl p-8 text-center">
+  1756→          <Users className="h-10 w-10 mx-auto mb-3 text-slate-600" />
+  1757→          <p className="text-xs text-slate-400">Customer select karein ya naya customer banayein.</p>
+  1758→        </div>
+  1759→      )}
+  1760→
+  1761→      {/* Reports: Customers by Outstanding */}
+  1762→      {customersByOutstanding.length > 0 && (
+  1763→        <div className="immersive-card rounded-xl p-5">
+  1764→          <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+  1765→            <TrendingUp className="h-4 w-4 text-amber-400" /> Customers by Outstanding Udhaar (Report)
+  1766→          </h3>
+  1767→          <div className="space-y-2 max-h-64 overflow-y-auto">
+  1768→            {customersByOutstanding.map((c, i) => (
+  1769→              <div key={c.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5 flex justify-between items-center">
+  1770→                <div>
+  1771→                  <span className="text-[10px] text-slate-500 font-mono">#{i + 1}</span>
+  1772→                  <span className="text-xs font-semibold text-slate-200 ml-2">{c.name}</span>
+  1773→                  <span className="text-[10px] text-slate-500 ml-2">{c.phone}</span>
+  1774→                </div>
+  1775→                <span className="text-sm font-bold font-mono text-red-400">{profile.currency} {c.outstanding.toLocaleString()}</span>
+  1776→              </div>
+  1777→            ))}
+  1778→          </div>
+  1779→        </div>
+  1780→      )}
+  1781→
+  1782→      {/* Record Payment Modal */}
+  1783→      {showPaymentForm && selected && (
+  1784→        <Modal title={`Record Payment — ${selected.name}`} onClose={() => setShowPaymentForm(false)}>
+  1785→          <div className="space-y-3">
+  1786→            <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 text-center">
+  1787→              <p className="text-[10px] text-slate-400 uppercase font-mono">Current Outstanding</p>
+  1788→              <p className="text-xl font-bold text-red-400 font-mono">{profile.currency} {outstanding.toLocaleString()}</p>
+  1789→            </div>
+  1790→            <Field label={`Payment Amount (${profile.currency})`}>
+  1791→              <input type="number" value={payForm.amount} onChange={e => setPayForm({...payForm, amount: Number(e.target.value)})}
+  1792→                placeholder="Enter amount"
+  1793→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand" />
+  1794→            </Field>
+  1795→            <Field label="Payment Method">
+  1796→              <select value={payForm.payment_method} onChange={e => setPayForm({...payForm, payment_method: e.target.value as any})}
+  1797→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand">
+  1798→                <option value="cash">Cash</option>
+  1799→                <option value="card">Card</option>
+  1800→                <option value="upi">UPI / Transfer</option>
+  1801→                <option value="easypaisa">EasyPaisa</option>
+  1802→                <option value="bank_transfer">Bank Transfer</option>
+  1803→              </select>
+  1804→            </Field>
+  1805→            <Field label="Reference # (optional)">
+  1806→              <input type="text" value={payForm.reference_number} onChange={e => setPayForm({...payForm, reference_number: e.target.value})}
+  1807→                placeholder="Transaction ID / Receipt #"
+  1808→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1809→            </Field>
+  1810→            <Field label="Notes (optional)">
+  1811→              <input type="text" value={payForm.notes} onChange={e => setPayForm({...payForm, notes: e.target.value})}
+  1812→                placeholder="Any notes..."
+  1813→                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" />
+  1814→            </Field>
+  1815→            <button onClick={handleRecordPayment} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">
+  1816→              Record Payment
+  1817→            </button>
+  1818→          </div>
+  1819→        </Modal>
+  1820→      )}
+  1821→    </div>
+  1822→  );
+  1823→}
+  1824→
+  1825→// ============================================================
+  1826→// ============================================================
+  1827→// FBR TIER-1 POS INTEGRATION (Settings + Reporting)
+  1828→// ============================================================
+  1829→// HONEST SCOPE: This is a configurable module. Store owners enter their
+  1830→// own FBR credentials (NTN, STRN, POS ID, API token) once they have them.
+  1831→// Without credentials, the system works normally (FBR reporting is skipped).
+  1832→// The actual FBR API call cannot be tested without real FBR registration.
+  1833→// ============================================================
+  1834→
+  1835→export function FBRSettingsView() {
+  1836→  const [profile, setProfile] = useState(getProfile());
+  1837→  const [fbrEnabled, setFbrEnabled] = useState(!!profile.fbr_ntn);
+  1838→  const [saving, setSaving] = useState(false);
+  1839→  const [testResult, setTestResult] = useState<string | null>(null);
+  1840→
+  1841→  const handleSave = () => {
+  1842→    setSaving(true);
+  1843→    saveProfile(profile);
+  1844→    setFbrEnabled(!!profile.fbr_ntn);
+  1845→    setTimeout(() => {
+  1846→      setSaving(false);
+  1847→      alert('FBR settings saved. ' + (profile.fbr_ntn ? 'FBR reporting is now ACTIVE.' : 'FBR reporting is DISABLED.'));
+  1848→    }, 500);
+  1849→  };
+  1850→
+  1851→  return (
+  1852→    <div className="space-y-4 animate-fade-in">
+  1853→      <div>
+  1854→        <h2 className="text-lg font-bold text-slate-200">FBR Tier-1 POS Integration</h2>
+  1855→        <p className="text-xs text-slate-400">Pakistan Federal Board of Revenue — real-time invoice reporting (optional per store)</p>
+  1856→      </div>
+  1857→
+  1858→      {/* Status Banner */}
+  1859→      <div className={`immersive-card rounded-xl p-4 border ${fbrEnabled ? 'border-brand/30 bg-brand/5' : 'border-slate-700 bg-slate-950/40'}`}>
+  1860→        <div className="flex items-center gap-3">
+  1861→          <div className={`p-2.5 rounded-lg ${fbrEnabled ? 'bg-brand/10 text-brand' : 'bg-slate-800 text-slate-400'}`}>
+  1862→            <CheckCircle className="h-5 w-5" />
+  1863→          </div>
+  1864→          <div>
+  1865→            <p className="text-sm font-bold text-slate-200">
+  1866→              {fbrEnabled ? 'FBR Reporting: ACTIVE' : 'FBR Reporting: DISABLED'}
+  1867→            </p>
+  1868→            <p className="text-[10px] text-slate-400">
+  1869→              {fbrEnabled
+  1870→                ? `NTN: ${profile.fbr_ntn} | POS ID: ${profile.fbr_pos_id || 'Not set'} | Type: ${profile.fbr_pos_type || 'tier-1'}`
+  1871→                : 'System works normally without FBR. Configure credentials below to enable.'}
+  1872→            </p>
+  1873→          </div>
+  1874→        </div>
+  1875→      </div>
+  1876→
+  1877→      {/* Important Note */}
+  1878→      <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+  1879→        <p className="text-[10px] text-amber-400 font-bold mb-1">⚠️ IMPORTANT — Read before configuring:</p>
+  1880→        <ul className="text-[10px] text-slate-400 space-y-0.5 list-disc list-inside">
+  1881→          <li>FBR Tier-1 integration requires your business to be NTN/STRN registered with FBR.</li>
+  1882→          <li>You must enroll your POS at FBR's portal and get an API token.</li>
+  1883→          <li>Each invoice will be reported to FBR in real-time with a unique FBR invoice number + QR code.</li>
+  1884→          <li>This is an OPTIONAL module — not all stores need Tier-1 compliance immediately.</li>
+  1885→          <li>The API endpoint URL may need updating based on FBR's latest documentation.</li>
+  1886→        </ul>
+  1887→      </div>
+  1888→
+  1889→      {/* FBR Credentials Form */}
+  1890→      <div className="immersive-card rounded-xl p-5 space-y-3">
+  1891→        <h3 className="text-sm font-semibold text-slate-200">FBR Credentials</h3>
+  1892→        <Field label="NTN (National Tax Number) *">
+  1893→          <input
+  1894→            type="text"
+  1895→            value={profile.fbr_ntn || ''}
+  1896→            onChange={e => setProfile({...profile, fbr_ntn: e.target.value})}
+  1897→            placeholder="e.g. 1234567-8"
+  1898→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1899→          />
+  1900→        </Field>
+  1901→        <div className="grid grid-cols-2 gap-3">
+  1902→          <Field label="STRN (Sales Tax Reg. No.)">
+  1903→            <input
+  1904→              type="text"
+  1905→              value={profile.fbr_strn || ''}
+  1906→              onChange={e => setProfile({...profile, fbr_strn: e.target.value})}
+  1907→              placeholder="e.g. 1234567890123"
+  1908→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1909→            />
+  1910→          </Field>
+  1911→          <Field label="POS ID (from FBR)">
+  1912→            <input
+  1913→              type="text"
+  1914→              value={profile.fbr_pos_id || ''}
+  1915→              onChange={e => setProfile({...profile, fbr_pos_id: e.target.value})}
+  1916→              placeholder="e.g. POS-001234"
+  1917→              className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1918→            />
+  1919→          </Field>
+  1920→        </div>
+  1921→        <Field label="API Token (from FBR portal)">
+  1922→          <input
+  1923→            type="password"
+  1924→            value={profile.fbr_api_token || ''}
+  1925→            onChange={e => setProfile({...profile, fbr_api_token: e.target.value})}
+  1926→            placeholder="Enter FBR API token"
+  1927→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand font-mono"
+  1928→          />
+  1929→        </Field>
+  1930→        <Field label="POS Type">
+  1931→          <select
+  1932→            value={profile.fbr_pos_type || 'tier-1'}
+  1933→            onChange={e => setProfile({...profile, fbr_pos_type: e.target.value as 'tier-1' | 'tier-2'})}
+  1934→            className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand"
+  1935→          >
+  1936→            <option value="tier-1">Tier-1 (Real-time reporting — integrated POS)</option>
+  1937→            <option value="tier-2">Tier-2 (Periodic reporting — standalone POS)</option>
+  1938→          </select>
+  1939→        </Field>
+  1940→        <button
+  1941→          onClick={handleSave}
+  1942→          disabled={saving}
+  1943→          className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer disabled:opacity-50"
+  1944→        >
+  1945→          {saving ? 'Saving...' : 'Save FBR Settings'}
+  1946→        </button>
+  1947→      </div>
+  1948→
+  1949→      {/* Test Connection */}
+  1950→      {fbrEnabled && (
+  1951→        <div className="immersive-card rounded-xl p-4">
+  1952→          <h3 className="text-sm font-semibold text-slate-200 mb-2">Test FBR Connection</h3>
+  1953→          <p className="text-[10px] text-slate-400 mb-2">Sends a test request to verify credentials. NOTE: Will fail with placeholder API URL — real FBR URL needed.</p>
+  1954→          <button
+  1955→            onClick={async () => {
+  1956→              setTestResult('Testing...');
+  1957→              try {
+  1958→                const res = await authFetch('/api/pharma/fbr', {
+  1959→                  method: 'POST',
+  1960→                  body: JSON.stringify({
+  1961→                    profile,
+  1962→                    sale: { invoice_number: 'TEST-001', invoice_date: new Date().toISOString(), total_amount: 0, tax_amount: 0, items: [] },
+  1963→                  }),
+  1964→                });
+  1965→                const json = await res.json();
+  1966→                setTestResult(JSON.stringify(json, null, 2));
+  1967→              } catch (err: any) {
+  1968→                setTestResult('Error: ' + err.message);
+  1969→              }
+  1970→            }}
+  1971→            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+  1972→          >
+  1973→            Send Test Request
+  1974→          </button>
+  1975→          {testResult && (
+  1976→            <pre className="mt-2 bg-slate-950 border border-slate-800 p-2 rounded text-[10px] text-slate-400 max-h-40 overflow-y-auto whitespace-pre-wrap">{testResult}</pre>
+  1977→          )}
+  1978→        </div>
+  1979→      )}
+  1980→    </div>
+  1981→  );
+  1982→}
+  1983→
+  1984→// ============================================================
+  1985→// INVENTORY FINANCING (Data/Reporting Layer + Coming Soon)
+  1986→// ============================================================
+  1987→// HONEST SCOPE: "Inventory Financing" (short-term credit/loans to buy
+  1988→// stock) requires a real financial partner (bank, NBFC, fintech). This
+  1989→// is NOT something that can be "coded" alone.
+  1990→//
+  1991→// What IS built: A data/reporting layer showing metrics a future lending
+  1992→// partner would want to see (inventory turnover, monthly revenue, stock
+  1993→// value). Plus an honest "Coming Soon" placeholder.
+  1994→//
+  1995→// What is NOT built: No fake "Apply for Financing" buttons that don't
+  1996→// connect to anything real — that would mislead customers.
+  1997→// ============================================================
+  1998→
+  1999→export function InventoryFinancingView() {
+  2000→  const [sales] = useState(getSales());
+  2001→  const [medicines] = useState(getMedicines());
+  2002→  const [inventory] = useState(getInventory());
+  2003→  const profile = getProfile();
+  2004→  const currency = profile.currency || 'PKR';
+  2005→
+  2006→  // Calculate financing-eligibility metrics
+  2007→  const metrics = useMemo(() => {
+  2008→    const totalStockValue = inventory.reduce((s, i) => s + (i.quantity * i.purchase_price), 0);
+  2009→    const totalRevenue = sales.reduce((s, sale) => s + sale.total_amount, 0);
+  2010→
+  2011→    // Monthly average revenue (last 3 months or all available)
+  2012→    const now = Date.now();
+  2013→    const threeMonthsAgo = now - (90 * 24 * 60 * 60 * 1000);
+  2014→    const recentSales = sales.filter(s => new Date(s.sale_date).getTime() > threeMonthsAgo);
+  2015→    const recentRevenue = recentSales.reduce((s, sale) => s + sale.total_amount, 0);
+  2016→    const avgMonthlyRevenue = recentSales.length > 0 ? recentRevenue / 3 : 0;
+  2017→
+  2018→    // Inventory turnover (cost of goods sold / average inventory)
+  2019→    // Simplified: monthly sales / stock value
+  2020→    const monthlyCOGS = recentRevenue * 0.85; // approximate COGS as 85% of revenue
+  2021→    const inventoryTurnover = totalStockValue > 0 ? (monthlyCOGS / totalStockValue) : 0;
+  2022→
+  2023→    // Active SKUs (medicines with stock > 0)
+  2024→    const activeSKUs = medicines.filter(m => m.total_stock > 0).length;
+  2025→
+  2026→    // Days of inventory remaining (stock value / daily COGS)
+  2027→    const dailyCOGS = monthlyCOGS / 30;
+  2028→    const daysOfInventory = dailyCOGS > 0 ? Math.round(totalStockValue / dailyCOGS) : 0;
+  2029→
+  2030→    return {
+  2031→      totalStockValue,
+  2032→      totalRevenue,
+  2033→      avgMonthlyRevenue,
+  2034→      inventoryTurnover: inventoryTurnover.toFixed(2),
+  2035→      activeSKUs,
+  2036→      daysOfInventory,
+  2037→      totalSales: sales.length,
+  2038→    };
+  2039→  }, [sales, medicines, inventory]);
+  2040→
+  2041→  return (
+  2042→    <div className="space-y-4 animate-fade-in">
+  2043→      <div>
+  2044→        <h2 className="text-lg font-bold text-slate-200">Inventory Financing</h2>
+  2045→        <p className="text-xs text-slate-400">Business health metrics for lending partners + future financing roadmap</p>
+  2046→      </div>
+  2047→
+  2048→      {/* Coming Soon Banner */}
+  2049→      <div className="bg-gradient-to-r from-brand/5 via-slate-950/70 to-slate-950/40 border border-brand/20 rounded-xl p-5">
+  2050→        <div className="flex items-start gap-3">
+  2051→          <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20">
+  2052→            <Sparkles className="h-5 w-5" />
+  2053→          </div>
+  2054→          <div className="flex-1">
+  2055→            <h3 className="text-sm font-bold text-slate-100">Inventory Financing — Coming Soon</h3>
+  2056→            <p className="text-[10px] text-slate-400 mt-1">
+  2057→              We're building partnerships with banks and fintechs to offer short-term inventory credit based on your
+  2058→              pharmacy's sales history and stock value. This is a <span className="text-amber-400 font-semibold">future roadmap item</span> —
+  2059→              not a working feature yet. No applications can be submitted at this time.
+  2060→            </p>
+  2061→          </div>
+  2062→        </div>
+  2063→      </div>
+  2064→
+  2065→      {/* Financing Eligibility Data (what a lender would want to see) */}
+  2066→      <div className="immersive-card rounded-xl p-5">
+  2067→        <h3 className="text-sm font-semibold text-slate-200 mb-1">Business Health Metrics</h3>
+  2068→        <p className="text-[10px] text-slate-400 mb-4">These are the metrics a lending partner would evaluate. Keep your data accurate for future eligibility.</p>
+  2069→
+  2070→        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+  2071→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2072→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Current Stock Value</span>
+  2073→            <span className="text-lg font-bold text-slate-100 font-mono">{currency} {metrics.totalStockValue.toLocaleString()}</span>
+  2074→            <span className="text-[9px] text-slate-500 block">At cost price</span>
+  2075→          </div>
+  2076→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2077→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Avg Monthly Revenue</span>
+  2078→            <span className="text-lg font-bold text-brand font-mono">{currency} {Math.round(metrics.avgMonthlyRevenue).toLocaleString()}</span>
+  2079→            <span className="text-[9px] text-slate-500 block">Last 3 months average</span>
+  2080→          </div>
+  2081→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2082→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Inventory Turnover</span>
+  2083→            <span className="text-lg font-bold text-amber-400 font-mono">{metrics.inventoryTurnover}x</span>
+  2084→            <span className="text-[9px] text-slate-500 block">Monthly (higher = faster selling)</span>
+  2085→          </div>
+  2086→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2087→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Active SKUs</span>
+  2088→            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.activeSKUs}</span>
+  2089→            <span className="text-[9px] text-slate-500 block">Medicines in stock</span>
+  2090→          </div>
+  2091→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2092→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Days of Inventory</span>
+  2093→            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.daysOfInventory}</span>
+  2094→            <span className="text-[9px] text-slate-500 block">Est. days until restock needed</span>
+  2095→          </div>
+  2096→          <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+  2097→            <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Sales (All Time)</span>
+  2098→            <span className="text-lg font-bold text-slate-100 font-mono">{metrics.totalSales}</span>
+  2099→            <span className="text-[9px] text-slate-500 block">Invoices processed</span>
+  2100→          </div>
+  2101→        </div>
+  2102→      </div>
+  2103→
+  2104→      {/* What's Next */}
+  2105→      <div className="immersive-card rounded-xl p-5">
+  2106→        <h3 className="text-sm font-semibold text-slate-200 mb-2">What's Coming</h3>
+  2107→        <div className="space-y-2">
+  2108→          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+  2109→            <CheckCircle className="h-3.5 w-3.5 text-brand mt-0.5 flex-shrink-0" />
+  2110→            <span><span className="text-slate-200 font-semibold">Data layer built:</span> Your inventory value, sales history, and turnover are now tracked — ready to share with a lending partner.</span>
+  2111→          </div>
+  2112→          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+  2113→            <Clock className="h-3.5 w-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+  2114→            <span><span className="text-slate-200 font-semibold">Partner integration:</span> We're in discussions with Pakistani fintechs and banks to offer inventory credit lines.</span>
+  2115→          </div>
+  2116→          <div className="flex items-start gap-2 text-[10px] text-slate-400">
+  2117→            <Clock className="h-3.5 w-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+  2118→            <span><span className="text-slate-200 font-semibold">Application flow:</span> Once a partner is secured, you'll be able to apply for financing directly from this page.</span>
+  2119→          </div>
+  2120→        </div>
+  2121→        <div className="mt-3 pt-3 border-t border-slate-800">
+  2122→          <p className="text-[10px] text-slate-500 italic">
+  2123→            Note: We do NOT offer fake "Apply Now" buttons. When financing is genuinely available, this page will be updated with a real application flow connected to our lending partner.
+  2124→          </p>
+  2125→        </div>
+  2126→      </div>
+  2127→    </div>
+  2128→  );
+  2129→}
+  2130→
+  2131→// ============================================================
+  2132→// PURCHASE ORDER CARD — clickable to expand all items + Print
+  2133→// ============================================================
+  2134→function POCard({ po, currency }: { po: any; currency: string }) {
+  2135→  const [expanded, setExpanded] = useState(false);
+  2136→
+  2137→  const handlePrint = (e: React.MouseEvent) => {
+  2138→    e.stopPropagation();
+  2139→    const printWindow = window.open('', '_blank', 'width=800,height=600');
+  2140→    if (!printWindow) return;
+  2141→    const itemsHtml = po.items.map((it: any, i: number) => `
+  2142→      <tr>
+  2143→        <td>${i + 1}</td>
+  2144→        <td>${it.medicine_name || 'Unknown'}</td>
+  2145→        <td style="text-align:center">${it.current_stock ?? '-'}</td>
+  2146→        <td style="text-align:center">${it.suggested_quantity || 0}</td>
+  2147→        <td style="text-align:right">${currency} ${(it.estimated_cost || 0).toLocaleString()}</td>
+  2148→      </tr>
+  2149→    `).join('');
+  2150→    printWindow.document.write(`
+  2151→      <html><head><title>PO ${po.id.slice(-8)}</title>
+  2152→      <style>
+  2153→        body { font-family: Arial, sans-serif; padding: 20px; color: #1a1a1a; }
+  2154→        h1 { font-size: 20px; margin-bottom: 5px; }
+  2155→        .header { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+  2156→        .info { font-size: 12px; color: #555; margin-bottom: 15px; }
+  2157→        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  2158→        th { background: #f0f0f0; padding: 8px; text-align: left; font-size: 12px; border: 1px solid #ddd; }
+  2159→        td { padding: 6px 8px; font-size: 11px; border: 1px solid #ddd; }
+  2160→        .total { font-weight: bold; font-size: 14px; margin-top: 15px; text-align: right; }
+  2161→        .notes { font-size: 10px; color: #777; margin-top: 10px; font-style: italic; }
+  2162→        .status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+  2163→      </style>
+  2164→      </head><body>
+  2165→      <div class="header">
+  2166→        <div>
+  2167→          <h1>Purchase Order</h1>
+  2168→          <div class="info">PO #: ${po.id.slice(-8)} | Date: ${po.po_date}</div>
+  2169→        </div>
+  2170→        <div>
+  2171→          <span class="status" style="background:${po.status === 'pending-delivery' ? '#fef3c7' : po.status === 'delivered' ? '#d1fae5' : '#fee2e2'}; color:${po.status === 'pending-delivery' ? '#92400e' : po.status === 'delivered' ? '#065f46' : '#991b1b'}">${po.status}</span>
+  2172→        </div>
+  2173→      </div>
+  2174→      <div class="info">Expected Delivery: ${po.expected_delivery_date || 'N/A'}</div>
+  2175→      <table>
+  2176→        <thead><tr><th>#</th><th>Medicine Name</th><th>Current Stock</th><th>Order Qty</th><th>Est. Cost</th></tr></thead>
+  2177→        <tbody>${itemsHtml}</tbody>
+  2178→      </table>
+  2179→      <div class="total">Grand Total: ${currency} ${po.grand_total.toLocaleString()}</div>
+  2180→      ${po.notes ? `<div class="notes">${po.notes}</div>` : ''}
+  2181→      <script>window.onload = () => window.print();</script>
+  2182→      </body></html>
+  2183→    `);
+  2184→    printWindow.document.close();
+  2185→  };
+  2186→
+  2187→  return (
+  2188→    <div
+  2189→      className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 cursor-pointer hover:border-brand/40 transition-colors"
+  2190→      onClick={() => setExpanded(!expanded)}
+  2191→    >
+  2192→      <div className="flex justify-between items-start mb-2">
+  2193→        <div>
+  2194→          <span className="text-xs font-bold text-slate-200">PO #{po.id.slice(-8)}</span>
+  2195→          <span className="ml-2 text-[10px] text-slate-400">{po.po_date}</span>
+  2196→        </div>
+  2197→        <div className="flex items-center gap-2">
+  2198→          <button
+  2199→            onClick={handlePrint}
+  2200→            className="text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer"
+  2201→            title="Print this Purchase Order"
+  2202→          >
+  2203→            <Printer className="h-3 w-3" /> Print
+  2204→          </button>
+  2205→          <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+  2206→            po.status === 'pending-delivery' ? 'bg-amber-500/20 text-amber-300' :
+  2207→            po.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300' :
+  2208→            'bg-red-500/20 text-red-300'
+  2209→          }`}>{po.status}</span>
+  2210→        </div>
+  2211→      </div>
+  2212→      <div className="text-[10px] text-slate-400 mb-1">
+  2213→        {po.items.length} items | Total: {currency} {po.grand_total.toLocaleString()}
+  2214→        <span className="ml-2 text-brand">{expanded ? '▲ Click to collapse' : '▼ Click to view all items'}</span>
+  2215→      </div>
+  2216→      {/* Collapsed: show first 3 items */}
+  2217→      {!expanded && (
+  2218→        <div className="space-y-1">
+  2219→          {po.items.slice(0, 3).map((it: any, i: number) => (
+  2220→            <div key={i} className="text-[10px] text-slate-300 flex justify-between">
+  2221→              <span>{it.medicine_name} × {it.suggested_quantity}</span>
+  2222→              <span className="text-slate-400">{currency} {(it.estimated_cost || 0).toLocaleString()}</span>
+  2223→            </div>
+  2224→          ))}
+  2225→          {po.items.length > 3 && <span className="text-[10px] text-slate-500">+{po.items.length - 3} more items (click to expand)</span>}
+  2226→        </div>
+  2227→      )}
+  2228→      {/* Expanded: show ALL items in a table */}
+  2229→      {expanded && (
+  2230→        <div className="mt-2 overflow-x-auto">
+  2231→          <table className="w-full text-[10px]">
+  2232→            <thead>
+  2233→              <tr className="border-b border-slate-700 text-slate-400">
+  2234→                <th className="text-left p-1">#</th>
+  2235→                <th className="text-left p-1">Medicine Name</th>
+  2236→                <th className="text-center p-1">Stock</th>
+  2237→                <th className="text-center p-1">Qty</th>
+  2238→                <th className="text-center p-1">Supplier</th>
+  2239→                <th className="text-right p-1">Cost</th>
+  2240→              </tr>
+  2241→            </thead>
+  2242→            <tbody>
+  2243→              {po.items.map((it: any, i: number) => (
+  2244→                <tr key={i} className="border-b border-slate-800/30">
+  2245→                  <td className="p-1 text-slate-500">{i + 1}</td>
+  2246→                  <td className="p-1 text-slate-200">{it.medicine_name || 'Unknown'}</td>
+  2247→                  <td className="p-1 text-center text-slate-400">{it.current_stock ?? '-'}</td>
+  2248→                  <td className="p-1 text-center text-slate-200 font-mono">{it.suggested_quantity || 0}</td>
+  2249→                  <td className="p-1 text-center text-slate-400">{it.supplier_name || '-'}</td>
+  2250→                  <td className="p-1 text-right text-slate-300 font-mono">{currency} {(it.estimated_cost || 0).toLocaleString()}</td>
+  2251→                </tr>
+  2252→              ))}
+  2253→            </tbody>
+  2254→            <tfoot>
+  2255→              <tr className="border-t border-slate-700">
+  2256→                <td colSpan={5} className="p-1 text-right font-bold text-slate-300">Grand Total:</td>
+  2257→                <td className="p-1 text-right font-bold font-mono text-brand">{currency} {po.grand_total.toLocaleString()}</td>
+  2258→              </tr>
+  2259→            </tfoot>
+  2260→          </table>
+  2261→        </div>
+  2262→      )}
+  2263→      {po.notes && <p className="text-[10px] text-slate-500 italic mt-1">{po.notes}</p>}
+  2264→    </div>
+  2265→  );
+  2266→}
+  2267→
+  2268→// SHARED COMPONENTS
+  2269→// ============================================================
+  2270→function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  2271→  return (
+  2272→    <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
+  2273→      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full my-8">
+  2274→        <div className="flex justify-between items-center mb-4">
+  2275→          <h3 className="text-lg font-bold text-white">{title}</h3>
+  2276→          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 cursor-pointer"><X className="h-5 w-5" /></button>
+  2277→        </div>
+  2278→        {children}
+  2279→      </div>
+  2280→    </div>
+  2281→  );
+  2282→}
+  2283→
+  2284→function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  2285→  return <div><label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>{children}</div>;
+
+[showing lines 1566-2285 of 2287; use offset=2286 with limit to continue reading]

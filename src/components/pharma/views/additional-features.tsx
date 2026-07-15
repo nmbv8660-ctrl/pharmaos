@@ -1567,6 +1567,7 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const [payForm, setPayForm] = useState({ amount: 0, payment_method: 'cash' as const, reference_number: '', notes: '' });
   const profile = getProfile();
 
@@ -1603,6 +1604,39 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
       debit: 0, credit: p.amount, ref: p.id,
     })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  // ============================================================
+  // 45-DAY CONSOLIDATED LEDGER DATA
+  // ============================================================
+  // For each customer, compute their debit (sales) and credit (payments)
+  // in the last 45 days. Used by the consolidated ledger table.
+  const { customers45d, totalDebit45d, totalCredit45d } = useMemo(() => {
+    const cutoff = Date.now() - 45 * 24 * 60 * 60 * 1000;
+    const result: Array<Customer & { debit45d: number; credit45d: number }> = [];
+    let tDebit = 0;
+    let tCredit = 0;
+    for (const c of customers) {
+      // Filter by archived status
+      if (showArchived ? c.is_active : !c.is_active) continue;
+      const cSales = getCustomerCreditSales(c.id);
+      const cPays = getCustomerPaymentsById(c.id);
+      const debit = cSales
+        .filter(s => new Date(s.sale_date).getTime() >= cutoff)
+        .reduce((sum, s) => sum + (s.amount_due || s.total_amount), 0);
+      const credit = cPays
+        .filter(p => new Date(p.payment_date).getTime() >= cutoff)
+        .reduce((sum, p) => sum + p.amount, 0);
+      // Only include customers with activity OR outstanding in the period
+      if (debit > 0 || credit > 0 || (outstandingMap.get(c.id) || 0) > 0) {
+        result.push({ ...c, debit45d: debit, credit45d: credit });
+        tDebit += debit;
+        tCredit += credit;
+      }
+    }
+    // Sort by net activity (debit - credit) descending
+    result.sort((a, b) => (b.debit45d - b.credit45d) - (a.debit45d - a.credit45d));
+    return { customers45d: result, totalDebit45d: tDebit, totalCredit45d: tCredit };
+  }, [customers, showArchived, outstandingMap]);
 
   const handleRecordPayment = () => {
     if (!selected) return;
@@ -1669,6 +1703,126 @@ export function CustomerLedgerView({ currentRole }: { currentRole: 'owner' | 'ma
           <span className="text-[10px] text-slate-400 uppercase font-mono block">Overdue Invoices</span>
           <span className="text-lg font-bold text-amber-400 font-mono">{overdueSales.length}</span>
         </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* 45-DAY CONSOLIDATED UDHAAR LEDGER                            */}
+      {/* Shows all udhaar customers with their last 45 days of        */}
+      {/* transactions in a single consolidated list.                 */}
+      {/* ============================================================ */}
+      <div className="immersive-card rounded-xl p-5">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <Clock className="h-4 w-4 text-sky-400" />
+            45-Day Consolidated Udhaar Ledger
+            <span className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded-full font-bold">
+              {customers45d.length} customers
+            </span>
+          </h3>
+          <button
+            onClick={() => setShowArchived(!showArchived)}
+            className="text-[10px] text-slate-400 hover:text-brand font-semibold cursor-pointer"
+          >
+            {showArchived ? '↩ Active Customers' : '📁 Show Archived'}
+          </button>
+        </div>
+
+        {customers45d.length === 0 ? (
+          <p className="text-center py-6 text-slate-500 text-xs">
+            Pichle 45 din mein koi udhaar transaction nahi mila.
+          </p>
+        ) : (
+          <div className="overflow-x-auto max-h-96 overflow-y-auto">
+            <table className="w-full text-xs">
+              <thead className="sticky top-0 bg-slate-950 z-10">
+                <tr className="text-left text-[10px] text-slate-400 uppercase font-mono border-b border-slate-800">
+                  <th className="p-2">Customer</th>
+                  <th className="p-2 text-right">Debit (Sales)</th>
+                  <th className="p-2 text-right">Credit (Payments)</th>
+                  <th className="p-2 text-right">Net Activity</th>
+                  <th className="p-2 text-right">Outstanding</th>
+                  {(currentRole === 'owner') && <th className="p-2 text-center">Action</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {customers45d.map(c => {
+                  const isArchived = !c.is_active;
+                  return (
+                    <tr key={c.id} className={`border-b border-slate-800/50 hover:bg-slate-950/40 ${isArchived ? 'opacity-50' : ''}`}>
+                      <td className="p-2">
+                        <p className="font-semibold text-slate-200">
+                          {c.name} {isArchived && <span className="text-[9px] text-slate-500">(Archived)</span>}
+                        </p>
+                        <p className="text-[10px] text-slate-500">{c.phone}</p>
+                      </td>
+                      <td className="p-2 text-right font-mono text-red-400">
+                        {profile.currency} {(c.debit45d || 0).toLocaleString()}
+                      </td>
+                      <td className="p-2 text-right font-mono text-emerald-400">
+                        {profile.currency} {(c.credit45d || 0).toLocaleString()}
+                      </td>
+                      <td className={`p-2 text-right font-mono ${(c.debit45d - c.credit45d) > 0 ? 'text-amber-400' : 'text-brand'}`}>
+                        {profile.currency} {(c.debit45d - c.credit45d).toLocaleString()}
+                      </td>
+                      <td className="p-2 text-right font-mono font-bold text-red-400">
+                        {profile.currency} {(outstandingMap.get(c.id) || 0).toLocaleString()}
+                      </td>
+                      {(currentRole === 'owner') && (
+                        <td className="p-2 text-center">
+                          {(() => {
+                            const custOutstanding = outstandingMap.get(c.id) || 0;
+                            if (isArchived) {
+                              return (
+                                <button
+                                  onClick={() => {
+                                    updateCustomer(c.id, { is_active: true });
+                                    setCustomers(getCustomers());
+                                  }}
+                                  className="text-[10px] text-brand hover:underline cursor-pointer"
+                                >
+                                  Restore
+                                </button>
+                              );
+                            }
+                            if (custOutstanding === 0) {
+                              return (
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`${c.name} ko archive karein? Yeh customer ka data rehta hai lekin active list se hat jayega.`)) {
+                                      updateCustomer(c.id, { is_active: false });
+                                      setCustomers(getCustomers());
+                                    }
+                                  }}
+                                  className="text-[10px] text-amber-400 hover:underline cursor-pointer"
+                                >
+                                  Archive
+                                </button>
+                              );
+                            }
+                            return <span className="text-[10px] text-slate-600">—</span>;
+                          })()}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot className="sticky bottom-0 bg-slate-950">
+                <tr className="border-t border-slate-700 font-bold">
+                  <td className="p-2 text-slate-200">TOTAL</td>
+                  <td className="p-2 text-right font-mono text-red-400">{profile.currency} {totalDebit45d.toLocaleString()}</td>
+                  <td className="p-2 text-right font-mono text-emerald-400">{profile.currency} {totalCredit45d.toLocaleString()}</td>
+                  <td className="p-2 text-right font-mono text-amber-400">{profile.currency} {(totalDebit45d - totalCredit45d).toLocaleString()}</td>
+                  <td className="p-2 text-right font-mono text-red-400">{profile.currency} {totalOutstanding.toLocaleString()}</td>
+                  {(currentRole === 'owner') && <td className="p-2"></td>}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+        <p className="text-[10px] text-slate-500 mt-2">
+          💡 Pichle 45 din ka data. Archive option sirf un customers ke liye hai jin ka outstanding = 0 hai.
+        </p>
       </div>
 
       {/* Customer Selector */}

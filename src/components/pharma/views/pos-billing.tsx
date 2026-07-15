@@ -388,16 +388,47 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
         return;
       }
 
-      // Credit-limit enforcement (uses batched Map for outstanding lookup)
+      // ============================================================
+      // CREDIT-LIMIT ENFORCEMENT — Tiered (3 levels)
+      // ============================================================
+      // 1. ≥80% of limit → amber warning (non-blocking, shows gauge)
+      // 2. >100% within owner-approval range (≤20% over) → hard block,
+      //    requires owner/manager override
+      // 3. >100% beyond owner-approval range (>20% over) → hard block,
+      //    CANNOT proceed even with override (owner must increase limit)
+      // ============================================================
       const currentOutstanding = outstandingMap.get(customer.id) || 0;
       const newTotalOutstanding = currentOutstanding + (total - creditAmountPaid);
-      if (customer.credit_limit > 0 && newTotalOutstanding > customer.credit_limit) {
+      if (customer.credit_limit > 0) {
         const overBy = newTotalOutstanding - customer.credit_limit;
-        if (!creditOverride) {
-          setCreditWarning(`⚠️ ${customer.name} ki credit limit (${profile.currency} ${customer.credit_limit.toLocaleString()}) exceed ho jayega by ${profile.currency} ${overBy.toLocaleString()}. Current outstanding: ${profile.currency} ${currentOutstanding.toLocaleString()}. Sale complete karne ke liye Owner/Manager approval chahiye.`);
-          return;
+        const utilizationPercent = (newTotalOutstanding / customer.credit_limit) * 100;
+
+        if (newTotalOutstanding > customer.credit_limit) {
+          // Over limit — check if within owner-approval range (20% over)
+          const ownerApprovalRangePercent = 20; // configurable
+          const maxAllowedWithOverride = customer.credit_limit * (1 + ownerApprovalRangePercent / 100);
+
+          if (newTotalOutstanding > maxAllowedWithOverride) {
+            // Beyond owner-approval range — CANNOT proceed
+            setCreditWarning(`🚫 ${customer.name} ki credit limit (${profile.currency} ${customer.credit_limit.toLocaleString()}) se ${profile.currency} ${overBy.toLocaleString()} zyada ho jayega. Yeh owner-approval range (${ownerApprovalRangePercent}% over = ${profile.currency} ${maxAllowedWithOverride.toLocaleString()}) se bahar hai. Owner ko customer ki credit limit increase karni hogi.`);
+            setCreditOverride(false); // Force-clear override
+            return;
+          }
+
+          // Within owner-approval range — requires override
+          if (!creditOverride) {
+            setCreditWarning(`⚠️ ${customer.name} ki credit limit (${profile.currency} ${customer.credit_limit.toLocaleString()}) exceed ho jayega by ${profile.currency} ${overBy.toLocaleString()} (${utilizationPercent.toFixed(0)}% utilization). Current outstanding: ${profile.currency} ${currentOutstanding.toLocaleString()}. Sale complete karne ke liye Owner/Manager approval chahiye.`);
+            return;
+          }
+          // Override granted — proceed but keep warning visible
+        } else if (utilizationPercent >= 80) {
+          // Approaching limit — non-blocking amber warning
+          setCreditWarning(`💡 ${customer.name} ki credit utilization ${utilizationPercent.toFixed(0)}% hai (${profile.currency} ${newTotalOutstanding.toLocaleString()} / ${profile.currency} ${customer.credit_limit.toLocaleString()}). Limit ke kareeb hai — payment collect karne ki reminder dein.`);
+          // Non-blocking — don't return
+        } else {
+          // Under 80% — clear any stale warning
+          setCreditWarning(null);
         }
-        // Override granted — proceed but keep warning visible
       }
 
       saleCustomerId = customer.id;
@@ -740,15 +771,47 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                             })}
                           </select>
                         </div>
-                        {selectedCustomerId && (
+                        {selectedCustomerId && (() => {
+                          const cust = customers.find(c => c.id === selectedCustomerId);
+                          const custOutstanding = cust ? (outstandingMap.get(cust.id) || 0) : 0;
+                          const newOutstanding = custOutstanding + (total - creditAmountPaid);
+                          const limit = cust?.credit_limit || 0;
+                          const utilPercent = limit > 0 ? Math.min(150, (newOutstanding / limit) * 100) : 0;
+                          const gaugeColor = utilPercent >= 100 ? 'bg-red-500' : utilPercent >= 80 ? 'bg-amber-500' : 'bg-brand';
+                          return (
                           <>
+                            {/* Credit Limit Gauge */}
+                            {limit > 0 && (
+                              <div className="bg-slate-950/60 border border-slate-800/50 rounded p-2 space-y-1">
+                                <div className="flex justify-between text-[9px] text-slate-400">
+                                  <span>Credit Limit Usage</span>
+                                  <span className={`font-mono font-bold ${utilPercent >= 100 ? 'text-red-400' : utilPercent >= 80 ? 'text-amber-400' : 'text-brand'}`}>
+                                    {utilPercent.toFixed(0)}%
+                                  </span>
+                                </div>
+                                <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full ${gaugeColor} transition-all`}
+                                    style={{ width: `${Math.min(100, utilPercent)}%` }}
+                                  />
+                                </div>
+                                <div className="flex justify-between text-[9px] text-slate-500 font-mono">
+                                  <span>{profile.currency} {newOutstanding.toLocaleString()}</span>
+                                  <span>Limit: {profile.currency} {limit.toLocaleString()}</span>
+                                </div>
+                              </div>
+                            )}
                             <div className="grid grid-cols-2 gap-2">
                               <div>
                                 <label className="block text-[9px] text-slate-400 mb-1 font-mono uppercase">Amount Paid Now</label>
                                 <input
                                   type="number"
                                   value={creditAmountPaid}
-                                  onChange={e => setCreditAmountPaid(Math.max(0, Number(e.target.value)))}
+                                  onChange={e => {
+                                    setCreditAmountPaid(Math.max(0, Number(e.target.value)));
+                                    setCreditOverride(false); // Reset override when amount changes
+                                    setCreditWarning(null);
+                                  }}
                                   placeholder="0 = full udhaar"
                                   className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-1.5 rounded text-xs focus:outline-none focus:border-brand font-mono"
                                 />
@@ -768,7 +831,8 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                               <span className="font-mono text-amber-400">{profile.currency} {(total - creditAmountPaid).toLocaleString()}</span>
                             </div>
                           </>
-                        )}
+                          );
+                        })()}
                         {creditWarning && (
                           <div className="bg-red-500/10 border border-red-500/30 rounded p-2 space-y-1.5">
                             <p className="text-[10px] text-red-400">{creditWarning}</p>

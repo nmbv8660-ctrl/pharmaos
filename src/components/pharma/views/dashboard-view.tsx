@@ -552,8 +552,8 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       {/* Invoice Detail Modal */}
       {selectedInvoice && (
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4" onClick={() => setSelectedInvoice(null)}>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-start">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4 print-area" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-start no-print">
               <div>
                 <h3 className="text-lg font-bold text-white">Invoice {selectedInvoice.invoice_number}</h3>
                 <p className="text-xs text-slate-400">{new Date(selectedInvoice.sale_date).toLocaleString()}</p>
@@ -579,7 +579,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               <div className="flex justify-between text-base font-bold text-brand pt-1"><span>Total</span><span className="font-mono">{currency} {selectedInvoice.total_amount.toLocaleString()}</span></div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 no-print">
               <button onClick={() => window.print()} className="flex-1 glow-btn py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <Printer className="h-4 w-4" /> Print
               </button>
