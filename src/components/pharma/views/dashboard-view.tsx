@@ -198,7 +198,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             if (pendingCount === 0) return null;
             return (
               <button
-                onClick={() => onNavigate('pricing')}
+                onClick={() => onNavigate('reorder-drafts' as any)}
                 className="mt-2 inline-flex items-center gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
               >
                 <Package className="h-4 w-4 animate-pulse" />

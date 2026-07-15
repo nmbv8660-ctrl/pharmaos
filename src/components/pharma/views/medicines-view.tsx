@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search, Plus, Edit, Trash2, Package, Filter, X,
   AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
@@ -503,8 +504,8 @@ export function MedicinesView() {
         )}
       </div>
 
-      {/* Add/Edit Modal */}
-      {showForm && (
+      {/* Add/Edit Modal — rendered via portal to bypass Framer Motion transform stacking context */}
+      {showForm && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-2xl w-full my-8">
             <div className="flex justify-between items-center mb-4">
@@ -625,7 +626,7 @@ export function MedicinesView() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
 
       <style jsx>{`
         :global(.form-input) {
@@ -644,8 +645,8 @@ export function MedicinesView() {
         }
       `}</style>
 
-      {/* AI Price Estimate Modal */}
-      {priceModal && (
+      {/* AI Price Estimate Modal — rendered via portal */}
+      {priceModal && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-brand/30 rounded-xl p-6 max-w-2xl w-full my-8">
             <div className="flex justify-between items-center mb-4">
@@ -709,7 +710,7 @@ export function MedicinesView() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }

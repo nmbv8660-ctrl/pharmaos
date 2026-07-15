@@ -22,7 +22,9 @@ import {
   getCustomers, addCustomer, updateCustomer, deleteCustomer,
   getCustomerOutstanding, getTotalUdhaarOutstanding, getAllCustomerOutstandings,
   getCustomerPayments, addCustomerPayment,
-  getCustomerCreditSales, getCustomerPaymentsById
+  getCustomerCreditSales, getCustomerPaymentsById,
+  // Auto Reorder Drafts
+  getAutoReorderDrafts, approveReorderDraft, dismissReorderDraft
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
 import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats, Customer, CustomerPayment } from '@/lib/pharma/types';
@@ -2437,4 +2439,153 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">{label}</label>{children}</div>;
+}
+
+// ============================================================
+// REORDER DRAFTS VIEW — shows auto-generated reorder drafts
+// for owner review/approval
+// ============================================================
+export function ReorderDraftsView() {
+  const [drafts, setDrafts] = useState<any[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const profile = getProfile();
+  const currency = profile.currency || 'PKR';
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDrafts(getAutoReorderDrafts());
+  }, []);
+
+  const handleApprove = (id: string) => {
+    if (!confirm('Is reorder draft ko approve karein? Items purchase-order mein add ho jayenge.')) return;
+    approveReorderDraft(id);
+    setDrafts(getAutoReorderDrafts());
+    alert('✅ Reorder draft approved! Purchase order banaya gaya.');
+  };
+
+  const handleDismiss = (id: string) => {
+    if (!confirm('Is reorder draft ko dismiss karein?')) return;
+    dismissReorderDraft(id);
+    setDrafts(getAutoReorderDrafts());
+  };
+
+  const pendingDrafts = drafts.filter(d => d.status === 'pending-review');
+  const reviewedDrafts = drafts.filter(d => d.status !== 'pending-review');
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div>
+        <h2 className="text-lg font-bold text-slate-200">Reorder Drafts (Auto-Generated)</h2>
+        <p className="text-xs text-slate-400">System ne low-stock medicines ke liye auto-drafts banaye hain. Review karke approve ya dismiss karein.</p>
+      </div>
+
+      {/* Summary */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Pending Review</span>
+          <span className="text-lg font-bold text-amber-400 font-mono">{pendingDrafts.length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Approved</span>
+          <span className="text-lg font-bold text-brand font-mono">{drafts.filter(d => d.status === 'approved').length}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Dismissed</span>
+          <span className="text-lg font-bold text-slate-500 font-mono">{drafts.filter(d => d.status === 'dismissed').length}</span>
+        </div>
+      </div>
+
+      {pendingDrafts.length === 0 && reviewedDrafts.length === 0 ? (
+        <div className="immersive-card rounded-xl p-8 text-center">
+          <Package className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+          <p className="text-sm text-slate-400">Abhi koi reorder draft nahi hai.</p>
+          <p className="text-[10px] text-slate-500 mt-1">Low-stock medicines hone par system automatically draft banayega (login pe check hota hai).</p>
+        </div>
+      ) : (
+        <>
+          {/* Pending Drafts */}
+          {pendingDrafts.map(draft => (
+            <div key={draft.id} className="immersive-card rounded-xl p-5 border-amber-500/30">
+              <div className="flex justify-between items-start mb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-200">
+                    Draft #{draft.id.substring(0, 8)} — {draft.items.length} items
+                  </h3>
+                  <p className="text-[10px] text-slate-500">
+                    Generated: {new Date(draft.created_at).toLocaleString()}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleApprove(draft.id)}
+                    className="glow-btn px-4 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    ✓ Approve
+                  </button>
+                  <button
+                    onClick={() => handleDismiss(draft.id)}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    ✕ Dismiss
+                  </button>
+                  <button
+                    onClick={() => setExpandedId(expandedId === draft.id ? null : draft.id)}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    {expandedId === draft.id ? '▲ Hide' : '▼ Details'}
+                  </button>
+                </div>
+              </div>
+              <div className="flex justify-between items-center bg-slate-950/60 rounded-lg p-3">
+                <span className="text-xs text-slate-400">Grand Total:</span>
+                <span className="text-lg font-bold text-amber-400 font-mono">{currency} {draft.grand_total.toLocaleString()}</span>
+              </div>
+              {expandedId === draft.id && (
+                <div className="mt-3 overflow-x-auto max-h-64 overflow-y-auto">
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-slate-950">
+                      <tr className="text-left text-[10px] text-slate-400 uppercase font-mono border-b border-slate-800">
+                        <th className="p-2">Medicine</th>
+                        <th className="p-2 text-right">Current Stock</th>
+                        <th className="p-2 text-right">Reorder Level</th>
+                        <th className="p-2 text-right">Suggested Qty</th>
+                        <th className="p-2 text-right">Est. Cost</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {draft.items.map((item: any, i: number) => (
+                        <tr key={i} className="border-b border-slate-800/50">
+                          <td className="p-2 text-slate-200">{item.medicine_name}</td>
+                          <td className="p-2 text-right font-mono text-red-400">{item.current_stock}</td>
+                          <td className="p-2 text-right font-mono text-slate-400">{item.reorder_level}</td>
+                          <td className="p-2 text-right font-mono text-amber-400">{item.suggested_quantity}</td>
+                          <td className="p-2 text-right font-mono text-slate-300">{currency} {item.estimated_cost.toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+
+          {/* Reviewed Drafts (collapsed) */}
+          {reviewedDrafts.length > 0 && (
+            <div className="immersive-card rounded-xl p-4">
+              <h3 className="text-xs font-semibold text-slate-400 mb-2">Reviewed Drafts ({reviewedDrafts.length})</h3>
+              {reviewedDrafts.map(draft => (
+                <div key={draft.id} className="flex justify-between items-center py-2 border-b border-slate-800/50 text-xs">
+                  <span className="text-slate-300">Draft #{draft.id.substring(0, 8)}</span>
+                  <span className="text-slate-500">{draft.items.length} items · {currency} {draft.grand_total.toLocaleString()}</span>
+                  <span className={`font-bold ${draft.status === 'approved' ? 'text-brand' : 'text-slate-500'}`}>
+                    {draft.status === 'approved' ? '✓ Approved' : '✕ Dismissed'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

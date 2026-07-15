@@ -21,7 +21,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
@@ -1016,7 +1016,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'ai-features' && currentRole !== 'seller' && (
                 hasFeatureAccess('aiFeaturesHub') ? (
-                  <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                  <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} currentRole={currentRole} />
                 ) : (
                   <AccessRestrictedView feature="aiFeaturesHub" onUpgrade={() => setCurrentRoute('pricing')} />
                 )
@@ -1072,6 +1072,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 ) : (
                   <AccessRestrictedView feature="inventoryFinancing" onUpgrade={() => setCurrentRoute('pricing')} />
                 )
+              )}
+
+              {currentRoute === 'reorder-drafts' && currentRole === 'owner' && (
+                <ReorderDraftsView />
               )}
 
               {currentRoute === 'expiry-alerts' && (

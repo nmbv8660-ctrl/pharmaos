@@ -418,7 +418,8 @@ export type AppRoute =
   | 'customers'
   | 'customer-ledger'
   | 'fbr-settings'
-  | 'inventory-financing';
+  | 'inventory-financing'
+  | 'reorder-drafts';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

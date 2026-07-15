@@ -48,7 +48,7 @@ interface VoiceBillingResult {
 // Component
 // ============================================================
 
-export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) => void }) {
+export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (route: string) => void; currentRole?: string }) {
   const [activeTab, setActiveTab] = useState<FeatureTab>('prescription-ocr');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1503,38 +1503,58 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
                   </div>
                   <p className="text-xs text-slate-400">AI aapke stock aur sales data dekh kar ek professional purchase order draft banayega. Owner confirm karega tabhi save hoga.</p>
 
-                  <div className="space-y-2 pt-2">
-                    <p className="text-[10px] text-slate-500 font-mono uppercase">Option A: Overall Analysis</p>
-                    <button
-                      onClick={() => handleAutoPO('overall')}
-                      disabled={loading}
-                      className="w-full bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand p-3 rounded-lg text-xs text-left cursor-pointer transition-all disabled:opacity-50"
-                    >
-                      <span className="font-semibold">Poore catalog se PO banayein</span>
-                      <br />
-                      <span className="text-[10px] text-slate-500">Saare low-stock items + comprehensive analysis</span>
-                    </button>
+                  {currentRole !== 'owner' && currentRole !== 'admin' && (
+                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 flex items-start gap-3">
+                      <Lock className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-bold text-amber-400">Ye feature sirf Owner ke liye hai</p>
+                        <p className="text-xs text-slate-400 mt-1">
+                          Auto Purchase Order sensitive financial data access karta hai (sales, costs, suppliers).
+                          Is liye sirf Owner ya Admin hi use kar sakte hain. Manager ya Seller is feature ko use nahi kar sakte.
+                        </p>
+                        <p className="text-[10px] text-slate-500 mt-2">
+                          Agar aapko PO generate karna hai, to Owner se request karein ya Owner login karke generate karein.
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
-                    <p className="text-[10px] text-slate-500 font-mono uppercase pt-2">Option B: Recent Sales-Based</p>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[7, 14, 21, 28].map(d => (
+                  {currentRole !== 'owner' && currentRole !== 'admin' ? null : (
+                    <>
+                      <div className="space-y-2 pt-2">
+                        <p className="text-[10px] text-slate-500 font-mono uppercase">Option A: Overall Analysis</p>
                         <button
-                          key={d}
-                          onClick={() => handleAutoPO('recent', d)}
+                          onClick={() => handleAutoPO('overall')}
                           disabled={loading}
-                          className="bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-all disabled:opacity-50"
+                          className="w-full bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand p-3 rounded-lg text-xs text-left cursor-pointer transition-all disabled:opacity-50"
                         >
-                          {d} din
+                          <span className="font-semibold">Poore catalog se PO banayein</span>
+                          <br />
+                          <span className="text-[10px] text-slate-500">Saare low-stock items + comprehensive analysis</span>
                         </button>
-                      ))}
-                    </div>
-                  </div>
 
-                  {loading && poMode && (
-                    <div className="flex items-center gap-2 text-xs text-brand pt-2">
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                      AI purchase order bana raha hai...
-                    </div>
+                        <p className="text-[10px] text-slate-500 font-mono uppercase pt-2">Option B: Recent Sales-Based</p>
+                        <div className="grid grid-cols-4 gap-2">
+                          {[7, 14, 21, 28].map(d => (
+                            <button
+                              key={d}
+                              onClick={() => handleAutoPO('recent', d)}
+                              disabled={loading}
+                              className="bg-slate-950 border border-slate-800 hover:border-brand/40 text-slate-200 hover:text-brand py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-all disabled:opacity-50"
+                            >
+                              {d} din
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {loading && poMode && (
+                        <div className="flex items-center gap-2 text-xs text-brand pt-2">
+                          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                          AI purchase order bana raha hai...
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               )}
