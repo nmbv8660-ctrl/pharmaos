@@ -50,7 +50,30 @@ export async function GET(req: NextRequest) {
       orderBy: { created_at: 'desc' },
     });
 
-    return NextResponse.json({ success: true, data: records });
+    // Deserialize fields for client consumption:
+    // - Sale.items is stored as JSON string → parse back to array
+    // - DateTime fields → convert to ISO strings
+    const JSON_FIELDS: Record<string, string[]> = {
+      sale: ['items'],
+    };
+    const jsonFields = JSON_FIELDS[modelName] || [];
+    const data = records.map((r: any) => {
+      const out = { ...r };
+      for (const f of jsonFields) {
+        if (out[f] && typeof out[f] === 'string') {
+          try { out[f] = JSON.parse(out[f]); } catch { /* keep as string */ }
+        }
+      }
+      // Convert Date objects to ISO strings
+      for (const key of Object.keys(out)) {
+        if (out[key] instanceof Date) {
+          out[key] = out[key].toISOString();
+        }
+      }
+      return out;
+    });
+
+    return NextResponse.json({ success: true, data });
   } catch (error: any) {
     console.error('Data GET error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

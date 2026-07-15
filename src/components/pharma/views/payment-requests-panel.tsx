@@ -42,7 +42,7 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
     setLoading(true);
     try {
       const status = filter === 'all' ? '' : `&status=${filter}`;
-      const res = await fetch(`/api/payments/requests?account_id=${accountId}${status}`);
+      const res = await authFetch(`/api/payments/requests?account_id=${accountId}${status}`);
       const json = await res.json();
       if (json.success) {
         setRequests(json.requests);
@@ -401,7 +401,7 @@ function StoresStatusSection({ accountId }: { accountId: string }) {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`/api/payments/stores-status?account_id=${accountId}`);
+        const res = await authFetch(`/api/payments/stores-status?account_id=${accountId}`);
         const json = await res.json();
         if (json.success) {
           setStores(json.stores);

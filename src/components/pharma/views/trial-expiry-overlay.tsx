@@ -52,7 +52,7 @@ export function TrialExpiryOverlay({
   };
 
   const title = reason === 'trial_expired'
-    ? 'Aapka 14-din free trial khatam ho gaya hai'
+    ? 'Aapka 7-din free trial khatam ho gaya hai'
     : reason === 'plan_expired'
     ? 'Aapka plan expire ho gaya hai'
     : 'AI Usage Limit Poori Ho Chuki Hai';

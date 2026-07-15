@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAccountPlanDB } from '@/lib/pharma/db-store';
+import { db } from '@/lib/db';
 
 export const runtime = 'nodejs';
 

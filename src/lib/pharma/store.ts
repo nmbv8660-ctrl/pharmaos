@@ -236,7 +236,19 @@ async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
         headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
         body: JSON.stringify({ type, account_id: acctId, items }),
       });
-      if (!res.ok) throw new Error(`DB API returned ${res.status}`);
+      if (!res.ok) {
+        // CRITICAL: 4xx errors are PERMANENT (bad request, unknown type, etc.)
+        // Do NOT retry — retrying a 400 "Unknown type" forever causes the
+        // infinite-retry-loop bug that eats resources and slows the system.
+        if (res.status >= 400 && res.status < 500) {
+          const errBody = await res.json().catch(() => ({}));
+          lastError = errBody.error || `DB API returned ${res.status}`;
+          console.warn(`[DB Sync] ❌ "${type}" permanently failed (HTTP ${res.status}): ${lastError}. NOT retrying — data stays in localStorage.`);
+          // Do NOT add to pending queue — it will never succeed
+          return false;
+        }
+        throw new Error(`DB API returned ${res.status}`);
+      }
       const json = await res.json();
       if (json.success) {
         // Success — update caches
@@ -261,7 +273,7 @@ async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
     }
   }
 
-  // All retries failed — add to pending queue for later retry
+  // All retries failed (5xx or network) — add to pending queue for later retry
   addToPendingSync(type, items, lastError);
   return false;
 }
@@ -837,6 +849,22 @@ export function initDB(): void {
   // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
   try {
     seedDevAccount();
+    // Also sync the dev account to the DB so FK constraints pass
+    // when bulk-saving sales/medicines/etc. for the dev account.
+    // This is fire-and-forget — non-blocking.
+    fetch('/api/payments/sync-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_id: 'acct-dev-john-0001',
+        store_name: 'Dev John',
+        owner_name: 'Dev John',
+        owner_phone: '0000-0000000',
+        owner_email: 'dev@pharmaos.internal',
+        is_dev_account: true,
+        is_platform_admin: true,
+      }),
+    }).catch(() => { /* non-fatal */ });
   } catch (e) {
     // Non-fatal — dev account is optional
   }
@@ -1135,6 +1163,7 @@ export async function syncAllFromDb(): Promise<void> {
     'expenses', 'suppliers', 'customers', 'customer_payments',
     'sellers', 'inventory', 'returns',
     'supplier_payments', 'supplier_purchases',
+    'medicines', 'sales', 'patients', 'prescriptions', 'branches',
   ];
   const acctId = getCurrentAccountId();
   if (!acctId) return;
@@ -1155,6 +1184,11 @@ export async function syncAllFromDb(): Promise<void> {
           returns: DATA_KEYS.RETURNS,
           supplier_payments: DATA_KEYS.SUPPLIER_PAYMENTS,
           supplier_purchases: DATA_KEYS.SUPPLIER_PURCHASES,
+          medicines: DATA_KEYS.MEDICINES,
+          sales: DATA_KEYS.SALES,
+          patients: DATA_KEYS.PATIENTS,
+          prescriptions: DATA_KEYS.PRESCRIPTIONS,
+          branches: DATA_KEYS.BRANCHES,
         };
         const key = dataKeyMap[type];
         if (key) {
@@ -1200,12 +1234,26 @@ export function getMedicines(): Medicine[] {
 }
 
 export function saveMedicines(data: Medicine[]): void {
-  // Only save medicines that differ from the base catalog
+  // Only save medicines that differ from the base catalog.
+  // PERF FIX: Use shallow field-by-field comparison instead of JSON.stringify
+  // (JSON.stringify on 23K medicines takes 100-500ms; shallow diff is <10ms).
   const baseCatalog = _catalogCache || [];
   const globalMap = new Map(baseCatalog.map(m => [m.id, m]));
   const overrides = data.filter(m => {
     const g = globalMap.get(m.id);
-    return !g || JSON.stringify(g) !== JSON.stringify(m);
+    if (!g) return true; // New medicine (not in base catalog)
+    // Shallow diff — only compare own enumerable keys
+    const keys = Object.keys(m);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (m[k] !== g[k]) return true;
+    }
+    // Also check keys that exist on g but not m
+    const gKeys = Object.keys(g);
+    for (let i = 0; i < gKeys.length; i++) {
+      if (m[gKeys[i]] === undefined && g[gKeys[i]] !== undefined) return true;
+    }
+    return false;
   });
   write(acctKey(DATA_KEYS.MEDICINES), overrides);
   // DB sync — save account-specific overrides + custom medicines to Supabase

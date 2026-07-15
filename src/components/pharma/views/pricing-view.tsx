@@ -45,7 +45,7 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
         <div className="text-center space-y-3">
           <h1 className="text-3xl font-bold text-slate-100">PharmaOS Pricing</h1>
           <p className="text-sm text-slate-400 max-w-2xl mx-auto">
-            Aapke pharmacy ke liye behtareen plan choose karein. 14-din free trial har plan par available hai.
+            Aapke pharmacy ke liye behtareen plan choose karein. 7-din free trial har plan par available hai.
           </p>
         </div>
       )}

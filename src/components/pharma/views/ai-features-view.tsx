@@ -592,17 +592,20 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       return;
     }
 
-    // For recent mode, filter sales by date range
+    // For recent mode, filter sales by date range AND sort by date DESC
     let recentSales = sales;
     if (mode === 'recent' && days) {
       const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-      recentSales = sales.filter(s => new Date(s.sale_date).getTime() > cutoff);
+      recentSales = sales
+        .filter(s => {
+          const d = new Date(s.sale_date).getTime();
+          return !isNaN(d) && d > cutoff;
+        })
+        .sort((a, b) => new Date(b.sale_date).getTime() - new Date(a.sale_date).getTime());
     }
 
-    // CRITICAL FIX: Removed "kam se kam 15-20 items" demand — this forced the AI
-    // to invent medicines when fewer than 15 actually exist. Now we tell the AI
-    // to ONLY include medicines from the provided list (no inventing) and that
-    // the count should match the actual data.
+    // CRITICAL FIX: The `days` parameter is now passed as a structured field
+    // to the server, which uses it for demand-based PO calculation.
     const query = mode === 'overall'
       ? `Poore catalog se purchase order banao. Sirf aur sirf neeche di gayi medicines list ke items include karo — KABHI koi aisi medicine mat add karo jo list mein nahi hai (no inventing). Out-of-stock aur low-stock items ko priority do. Har item ka quantity aur estimated_cost calculate karo (estimated_cost = suggested_quantity × purchase_price). Grand total = sab items ka estimated_cost sum.`
       : `Last ${days || 7} din ki sales dekh kar PO banao. Sirf aur sirf neeche di gayi medicines list ke items include karo — KABHI koi aisi medicine mat add karo jo list mein nahi hai. Jo items bik rahe hain unka stock refill karo. Grand total = sab items ka estimated_cost sum.`;
@@ -611,7 +614,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
       query,
       storeData: {
         profile: getProfile(),
-        sales: recentSales.slice(0, 100),
+        sales: recentSales.slice(0, 200), // Increased from 100 to 200 for better demand data
         medicines: poMedicines,
         suppliers: getSuppliers().map(s => ({ name: s.name, contact_person: s.contact_person, phone: s.phone })),
         expenses: getExpenses().slice(0, 50),
@@ -619,6 +622,7 @@ export function AIFeaturesView({ onNavigate }: { onNavigate?: (route: string) =>
         returns: getReturns().slice(0, 20),
       },
       action: 'draft_purchase_order',
+      days: mode === 'recent' ? (days || 7) : 90, // Pass days to server; overall mode uses 90-day window
     }, 'Auto Purchase Order');
 
     if (r) {

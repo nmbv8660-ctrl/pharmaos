@@ -537,16 +537,17 @@ export function MedicinesView() {
               <FormField label="Strength">
                 <input className="form-input" value={formData.strength} onChange={e => setFormData({...formData, strength: e.target.value})} placeholder="e.g. 500mg" />
               </FormField>
-              <FormField label="Manufacturer">
-                <input className="form-input" value={formData.manufacturer} onChange={e => setFormData({...formData, manufacturer: e.target.value})} />
+              {/* CRITICAL FIELDS — moved up for visibility (expiry + stock are most important) */}
+              <FormField label="Nearest Expiry Date *">
+                <input
+                  type="date"
+                  className="form-input border-amber-500/30"
+                  value={formData.nearest_expiry || ''}
+                  onChange={e => setFormData({...formData, nearest_expiry: e.target.value})}
+                />
               </FormField>
-              <FormField label="Pack Size">
-                <input type="number" className="form-input" value={formData.pack_size} onChange={e => setFormData({...formData, pack_size: Number(e.target.value)})} />
-              </FormField>
-              <FormField label="Pack Unit">
-                <select className="form-input" value={formData.unit} onChange={e => setFormData({...formData, unit: e.target.value as PackUnit})}>
-                  {PACK_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
-                </select>
+              <FormField label="Current Stock (packs)">
+                <input type="number" className="form-input" value={formData.total_stock} onChange={e => setFormData({...formData, total_stock: Number(e.target.value)})} />
               </FormField>
               <FormField label={`Purchase Price (${currency})`}>
                 <input type="number" className="form-input" value={formData.purchase_price} onChange={e => setFormData({...formData, purchase_price: Number(e.target.value)})} />
@@ -560,11 +561,16 @@ export function MedicinesView() {
               <FormField label="Reorder Level">
                 <input type="number" className="form-input" value={formData.reorder_level} onChange={e => setFormData({...formData, reorder_level: Number(e.target.value)})} />
               </FormField>
-              <FormField label="Current Stock">
-                <input type="number" className="form-input" value={formData.total_stock} onChange={e => setFormData({...formData, total_stock: Number(e.target.value)})} />
+              <FormField label="Manufacturer">
+                <input className="form-input" value={formData.manufacturer} onChange={e => setFormData({...formData, manufacturer: e.target.value})} />
               </FormField>
-              <FormField label="Nearest Expiry">
-                <input type="date" className="form-input" value={formData.nearest_expiry || ''} onChange={e => setFormData({...formData, nearest_expiry: e.target.value})} />
+              <FormField label="Pack Size">
+                <input type="number" className="form-input" value={formData.pack_size} onChange={e => setFormData({...formData, pack_size: Number(e.target.value)})} />
+              </FormField>
+              <FormField label="Pack Unit">
+                <select className="form-input" value={formData.unit} onChange={e => setFormData({...formData, unit: e.target.value as PackUnit})}>
+                  {PACK_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+                </select>
               </FormField>
               <FormField label="Storage Conditions">
                 <input className="form-input" value={formData.storage_conditions} onChange={e => setFormData({...formData, storage_conditions: e.target.value})} />

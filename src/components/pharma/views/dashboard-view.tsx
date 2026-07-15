@@ -4,7 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   TrendingUp, AlertTriangle, Calendar, Printer,
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
-  Clock, DollarSign, Activity, Download, Monitor, Phone
+  Clock, DollarSign, Activity, Download, Monitor, Phone,
+  CheckCircle
 } from 'lucide-react';
 import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
@@ -157,6 +158,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       bg: 'bg-amber-500/10',
       border: 'border-amber-500/15',
       glow: '',
+      onClick: () => onNavigate('expiry-alerts'),
     },
     {
       label: 'Outstanding Udhaar',
@@ -256,8 +258,13 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
+          const isClickable = !!kpi.onClick;
           return (
-            <div key={idx} className="immersive-card p-5 rounded-xl flex items-center justify-between">
+            <div
+              key={idx}
+              onClick={kpi.onClick}
+              className={`immersive-card p-5 rounded-xl flex items-center justify-between ${isClickable ? 'cursor-pointer hover:border-amber-500/40 hover:bg-amber-500/5 transition-all' : ''}`}
+            >
               <div className="space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider block">{kpi.label}</span>
                 <span className={`text-xl font-mono font-bold ${kpi.color}`}>{kpi.value}</span>
@@ -420,10 +427,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         </div>
       </div>
 
-      {/* FEATURE 2: Refill Due Section */}
+      {/* FEATURE 2: Refill Due Section — always visible (shows empty state when no refills) */}
       {(() => {
         const refillsDue = getRefillsDueWithin(3);
-        if (refillsDue.length === 0) return null;
         return (
           <div className="immersive-card rounded-xl p-5 border border-sky-500/20">
             <div className="flex justify-between items-center mb-3">
@@ -432,42 +438,54 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                 Refill Due (Next 3 Days)
                 <span className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded-full font-bold">{refillsDue.length}</span>
               </h3>
-              <button
-                onClick={() => window.print()}
-                className="text-[10px] text-slate-400 hover:text-brand font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                <Printer className="h-3 w-3" /> Print Slips
-              </button>
+              {refillsDue.length > 0 && (
+                <button
+                  onClick={() => window.print()}
+                  className="text-[10px] text-slate-400 hover:text-brand font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Printer className="h-3 w-3" /> Print Slips
+                </button>
+              )}
             </div>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {refillsDue.map(r => {
-                const daysLeft = Math.ceil((new Date(r.expected_refill_date).getTime() - Date.now()) / 86400000);
-                const isOverdue = daysLeft < 0;
-                return (
-                  <div key={r.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
-                    <div>
-                      <p className="text-xs font-semibold text-slate-200">{r.customer_name}</p>
-                      <p className="text-[10px] text-slate-500">
-                        {r.customer_phone} | {r.medicine_name} | Refill: {r.expected_refill_date}
-                      </p>
-                      <p className={`text-[10px] font-bold mt-0.5 ${isOverdue ? 'text-red-400' : daysLeft <= 1 ? 'text-orange-400' : 'text-sky-400'}`}>
-                        {isOverdue ? `⚠️ ${Math.abs(daysLeft)} days OVERDUE` : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`}
-                      </p>
+            {refillsDue.length === 0 ? (
+              <div className="text-center py-6">
+                <CheckCircle className="h-8 w-8 text-emerald-400/50 mx-auto mb-2" />
+                <p className="text-xs text-slate-400">Koi refill due nahi hai.</p>
+                <p className="text-[10px] text-slate-500 mt-1">
+                  Customer sales ke 3 din pehle yahan refill reminders dikhenge.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {refillsDue.map(r => {
+                  const daysLeft = Math.ceil((new Date(r.expected_refill_date).getTime() - Date.now()) / 86400000);
+                  const isOverdue = daysLeft < 0;
+                  return (
+                    <div key={r.id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 flex justify-between items-center">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-200">{r.customer_name}</p>
+                        <p className="text-[10px] text-slate-500">
+                          {r.customer_phone} | {r.medicine_name} | Refill: {r.expected_refill_date}
+                        </p>
+                        <p className={`text-[10px] font-bold mt-0.5 ${isOverdue ? 'text-red-400' : daysLeft <= 1 ? 'text-orange-400' : 'text-sky-400'}`}>
+                          {isOverdue ? `⚠️ ${Math.abs(daysLeft)} days OVERDUE` : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          markRefillReminderSent(r.id);
+                          alert(`Reminder marked as sent for ${r.customer_name} (${r.medicine_name})`);
+                          window.location.reload();
+                        }}
+                        className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                      >
+                        <Phone className="h-3 w-3" /> Call Done
+                      </button>
                     </div>
-                    <button
-                      onClick={() => {
-                        markRefillReminderSent(r.id);
-                        alert(`Reminder marked as sent for ${r.customer_name} (${r.medicine_name})`);
-                        window.location.reload();
-                      }}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-[10px] font-semibold cursor-pointer flex items-center gap-1"
-                    >
-                      <Phone className="h-3 w-3" /> Call Done
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
       })()}

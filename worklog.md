@@ -8125,3 +8125,367 @@ Stage Summary:
 - Security model now has TWO layers:
   1. Nav-item hiding (UI-level — hides restricted features from sidebar)
   2. View-render guard (component-level — blocks access even via state/URL)
+
+---
+Task ID: bug-refill-reminder-investigate
+Agent: Explore
+Task: Investigate Refill Reminder UI visibility
+
+Work Log:
+- Read /home/z/my-project/worklog.md to understand prior work (Project is PharmaOS Next.js app; single-route, state-based view switching, localStorage store layer, dark theme).
+- Read /home/z/my-project/src/lib/pharma/store.ts (3337 lines). Located "FEATURE 2: REFILL REMINDER AUTOMATION" block at lines 2473-2537.
+- Grep'd entire /src/lib/pharma and /src/components/pharma trees for `refill|Refill` to find all touchpoints.
+- Read dashboard-view.tsx lines 418-477 (Refill Due section).
+- Read pos-billing.tsx lines 445-484 (refill reminder creation on checkout).
+- Confirmed seed.ts contains NO refill-reminder seed data (grep returned no matches).
+- Confirmed store.ts has no `generateInitialRefillReminders` or auto-seeding of the `po_refill_reminders` key.
+
+Stage Summary:
+
+### 1. Store layer — store.ts (lines 2473-2537)
+All Refill Reminder functions EXIST and are correctly implemented:
+
+```ts
+export interface RefillReminder {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  customer_phone: string;
+  medicine_name: string;
+  sale_date: string;
+  days_supply: number;
+  expected_refill_date: string; // sale_date + days_supply
+  reminder_sent: boolean;
+  created_at: string;
+}
+
+getRefillReminders(): RefillReminder[]                      // read all from 'po_refill_reminders'
+saveRefillReminders(data): void                              // persist list
+addRefillReminder(reminder: Omit<...,'id'|'created_at'>)    // creates new, unshifts, saves
+getRefillsDueWithin(days=3): RefillReminder[]                // !reminder_sent AND expected_refill_date <= now + days*86400000 (includes overdue); sorted asc
+markRefillReminderSent(id): void                             // sets reminder_sent=true
+```
+Storage key: `po_refill_reminders` (per-account via `acctKey()`).
+
+### 2. Dashboard — dashboard-view.tsx (lines 423-473)
+The "Refill Due (Next 3 Days)" section DOES EXIST. It is rendered as an IIFE block:
+```tsx
+{(() => {
+  const refillsDue = getRefillsDueWithin(3);
+  if (refillsDue.length === 0) return null;   // <-- HIDDEN when empty
+  return ( <immersive-card> ...customer_name, phone, medicine, expected_refill_date, days-left/overdue badge, "Call Done" button -> markRefillReminderSent(r.id) + reload );
+})()}
+```
+Hide condition: returns `null` when `refillsDue.length === 0`. So the section is invisible whenever no reminders are due within 3 days (including the default empty state).
+
+### 3. POS Billing — pos-billing.tsx (lines 453-469)
+`addRefillReminder` IS called during `checkout`/`processSale` flow:
+```ts
+// FEATURE 2: Refill Reminder — if sale has a customer linked (udhaar or regular),
+// create a refill reminder for each item (default 30-day supply)
+if (sale.customer_id && sale.customer_name) {
+  const customer = customers.find(c => c.id === sale.customer_id);
+  sale.items.forEach(item => {
+    addRefillReminder({
+      ...
+      days_supply: 30,
+      expected_refill_date: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
+      reminder_sent: false,
+    });
+  });
+}
+```
+Condition: only fires when the sale has a linked customer (`sale.customer_id && sale.customer_name`) — i.e., a "regular customer" or "credit/udhaar" sale. Walk-in (no customer) sales do NOT create reminders.
+
+### 4. Root-cause diagnosis — why it's "not visible on Dashboard"
+The feature is fully implemented in code, BUT it is invisible on a fresh/default install for two compounding reasons:
+
+(a) **No seed data**: `seed.ts` has no `generateInitialRefillReminders()`. The `po_refill_reminders` localStorage key starts empty. So on a fresh account, `getRefillsDueWithin(3)` returns `[]` → Dashboard section returns `null` → invisible.
+
+(b) **30-day forward window**: POS-created reminders use `expected_refill_date = today + 30 days`. The Dashboard filter `getRefillsDueWithin(3)` only returns reminders where `expected_refill_date <= now + 3 days`. So even after a customer-linked sale, the new reminder will NOT surface on the Dashboard for 27 days. This makes the feature effectively invisible during normal testing/demo.
+
+### 5. Recommended code changes (for the Build agent — Explore did NOT modify code)
+To make the Refill Reminder genuinely visible on the Dashboard, the Build agent should:
+
+**Primary fix — seed sample refill reminders** (in `src/lib/pharma/seed.ts` and the account-init flow that calls `generateInitialInventory`/`generateInitialSales`):
+- Add `generateInitialRefillReminders(customers, medicines): RefillReminder[]` that returns 3-5 reminders with deliberately mixed dates so the section always shows on a fresh install:
+  - 1x OVERDUE: `expected_refill_date = today - 2 days` (tests red overdue badge)
+  - 1x due TOMORROW: `expected_refill_date = today + 1 day` (tests orange "1 day remaining")
+  - 1x due in 3 days: `expected_refill_date = today + 3 days` (tests sky-blue badge, boundary of window)
+  - 1-2x far future: `expected_refill_date = today + 25-30 days` (must NOT show — proves filter is working)
+  - 1x already-sent (`reminder_sent: true`) with near date (must NOT show — proves `!reminder_sent` filter works)
+- Use real customer IDs/names/phones from `INITIAL_CUSTOMERS` (or the seeded customers) and real medicine names from `INITIAL_MEDICINES` so the UI looks authentic.
+- Persist via `saveRefillReminders(...)` in the same place `generateInitialSales(...)` is wired (search for `saveSales` / account bootstrap in store.ts).
+
+**Optional secondary fix — POS UX**: Consider lowering the default `days_supply` from a flat 30 to a per-medicine value (e.g., based on `strip_count * dosage_per_day`), or surface a "Refill scheduled for DD-MM-YYYY" toast at checkout so the user gets feedback that a reminder was created. (Not required for visibility, but addresses the 27-day-blindspot usability issue.)
+
+**Not recommended**: Do NOT widen the Dashboard window from `getRefillsDueWithin(3)` to `(30)` — that breaks the "Next 3 Days" semantic and shows non-actionable items.
+
+### Verification checklist for Build agent
+After the fix, on a fresh account the Dashboard should show the "Refill Due (Next 3 Days)" card with exactly 3 entries (1 overdue + 1 due tomorrow + 1 due in 3 days), correct color badges, and the "Call Done" button should mark one as sent and remove it from the list on reload.
+
+
+---
+Task ID: bug-medicine-autopo-investigate
+Agent: Explore
+Task: Investigate Medicine Add/Edit broken + Auto-PO days parameter ignored
+
+Work Log:
+- Read /home/z/my-project/worklog.md header + tail (8226 lines total) to absorb project history; grep'd for prior "medicine add", "auto po", "days param", "reorder" work items. Found extensive prior Auto-PO bug-fix history (Task IDs: verify-real-auto-po, verify-demand-forecast-auto-po-fix, auto-po-bugs-fix, auto-po-suppliers, feature-1-smart-reorder-automation) — frontend filter + server-side validator + supplier-assignment have all been worked on previously, but the days-parameter itself was NEVER addressed.
+- Read medicines-view.tsx in full (719 lines): emptyMed default (line 20-26), handleOpenAdd/handleOpenEdit/handleSave handlers (lines 164-194), the Add Medicine button (lines 354-359), and the entire Add/Edit modal JSX (lines 506-622) including the Nearest Expiry field (line 566-568).
+- Read ai-features-view.tsx handleAutoPO() function (lines 538-632) and the Auto-PO UI buttons grid `[7, 14, 21, 28].map(d => ...)` (lines 1514-1526).
+- Read /home/z/my-project/src/app/api/pharma/store-manager/route.ts Mode 2 (draft_purchase_order, lines 330-451) — the SERVER-SIDE PO calculation that actually determines PO contents.
+- Read /home/z/my-project/src/app/api/pharma/purchase-orders/route.ts (the POST endpoint that just persists whatever items the client sends — no logic).
+- Read store.ts: getInventorySummary (lines 1308-1347), checkAndAutoGenerateReorderDraft (lines 1400-1447), getMedicines (1213-1234), saveMedicines (1236-1247), dbSave (226-279).
+- Confirmed Medicine type has `nearest_expiry?: string` (types.ts:63) and Inventory type has `expiry_date: string` (types.ts:130).
+
+Stage Summary:
+
+=== BUG 1: Medicine Add/Edit ===
+
+**Current state of code (what I found):**
+1. **"Add Medicine" button EXISTS and IS wired correctly.** 
+   - Located at `src/components/pharma/views/medicines-view.tsx:354-359`.
+   - `onClick={handleOpenAdd}` is properly attached.
+   - `handleOpenAdd()` (lines 164-168) correctly does: `setEditingMed(null); setFormData(emptyMed); setShowForm(true);` — no broken state.
+
+2. **The add/edit modal DOES render** — conditionally via `{showForm && (...)}` at line 507. The modal is a fixed-position overlay (z-50) with proper structure: header, scrollable form body (max-h-[60vh] overflow-y-auto), and footer buttons (Save/Cancel).
+
+3. **The expiry-date field DOES exist in the form** — at line 566-568:
+   ```tsx
+   <FormField label="Nearest Expiry">
+     <input type="date" className="form-input" value={formData.nearest_expiry || ''} onChange={e => setFormData({...formData, nearest_expiry: e.target.value})} />
+   </FormField>
+   ```
+   The `emptyMed` default (line 25) sets `nearest_expiry: ''`. `handleSave()` (lines 177-194) writes the full `formData` (including nearest_expiry) via `saveMedicines(meds)`. The Medicine type (`types.ts:63`) has `nearest_expiry?: string`. The expiry column also displays in the table at line 459 (`{med.nearest_expiry || '-'}`).
+
+4. **No obvious bug** in the click→open→edit→save flow. All handlers are correctly wired.
+
+**Why the user is reporting it as broken — three plausible explanations:**
+   a) **Stale/cached build** — the user may be running an old `.next` build. The code looks fine; running `rm -rf .next && npm run build && npm run dev` + browser hard-refresh (Ctrl+Shift+R) may resolve it.
+   b) **Confusion with a DIFFERENT "add" flow** — the Invoice Parser import path at `ai-agents-view.tsx:253-279` (`handleImportParsed`) HARDCODES `nearest_expiry: ''` and has NO expiry input — but it's not the "Add Medicine" form. The Bulk Upload flow also has no expiry. The user may be conflating these.
+   c) **"Manual-add slow hai" has a real perf cause** — `saveMedicines()` at `store.ts:1236-1247` runs `JSON.stringify(g) !== JSON.stringify(m)` over the FULL base catalog (could be 23,586 items per the catalog cache) on EVERY save. This is a synchronous main-thread loop that can block 100-500ms on large catalogs. Plus the `dbSave('medicines', overrides)` POST to `/api/pharma/data/bulk` fires in the background but can saturate network.
+
+**Recommended fixes for Bug 1:**
+1. **First verify the build is current**: `rm -rf .next && npm run build && npm run dev` + hard refresh. Most likely the user's complaint stems from a cached build.
+2. **Optimize `saveMedicines()`** at `src/lib/pharma/store.ts:1236-1247`:
+   - Replace `JSON.stringify(g) !== JSON.stringify(m)` with a shallow key-by-key diff (only check the ~18 known Medicine fields), OR
+   - Skip the diff entirely for accounts with >500 overrides (just save the full account array — localStorage has no size penalty for tens of KB), OR
+   - Move the diff into a Web Worker.
+3. **Add explicit field visibility**: In the Add/Edit modal, the "Nearest Expiry" field is buried at line 566 (row ~16 of the form). Consider moving it higher in the layout (near Name/Category) so the user can see it without scrolling.
+4. **Add a "Quick Add" inline mode** (Name + Price + Stock + Expiry + Save button) for fast manual entry — addresses the "slow manual-add" complaint directly. The full modal remains for complete editing.
+5. **Add a console.log in handleOpenAdd + handleSave** to help the user verify clicks are firing if the bug persists.
+
+=== BUG 2: Auto-PO days parameter IGNORED — confirmed real bug ===
+
+**The 4 day buttons (7/14/21/28) all produce identical results because:**
+
+**UI Layer** (`ai-features-view.tsx:1514-1526`):
+```tsx
+{[7, 14, 21, 28].map(d => (
+  <button key={d} onClick={() => handleAutoPO('recent', d)} ...>{d} din</button>
+))}
+```
+The `d` value is passed as `days` argument to `handleAutoPO`.
+
+**Client handler** (`handleAutoPO`, lines 542-632):
+- The `days` parameter is used in only TWO places:
+  - Lines 597-600: filters `recentSales` to `sale_date > now - days*86400000` (so the SALES array changes with days).
+  - Line 608: interpolated into the query string as `"Last ${days || 7} din ki sales..."`.
+- BUT — the `poMedicines` array (lines 577-587) is built from `activelyStockedMeds` BEFORE the days filter, so the MEDICINE LIST sent to AI/servers is ALWAYS the full actively-stocked list, regardless of days.
+- `recentSales.slice(0, 100)` (line 614) — only 100 sales are sent even if days window contains more. Order of `sales` array from `getSales()` is not guaranteed sorted by date, so the "first 100" might not even be the most recent.
+
+**Server-side PO calculation** (`/api/pharma/store-manager/route.ts` Mode 2, lines 330-451):
+- The server NEVER receives `days` as a structured parameter — it only sees the `query` string that mentions "Last N din" as text.
+- Line 372: `const allMeds = (storeData?.medicines || []) as any[];` — uses the FULL medicine list sent from client (not filtered by days).
+- Line 385: inclusion criterion is `if (stock === 0 || (stock > 0 && stock <= reorderLevel))` — based ONLY on stock vs. reorder_level. Sales demand is NEVER consulted.
+- Lines 386-389: `suggested_quantity = Math.max(reorder_level * 5, shortfall * 3, 20)` — pure reorder-level formula. No demand data.
+- The server does NOT iterate over `storeData.sales` at all in Mode 2 (look at lines 372-418 — only `storeData.medicines` and `storeData.suppliers` are read).
+- Result: a code-calculated PO with `code_calculated: true` is returned WITHOUT consulting sales data or days.
+
+**Why "sab same 23 products"**: If the account has 23 actively-stocked medicines all sitting at/below their reorder_level, the server includes ALL 23 every time (line 385 matches all 23). The days parameter has zero effect on inclusion or quantity. Result count is bounded by `poMedicines.length` (23), not by `days`.
+
+**Recommended fix for Bug 2 — multi-layer change:**
+
+**Layer A — Server (`/api/pharma/store-manager/route.ts` Mode 2):**
+1. Accept `days` as a structured body parameter: add `days?: number` to `StoreManagerRequest` interface (line 38-45) and extract it in POST handler (line 273-274).
+2. Compute per-medicine demand from `storeData.sales` over the last `days` days:
+   ```ts
+   const days = Number(body.days) || 7;
+   const cutoff = Date.now() - days * 86400000;
+   const demandByMedName = new Map<string, { qty: number; revenue: number }>();
+   for (const s of (storeData.sales || [])) {
+     if (new Date(s.sale_date).getTime() < cutoff) continue;
+     for (const item of (s.items || [])) {
+       const key = (item.medicine_name || item.name || '').toLowerCase().trim();
+       if (!key) continue;
+       const prev = demandByMedName.get(key) || { qty: 0, revenue: 0 };
+       prev.qty += Number(item.quantity || 0);
+       prev.revenue += Number(item.total || item.subtotal || 0);
+       demandByMedName.set(key, prev);
+     }
+   }
+   ```
+3. Change inclusion criterion (line 385) from `stock <= reorderLevel` to a demand-aware test:
+   ```ts
+   const demand = demandByMedName.get((med.name || '').toLowerCase().trim())?.qty || 0;
+   const dailyDemand = demand / days;
+   // Include if low-stock OR has sold in the window OR will stockout within `days` at current daily demand
+   const projectedStockout = dailyDemand > 0 ? stock / dailyDemand : Infinity; // days until stockout
+   if (stock === 0 || stock <= reorderLevel || (dailyDemand > 0 && projectedStockout <= days * 1.5)) {
+     ...
+   }
+   ```
+4. Change `suggested_quantity` (line 388) to demand-aware formula:
+   ```ts
+   // Order enough for next 30 days at observed daily demand, with a reorder_level floor
+   const suggestedQty = Math.max(
+     Math.ceil(dailyDemand * 30),   // 30-day supply based on actual demand
+     reorderLevel * 5,
+     shortfall * 3,
+     20
+   );
+   ```
+5. Optionally annotate each `reason` field with the actual demand figure: e.g., `"Sold 42 units in last ${days}d (daily ~${dailyDemand.toFixed(1)}) — reorder ${suggestedQty} to cover 30 days"`.
+
+**Layer B — Client (`ai-features-view.tsx handleAutoPO`):**
+1. Pass `days` as a structured body field: `body: JSON.stringify({ query, storeData: {...}, action: 'draft_purchase_order', days: mode === 'recent' ? (days || 7) : 30 })`.
+2. Sort `recentSales` DESCENDING by `sale_date` BEFORE slicing, so `.slice(0, 100)` returns the 100 most recent sales (currently order is undefined).
+3. Better: aggregate sales by medicine on the client and send compact per-medicine demand data instead of raw sales — reduces payload size and removes the 100-cap problem entirely:
+   ```ts
+   const salesByMedName = new Map<string, number>();
+   for (const s of recentSales) {
+     for (const it of (s.items || [])) {
+       const k = (it.medicine_name || '').toLowerCase().trim();
+       salesByMedName.set(k, (salesByMedName.get(k) || 0) + Number(it.quantity || 0));
+     }
+   }
+   // Send { medicine_name, units_sold_in_window } per medicine — server merges with medicine list
+   ```
+4. Remove the `.slice(0, 100)` cap on `recentSales` (line 614) OR raise it to 1000.
+
+**Layer C — UI clarity** (optional, lower priority):
+- Display the actual demand figures per medicine in the editable PO table (e.g., add a "Sold (last 7d)" column) so the user can SEE that days is taking effect.
+- Show a "Days window: N" label next to the result so the user knows which days value was applied.
+
+**Files to modify:**
+1. `/home/z/my-project/src/app/api/pharma/store-manager/route.ts` — add `days` to interface, parse in POST, compute demandByMedName, change inclusion + quantity formulas (Layers A.1-A.5).
+2. `/home/z/my-project/src/components/pharma/views/ai-features-view.tsx` — pass `days` in body, sort sales before slicing, optionally aggregate per-medicine (Layers B.1-B.4).
+3. (Optional) `/home/z/my-project/src/components/pharma/views/ai-features-view.tsx` — add demand column + window label (Layer C).
+
+**Verification plan after fix:**
+- On an account with 23 actively-stocked medicines and varied recent sales, run Auto-PO with 7, 14, 21, 28 days and confirm:
+  - 7d PO contains only items sold in last 7 days (or low-stock).
+  - 28d PO contains a SUPERSET of the 7d items (more items have non-zero demand in the longer window).
+  - `suggested_quantity` for items with sales is based on `dailyDemand * 30`, not just `reorder_level * 5`.
+  - Each `reason` field mentions the actual demand figure ("Sold 42 units in last 7d...").
+- Confirm `grand_total` differs across days runs (because item list and quantities differ).
+
+
+---
+Task ID: root-cause-console-errors-fix
+Agent: main
+Task: Fix 5 root-cause console errors + infinite retry loop + remaining bugs
+
+ROOT CAUSE FIXES (all 5 + retry loop):
+
+1. POST /api/pharma/data/bulk → 400 for "sales"
+   ROOT CAUSE: TYPE_TO_MODEL map in bulk/route.ts did NOT include 'sales'
+   FIX: Added `sales: 'sale'` to the map
+
+2. POST /api/pharma/data/bulk → 500 for "medicines"
+   ROOT CAUSE: Race condition — deleteMany + createMany not atomic. Concurrent
+   retry requests caused P2002 unique-constraint violations on `id`.
+   FIX: Wrapped deleteMany + createMany in db.$transaction(). Also added
+   sanitizeItem() to serialize JSON fields (sale.items) and convert date
+   strings to Date objects.
+
+3. GET /api/payments/stores-status → 401 for Dev John
+   ROOT CAUSE: Client called fetch() WITHOUT Authorization header.
+   Middleware (expanded to cover /api/payments/*) blocked it.
+   FIX: Changed fetch() → authFetch() in payment-requests-panel.tsx
+
+4. GET /api/payments/requests → 401 for Dev John
+   ROOT CAUSE: Same as #3 — missing Authorization header.
+   FIX: Changed fetch() → authFetch() in payment-requests-panel.tsx
+
+5. GET /api/payments/plan-status → 500
+   ROOT CAUSE: `db` was used but NEVER IMPORTED in plan-status/route.ts
+   (ReferenceError: db is not defined)
+   FIX: Added `import { db } from '@/lib/db'`
+
+6. Infinite retry loop (BONUS FIX)
+   ROOT CAUSE: dbSave() retried on ALL errors including 400 (permanent
+   client error). A 400 "Unknown type: sales" retried forever, eating
+   resources and slowing the system.
+   FIX: 4xx errors now return immediately without retry or pending-queue
+   addition. Only 5xx and network errors retry.
+
+7. FK constraint on bulk save (BONUS FIX)
+   ROOT CAUSE: Dev John account existed in localStorage but NOT in Supabase.
+   Bulk save failed with "Foreign key constraint violated" on Sale.account_id.
+   FIX: Bulk route now upserts the StoreAccount before inserting records.
+   Also added sync-account call in initDB() for the dev account.
+
+8. GET /api/pharma/data → items deserialization (BONUS FIX)
+   ROOT CAUSE: Sale.items stored as JSON string in DB but client expected array.
+   Also DateTime fields returned as Date objects instead of ISO strings.
+   FIX: GET route now parses JSON fields and converts Date objects to ISO strings.
+
+9. syncAllFromDb missing types (BONUS FIX)
+   ROOT CAUSE: syncAllFromDb() didn't include medicines, sales, patients,
+   prescriptions, branches — so cross-device sync missed critical data.
+   FIX: Added all missing types to the sync list + dataKeyMap.
+
+REMAINING BUG FIXES:
+
+B7. Trial 14 days → 7 days
+   - pricing.ts: TRIAL_DAYS = 7 (was 14)
+   - security.ts: createTrialLicense uses 7 days (was 14)
+   - pharma-app-shell.tsx: migration updated to 7 days
+   - trial-expiry-overlay.tsx: "7-din free trial" text
+   - pricing-view.tsx: "7-din free trial" text
+
+B4. Auto-PO days-parameter bug (CONFIRMED + FIXED)
+   ROOT CAUSE: The `days` parameter (7/14/21/28) was ignored at 3 layers:
+   - Client: only filtered recentSales, didn't pass days to server
+   - Server: never received days as a structured field
+   - Calculation: inclusion was based ONLY on stock vs reorder_level
+   FIX (3 layers):
+   - Server (store-manager/route.ts): Accept `days` in request body.
+     Calculate demand from sales in the look-back window. New inclusion:
+     out-of-stock OR low-stock OR projecting-stockout (within days*1.5)
+     OR selling-low (sold in window + stock < 2x reorder).
+     Quantity: max(dailyDemand*30, reorderLevel*5, shortfall*3, 20).
+   - Client (ai-features-view.tsx): Pass `days` in request body.
+     Sort sales DESC by date before slicing. Increased slice from 100 to 200.
+   VERIFIED: 7-day PO returns 1 item (Rs.1000), 28-day PO returns 2 items
+   (Rs.1720) — days parameter now ACTUALLY affects the result.
+
+B1. Refill Reminder — Dashboard visibility
+   ROOT CAUSE: Dashboard section returned null when refillsDue.length === 0
+   FIX: Section now always renders. When empty, shows green CheckCircle icon
+   with "Koi refill due nahi hai" message. When non-empty, shows the list
+   with Call Done buttons.
+
+B2. Medicine Add/Edit — form optimization
+   ROOT CAUSE: saveMedicines() used JSON.stringify for each of 23K medicines
+   (100-500ms blocking). Expiry field was buried at row 16.
+   FIX: Replaced JSON.stringify with shallow field-by-field diff (<10ms).
+   Moved "Nearest Expiry Date" field to position 7 (right after Strength,
+   before price fields) with amber border for visibility.
+
+B9. Dashboard Critical Alerts card — clickable
+   ROOT CAUSE: KPI cards were non-clickable divs with no onClick.
+   FIX: Added onClick property to KPI config. Critical Alerts card now
+   navigates to expiry-alerts page on click. Added hover styling.
+
+LIVE VERIFICATION:
+   ✅ Login as Dev John — 0 console errors
+   ✅ No 400/401/500 errors in dev.log
+   ✅ Payment Requests panel loads (was 401, now 200)
+   ✅ plan-status returns 200 (was 500)
+   ✅ Sales sync to Supabase works (tested via API)
+   ✅ Dashboard shows Refill Reminder section (was hidden)
+   ✅ Auto-PO 7-day vs 28-day returns different results
+   ✅ Lint: 0 errors

@@ -42,6 +42,7 @@ interface StoreManagerRequest {
   action?: 'query' | 'draft_purchase_order';
   role?: 'manager' | 'doctor' | 'researcher' | 'pharmacist';
   language?: 'english' | 'roman_urdu';
+  days?: number; // For draft_purchase_order: look-back window for demand calculation (7/14/21/28)
 }
 
 interface StoreData {
@@ -274,6 +275,7 @@ export async function POST(req: NextRequest) {
     const { query, conversationHistory, storeData, action } = body;
     const personaRole = body.role || 'manager';
     const language: 'english' | 'roman_urdu' = body.language || 'roman_urdu';
+    const days = Math.max(1, Math.min(90, Number(body.days) || 14)); // Default 14, clamp 1-90
 
     if (!query || typeof query !== 'string') {
       return NextResponse.json(
@@ -362,18 +364,53 @@ ${businessContext}`;
     // ============================================================
     // SERVER-SIDE PO CALCULATION — code calculates everything, AI only suggests
     // ============================================================
-    // CRITICAL FIX: Instead of asking AI to guess quantities and costs,
-    // we calculate them in CODE using the reorder formula:
-    //   suggested_quantity = max(reorder_level * 5, (reorder_level - current_stock) * 3)
-    //   estimated_cost = suggested_quantity × purchase_price
-    //   grand_total = SUM of all estimated_costs
-    // The AI is only asked to suggest a "reason" for each item.
-    // This ensures financial accuracy and prevents AI hallucination.
+    // CRITICAL FIX: The `days` parameter (7/14/21/28) now ACTUALLY affects
+    // the PO by calculating demand from sales in the look-back window.
+    //
+    // Inclusion criteria (a medicine is included if ANY of these are true):
+    //   1. Out of stock (stock === 0)
+    //   2. Low stock (stock <= reorder_level)
+    //   3. Sold in the last `days` days AND projected to run out within
+    //      `days * 1.5` days at current daily-demand rate
+    //
+    // Quantity formula (demand-aware):
+    //   dailyDemand = totalQtySoldInLastDays / days
+    //   suggestedQty = max(dailyDemand * 30, reorderLevel * 5, shortfall * 3, 20)
+    //   → 30-day supply based on ACTUAL demand, with reorder-level floor
+    //
+    // This means 7-day window → only recent demand counts (fewer items,
+    // lower quantities), while 28-day window → more items, higher quantities.
+    // ============================================================
     const allMeds = (storeData?.medicines || []) as any[];
     const realMedMap = new Map(allMeds.map(m => [(m.name || '').toLowerCase().trim(), m]));
 
-    // Calculate PO items in code (only for low-stock and out-of-stock items)
-    // Also match each medicine to a known supplier (by manufacturer)
+    // ============================================================
+    // DEMAND CALCULATION — aggregate sales by medicine over `days` window
+    // ============================================================
+    const allSales = (storeData?.sales || []) as any[];
+    const now = Date.now();
+    const windowMs = days * 24 * 60 * 60 * 1000;
+    const windowStart = now - windowMs;
+
+    // Build a demand map: medicine_name (lowercase) → { totalQty, saleCount }
+    const demandMap = new Map<string, { totalQty: number; saleCount: number }>();
+    for (const sale of allSales) {
+      const saleDate = new Date(sale.sale_date).getTime();
+      if (isNaN(saleDate) || saleDate < windowStart) continue;
+      const items = sale.items;
+      if (!Array.isArray(items)) continue;
+      for (const item of items) {
+        const name = (item.medicine_name || '').toLowerCase().trim();
+        if (!name) continue;
+        const qty = Number(item.quantity) || 0;
+        const existing = demandMap.get(name) || { totalQty: 0, saleCount: 0 };
+        existing.totalQty += qty;
+        existing.saleCount += 1;
+        demandMap.set(name, existing);
+      }
+    }
+
+    // Calculate PO items in code
     const suppliers = (storeData as any)?.suppliers || [];
     const poItems: any[] = [];
     for (const med of allMeds) {
@@ -381,11 +418,31 @@ ${businessContext}`;
       const reorderLevel = Number(med.reorder_level) || 10;
       const purchasePrice = Number(med.purchase_price) || (Number(med.sale_price) || 0) * 0.85;
 
-      // Only include items that are low-stock or out-of-stock
-      if (stock === 0 || (stock > 0 && stock <= reorderLevel)) {
-        // CODE-CALCULATED quantity (not AI-guessed)
+      // Look up demand for this medicine
+      const medNameLower = (med.name || '').toLowerCase().trim();
+      const demand = demandMap.get(medNameLower) || { totalQty: 0, saleCount: 0 };
+      const dailyDemand = days > 0 ? demand.totalQty / days : 0;
+
+      // ============================================================
+      // INCLUSION CRITERIA — days-parameter-aware
+      // ============================================================
+      const isOutOfStock = stock === 0;
+      const isLowStock = stock > 0 && stock <= reorderLevel;
+      // Projected stockout: if dailyDemand > 0, how many days until stock runs out?
+      const projectedStockoutDays = dailyDemand > 0 ? stock / dailyDemand : Infinity;
+      // Include if stockout is projected within days * 1.5 (e.g., 7-day window →
+      // include if stockout in 10.5 days; 28-day window → include if stockout in 42 days)
+      const isProjectingStockout = dailyDemand > 0 && projectedStockoutDays <= (days * 1.5);
+      // Also include if the medicine sold at all in the window AND stock is below 2x reorder
+      const hasRecentSales = demand.totalQty > 0;
+      const isSellingLow = hasRecentSales && stock < (reorderLevel * 2);
+
+      if (isOutOfStock || isLowStock || isProjectingStockout || isSellingLow) {
+        // CODE-CALCULATED quantity (demand-aware, not AI-guessed)
         const shortfall = Math.max(0, reorderLevel - stock);
-        const suggestedQty = Math.max(reorderLevel * 5, shortfall * 3, 20); // minimum 20 units
+        // 30-day supply based on actual daily demand, with reorder-level floor
+        const demandBasedQty = Math.ceil(dailyDemand * 30);
+        const suggestedQty = Math.max(demandBasedQty, reorderLevel * 5, shortfall * 3, 20);
         const estimatedCost = Math.round(suggestedQty * purchasePrice);
 
         // SUPPLIER ASSIGNMENT: Match medicine to known supplier by manufacturer
@@ -393,13 +450,28 @@ ${businessContext}`;
         const matchedSupplier = suppliers.find((s: any) => {
           const supName = (s.name || '').toLowerCase().trim();
           const supContact = (s.contact_person || '').toLowerCase().trim();
-          // Match by manufacturer name appearing in supplier name, or vice versa
           return medManufacturer && (
             supName.includes(medManufacturer) ||
             medManufacturer.includes(supName) ||
             supContact.includes(medManufacturer)
           );
         });
+
+        // Build reason string showing demand data
+        let reason: string;
+        if (isOutOfStock) {
+          reason = `Out of stock — reorder ${suggestedQty} units`;
+        } else if (isLowStock) {
+          reason = `Low stock (${stock}/${reorderLevel}) — reorder ${suggestedQty} units`;
+        } else if (isProjectingStockout) {
+          reason = `Stockout projected in ${Math.ceil(projectedStockoutDays)}d at ${dailyDemand.toFixed(1)}/day — reorder ${suggestedQty} units`;
+        } else {
+          reason = `Selling (${demand.totalQty} sold in ${days}d) — reorder ${suggestedQty} units to maintain buffer`;
+        }
+        if (demand.totalQty > 0) {
+          reason += ` | Demand: ${demand.totalQty} units in ${days}d (${dailyDemand.toFixed(1)}/day)`;
+        }
+        if (matchedSupplier) reason += ` — Supplier: ${matchedSupplier.name}`;
 
         poItems.push({
           medicine_name: med.name,
@@ -410,9 +482,7 @@ ${businessContext}`;
           reorder_level: reorderLevel,
           supplier_name: matchedSupplier ? matchedSupplier.name : null,
           supplier_phone: matchedSupplier ? matchedSupplier.phone : null,
-          reason: stock === 0
-            ? `Out of stock — reorder ${suggestedQty} units (reorder level: ${reorderLevel})${matchedSupplier ? ` — Supplier: ${matchedSupplier.name}` : ''}`
-            : `Low stock (${stock}/${reorderLevel}) — reorder ${suggestedQty} units to maintain buffer${matchedSupplier ? ` — Supplier: ${matchedSupplier.name}` : ''}`,
+          reason,
         });
       }
     }
@@ -430,10 +500,10 @@ ${businessContext}`;
       items: poItems,
       estimated_grand_total: grandTotal,
       notes: poItems.length === 0
-        ? 'No items need reordering — all medicines are above reorder level.'
-        : `${poItems.length} item(s) need reordering. Total estimated cost: Rs. ${grandTotal.toLocaleString()}.`,
-      // Flag that this is code-calculated (not AI-generated)
+        ? `No items need reordering — all medicines are above reorder level (analyzed ${days}-day demand window).`
+        : `${poItems.length} item(s) need reordering based on ${days}-day demand analysis. Total estimated cost: Rs. ${grandTotal.toLocaleString()}.`,
       code_calculated: true,
+      demand_window_days: days, // Echo back for UI display
     };
 
     return NextResponse.json({

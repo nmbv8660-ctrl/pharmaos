@@ -272,19 +272,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       // ============================================================
       // MIGRATION: Extend old 3-day trials to 14 days
       // ============================================================
-      // Previously TRIAL_DAYS was 3 (now 14). Existing accounts created
-      // before this change have trial_end = trialStart + 3 days, which
-      // has already expired while the AMC license (14 days) is still
-      // active. This migration extends the trial_end to 14 days from
+      // Previously TRIAL_DAYS was 3 (now 7). Existing accounts created
+      // before this change have trial_end = trialStart + 3 days (or 14),
+      // which has already expired while the AMC license is still
+      // active. This migration sets the trial_end to 7 days from
       // trialStart so the "Free Trial" badge shows correctly.
       // ============================================================
       if (plan.status === 'trial') {
         const trialStartMs = new Date(plan.trialStart).getTime();
         const trialEndMs = new Date(plan.trialEnd).getTime();
         const oldDuration = trialEndMs - trialStartMs;
-        const newDuration = 14 * 24 * 60 * 60 * 1000;
-        // If old trial was shorter than 14 days, extend it
-        if (oldDuration < newDuration) {
+        const newDuration = 7 * 24 * 60 * 60 * 1000;
+        // If old trial duration doesn't match 7 days, reset it
+        if (oldDuration !== newDuration) {
           plan.trialEnd = new Date(trialStartMs + newDuration).toISOString();
           setAccountPlan(plan);
           // Sync updated trial_end to DB

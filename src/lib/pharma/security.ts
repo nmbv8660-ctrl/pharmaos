@@ -311,7 +311,7 @@ export function getAMCDaysRemaining(): number {
 
 export function createTrialLicense(storeName: string, storePhone: string): LicenseInfo {
   const now = new Date();
-  const amcExpiry = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  const amcExpiry = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   return {
     license_key: `TRIAL-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
     store_name: storeName,
