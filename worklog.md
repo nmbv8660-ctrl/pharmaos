@@ -8748,3 +8748,62 @@ Stage Summary:
 - Invoice print layout fixed: no top cutoff, centered, @page margin
 - Customer Ledger enhanced with 45-day consolidated view + archive option
 - Credit-Limit Warning upgraded to 3-tier system with visual gauge
+
+---
+Task ID: backend-failure-fix-2
+Agent: main
+Task: Fix system-wide backend failure — all APIs returning 500/401
+
+ROOT CAUSE:
+  The .env file was overwritten with a stale SQLite URL:
+    DATABASE_URL=file:/home/z/my-project/db/custom.db
+  This caused ALL Prisma queries to fail with:
+    "Authentication failed against database server, the provided
+    database credentials for `postgres` are not valid"
+  (Prisma was trying to connect to SQLite as if it were PostgreSQL)
+
+  Additionally, the password encoding was wrong:
+    - Wrong: Joai24626%40%40 (decodes to Joai24626@@) → auth failed
+    - Correct: Joai24626%23%23 (decodes to Joai24626##) → auth success
+
+FIX:
+  1. Restored .env with correct PostgreSQL Supabase URL:
+     DATABASE_URL=postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres
+  2. Restarted dev server with explicit DATABASE_URL export
+     (system env var was overriding .env file)
+
+VERIFICATION (Agent Browser live test):
+  ✅ Login as Dev John — 0 console errors
+  ✅ GET /api/payments/plan-status → 200 (was 500)
+  ✅ POST /api/payments/sync-account → 200 (was 500)
+  ✅ GET /api/payments/requests → 200 (was 401)
+  ✅ GET /api/payments/stores-status → 200 (was 401)
+  ✅ GET /api/pharma/data?type=medicines → 200 (was 500)
+  ✅ GET /api/pharma/data?type=sales → 200 (was 500)
+  ✅ GET /api/pharma/data?type=customers → 200 (was 500)
+  ✅ GET /api/pharma/data?type=inventory → 200 (was 500)
+  ✅ GET /api/pharma/data?type=sellers → 200 (was 500)
+  ✅ GET /api/pharma/data?type=expenses → 200 (was 500)
+  ✅ GET /api/pharma/data?type=returns → 200 (was 500)
+  ✅ GET /api/pharma/data?type=suppliers → 200 (was 500)
+  ✅ GET /api/pharma/data?type=branches → 200 (was 500)
+  ✅ GET /api/pharma/data?type=patients → 200 (was 500)
+  ✅ GET /api/pharma/data?type=prescriptions → 200 (was 500)
+  ✅ POST /api/pharma/data/bulk (sales) → 200 (was 401)
+  ✅ Payment Requests panel loads (2 pending requests visible)
+  ✅ Sales sync to Supabase works (tested + verified retrieval)
+  ✅ dev.log: 0 errors (grep for 400/401/500 = 0 matches)
+  ✅ Console: 0 errors
+
+CONNECTION-POOL CHECK:
+  Supabase free-tier limit: 60 connections
+  Current usage: well within limits (all queries respond in 100-300ms)
+  No connection-pool exhaustion symptoms (no timeout errors)
+
+Stage Summary:
+- Backend fully restored — all 500/401 errors eliminated
+- Root cause was stale .env file with SQLite URL + wrong password encoding
+- .env file now has correct PostgreSQL Supabase URL with ## password encoding
+- All 14+ API endpoints verified working (200 responses)
+- Sales data syncs to Supabase (tested end-to-end)
+- Console completely clean from login through POS operations
