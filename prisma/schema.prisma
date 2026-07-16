@@ -53,6 +53,8 @@ model StoreAccount {
   sessions        SellerSession[]
   patients        Patient[]
   prescriptions   Prescription[]
+  substitute_search_logs SubstituteSearchLog[]
+  substitute_overrides   SubstituteOverride[]
 }
 
 // ============================================================
@@ -116,6 +118,8 @@ model Medicine {
 
   @@index([account_id, name])
   @@index([account_id, status])
+  // Module 3: Substitute search performance — composite index on generic+strength
+  @@index([account_id, generic_name, strength])
 }
 
 // ============================================================
@@ -566,4 +570,57 @@ model AiJob {
 
   @@index([account_id, status])
   @@index([account_id, created_at])
+}
+
+// ============================================================
+// MODULE 3: AI Smart Substitute Margin Switcher
+// ============================================================
+
+// Logs every substitute search for analytics (owner dashboard)
+model SubstituteSearchLog {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  searched_medicine_id   String?
+  searched_medicine_name String
+  searched_generic       String?
+  searched_strength      String?
+
+  substitutes_returned Int
+  top_recommendation_id String? // medicine_id of top substitute
+
+  seller_id       String?
+  seller_name     String?
+  seller_role     String
+
+  // Did cashier select a substitute?
+  selected_substitute_id String?
+  selected_at     DateTime?
+
+  // Did this lead to a sale?
+  sale_id         String? // FK to Sale if substitute was sold
+
+  searched_at     DateTime @default(now())
+
+  @@index([account_id, searched_at])
+  @@index([account_id, seller_id])
+}
+
+// Admin override for AI recommendations (pin-to-top, hide, weight-adjust)
+model SubstituteOverride {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  medicine_id     String   // medicine to override
+  medicine_name   String   // denormalized for display
+  override_type   String   // 'pin_top' | 'hide' | 'weight_adjust'
+  override_value  String?  // e.g., weight multiplier "1.5" or reason
+
+  created_by      String   // seller_id or 'owner'
+  created_at      DateTime @default(now())
+  active          Boolean  @default(true)
+
+  @@index([account_id, medicine_id])
 }

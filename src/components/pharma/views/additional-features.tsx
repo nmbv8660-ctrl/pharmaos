@@ -2589,3 +2589,257 @@ export function ReorderDraftsView() {
     </div>
   );
 }
+
+// ============================================================
+// MODULE 3: Substitute Admin Panel (Owner/Manager only)
+// View raw margins, manage overrides (pin/hide/weight), view audit logs
+// ============================================================
+export function SubstituteAdminView() {
+  const [overrides, setOverrides] = useState<any[]>([]);
+  const [logs, setLogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newOverride, setNewOverride] = useState({ medicine_id: '', medicine_name: '', override_type: 'pin_top', override_value: '' });
+  const [searchMed, setSearchMed] = useState('');
+  const profile = getProfile();
+  const currency = profile.currency || 'PKR';
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('po_session_token');
+      const [ovRes, logRes] = await Promise.all([
+        authFetch('/api/pharma/substitute-switcher/overrides'),
+        authFetch('/api/pharma/substitute-switcher?days=30'),
+      ]);
+      const ovJson = await ovRes.json();
+      const logJson = await logRes.json();
+      if (ovJson.success) setOverrides(ovJson.overrides);
+      if (logJson.success) setLogs(logJson.logs);
+    } catch (err) {
+      console.error('SubstituteAdmin fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleAddOverride = async () => {
+    if (!newOverride.medicine_id || !newOverride.medicine_name) {
+      alert('Medicine select karein');
+      return;
+    }
+    try {
+      const token = localStorage.getItem('po_session_token');
+      const res = await authFetch('/api/pharma/substitute-switcher/overrides', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newOverride),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setShowAddForm(false);
+        setNewOverride({ medicine_id: '', medicine_name: '', override_type: 'pin_top', override_value: '' });
+        fetchData();
+      } else {
+        alert(json.error || 'Failed to add override');
+      }
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  const handleDeleteOverride = async (id: string) => {
+    if (!confirm('Is override ko remove karein?')) return;
+    try {
+      await authFetch(`/api/pharma/substitute-switcher/overrides?id=${id}`, { method: 'DELETE' });
+      fetchData();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  // Search medicines for the add-override form
+  const meds = getMedicines();
+  const filteredMeds = searchMed ? meds.filter(m => 
+    m.name.toLowerCase().includes(searchMed.toLowerCase()) ||
+    (m.generic_name || '').toLowerCase().includes(searchMed.toLowerCase())
+  ).slice(0, 10) : [];
+
+  // Stats from logs
+  const totalSearches = logs.length;
+  const totalSubstitutesShown = logs.reduce((sum, l) => sum + l.substitutes_returned, 0);
+  const topPicks = logs.filter(l => l.top_recommendation_id).length;
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-slate-200">Substitute Switcher — Admin Panel</h2>
+          <p className="text-xs text-slate-400">Raw margins, override controls, and audit logs</p>
+        </div>
+        <button
+          onClick={() => setShowAddForm(!showAddForm)}
+          className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="h-4 w-4" /> Add Override
+        </button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Total Searches (30d)</span>
+          <span className="text-lg font-bold text-brand font-mono">{totalSearches}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Substitutes Shown</span>
+          <span className="text-lg font-bold text-slate-200 font-mono">{totalSubstitutesShown}</span>
+        </div>
+        <div className="immersive-card p-4 rounded-xl">
+          <span className="text-[10px] text-slate-400 uppercase font-mono block">Top Picks Recommended</span>
+          <span className="text-lg font-bold text-amber-400 font-mono">{topPicks}</span>
+        </div>
+      </div>
+
+      {/* Add Override Form */}
+      {showAddForm && (
+        <div className="immersive-card rounded-xl p-4 border-brand/30">
+          <h3 className="text-sm font-bold text-slate-200 mb-3">Add Override</h3>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Search Medicine</label>
+              <input
+                type="text"
+                value={searchMed}
+                onChange={e => setSearchMed(e.target.value)}
+                placeholder="Type medicine name..."
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+              />
+              {filteredMeds.length > 0 && (
+                <div className="mt-1 max-h-40 overflow-y-auto bg-slate-950 border border-slate-800 rounded">
+                  {filteredMeds.map(m => (
+                    <button
+                      key={m.id}
+                      onClick={() => {
+                        setNewOverride({ ...newOverride, medicine_id: m.id, medicine_name: m.name });
+                        setSearchMed(m.name);
+                      }}
+                      className="w-full text-left p-2 hover:bg-slate-800 text-xs text-slate-200 cursor-pointer"
+                    >
+                      {m.name} <span className="text-slate-500">({m.generic_name} {m.strength})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Override Type</label>
+              <select
+                value={newOverride.override_type}
+                onChange={e => setNewOverride({ ...newOverride, override_type: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+              >
+                <option value="pin_top">📌 Pin to Top (always show first)</option>
+                <option value="hide">🚫 Hide (never show as substitute)</option>
+                <option value="weight_adjust">⚖️ Weight Adjust (multiply margin for sorting)</option>
+              </select>
+            </div>
+            {newOverride.override_type === 'weight_adjust' && (
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1 font-mono uppercase">Weight Multiplier (e.g., 1.5 = 50% boost)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  value={newOverride.override_value}
+                  onChange={e => setNewOverride({ ...newOverride, override_value: e.target.value })}
+                  placeholder="1.5"
+                  className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-sm focus:outline-none focus:border-brand"
+                />
+              </div>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={handleAddOverride}
+                className="flex-1 glow-btn py-2 rounded-lg text-xs font-bold cursor-pointer"
+              >
+                Add Override
+              </button>
+              <button
+                onClick={() => setShowAddForm(false)}
+                className="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Active Overrides */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3">Active Overrides ({overrides.length})</h3>
+        {overrides.length === 0 ? (
+          <p className="text-center py-6 text-slate-500 text-xs">Koi active override nahi hai.</p>
+        ) : (
+          <div className="space-y-2">
+            {overrides.map(o => (
+              <div key={o.id} className="flex justify-between items-center bg-slate-950/40 border border-slate-800/50 rounded-lg p-3">
+                <div>
+                  <p className="text-sm font-semibold text-slate-200">{o.medicine_name}</p>
+                  <p className="text-[10px] text-slate-500">
+                    {o.override_type === 'pin_top' ? '📌 Pin to Top' : o.override_type === 'hide' ? '🚫 Hidden' : `⚖️ Weight: ${o.override_value}x`}
+                    {' · '}Added by {o.created_by} · {new Date(o.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDeleteOverride(o.id)}
+                  className="text-red-400 hover:text-red-300 text-xs font-semibold cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Audit Logs */}
+      <div className="immersive-card rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3">Search Audit Log (Last 30 Days)</h3>
+        {logs.length === 0 ? (
+          <p className="text-center py-6 text-slate-500 text-xs">Abhi koi substitute search nahi hui.</p>
+        ) : (
+          <div className="overflow-x-auto max-h-96 overflow-y-auto">
+            <table className="w-full text-xs">
+              <thead className="sticky top-0 bg-slate-950 z-10">
+                <tr className="text-left text-[10px] text-slate-400 uppercase font-mono border-b border-slate-800">
+                  <th className="p-2">Time</th>
+                  <th className="p-2">Searched</th>
+                  <th className="p-2">Generic</th>
+                  <th className="p-2 text-right">Subs</th>
+                  <th className="p-2">By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map(l => (
+                  <tr key={l.id} className="border-b border-slate-800/50">
+                    <td className="p-2 text-slate-500">{new Date(l.searched_at).toLocaleString()}</td>
+                    <td className="p-2 text-slate-200">{l.searched_medicine_name}</td>
+                    <td className="p-2 text-slate-400">{l.searched_generic} {l.searched_strength}</td>
+                    <td className="p-2 text-right font-mono text-brand">{l.substitutes_returned}</td>
+                    <td className="p-2 text-slate-400">{l.seller_role}{l.seller_name ? ` (${l.seller_name})` : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

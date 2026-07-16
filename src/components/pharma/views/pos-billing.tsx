@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search, Plus, Minus, Trash2, ShoppingCart, Printer, X,
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
-  CheckCircle, AlertCircle, ScanLine, Lock
+  CheckCircle, AlertCircle, ScanLine, Lock, Repeat, Award
 } from 'lucide-react';
 import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
@@ -40,6 +41,46 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const [creditDueDate, setCreditDueDate] = useState('');        // optional due date
   const [creditWarning, setCreditWarning] = useState<string | null>(null);
   const [creditOverride, setCreditOverride] = useState(false);    // Owner/Manager override for limit
+
+  // ============================================================
+  // MODULE 3: AI Smart Substitute Margin Switcher
+  // ============================================================
+  const [substituteModal, setSubstituteModal] = useState<{
+    open: boolean;
+    searchedMed: Medicine | null;
+    substitutes: any[];
+    loading: boolean;
+  }>({ open: false, searchedMed: null, substitutes: [], loading: false });
+
+  const handleFindSubstitutes = async (med: Medicine) => {
+    setSubstituteModal({ open: true, searchedMed: med, substitutes: [], loading: true });
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
+      const res = await fetch('/api/pharma/substitute-switcher', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ medicine_id: med.id, query: med.name }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSubstituteModal({
+          open: true,
+          searchedMed: med,
+          substitutes: json.substitutes,
+          loading: false,
+        });
+      } else {
+        setToast(json.error || 'Substitute search failed');
+        setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false });
+      }
+    } catch (err: any) {
+      setToast(err.message || 'Network error');
+      setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false });
+    }
+  };
 
   // Batch selector popup state — for multi-batch medicines (different expiry/price)
   const [batchSelectorMed, setBatchSelectorMed] = useState<Medicine | null>(null);
@@ -554,14 +595,13 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
                 {filteredMeds.map(med => (
-                  <button
+                  <div
                     key={med.id}
-                    onClick={() => addToCart(med)}
-                    disabled={med.total_stock <= 0}
-                    className={`text-left bg-slate-950/40 border rounded-lg p-3 transition-all cursor-pointer ${
+                    onClick={() => med.total_stock > 0 && addToCart(med)}
+                    className={`text-left bg-slate-950/40 border rounded-lg p-3 transition-all ${
                       med.total_stock <= 0
-                        ? 'border-red-500/20 opacity-50 cursor-not-allowed'
-                        : 'border-slate-800/50 hover:border-brand/40 hover:bg-slate-900/40'
+                        ? 'border-red-500/20 opacity-60'
+                        : 'border-slate-800/50 hover:border-brand/40 hover:bg-slate-900/40 cursor-pointer'
                     }`}
                   >
                     <div className="flex justify-between items-start mb-1">
@@ -604,7 +644,19 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                         <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded font-bold">Rx</span>
                       )}
                     </div>
-                  </button>
+                    {/* MODULE 3: Find Substitute button for out-of-stock medicines */}
+                    {med.total_stock <= 0 && med.generic_name && (
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleFindSubstitutes(med);
+                        }}
+                        className="mt-2 w-full bg-brand/15 hover:bg-brand/25 text-brand border border-brand/30 rounded-md py-1.5 px-2 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all"
+                      >
+                        <Repeat className="h-3 w-3" /> Find Substitute
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             )}
@@ -893,6 +945,116 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
           </div>
         </div>
       </div>
+
+      {/* ============================================================ */}
+      {/* MODULE 3: Substitute Switcher Modal (via portal — bypasses   */}
+      {/* Framer Motion transform stacking context)                    */}
+      {/* ============================================================ */}
+      {substituteModal.open && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[60] bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-brand/30 rounded-xl p-6 max-w-2xl w-full my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Repeat className="h-5 w-5 text-brand" />
+                  Substitute Recommendations
+                </h3>
+                {substituteModal.searchedMed && (
+                  <p className="text-xs text-slate-400 mt-1">
+                    Out of stock: <span className="text-red-400 font-semibold">{substituteModal.searchedMed.name}</span>
+                    {substituteModal.searchedMed.generic_name && (
+                      <span> · {substituteModal.searchedMed.generic_name} {substituteModal.searchedMed.strength}</span>
+                    )}
+                  </p>
+                )}
+              </div>
+              <button
+                onClick={() => setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false })}
+                className="text-slate-500 hover:text-slate-300 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {substituteModal.loading ? (
+              <div className="text-center py-12">
+                <div className="inline-block w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin mb-3" />
+                <p className="text-sm text-slate-400">Substitutes dhoondh rahe hain...</p>
+              </div>
+            ) : substituteModal.substitutes.length === 0 ? (
+              <div className="text-center py-12">
+                <AlertCircle className="h-10 w-10 text-slate-600 mx-auto mb-3" />
+                <p className="text-sm text-slate-400">Koi substitute nahi mila.</p>
+                <p className="text-[10px] text-slate-500 mt-1">Is generic + strength ka koi aur brand stock mein nahi hai.</p>
+              </div>
+            ) : (
+              <>
+                <p className="text-[10px] text-slate-500 mb-3">
+                  💡 {substituteModal.substitutes.length} substitutes found · Sorted by profit margin (highest first)
+                  {currentSellerRole === 'seller' && (
+                    <span className="block mt-1 text-amber-400/80">⚠️ Margin data hidden for sellers — green badge = top recommendation</span>
+                  )}
+                </p>
+                <div className="space-y-2">
+                  {substituteModal.substitutes.map((sub, idx) => (
+                    <div
+                      key={sub.medicine_id}
+                      className={`rounded-lg p-3 border transition-all ${
+                        sub.is_top_recommendation
+                          ? 'bg-brand/10 border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.15)]'
+                          : 'bg-slate-950/40 border-slate-800/50'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <p className="text-sm font-bold text-slate-100">{sub.name}</p>
+                            {sub.is_top_recommendation && (
+                              <span className="inline-flex items-center gap-1 bg-brand/20 text-brand border border-brand/40 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                                <Award className="h-2.5 w-2.5" /> TOP PICK
+                              </span>
+                            )}
+                            {sub.is_pinned && (
+                              <span className="bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                                📌 PINNED
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-slate-500">
+                            {sub.brand} · {sub.dosage_form} · Stock: {sub.stock} {sub.unit}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-brand font-mono">{profile.currency} {sub.sale_price}</p>
+                          {/* RBAC: Owner/Manager see raw margin, Seller does NOT */}
+                          {'margin_pct' in sub && (
+                            <p className="text-[10px] text-emerald-400 font-mono font-bold">
+                              Margin: {sub.margin_pct}% ({profile.currency} {sub.margin_abs})
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          // Add substitute to cart
+                          const medObj = medicines.find(m => m.id === sub.medicine_id);
+                          if (medObj) {
+                            addToCart(medObj);
+                            setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false });
+                          }
+                        }}
+                        className="mt-2 w-full bg-slate-800 hover:bg-brand text-slate-200 hover:text-[#050a15] rounded-md py-1.5 text-[11px] font-bold cursor-pointer transition-all"
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      , document.body)}
 
       {/* Invoice Modal */}
       {showInvoice && lastSale && (

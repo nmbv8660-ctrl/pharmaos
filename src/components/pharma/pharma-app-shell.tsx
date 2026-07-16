@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User
+  ShoppingBag, Brain, Download, User, Repeat
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -21,7 +21,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView, SubstituteAdminView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
@@ -712,6 +712,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         : []),
       // AI Store Manager — Pro+ only
       ...(hasFeatureAccess('aiStoreManager') ? [{ route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain }] : []),
+      // MODULE 3: Substitute Admin — Owner/Manager only
+      { route: 'substitute-admin' as AppRoute, label: 'Substitute Admin', icon: Repeat },
     ] : []),
   ];
 
@@ -1076,6 +1078,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'reorder-drafts' && currentRole === 'owner' && (
                 <ReorderDraftsView />
+              )}
+
+              {currentRoute === 'substitute-admin' && (currentRole === 'owner' || currentRole === 'manager') && (
+                <SubstituteAdminView />
               )}
 
               {currentRoute === 'expiry-alerts' && (
