@@ -68,10 +68,40 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
 
   // BUG FIX: Setup fee should only be charged ONCE (first-time purchase).
   // On renewal, only the monthly/yearly fee is charged — NOT the setup fee.
-  // We detect renewal by checking if the account already has a plan with
-  // an active or past license (license_key exists = previously purchased).
-  const existingPlan = getAccountPlan();
-  const isRenewal = !!(existingPlan && (existingPlan.license_key || existingPlan.amc_expires_at));
+  //
+  // CRITICAL: We MUST check the SERVER for renewal status, not just localStorage.
+  // The localStorage AccountPlan may be stale (e.g., payment was approved on
+  // the server but localStorage wasn't synced yet). The server-side check is
+  // authoritative — it checks AccountPlan table + StoreAccount.license_key +
+  // previously-approved PaymentRequests.
+  const [isRenewal, setIsRenewal] = useState(false);
+  const [renewalChecked, setRenewalChecked] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        // Fetch plan-status from server (authoritative source)
+        const res = await fetch(`/api/payments/plan-status?account_id=${accountId}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.plan) {
+            // If server says plan is active OR has license_expiry → renewal
+            const serverIsRenewal = json.plan.status === 'active' || !!json.plan.license_expiry;
+            setIsRenewal(serverIsRenewal);
+          }
+        }
+      } catch {
+        // Fallback: check localStorage (may be stale, but better than nothing)
+        const existingPlan = getAccountPlan();
+        if (existingPlan && (existingPlan.license_key || existingPlan.amc_expires_at)) {
+          setIsRenewal(true);
+        }
+      } finally {
+        setRenewalChecked(true);
+      }
+    })();
+  }, [accountId]);
+
   const setupFee = isRenewal ? 0 : plan.setupFee;
   const totalAmount = amount + setupFee;
 
@@ -256,12 +286,18 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
             <span>Rs. {amount.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-slate-400">
-            <span>Setup Fee {isRenewal ? '(waived — renewal)' : '(one-time)'}</span>
-            <span className={isRenewal ? 'text-brand line-through' : ''}>Rs. {plan.setupFee.toLocaleString()}{isRenewal ? '  0' : ''}</span>
+            <span>Setup Fee {!renewalChecked ? '(checking...)' : isRenewal ? '(waived — renewal)' : '(one-time)'}</span>
+            {!renewalChecked ? (
+              <span className="text-slate-500">...</span>
+            ) : isRenewal ? (
+              <span className="text-brand font-bold">Rs. 0 (Already Paid)</span>
+            ) : (
+              <span>Rs. {plan.setupFee.toLocaleString()}</span>
+            )}
           </div>
           <div className="flex justify-between text-brand font-bold pt-1 border-t border-slate-800">
             <span>Total Payable</span>
-            <span>Rs. {totalAmount.toLocaleString()}</span>
+            <span>Rs. {!renewalChecked ? '...' : totalAmount.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -275,10 +311,22 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
               <span className="text-xs text-slate-400">Selected Plan:</span>
               <span className="ml-2 text-sm font-bold text-brand uppercase">{selectedTier}</span>
               <span className="ml-2 text-xs text-slate-400">({billingCycle})</span>
+              {renewalChecked && isRenewal && (
+                <span className="ml-2 text-[10px] bg-brand/20 text-brand border border-brand/40 px-2 py-0.5 rounded-full font-bold">
+                  RENEWAL — Setup Fee Waived
+                </span>
+              )}
             </div>
             <div className="text-right">
               <span className="text-xs text-slate-400">Total:</span>
-              <span className="ml-2 text-sm font-bold text-amber-400">Rs. {totalAmount.toLocaleString()}</span>
+              <span className="ml-2 text-sm font-bold text-amber-400">
+                Rs. {!renewalChecked ? '...' : totalAmount.toLocaleString()}
+              </span>
+              {renewalChecked && isRenewal && (
+                <span className="block text-[10px] text-brand mt-0.5">
+                  (was Rs. {(amount + plan.setupFee).toLocaleString()} — saved Rs. {plan.setupFee.toLocaleString()})
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -400,7 +448,7 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
           </>
         ) : (
           <>
-            <Check className="h-4 w-4" /> Submit Payment Request (Rs. {totalAmount.toLocaleString()})
+            <Check className="h-4 w-4" /> Submit Payment Request (Rs. {!renewalChecked ? '...' : totalAmount.toLocaleString()})
           </>
         )}
       </button>

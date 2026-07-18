@@ -299,6 +299,10 @@ export function findSubstitutes(
       if (sharesKeywords(searchedMed.name, med.name)) {
         const stockInfo = inStockMap.get(med.id);
         if (stockInfo && stockInfo.stock > 0) {
+          // PRICE-SANITY CHECK — reject items with bogus prices
+          const medPrice = med.sale_price || 0;
+          if (medPrice < 1) continue; // Reject < 1 PKR
+
           results.push(createResult(med, stockInfo, 4, 0.5, `Name-based match: shares keywords with "${searchedMed.name}"`));
           seenIds.add(med.id);
         }
@@ -309,8 +313,24 @@ export function findSubstitutes(
   // ============================================================
   // LAYER 5: Category-Based Fallback (last resort — same category)
   // Confidence: 0.25 — clearly labeled "not exact substitute"
+  //
+  // PRICE-SANITY CHECK: Reject items with anomalous prices.
+  // - If sale_price < 1 PKR → reject (clearly bogus/test data)
+  // - If sale_price is > 10x different from the searched medicine's price → reject
+  //   (likely wrong category match or data error)
+  // - If sale_price is > 90% below the category average → reject
   // ============================================================
   if (results.length < 3 && targetCategory) {
+    // Calculate category average price for sanity check
+    const categoryPrices = allMeds
+      .filter(m => m.category === targetCategory && m.sale_price > 0 && m.sale_price < 100000)
+      .map(m => m.sale_price);
+    const categoryAvg = categoryPrices.length > 0
+      ? categoryPrices.reduce((a, b) => a + b, 0) / categoryPrices.length
+      : 0;
+
+    const searchedPrice = searchedMed.sale_price || 0;
+
     for (const med of allMeds) {
       if (med.id === searchedMed.id) continue;
       if (seenIds.has(med.id)) continue;
@@ -319,6 +339,22 @@ export function findSubstitutes(
       if (med.category === targetCategory) {
         const stockInfo = inStockMap.get(med.id);
         if (stockInfo && stockInfo.stock > 0) {
+          // PRICE-SANITY CHECK — reject anomalous items
+          const medPrice = med.sale_price || 0;
+
+          // Check 1: Price < 1 PKR → clearly bogus
+          if (medPrice < 1) continue;
+
+          // Check 2: If searched medicine has a price, reject if this item's price
+          // is > 10x different (too expensive or too cheap to be a real substitute)
+          if (searchedPrice > 0) {
+            const ratio = medPrice / searchedPrice;
+            if (ratio > 10 || ratio < 0.1) continue;
+          }
+
+          // Check 3: If category average is known, reject if price is > 90% below average
+          if (categoryAvg > 0 && medPrice < categoryAvg * 0.1) continue;
+
           results.push(createResult(med, stockInfo, 5, 0.25, `Same category fallback: "${med.category}" (not an exact substitute)`));
           seenIds.add(med.id);
         }
