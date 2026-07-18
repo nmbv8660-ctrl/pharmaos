@@ -404,6 +404,7 @@ export async function upsertAccountPlanDB(accountId: string, plan: {
   extra_ai_credits?: number;
   ai_usage_month?: string;
   ai_usage_count?: number;
+  paid_tiers?: string; // JSON string: {"starter": true, "pro": false, ...}
 }) {
   return db.accountPlan.upsert({
     where: { account_id: accountId },

@@ -79,16 +79,21 @@ export async function POST(req: NextRequest) {
     const amount = billing_cycle === 'yearly' ? pricing.yearly : pricing.monthly;
 
     // ============================================================
-    // RENEWAL DETECTION (Server-Side — authoritative)
+    // TIER-SPECIFIC RENEWAL DETECTION (Server-Side — authoritative)
     // ============================================================
-    // If the account has ANY of these, it's a renewal (not first purchase):
-    //   1. AccountPlan with status='active' (previously purchased)
-    //   2. AccountPlan with license_key or plan_end set
-    //   3. StoreAccount.license_key is set
-    //   4. Any previously-approved PaymentRequest for this account
+    // Setup fee is charged PER-TIER, not per-account:
+    //   - If customer has NEVER paid setup fee for THIS tier → charge it
+    //   - If customer has already paid setup fee for THIS tier → waive it
     //
-    // On renewal: setup_fee = 0 (already paid once)
-    // On first purchase: setup_fee = pricing.setup
+    // Example:
+    //   1. Customer buys Pro (pays Pro setup fee) → paid_tiers = {pro: true}
+    //   2. Customer renews Pro → setup fee = 0 (Pro already paid)
+    //   3. Customer upgrades to Enterprise → setup fee = Enterprise's fee
+    //      (first time for Enterprise tier)
+    //   4. Customer renews Enterprise → setup fee = 0 (Enterprise already paid)
+    //
+    // We track this via AccountPlan.paid_tiers JSON field:
+    //   {"starter": false, "pro": true, "enterprise": false}
     // ============================================================
     const { db } = await import('@/lib/db');
 
@@ -107,25 +112,32 @@ export async function POST(req: NextRequest) {
       update: {},
     });
 
-    // Check if this is a renewal
+    // Fetch existing plan (may have paid_tiers from previous purchases)
     const existingPlan = await db.accountPlan.findUnique({
       where: { account_id },
     });
-    const existingLicenseKey = await db.storeAccount.findUnique({
-      where: { id: account_id },
-      select: { license_key: true },
-    });
-    const previousApprovedPayment = await db.paymentRequest.findFirst({
-      where: { account_id, status: 'approved' },
-    });
 
-    const isRenewal = !!(
-      (existingPlan && (existingPlan.status === 'active' || existingPlan.license_expiry)) ||
-      (existingLicenseKey?.license_key) ||
-      previousApprovedPayment
-    );
+    // Parse paid_tiers from existing plan (or default all false)
+    let paidTiers: Record<string, boolean> = { starter: false, pro: false, enterprise: false };
+    if (existingPlan?.paid_tiers) {
+      try {
+        paidTiers = JSON.parse(existingPlan.paid_tiers);
+      } catch { /* keep defaults */ }
+    }
 
-    const setupFee = isRenewal ? 0 : pricing.setup;
+    // Also check previously-approved payments for THIS specific tier
+    // (covers case where paid_tiers field wasn't set yet but payment exists)
+    const previousApprovedForThisTier = await db.paymentRequest.findFirst({
+      where: { account_id, status: 'approved', plan_tier },
+    });
+    if (previousApprovedForThisTier) {
+      paidTiers[plan_tier] = true;
+    }
+
+    // TIER-SPECIFIC renewal check: has this account paid setup fee for THIS tier?
+    const hasPaidSetupForThisTier = !!paidTiers[plan_tier];
+
+    const setupFee = hasPaidSetupForThisTier ? 0 : pricing.setup;
     const totalAmount = amount + setupFee;
 
     // Save to DB
@@ -146,12 +158,14 @@ export async function POST(req: NextRequest) {
       request_id: paymentRequest.id,
       status: 'pending',
       amount: totalAmount,
-      is_renewal: isRenewal,
+      is_renewal: hasPaidSetupForThisTier,
       setup_fee: setupFee,
       recurring_fee: amount,
-      message: isRenewal
-        ? `Renewal request submitted. Setup fee waived (already paid). Amount: Rs. ${totalAmount.toLocaleString()}.`
-        : `Payment request submitted. Amount: Rs. ${totalAmount.toLocaleString()} (includes setup fee).`,
+      plan_tier,
+      paid_tiers: paidTiers,
+      message: hasPaidSetupForThisTier
+        ? `Renewal request submitted. ${plan_tier.toUpperCase()} setup fee waived (already paid for this tier). Amount: Rs. ${totalAmount.toLocaleString()}.`
+        : `Payment request submitted. Amount: Rs. ${totalAmount.toLocaleString()} (includes ${plan_tier.toUpperCase()} setup fee — first time for this tier).`,
     });
   } catch (error: any) {
     console.error('Payment Request Error:', error);

@@ -1041,9 +1041,22 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               </div>
             ) : substituteModal.substitutes.length === 0 ? (
               <div className="text-center py-12">
-                <AlertCircle className="h-10 w-10 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-400">Koi substitute nahi mila.</p>
-                <p className="text-[10px] text-slate-500 mt-1">Is generic + strength ka koi aur brand stock mein nahi hai.</p>
+                <AlertCircle className="h-10 w-10 text-amber-400/50 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-slate-300">Koi substitute nahi mila</p>
+                <p className="text-xs text-slate-400 mt-2 max-w-xs mx-auto">
+                  {substituteModal.searchedMed?.generic_name
+                    ? `"${substituteModal.searchedMed.generic_name}" (${substituteModal.searchedMed.strength || 'N/A'}) ka koi aur brand stock mein nahi hai.`
+                    : 'Is medicine ka generic data available nahi hai aur koi similar item stock mein nahi mila.'
+                  }
+                </p>
+                <div className="mt-4 bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-left max-w-xs mx-auto">
+                  <p className="text-[10px] text-slate-500 uppercase font-mono mb-1">Suggested Actions:</p>
+                  <ul className="text-[11px] text-slate-400 space-y-1">
+                    <li>• Ye dawa manually order karein (Purchase Orders page)</li>
+                    <li>• Customer ko doosri jagah refer karein</li>
+                    <li>• Stock Receiving (AI) se naya batch add karein</li>
+                  </ul>
+                </div>
               </div>
             ) : (
               <>

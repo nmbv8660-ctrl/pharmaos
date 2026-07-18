@@ -102,6 +102,17 @@ export async function POST(req: NextRequest) {
       ? new Date(new Date(plan.license_expiry).getTime() + extensionDays * 86400000)
       : new Date(Date.now() + extensionDays * 86400000);
 
+    // ============================================================
+    // TIER-SPECIFIC SETUP-FEE TRACKING
+    // Mark this tier's setup fee as paid in the paid_tiers JSON field
+    // ============================================================
+    let paidTiers: Record<string, boolean> = { starter: false, pro: false, enterprise: false };
+    if (plan?.paid_tiers) {
+      try { paidTiers = JSON.parse(plan.paid_tiers); } catch { /* keep defaults */ }
+    }
+    // Mark the approved tier's setup fee as paid
+    paidTiers[paymentRequest.plan_tier] = true;
+
     await upsertAccountPlanDB(paymentRequest.account_id, {
       tier: paymentRequest.plan_tier,
       billing_cycle: paymentRequest.billing_cycle,
@@ -110,6 +121,7 @@ export async function POST(req: NextRequest) {
       plan_end: newExpiry,
       license_expiry: newExpiry,
       ai_usage_count: 0, // Reset AI usage cap on renewal
+      paid_tiers: JSON.stringify(paidTiers), // Store as JSON string
     });
 
     // Store the license key in the StoreAccount table

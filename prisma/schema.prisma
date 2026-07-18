@@ -77,6 +77,10 @@ model AccountPlan {
   extra_ai_credits Int     @default(0)
   ai_usage_month  String?  // YYYY-MM key for current month's usage
   ai_usage_count  Int      @default(0)
+  // TIER-SPECIFIC SETUP-FEE TRACKING
+  // JSON string: {"starter": true, "pro": false, "enterprise": false}
+  // true = setup fee paid for this tier (don't charge again on renewal of same tier)
+  paid_tiers      String?  // JSON map of tiers where setup fee has been paid
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 }

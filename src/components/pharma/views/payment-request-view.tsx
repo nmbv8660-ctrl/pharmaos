@@ -66,35 +66,45 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
   const plan = getPlan(selectedTier);
   const amount = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
 
-  // BUG FIX: Setup fee should only be charged ONCE (first-time purchase).
-  // On renewal, only the monthly/yearly fee is charged — NOT the setup fee.
+  // ============================================================
+  // TIER-SPECIFIC SETUP-FEE TRACKING
+  // ============================================================
+  // Setup fee is charged PER-TIER:
+  //   - First time buying Pro → Pro setup fee charged
+  //   - Renewing Pro → Pro setup fee = 0 (already paid)
+  //   - Upgrading to Enterprise → Enterprise setup fee charged (first time)
+  //   - Renewing Enterprise → Enterprise setup fee = 0 (already paid)
   //
-  // CRITICAL: We MUST check the SERVER for renewal status, not just localStorage.
-  // The localStorage AccountPlan may be stale (e.g., payment was approved on
-  // the server but localStorage wasn't synced yet). The server-side check is
-  // authoritative — it checks AccountPlan table + StoreAccount.license_key +
-  // previously-approved PaymentRequests.
-  const [isRenewal, setIsRenewal] = useState(false);
+  // We fetch paid_tiers from the server (via plan-status API) to determine
+  // if THIS specific tier's setup fee has been paid.
+  // ============================================================
+  const [paidTiers, setPaidTiers] = useState<Record<string, boolean>>({ starter: false, pro: false, enterprise: false });
   const [renewalChecked, setRenewalChecked] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        // Fetch plan-status from server (authoritative source)
         const res = await fetch(`/api/payments/plan-status?account_id=${accountId}`);
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.plan) {
-            // If server says plan is active OR has license_expiry → renewal
-            const serverIsRenewal = json.plan.status === 'active' || !!json.plan.license_expiry;
-            setIsRenewal(serverIsRenewal);
+            // Parse paid_tiers from server
+            let serverPaidTiers: Record<string, boolean> = { starter: false, pro: false, enterprise: false };
+            if (json.plan.paid_tiers) {
+              try { serverPaidTiers = JSON.parse(json.plan.paid_tiers); } catch { /* keep defaults */ }
+            }
+            // Also check: if plan is active for the current tier, mark it as paid
+            if (json.plan.status === 'active' && json.plan.tier) {
+              serverPaidTiers[json.plan.tier] = true;
+            }
+            setPaidTiers(serverPaidTiers);
           }
         }
       } catch {
-        // Fallback: check localStorage (may be stale, but better than nothing)
+        // Fallback: check localStorage
         const existingPlan = getAccountPlan();
-        if (existingPlan && (existingPlan.license_key || existingPlan.amc_expires_at)) {
-          setIsRenewal(true);
+        if (existingPlan && existingPlan.status === 'active') {
+          setPaidTiers(prev => ({ ...prev, [existingPlan.tier]: true }));
         }
       } finally {
         setRenewalChecked(true);
@@ -102,7 +112,9 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
     })();
   }, [accountId]);
 
-  const setupFee = isRenewal ? 0 : plan.setupFee;
+  // TIER-SPECIFIC: Check if setup fee has been paid for THIS specific tier
+  const hasPaidSetupForThisTier = !!paidTiers[selectedTier];
+  const setupFee = hasPaidSetupForThisTier ? 0 : plan.setupFee;
   const totalAmount = amount + setupFee;
 
   // Pre-fill customer name from account
@@ -286,10 +298,10 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
             <span>Rs. {amount.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-slate-400">
-            <span>Setup Fee {!renewalChecked ? '(checking...)' : isRenewal ? '(waived — renewal)' : '(one-time)'}</span>
+            <span>Setup Fee {!renewalChecked ? '(checking...)' : hasPaidSetupForThisTier ? `(waived — ${selectedTier.toUpperCase()} already paid)` : `(${selectedTier.toUpperCase()} first-time)`}</span>
             {!renewalChecked ? (
               <span className="text-slate-500">...</span>
-            ) : isRenewal ? (
+            ) : hasPaidSetupForThisTier ? (
               <span className="text-brand font-bold">Rs. 0 (Already Paid)</span>
             ) : (
               <span>Rs. {plan.setupFee.toLocaleString()}</span>
@@ -311,9 +323,9 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
               <span className="text-xs text-slate-400">Selected Plan:</span>
               <span className="ml-2 text-sm font-bold text-brand uppercase">{selectedTier}</span>
               <span className="ml-2 text-xs text-slate-400">({billingCycle})</span>
-              {renewalChecked && isRenewal && (
+              {renewalChecked && hasPaidSetupForThisTier && (
                 <span className="ml-2 text-[10px] bg-brand/20 text-brand border border-brand/40 px-2 py-0.5 rounded-full font-bold">
-                  RENEWAL — Setup Fee Waived
+                  RENEWAL — {selectedTier.toUpperCase()} Setup Fee Waived
                 </span>
               )}
             </div>
@@ -322,7 +334,7 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
               <span className="ml-2 text-sm font-bold text-amber-400">
                 Rs. {!renewalChecked ? '...' : totalAmount.toLocaleString()}
               </span>
-              {renewalChecked && isRenewal && (
+              {renewalChecked && hasPaidSetupForThisTier && (
                 <span className="block text-[10px] text-brand mt-0.5">
                   (was Rs. {(amount + plan.setupFee).toLocaleString()} — saved Rs. {plan.setupFee.toLocaleString()})
                 </span>

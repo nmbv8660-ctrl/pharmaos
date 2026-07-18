@@ -49,6 +49,7 @@ export async function GET(req: NextRequest) {
         ai_usage_month: plan.ai_usage_month,
         ai_usage_count: plan.ai_usage_count,
         license_key: storeAccount?.license_key || null,
+        paid_tiers: plan.paid_tiers || null, // JSON string for tier-specific setup-fee tracking
       },
     });
   } catch (error: any) {
