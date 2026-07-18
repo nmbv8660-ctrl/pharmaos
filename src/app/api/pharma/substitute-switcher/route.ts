@@ -45,7 +45,49 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { medicine_id, query } = body;
+    const { medicine_id, query, log_only } = body;
+
+    // ============================================================
+    // LOG-ONLY MODE: Client-side matching already done.
+    // Just log the search result for analytics.
+    // ============================================================
+    if (log_only) {
+      const substitutes_found = body.substitutes_found || 0;
+      const top_rec_id = body.top_recommendation_id || null;
+
+      // Try to find the searched medicine for generic/strength
+      let genericName: string | null = null;
+      let strength: string | null = null;
+      let searchedMedName: string = query || '';
+
+      if (medicine_id) {
+        const med = await db.medicine.findFirst({
+          where: { id: medicine_id, account_id: accountId },
+        });
+        if (med) {
+          genericName = med.generic_name;
+          strength = med.strength;
+          searchedMedName = med.name;
+        }
+      }
+
+      await db.substituteSearchLog.create({
+        data: {
+          account_id: accountId,
+          searched_medicine_id: medicine_id || null,
+          searched_medicine_name: searchedMedName,
+          searched_generic: genericName,
+          searched_strength: strength,
+          substitutes_returned: substitutes_found,
+          top_recommendation_id: top_rec_id,
+          seller_id: sellerId,
+          seller_name: sellerName,
+          seller_role: role,
+        },
+      });
+
+      return NextResponse.json({ success: true, logged: true });
+    }
 
     // STEP 1: Find the searched medicine to get its generic + strength
     let genericName: string | null = null;

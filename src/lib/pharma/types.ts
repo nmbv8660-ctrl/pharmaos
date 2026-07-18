@@ -420,7 +420,8 @@ export type AppRoute =
   | 'fbr-settings'
   | 'inventory-financing'
   | 'reorder-drafts'
-  | 'substitute-admin';
+  | 'substitute-admin'
+  | 'purchase-orders';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

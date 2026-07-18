@@ -102,14 +102,13 @@ export async function POST(req: NextRequest) {
       ? new Date(new Date(plan.license_expiry).getTime() + extensionDays * 86400000)
       : new Date(Date.now() + extensionDays * 86400000);
 
-    await upsertAccountPlanDB({
-      account_id: paymentRequest.account_id,
+    await upsertAccountPlanDB(paymentRequest.account_id, {
       tier: paymentRequest.plan_tier,
       billing_cycle: paymentRequest.billing_cycle,
       status: 'active',
-      plan_start: plan?.plan_start || new Date().toISOString(),
-      plan_end: newExpiry.toISOString(),
-      license_expiry: newExpiry.toISOString(),
+      plan_start: plan?.plan_start || new Date(),
+      plan_end: newExpiry,
+      license_expiry: newExpiry,
       ai_usage_count: 0, // Reset AI usage cap on renewal
     });
 

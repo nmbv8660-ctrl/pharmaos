@@ -21,7 +21,7 @@ import { MedicinesView } from './views/medicines-view';
 import { AIAgentsView } from './views/ai-agents-view';
 import { OperationsView } from './views/operations-view';
 import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView, SubstituteAdminView } from './views/additional-features';
+import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView, SubstituteAdminView, PurchaseOrdersView } from './views/additional-features';
 import { AIFeaturesView } from './views/ai-features-view';
 import { SecurityView } from './views/security-view';
 import { StoreManagerView } from './views/store-manager-view';
@@ -695,6 +695,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'customers' as AppRoute, label: 'Customers (Udhaar)', icon: Users }, // All tiers
       { route: 'customer-ledger' as AppRoute, label: 'Customer Ledger', icon: CreditCard }, // All tiers
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
+      { route: 'purchase-orders' as AppRoute, label: 'Purchase Orders', icon: Package },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
       { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
       { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
@@ -1082,6 +1083,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'substitute-admin' && (currentRole === 'owner' || currentRole === 'manager') && (
                 <SubstituteAdminView />
+              )}
+
+              {currentRoute === 'purchase-orders' && (currentRole === 'owner' || currentRole === 'manager') && (
+                <PurchaseOrdersView />
               )}
 
               {currentRoute === 'expiry-alerts' && (

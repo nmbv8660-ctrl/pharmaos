@@ -87,3 +87,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+/**
+ * PATCH /api/pharma/purchase-orders
+ * Updates the status of a purchase order.
+ * Body: { id, status }
+ * Status flow: pending-delivery → ordered → received (or cancelled)
+ */
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { id, status } = body;
+
+    if (!id || !status) {
+      return NextResponse.json({ success: false, error: 'id and status are required' }, { status: 400 });
+    }
+
+    const validStatuses = ['pending-delivery', 'ordered', 'received', 'cancelled'];
+    if (!validStatuses.includes(status)) {
+      return NextResponse.json(
+        { success: false, error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` },
+        { status: 400 }
+      );
+    }
+
+    const updated = await db.purchaseOrder.update({
+      where: { id },
+      data: { status },
+    });
+
+    return NextResponse.json({ success: true, order: { id: updated.id, status: updated.status } });
+  } catch (error: any) {
+    console.error('Update PO Status Error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

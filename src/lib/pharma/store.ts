@@ -1466,6 +1466,40 @@ export function approveReorderDraft(draftId: string): void {
   if (idx !== -1) {
     drafts[idx].status = 'approved';
     saveAutoReorderDrafts(drafts);
+
+    // Create a PurchaseOrder record in the DB so it shows up in the
+    // Purchase Orders page (trackable, printable, status-updateable)
+    const draft = drafts[idx];
+    const acctId = getCurrentAccountId();
+    if (acctId && draft.items.length > 0) {
+      const today = new Date().toISOString().slice(0, 10);
+      const deliveryDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      const token = typeof window !== 'undefined' ? window.localStorage.getItem('po_session_token') : null;
+
+      fetch('/api/pharma/purchase-orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          account_id: acctId,
+          po_date: today,
+          expected_delivery_date: deliveryDate,
+          items: draft.items.map(item => ({
+            medicine_id: item.medicine_id,
+            medicine_name: item.medicine_name,
+            current_stock: item.current_stock,
+            suggested_quantity: item.suggested_quantity,
+            estimated_cost: item.estimated_cost,
+            purchase_price: item.purchase_price,
+            reorder_level: item.reorder_level,
+          })),
+          grand_total: draft.grand_total,
+          notes: `Auto-generated reorder draft (approved by owner on ${today})`,
+        }),
+      }).catch(() => { /* non-fatal — PO creation is best-effort */ });
+    }
   }
 }
 
@@ -2886,22 +2920,30 @@ export function updateOnlineOrderStatus(id: string, status: OnlineOrder['status'
 export function getExpiryAlerts(): ExpiryAlert[] { return read<ExpiryAlert[]>(acctKey(DATA_KEYS.EXPIRY_ALERTS), []); }
 export function saveExpiryAlerts(data: ExpiryAlert[]): void { write(acctKey(DATA_KEYS.EXPIRY_ALERTS), data); }
 
-// Auto-generate expiry alerts from current inventory
+// Auto-generate expiry alerts from current inventory + medicine nearest_expiry
 export function generateExpiryAlerts(): ExpiryAlert[] {
   const inventory = getInventory();
+  const medicines = getMedicines();
   const alerts: ExpiryAlert[] = [];
   const now = Date.now();
+  const seenMedIds = new Set<string>();
 
+  // FIX 1: Changed threshold from 90 to 150 days to include the 150-day window
+  // FIX 2: Also scan medicine.nearest_expiry for medicines without inventory batches
+
+  // Layer 1: Scan inventory batches (primary source — batch-level tracking)
   inventory.forEach(inv => {
     if (inv.quantity <= 0) return;
     const expiryTime = new Date(inv.expiry_date).getTime();
     const diff = expiryTime - now;
     const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
 
-    if (days <= 90) {
+    if (days <= 150) {
       let severity: ExpiryAlert['severity'] = 'notice';
       if (days <= 30) severity = 'critical';
       else if (days <= 60) severity = 'warning';
+      else if (days <= 90) severity = 'notice';
+      else severity = 'notice'; // 91-150 = early warning
 
       alerts.push({
         id: `alert-${inv.id}`,
@@ -2913,6 +2955,40 @@ export function generateExpiryAlerts(): ExpiryAlert[] {
         days_until_expiry: days,
         severity,
         value_at_risk: inv.quantity * inv.purchase_price,
+        acknowledged: false,
+      });
+      seenMedIds.add(inv.medicine_id);
+    }
+  });
+
+  // Layer 2: Scan medicine.nearest_expiry for medicines that have stock but NO
+  // inventory batch records (e.g., manually added medicines where user edited
+  // the expiry date directly in the Medicine Formulary)
+  medicines.forEach(med => {
+    if (med.total_stock <= 0) return;
+    if (!med.nearest_expiry) return;
+    if (seenMedIds.has(med.id)) return; // already covered by inventory batch
+
+    const expiryTime = new Date(med.nearest_expiry).getTime();
+    if (isNaN(expiryTime)) return;
+    const diff = expiryTime - now;
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+    if (days <= 150) {
+      let severity: ExpiryAlert['severity'] = 'notice';
+      if (days <= 30) severity = 'critical';
+      else if (days <= 60) severity = 'warning';
+
+      alerts.push({
+        id: `alert-med-${med.id}`,
+        medicine_id: med.id,
+        medicine_name: med.name,
+        batch_number: null,
+        expiry_date: med.nearest_expiry,
+        quantity: med.total_stock,
+        days_until_expiry: days,
+        severity,
+        value_at_risk: med.total_stock * (med.purchase_price || 0),
         acknowledged: false,
       });
     }

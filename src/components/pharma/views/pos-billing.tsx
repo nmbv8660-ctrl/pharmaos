@@ -43,7 +43,8 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const [creditOverride, setCreditOverride] = useState(false);    // Owner/Manager override for limit
 
   // ============================================================
-  // MODULE 3: AI Smart Substitute Margin Switcher
+  // MODULE 3: AI Smart Substitute Margin Switcher (1000% Robust)
+  // Multi-layer client-side matching against full 23K catalog
   // ============================================================
   const [substituteModal, setSubstituteModal] = useState<{
     open: boolean;
@@ -54,30 +55,87 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
 
   const handleFindSubstitutes = async (med: Medicine) => {
     setSubstituteModal({ open: true, searchedMed: med, substitutes: [], loading: true });
+
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
-      const res = await fetch('/api/pharma/substitute-switcher', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ medicine_id: med.id, query: med.name }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        setSubstituteModal({
-          open: true,
-          searchedMed: med,
-          substitutes: json.substitutes,
-          loading: false,
+      // STEP 1: Get full medicine catalog + inventory from client-side (23K+ items)
+      const allMeds = getMedicines();
+      const allInventory = getBatchesForMedicine ? [] : []; // We'll use getInventory instead
+      const { getInventory } = await import('@/lib/pharma/store');
+      const inventory = getInventory();
+
+      // STEP 2: Fetch admin overrides from server (pin_top, hide, weight_adjust)
+      let overrides: any[] = [];
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
+        const ovRes = await fetch('/api/pharma/substitute-switcher/overrides', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
-      } else {
-        setToast(json.error || 'Substitute search failed');
-        setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false });
-      }
+        const ovJson = await ovRes.json();
+        if (ovJson.success) overrides = ovJson.overrides;
+      } catch { /* non-fatal — overrides are optional */ }
+
+      // STEP 3: Run multi-layer matching engine (CLIENT-SIDE — no server round-trip)
+      const { findSubstitutes } = await import('@/lib/pharma/substitute-matcher');
+      const results = findSubstitutes(med, allMeds, inventory, overrides);
+
+      // STEP 4: Build response with RBAC masking
+      const isFinancialRole = currentSellerRole === 'manager' || currentSellerRole === 'admin';
+      const substitutes = results.map(r => {
+        const base: any = {
+          medicine_id: r.medicine.id,
+          name: r.medicine.name,
+          brand: r.medicine.brand || '',
+          generic_name: r.medicine.generic_name || '',
+          strength: r.medicine.strength || '',
+          dosage_form: r.medicine.dosage_form || '',
+          unit: r.medicine.unit || '',
+          sale_price: r.medicine.sale_price,
+          stock: r.stock,
+          is_top_recommendation: r.is_top_recommendation,
+          is_pinned: r.is_pinned,
+          match_layer: r.match_layer,
+          match_confidence: r.match_confidence,
+          match_reason: r.match_reason,
+        };
+
+        if (isFinancialRole) {
+          // Owner/Manager: full financial data
+          base.margin_pct = r.margin_pct;
+          base.margin_abs = r.margin_abs;
+          base.batch_cost = r.batch_cost;
+        }
+        // Seller: NO margin data (masked)
+
+        return base;
+      });
+
+      setSubstituteModal({
+        open: true,
+        searchedMed: med,
+        substitutes,
+        loading: false,
+      });
+
+      // STEP 5: Log search to server (for analytics — non-blocking)
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
+        fetch('/api/pharma/substitute-switcher', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            medicine_id: med.id,
+            query: med.name,
+            substitutes_found: substitutes.length,
+            top_recommendation_id: substitutes.length > 0 ? substitutes[0].medicine_id : null,
+            log_only: true, // Flag: this is a log-only call (matching already done client-side)
+          }),
+        }).catch(() => { /* non-fatal */ });
+      } catch { /* non-fatal */ }
     } catch (err: any) {
-      setToast(err.message || 'Network error');
+      setToast(err.message || 'Substitute search failed');
       setSubstituteModal({ open: false, searchedMed: null, substitutes: [], loading: false });
     }
   };
@@ -1007,7 +1065,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     >
                       <div className="flex justify-between items-start gap-2">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <p className="text-sm font-bold text-slate-100">{sub.name}</p>
                             {sub.is_top_recommendation && (
                               <span className="inline-flex items-center gap-1 bg-brand/20 text-brand border border-brand/40 px-2 py-0.5 rounded-full text-[9px] font-bold">
@@ -1019,10 +1077,30 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                                 📌 PINNED
                               </span>
                             )}
+                            {/* Multi-layer match badge */}
+                            {sub.match_layer && (
+                              <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold border ${
+                                sub.match_layer === 1 ? 'bg-brand/10 text-brand border-brand/20' :
+                                sub.match_layer === 2 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                                sub.match_layer === 3 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                                sub.match_layer === 4 ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
+                                'bg-slate-500/10 text-slate-400 border-slate-500/20'
+                              }`} title={sub.match_reason}>
+                                {sub.match_layer === 1 ? 'L1: Exact' :
+                                 sub.match_layer === 2 ? 'L2: Normalized' :
+                                 sub.match_layer === 3 ? 'L3: Fuzzy' :
+                                 sub.match_layer === 4 ? 'L4: Name-based' :
+                                 'L5: Category'}
+                              </span>
+                            )}
                           </div>
                           <p className="text-[10px] text-slate-500">
                             {sub.brand} · {sub.dosage_form} · Stock: {sub.stock} {sub.unit}
+                            {sub.generic_name && <span> · {sub.generic_name} {sub.strength}</span>}
                           </p>
+                          {sub.match_layer && sub.match_layer >= 4 && (
+                            <p className="text-[9px] text-slate-600 mt-0.5 italic">{sub.match_reason}</p>
+                          )}
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-bold text-brand font-mono">{profile.currency} {sub.sale_price}</p>
