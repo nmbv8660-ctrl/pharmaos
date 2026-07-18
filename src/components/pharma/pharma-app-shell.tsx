@@ -680,14 +680,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
     ] : []),
 
-    // === OWNER PAGES (Owner sees ONLY these — per user's exact list) ===
+    // === OWNER PAGES (Owner sees ALL pages — full access) ===
+    // Dev John / Platform Admin / Store Owner — sab pages visible
     // FEATURE GATING: Pro+ features (AI, FBR, Financing, Store Manager) hidden from Starter
     ...(currentRole === 'owner' ? [
       { route: 'dashboard' as AppRoute, label: 'Dashboard', icon: LayoutDashboard },
+      { route: 'billing' as AppRoute, label: 'POS Cashier Billing', icon: ShoppingCart },
+      { route: 'medicines' as AppRoute, label: 'Medicine Formulary', icon: Package },
       { route: 'online-orders' as AppRoute, label: 'Online Orders', icon: ShoppingBag },
       // AI features — Pro+ only
       ...(hasFeatureAccess('aiAgentsHub') ? [{ route: 'ai-agents' as AppRoute, label: 'AI Agents Hub', icon: Bot }] : []),
       ...(hasFeatureAccess('aiFeaturesHub') ? [{ route: 'ai-features' as AppRoute, label: 'AI Features Hub', icon: Sparkles }] : []),
+      { route: 'stock-receiving' as AppRoute, label: 'Stock Receiving (AI)', icon: Truck },
+      { route: 'interaction-checker' as AppRoute, label: 'Interaction Checker', icon: Brain },
       { route: 'returns' as AppRoute, label: 'Returns & Refunds History', icon: RotateCcw },
       { route: 'prescriptions' as AppRoute, label: 'Operations Panel', icon: Shield },
       { route: 'expiry-alerts' as AppRoute, label: 'Expiry Alerts', icon: Calendar }, // All tiers

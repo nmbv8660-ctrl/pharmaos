@@ -77,14 +77,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Invalid plan_tier' }, { status: 400 });
     }
     const amount = billing_cycle === 'yearly' ? pricing.yearly : pricing.monthly;
-    const setupFee = pricing.setup;
-    const totalAmount = amount + setupFee;
+
+    // ============================================================
+    // RENEWAL DETECTION (Server-Side — authoritative)
+    // ============================================================
+    // If the account has ANY of these, it's a renewal (not first purchase):
+    //   1. AccountPlan with status='active' (previously purchased)
+    //   2. AccountPlan with license_key or plan_end set
+    //   3. StoreAccount.license_key is set
+    //   4. Any previously-approved PaymentRequest for this account
+    //
+    // On renewal: setup_fee = 0 (already paid once)
+    // On first purchase: setup_fee = pricing.setup
+    // ============================================================
+    const { db } = await import('@/lib/db');
 
     // Ensure the account exists in the database (upsert from localStorage)
-    // This handles the case where the account was registered in localStorage
-    // but not yet migrated to the DB. The FK constraint requires the account
-    // to exist in StoreAccount table.
-    const { db } = await import('@/lib/db');
     await db.storeAccount.upsert({
       where: { id: account_id },
       create: {
@@ -98,6 +106,27 @@ export async function POST(req: NextRequest) {
       },
       update: {},
     });
+
+    // Check if this is a renewal
+    const existingPlan = await db.accountPlan.findUnique({
+      where: { account_id },
+    });
+    const existingLicenseKey = await db.storeAccount.findUnique({
+      where: { id: account_id },
+      select: { license_key: true },
+    });
+    const previousApprovedPayment = await db.paymentRequest.findFirst({
+      where: { account_id, status: 'approved' },
+    });
+
+    const isRenewal = !!(
+      (existingPlan && (existingPlan.status === 'active' || existingPlan.license_expiry)) ||
+      (existingLicenseKey?.license_key) ||
+      previousApprovedPayment
+    );
+
+    const setupFee = isRenewal ? 0 : pricing.setup;
+    const totalAmount = amount + setupFee;
 
     // Save to DB
     const paymentRequest = await createPaymentRequestDB(account_id, {
@@ -117,7 +146,12 @@ export async function POST(req: NextRequest) {
       request_id: paymentRequest.id,
       status: 'pending',
       amount: totalAmount,
-      message: 'Payment request submitted. Admin will verify within 24 hours.',
+      is_renewal: isRenewal,
+      setup_fee: setupFee,
+      recurring_fee: amount,
+      message: isRenewal
+        ? `Renewal request submitted. Setup fee waived (already paid). Amount: Rs. ${totalAmount.toLocaleString()}.`
+        : `Payment request submitted. Amount: Rs. ${totalAmount.toLocaleString()} (includes setup fee).`,
     });
   } catch (error: any) {
     console.error('Payment Request Error:', error);

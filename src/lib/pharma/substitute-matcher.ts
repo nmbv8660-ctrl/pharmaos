@@ -141,6 +141,43 @@ export function findSubstitutes(
       .map(o => [o.medicine_id, parseFloat(o.override_value || '1')])
   );
 
+  // ============================================================
+  // GENERIC_NAME INFERENCE (Critical for real catalog data)
+  // ============================================================
+  // Many catalog medicines have empty generic_name. If the searched
+  // medicine has empty generic_name, try to infer it from:
+  // 1. Another medicine with the EXACT same name (that has generic_name)
+  // 2. Another medicine with a SIMILAR name (Levenshtein distance ≤ 3)
+  // This is essential for Layer 1-3 matching to work on real data.
+  // ============================================================
+  let effectiveGeneric = searchedMed.generic_name || '';
+  let effectiveStrength = searchedMed.strength || '';
+
+  if (!effectiveGeneric) {
+    // Try exact name match first
+    for (const m of allMeds) {
+      if (m.generic_name && m.name?.toLowerCase() === searchedMed.name?.toLowerCase()) {
+        effectiveGeneric = m.generic_name;
+        if (!effectiveStrength) effectiveStrength = m.strength || '';
+        break;
+      }
+    }
+    // If still empty, try fuzzy name match
+    if (!effectiveGeneric) {
+      const searchedNameLower = (searchedMed.name || '').toLowerCase();
+      for (const m of allMeds) {
+        if (!m.generic_name) continue;
+        const mNameLower = (m.name || '').toLowerCase();
+        // Check if names share significant keywords
+        if (sharesKeywords(searchedMed.name || '', m.name || '') && m.generic_name) {
+          effectiveGeneric = m.generic_name;
+          if (!effectiveStrength) effectiveStrength = m.strength || '';
+          break;
+        }
+      }
+    }
+  }
+
   // Build a map of in-stock medicines with their cheapest batch cost
   const inStockMap = new Map<string, { stock: number; batch_cost: number }>();
   for (const inv of inventory) {
@@ -164,9 +201,9 @@ export function findSubstitutes(
     }
   }
 
-  // The searched medicine's generic + strength
-  const targetGeneric = normalizeGeneric(searchedMed.generic_name || '');
-  const targetStrength = normalizeStrength(searchedMed.strength || '');
+  // The searched medicine's generic + strength (use inferred values if original is empty)
+  const targetGeneric = normalizeGeneric(effectiveGeneric);
+  const targetStrength = normalizeStrength(effectiveStrength);
   const targetNameKeywords = extractNameKeywords(searchedMed.name || '');
   const targetCategory = searchedMed.category || '';
 

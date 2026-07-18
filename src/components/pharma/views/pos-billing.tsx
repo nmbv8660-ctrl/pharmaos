@@ -7,8 +7,9 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock, Repeat, Award
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventory } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
+import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
 interface POSBillingProps {
@@ -59,8 +60,6 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     try {
       // STEP 1: Get full medicine catalog + inventory from client-side (23K+ items)
       const allMeds = getMedicines();
-      const allInventory = getBatchesForMedicine ? [] : []; // We'll use getInventory instead
-      const { getInventory } = await import('@/lib/pharma/store');
       const inventory = getInventory();
 
       // STEP 2: Fetch admin overrides from server (pin_top, hide, weight_adjust)
@@ -74,8 +73,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
         if (ovJson.success) overrides = ovJson.overrides;
       } catch { /* non-fatal — overrides are optional */ }
 
-      // STEP 3: Run multi-layer matching engine (CLIENT-SIDE — no server round-trip)
-      const { findSubstitutes } = await import('@/lib/pharma/substitute-matcher');
+      // STEP 3: Run multi-layer matching engine (CLIENT-SIDE — uses static import)
       const results = findSubstitutes(med, allMeds, inventory, overrides);
 
       // STEP 4: Build response with RBAC masking
@@ -703,16 +701,18 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                       )}
                     </div>
                     {/* MODULE 3: Find Substitute button for out-of-stock medicines */}
-                    {med.total_stock <= 0 && med.generic_name && (
-                      <div
+                    {med.total_stock <= 0 && (
+                      <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          e.preventDefault();
                           handleFindSubstitutes(med);
                         }}
                         className="mt-2 w-full bg-brand/15 hover:bg-brand/25 text-brand border border-brand/30 rounded-md py-1.5 px-2 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all"
                       >
                         <Repeat className="h-3 w-3" /> Find Substitute
-                      </div>
+                      </button>
                     )}
                   </div>
                 ))}

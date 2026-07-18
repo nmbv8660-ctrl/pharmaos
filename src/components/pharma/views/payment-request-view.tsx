@@ -151,9 +151,12 @@ export function PaymentRequestView({ accountId, onPaymentSubmitted, initialTier,
           status: 'pending',
           submittedAt: new Date().toLocaleString(),
         });
+        const renewalNote = json.is_renewal
+          ? ' (Renewal — Setup Fee WAIVED)'
+          : ' (First Purchase — includes Setup Fee)';
         setResult({
           success: true,
-          message: `Payment request submitted successfully! Amount: Rs. ${json.amount.toLocaleString()}. Admin will verify within 24 hours.`,
+          message: json.message || `Payment request submitted successfully! Amount: Rs. ${json.amount.toLocaleString()}${renewalNote}. Admin will verify within 24 hours.`,
           requestId: json.request_id,
         });
         onPaymentSubmitted?.();
