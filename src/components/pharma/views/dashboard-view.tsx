@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   TrendingUp, AlertTriangle, Calendar, Printer,
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
@@ -21,6 +22,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [inventory, setInventory] = useState<Inventory[]>([]);
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const [timeRange, setTimeRange] = useState<'1d' | '7d' | '30d' | '90d'>('1d');
   const { isInstalled, promptInstall } = usePWAInstall();
 
   useEffect(() => {
@@ -69,18 +71,51 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
   const { todaySalesCount, totalSalesToday, lowStockMeds, outOfStockCount, expiringCount, recentSales, totalRevenue, totalInventoryValue, totalUdhaar } = stats;
 
-  // 7-day sales trend
+  // ============================================================
+  // TIME-RANGE FILTERED SALES (Issue 11 — Dashboard time-range toggle)
+  // Supports: 1d (today), 7d (last 7 days), 30d (last 30 days), 90d (last 3 months)
+  // ============================================================
+  const rangeDays = timeRange === '1d' ? 1 : timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
+  const rangeLabels: Record<string, string> = { '1d': 'Today', '7d': 'Last 7 Days', '30d': 'Last 30 Days', '90d': 'Last 3 Months' };
+
+  const filteredSales = useMemo(() => {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - rangeDays);
+    cutoff.setHours(0, 0, 0, 0);
+    return sales.filter(s => new Date(s.sale_date) >= cutoff);
+  }, [sales, rangeDays]);
+
+  const rangeStats = useMemo(() => {
+    const totalRevenue = filteredSales.reduce((acc, s) => acc + s.total_amount, 0);
+    const invoiceCount = filteredSales.length;
+    return { totalRevenue, invoiceCount };
+  }, [filteredSales]);
+
+  // Trend chart — adapts to selected time range
   const trendData = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const dateStr = d.toISOString().split('T')[0];
-      const daySales = sales.filter(s => s.sale_date.split('T')[0] === dateStr);
-      const revenue = daySales.reduce((acc, s) => acc + s.total_amount, 0);
-      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      return { label, revenue, count: daySales.length };
+    const numPoints = timeRange === '1d' ? 7 : timeRange === '7d' ? 7 : timeRange === '30d' ? 10 : 12;
+    const daysPerPoint = Math.ceil(rangeDays / numPoints);
+    return Array.from({ length: numPoints }, (_, i) => {
+      const endDay = (numPoints - 1 - i) * daysPerPoint;
+      const startDay = endDay + daysPerPoint;
+      const endDate = new Date();
+      endDate.setDate(endDate.getDate() - endDay);
+      endDate.setHours(23, 59, 59, 999);
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() - startDay);
+      startDate.setHours(0, 0, 0, 0);
+
+      const periodSales = sales.filter(s => {
+        const d = new Date(s.sale_date);
+        return d >= startDate && d <= endDate;
+      });
+      const revenue = periodSales.reduce((acc, s) => acc + s.total_amount, 0);
+      const label = timeRange === '1d'
+        ? endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : `${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      return { label, revenue, count: periodSales.length };
     });
-  }, [sales]);
+  }, [sales, timeRange, rangeDays]);
 
   const maxRevenue = Math.max(...trendData.map(d => d.revenue), 1000);
 
@@ -120,9 +155,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
   const kpis = [
     {
-      label: "Today's Sales",
-      value: `${currency} ${totalSalesToday.toLocaleString()}`,
-      sub: `${todaySalesCount} invoices processed`,
+      label: `${rangeLabels[timeRange]} Sales`,
+      value: `${currency} ${rangeStats.totalRevenue.toLocaleString()}`,
+      sub: `${rangeStats.invoiceCount} invoices in range`,
       icon: TrendingUp,
       color: 'text-brand',
       bg: 'bg-brand/10',
@@ -254,6 +289,24 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         </div>
       </div>
 
+      {/* Time-Range Toggle (Issue 11) */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Time Range:</span>
+        {(['1d', '7d', '30d', '90d'] as const).map(r => (
+          <button
+            key={r}
+            onClick={() => setTimeRange(r)}
+            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+              timeRange === r
+                ? 'bg-brand text-[#050a15] shadow-[0_0_10px_rgba(2,195,154,0.2)]'
+                : 'bg-slate-950 text-slate-400 border border-slate-800 hover:border-slate-700'
+            }`}
+          >
+            {rangeLabels[r]}
+          </button>
+        ))}
+      </div>
+
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {kpis.map((kpi, idx) => {
@@ -285,8 +338,8 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         <div className="lg:col-span-8 immersive-card rounded-xl p-5 space-y-4">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="font-semibold text-slate-100 text-sm">Sales Revenue - Last 7 Days</h3>
-              <p className="text-[10px] text-slate-500 font-mono">DAILY_REVENUE_VELOCITY</p>
+              <h3 className="font-semibold text-slate-100 text-sm">Sales Revenue — {rangeLabels[timeRange]}</h3>
+              <p className="text-[10px] text-slate-500 font-mono">REVENUE_TREND</p>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-brand font-mono font-bold">
               <Activity className="h-3 w-3 animate-pulse" />
@@ -550,7 +603,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       })()}
 
       {/* Invoice Detail Modal */}
-      {selectedInvoice && (
+      {selectedInvoice && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4" onClick={() => setSelectedInvoice(null)}>
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4 print-area" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start no-print">
@@ -589,7 +642,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }

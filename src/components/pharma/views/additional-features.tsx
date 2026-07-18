@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   RotateCcw, Download, Upload, AlertTriangle, CheckCircle, X,
   Plus, DollarSign, Clock, Phone, MapPin, Building2, ShoppingBag,
@@ -127,7 +128,7 @@ export function ReturnsView() {
         </div>
       </div>
 
-      {showForm && (
+      {showForm && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4">
             <div className="flex justify-between items-center">
@@ -174,7 +175,7 @@ export function ReturnsView() {
             <button onClick={handleSave} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Process Return & Restock</button>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }
@@ -773,7 +774,7 @@ export function OnlineOrdersView() {
         ))}
       </div>
 
-      {showForm && (
+      {showForm && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full my-8">
             <div className="flex justify-between items-center mb-4">
@@ -816,7 +817,7 @@ export function OnlineOrdersView() {
             <style jsx>{`:global(.form-inp){width:100%;background:#020617;border:1px solid #1e293b;color:#f1f5f9;padding:0.5rem 0.75rem;border-radius:0.375rem;font-size:0.75rem;outline:none}:global(.form-inp:focus){border-color:#02c39a}`}</style>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }
@@ -2424,7 +2425,8 @@ function POCard({ po, currency }: { po: any; currency: string }) {
 // SHARED COMPONENTS
 // ============================================================
 function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full my-8">
         <div className="flex justify-between items-center mb-4">
@@ -2433,7 +2435,8 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

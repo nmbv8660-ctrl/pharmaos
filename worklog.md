@@ -8921,3 +8921,22 @@ Stage Summary:
   Auto-PO clarification, Barcode verified, Discount verified
 - All fixes live-tested with screenshots
 - Console completely clean
+
+---
+Task ID: issue-2-12-13-createPortal-fix
+Agent: full-stack-developer
+Task: Apply createPortal to all modals to fix navbar overlap
+
+Work Log:
+- src/components/pharma/views/additional-features.tsx — added createPortal import; wrapped 2 inline modals (Process Return at ~131, New Online Order at ~777) and wrapped shared `Modal` component at ~2426 so all `<Modal>` usages inherit the portal
+- src/components/pharma/views/dashboard-view.tsx — added createPortal import; wrapped Invoice Detail modal at ~553
+- src/components/pharma/views/operations-view.tsx — added createPortal import; wrapped shared `Modal` component at ~785 (used by Suppliers/Patients/Prescriptions/Expenses forms)
+- src/components/pharma/views/payment-requests-panel.tsx — added createPortal import; wrapped Screenshot modal at ~275 and Reject Reason modal at ~301
+- 7 modals fixed in total across the 4 files
+
+Stage Summary:
+- All `fixed inset-0` modals in the 4 target files now render via `createPortal(..., document.body)` with the `typeof document !== 'undefined' &&` SSR guard, escaping the Framer Motion `transform`-created stacking context so they correctly overlay the top navbar instead of being clipped below it
+- No modal content/styling/logic was modified — only the wrapping changed
+- `bun run lint` → 0 errors (13 pre-existing warnings about unused eslint-disable directives, all unrelated to this change)
+- Dev server compiles cleanly with no new errors after edits (verified via dev.log)
+- Detailed per-file notes saved to /agent-ctx/issue-2-12-13-createPortal-fix-full-stack-developer.md

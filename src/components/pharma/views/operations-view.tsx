@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileText, Users, Truck, DollarSign, BarChart3, Settings,
   Plus, Edit, Trash2, Search, X, Printer, Download,
@@ -783,7 +784,8 @@ function BackupRestoreSection() {
 
 // ============ SHARED COMPONENTS ============
 function Modal({ title, children, onClose, onSave }: { title: string; children: React.ReactNode; onClose: () => void; onSave: () => void }) {
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full my-8">
         <div className="flex justify-between items-center mb-4">
@@ -796,7 +798,8 @@ function Modal({ title, children, onClose, onSave }: { title: string; children: 
           <button onClick={onClose} className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-lg text-sm font-semibold cursor-pointer">Cancel</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -287,7 +287,65 @@ export async function POST(req: NextRequest) {
     const mode: 'query' | 'draft_purchase_order' =
       action === 'draft_purchase_order' ? 'draft_purchase_order' : 'query';
 
-    const businessContext = buildBusinessContext(storeData || {});
+    // ============================================================
+    // TIME-RANGE DETECTION (Issue 10)
+    // Detect if the user is asking about a specific time window
+    // (e.g., "pichle 1 ghante", "last 1 hour", "last 30 minutes")
+    // and filter sales data accordingly.
+    // ============================================================
+    const queryLower = query.toLowerCase();
+    let timeRangeContext = '';
+
+    // Detect time-range queries
+    const hourMatch = queryLower.match(/(?:pichle|last|past)\s*(\d+)?\s*(?:ghante|ghanta|hour|hours|hr)/);
+    const minMatch = queryLower.match(/(?:pichle|last|past)\s*(\d+)?\s*(?:minute|min|mins)/);
+    const dayMatch = queryLower.match(/(?:pichle|last|past)\s*(\d+)?\s*(?:din|day|days)/);
+
+    if (hourMatch || minMatch || dayMatch) {
+      let cutoffMs = 0;
+      let rangeLabel = '';
+
+      if (hourMatch) {
+        const hours = parseInt(hourMatch[1] || '1');
+        cutoffMs = hours * 60 * 60 * 1000;
+        rangeLabel = `last ${hours} hour${hours > 1 ? 's' : ''}`;
+      } else if (minMatch) {
+        const mins = parseInt(minMatch[1] || '30');
+        cutoffMs = mins * 60 * 1000;
+        rangeLabel = `last ${mins} minute${mins > 1 ? 's' : ''}`;
+      } else if (dayMatch) {
+        const days = parseInt(dayMatch[1] || '1');
+        cutoffMs = days * 24 * 60 * 60 * 1000;
+        rangeLabel = `last ${days} day${days > 1 ? 's' : ''}`;
+      }
+
+      if (cutoffMs > 0) {
+        const cutoff = Date.now() - cutoffMs;
+        const allSales = (storeData?.sales || []) as any[];
+        const filteredSales = allSales.filter(s => {
+          const saleDate = new Date(s.sale_date).getTime();
+          return saleDate >= cutoff;
+        });
+
+        const rangeRevenue = filteredSales.reduce((s, x) => s + (Number(x.total_amount) || 0), 0);
+        const rangeItems = filteredSales.flatMap((s: any) => {
+          const items = typeof s.items === 'string' ? JSON.parse(s.items) : (s.items || []);
+          return items;
+        });
+
+        timeRangeContext = `\n\nTIME-RANGE FILTERED DATA (${rangeLabel}):
+- Total invoices: ${filteredSales.length}
+- Total revenue: ${rangeRevenue.toLocaleString()}
+- Items sold: ${rangeItems.length}
+${filteredSales.length > 0 ? `- Invoice details:\n${filteredSales.map((s: any) => {
+  const items = typeof s.items === 'string' ? JSON.parse(s.items) : (s.items || []);
+  const itemSummary = items.map((it: any) => `${it.medicine_name} x${it.quantity}@${it.unit_price}`).join(', ');
+  return `  * ${s.invoice_number} | ${new Date(s.sale_date).toLocaleString()} | ${s.total_amount} | ${itemSummary}`;
+}).join('\n')}` : '(No sales in this time period)'}`;
+      }
+    }
+
+    const businessContext = buildBusinessContext(storeData || {}) + timeRangeContext;
 
     // ----- Mode 1: Business Q&A (role-based, STREAMING) -----
     if (mode === 'query') {

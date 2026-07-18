@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import {
   CreditCard, Check, X, Clock, Eye, Loader2, AlertTriangle,
@@ -272,7 +273,7 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
       </div>
 
       {/* Screenshot Modal */}
-      {selectedRequest && (
+      {selectedRequest && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setSelectedRequest(null)}
@@ -295,10 +296,10 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
 
       {/* Reject Reason Modal */}
-      {showRejectModal && (
+      {showRejectModal && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => { setShowRejectModal(null); setRejectReason(''); }}
@@ -344,7 +345,7 @@ export function PaymentRequestsPanel({ accountId, isPlatformAdmin }: { accountId
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }
