@@ -97,7 +97,9 @@ function sharesKeywords(name1: string, name2: string): boolean {
   for (const k of kw2) {
     if (kw1.has(k)) shared++;
   }
-  return shared >= 1; // At least 1 keyword in common
+  // Require at least 2 shared keywords for a genuine name-based match
+  // (1 shared keyword is too loose — e.g., "500mg" matches everything)
+  return shared >= 2;
 }
 
 /**
@@ -154,7 +156,7 @@ export function findSubstitutes(
   let effectiveStrength = searchedMed.strength || '';
 
   if (!effectiveGeneric) {
-    // Try exact name match first
+    // Try exact name match first (case-insensitive)
     for (const m of allMeds) {
       if (m.generic_name && m.name?.toLowerCase() === searchedMed.name?.toLowerCase()) {
         effectiveGeneric = m.generic_name;
@@ -162,17 +164,24 @@ export function findSubstitutes(
         break;
       }
     }
-    // If still empty, try fuzzy name match
+    // If still empty, try PREFIX match — the searched name must START WITH
+    // the same brand name as another medicine that has generic_name.
+    // e.g., "Panadol 500mg" matches "Panadol Extra" → both are Paracetamol
+    // This is stricter than sharesKeywords — requires the FIRST keyword to match.
     if (!effectiveGeneric) {
-      const searchedNameLower = (searchedMed.name || '').toLowerCase();
-      for (const m of allMeds) {
-        if (!m.generic_name) continue;
-        const mNameLower = (m.name || '').toLowerCase();
-        // Check if names share significant keywords
-        if (sharesKeywords(searchedMed.name || '', m.name || '') && m.generic_name) {
-          effectiveGeneric = m.generic_name;
-          if (!effectiveStrength) effectiveStrength = m.strength || '';
-          break;
+      const searchedKeywords = extractNameKeywords(searchedMed.name || '');
+      const searchedFirstKeyword = searchedKeywords[0] || '';
+      if (searchedFirstKeyword.length >= 4) {
+        for (const m of allMeds) {
+          if (!m.generic_name) continue;
+          const mKeywords = extractNameKeywords(m.name || '');
+          const mFirstKeyword = mKeywords[0] || '';
+          // Only match if the FIRST keyword (brand name) is the same
+          if (mFirstKeyword === searchedFirstKeyword) {
+            effectiveGeneric = m.generic_name;
+            if (!effectiveStrength) effectiveStrength = m.strength || '';
+            break;
+          }
         }
       }
     }

@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, ScanLine, Repeat, TrendingUp, Percent, ShieldAlert,
-  Mic, MessageSquare, Send, RefreshCw, AlertTriangle, Upload,
+  MessageSquare, Send, RefreshCw, AlertTriangle, Upload,
   ImageIcon, Lock, Pill, Bot, Zap, Brain, ShoppingCart, CheckCircle
 } from 'lucide-react';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
@@ -28,20 +28,12 @@ type FeatureTab =
   | 'demand-forecast'
   | 'expiry-discount'
   | 'fraud-detection'
-  | 'voice-billing'
   | 'sales-insights'
   | 'auto-po';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-}
-
-interface VoiceBillingResult {
-  parsed_items?: any[];
-  unrecognized?: any[];
-  total_items?: number;
-  warnings?: string[];
 }
 
 // ============================================================
@@ -66,9 +58,6 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
   const [medName, setMedName] = useState('');
   const [genericName, setGenericName] = useState('');
   const [manufacturer, setManufacturer] = useState('');
-
-  // Voice billing state
-  const [transcript, setTranscript] = useState('');
 
   // Sales insights chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -372,47 +361,6 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
       'Fraud Detection'
     );
     if (r) setResult(r);
-  };
-
-  // ---- Voice Billing ----
-  const handleRunVoiceBilling = async () => {
-    if (!transcript.trim()) {
-      setError('Enter a voice transcript first');
-      return;
-    }
-    // LIMIT to top 40 in-stock medicines to keep prompt small
-    const meds = getMedicines()
-      .filter(m => m.total_stock > 0)
-      .slice(0, 40)
-      .map(m => ({
-        id: m.id, name: m.name, generic_name: m.generic_name,
-        strength: m.strength, dosage_form: m.dosage_form,
-        unit: m.unit, sale_price: m.sale_price, total_stock: m.total_stock,
-      }));
-    if (meds.length === 0) {
-      setError('No medicines in stock. Add stock first to use voice billing.');
-      return;
-    }
-    const r = await callAPI(
-      '/api/pharma/voice-billing',
-      { transcript: transcript.trim(), availableMedicines: meds },
-      'Voice Billing'
-    );
-    if (r) {
-      // The API returns an array of parsed_items directly. Normalize to
-      // the shape the UI expects: { parsed_items, unrecognized, total_items, warnings }
-      const items = Array.isArray(r) ? r : (r.parsed_items || []);
-      const unrecognized = items.filter((it: any) => !it.matched_medicine_id);
-      const warnings = items
-        .filter((it: any) => it.confidence === 'low' || it.note)
-        .map((it: any) => `${it.spoken_name || 'Unknown'}: ${it.note || 'Low confidence match'}`);
-      setResult({
-        parsed_items: items,
-        unrecognized,
-        total_items: items.length,
-        warnings,
-      } as VoiceBillingResult);
-    }
   };
 
   // ---- Sales Insights (Oracle Chat) ----
@@ -749,7 +697,6 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
     { id: 'demand-forecast', label: 'Demand Forecast', icon: TrendingUp, desc: '30-day prediction' },
     { id: 'expiry-discount', label: 'Expiry Discount', icon: Percent, desc: 'Clearance pricing' },
     { id: 'fraud-detection', label: 'Fraud Detection', icon: ShieldAlert, desc: 'Risk assessment' },
-    { id: 'voice-billing', label: 'Voice Billing', icon: Mic, desc: 'Voice → cart items' },
     { id: 'sales-insights', label: 'Sales Insights', icon: MessageSquare, desc: 'Chat with Oracle' },
     { id: 'auto-po', label: 'Auto Purchase Order', icon: ShoppingCart, desc: 'AI draft PO' },
   ];
@@ -1015,66 +962,6 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
       );
     }
 
-    // Voice billing shape
-    if (obj && typeof obj === 'object' && 'parsed_items' in obj) {
-      const vb = obj as VoiceBillingResult;
-      return (
-        <div className="space-y-3 max-h-[500px] overflow-y-auto">
-          {vb.warnings && vb.warnings.length > 0 && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-1">
-                <AlertTriangle className="h-4 w-4 text-amber-400" />
-                <p className="text-xs font-bold text-amber-400">
-                  Warnings ({vb.warnings.length})
-                </p>
-              </div>
-              <ul className="space-y-1">
-                {vb.warnings.map((w, i) => (
-                  <li key={i} className="text-[11px] text-amber-300/90">• {w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="flex items-center gap-3 text-xs">
-            <span className="text-slate-400">Total items: <span className="text-brand font-bold">{vb.total_items || 0}</span></span>
-            <span className="text-slate-400">Unrecognized: <span className="text-red-400 font-bold">{vb.unrecognized?.length || 0}</span></span>
-          </div>
-          {vb.parsed_items && vb.parsed_items.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs text-brand font-semibold">Parsed Items</p>
-              {vb.parsed_items.map((it, i) => (
-                <div key={i} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 text-xs">
-                  <div className="flex justify-between items-start mb-1">
-                    <p className="font-semibold text-slate-200">{it.spoken_name || it.matched_medicine_name || 'Unknown'}</p>
-                    <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
-                      it.confidence === 'high' ? 'bg-emerald-500/20 text-emerald-300' :
-                      it.confidence === 'medium' ? 'bg-amber-500/20 text-amber-300' :
-                      'bg-red-500/20 text-red-300'
-                    }`}>{it.confidence}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1 text-[10px] text-slate-400">
-                    {it.matched_medicine_name && <span>Matched: {it.matched_medicine_name}</span>}
-                    {it.quantity != null && <span>Qty: {it.quantity}</span>}
-                    {it.unit && <span>Unit: {it.unit}</span>}
-                  </div>
-                  {it.note && <p className="mt-1 text-[10px] text-slate-500 italic">{it.note}</p>}
-                </div>
-              ))}
-            </div>
-          )}
-          {vb.unrecognized && vb.unrecognized.length > 0 && (
-            <div className="space-y-1">
-              <p className="text-xs text-red-400 font-semibold">Unrecognized Items</p>
-              {vb.unrecognized.map((it, i) => (
-                <div key={i} className="bg-red-500/5 border border-red-500/20 rounded px-2 py-1 text-[11px] text-red-300">
-                  {it.spoken_name || 'Unknown'} — no catalog match
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      );
-    }
     // Generic object — pretty print as cards
     return (
       <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-4 text-xs text-slate-200 whitespace-pre-wrap overflow-y-auto max-h-[500px] font-mono">
@@ -1413,31 +1300,6 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
                   >
                     <ShieldAlert className="h-4 w-4" /> Run Risk Assessment
                   </button>
-                </div>
-              )}
-
-              {activeTab === 'voice-billing' && (
-                <div key="voice-input" className="space-y-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Mic className="h-5 w-5 text-brand" />
-                    <h3 className="font-semibold text-slate-100 text-sm">Voice Billing</h3>
-                  </div>
-                  <p className="text-xs text-slate-400">Paste a voice transcript (Urdu/Roman Urdu). AI parses medicines + quantities for the POS cart.</p>
-                  <textarea
-                    className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-3 rounded-lg text-sm focus:outline-none focus:border-brand resize-none"
-                    rows={5}
-                    placeholder="e.g. 2 strip Panadol aur 1 bottle Augmentin syrup dena"
-                    value={transcript || ''}
-                    onChange={e => setTranscript(e.target.value)}
-                  />
-                  <button
-                    onClick={handleRunVoiceBilling}
-                    disabled={loading || !transcript.trim()}
-                    className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Mic className="h-4 w-4" /> Parse Transcript
-                  </button>
-                  <p className="text-[10px] text-slate-500">Tip: Use ASR to convert voice → text, then paste here.</p>
                 </div>
               )}
 
