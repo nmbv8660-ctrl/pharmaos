@@ -175,32 +175,24 @@ export function AIAgentsView() {
     e.target.value = '';
   };
 
-  const handleInvoiceExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInvoiceExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const text = reader.result as string;
-        // Excel files are binary; attempt to extract readable strings
-        const matches = text.match(/[A-Za-z][A-Za-z0-9\s\-()%./,@|]{2,120}/g) || [];
-        const lines = matches
-          .map(m => m.trim())
-          .filter(m => m.length >= 3 && /^[A-Za-z]/.test(m) && !/[<>{}|\\^]/.test(m))
-          .filter((m, i, arr) => arr.indexOf(m) === i)
-          .slice(0, 500);
-        if (lines.length > 0) {
-          setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + lines.join('\n'));
-        } else {
-          alert('Excel support coming soon');
-        }
-      } catch {
-        alert('Excel support coming soon');
+    try {
+      const XLSX = await import('xlsx');
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const csvText = XLSX.utils.sheet_to_csv(firstSheet);
+      if (csvText.trim()) {
+        setInvoiceText(prev => (prev.trim() ? prev.trim() + '\n' : '') + csvText.trim());
+      } else {
+        setError('Excel file appears to be empty');
       }
-    };
-    reader.onerror = () => alert('Excel support coming soon');
-    reader.readAsText(file);
+    } catch (err) {
+      setError('Failed to parse Excel file: ' + (err as Error).message);
+    }
     e.target.value = '';
   };
 
@@ -281,8 +273,8 @@ export function AIAgentsView() {
   // CLEANUP: Removed 'oracle' (duplicated by Sales Insights), 'expiry' (duplicated by
   // Expiry Discount + Expiry Alerts page), and 'audit' (duplicated by Fraud Detection).
   const tabs = [
-    { id: 'invoice' as AgentTab, label: 'Invoice Parser', icon: FileText, desc: 'Extract meds from text' },
-    { id: 'bulk' as AgentTab, label: 'Bulk Upload', icon: Layers, desc: '300+ items: CSV, Image, Text' },
+    { id: 'invoice' as AgentTab, label: 'Invoice Parser', icon: FileText, desc: 'Single invoice → extract items' },
+    { id: 'bulk' as AgentTab, label: 'Bulk Upload', icon: Layers, desc: '100+ items: CSV/Excel/Image → catalog' },
     { id: 'stock' as AgentTab, label: 'Stock Advisor', icon: TrendingUp, desc: 'Reorder recommendations' },
   ];
 
@@ -370,7 +362,7 @@ export function AIAgentsView() {
                 <FileText className="h-5 w-5 text-brand" />
                 <h3 className="font-semibold text-slate-100 text-sm">Invoice Parser</h3>
               </div>
-              <p className="text-xs text-slate-400">Paste supplier invoice text. AI extracts medicine details automatically.</p>
+              <p className="text-xs text-slate-400">Paste/upload a SINGLE supplier invoice. AI extracts medicine items from one invoice for quick inventory entry.</p>
 
               {/* Upload Buttons (Image / CSV / Excel) */}
               <div className="flex flex-wrap items-center gap-2">
