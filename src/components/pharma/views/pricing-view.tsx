@@ -95,26 +95,42 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
           <TrendingUp className="h-4 w-4 text-brand" />
           Detailed Feature Comparison
         </h3>
-        <table className="w-full text-xs">
+        <div className="overflow-x-auto">
+        <table className="w-full text-xs min-w-[500px]">
           <thead>
-            <tr className="border-b border-slate-800">
-              <th className="text-left py-2 pr-4 text-slate-400 font-medium">Feature</th>
-              <th className="text-center py-2 px-2 text-slate-300">Starter</th>
-              <th className="text-center py-2 px-2 text-brand font-bold">Pro</th>
-              <th className="text-center py-2 px-2 text-slate-300">Enterprise</th>
+            <tr className="border-b-2 border-slate-700">
+              <th className="text-left py-3 pr-4 text-slate-400 font-mono uppercase text-[10px] tracking-wider">Feature</th>
+              <th className="text-center py-3 px-2 text-slate-300 font-bold text-[11px]">Starter</th>
+              <th className="text-center py-3 px-2 text-brand font-bold text-[11px] bg-brand/5 rounded-t">Pro</th>
+              <th className="text-center py-3 px-2 text-amber-400 font-bold text-[11px]">Enterprise</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/50">
+          <tbody>
+            {/* Core Features (All Tiers) */}
+            <tr className="bg-slate-900/30"><td colSpan={4} className="py-1.5 px-2 text-[9px] text-slate-500 font-mono uppercase tracking-wider">Core Features (All Plans)</td></tr>
             <FeatureRow label="POS Billing + Inventory + Formulary" values={[true, true, true]} />
             <FeatureRow label="Batch/Price/Expiry Dual-Tracking" values={[true, true, true]} />
             <FeatureRow label="Per-Unit / Per-Pack Selling" values={[true, true, true]} />
-            <FeatureRow label="Expiry Alerts" values={[true, true, true]} />
+            <FeatureRow label="Expiry Alerts (4-Window)" values={[true, true, true]} />
+            <FeatureRow label="Barcode Scanning" values={[true, true, true]} />
+            <FeatureRow label="Udhaar (Customer Credit)" values={[true, true, true]} />
+            <FeatureRow label="Refill Reminders" values={[true, true, true]} />
             <FeatureRow label="Sellers & Stats + Fraud Prevention" values={[true, true, true]} />
             <FeatureRow label="Supplier Payments, Branches, Audit Log" values={[true, true, true]} />
+            <FeatureRow label="Substitute Switcher (Find Alternatives)" values={[true, true, true]} />
+            <FeatureRow label="Purchase Orders + Tracking" values={[true, true, true]} />
+
+            {/* Pro+ Features */}
+            <tr className="bg-slate-900/30"><td colSpan={4} className="py-1.5 px-2 text-[9px] text-brand font-mono uppercase tracking-wider">Pro & Enterprise Features</td></tr>
             <FeatureRow label="Bulk Medicine Processor" values={[false, true, true]} />
-            <FeatureRow label="AI Agents Hub" values={[false, true, true]} />
-            <FeatureRow label="AI Features Hub (OCR, Voice, etc.)" values={[false, true, true]} />
-            <FeatureRow label="AI Store Manager (4 roles)" values={[false, true, true]} />
+            <FeatureRow label="AI Agents Hub (Invoice/Bulk/Stock)" values={[false, true, true]} />
+            <FeatureRow label="AI Features Hub (OCR, Forecast, etc.)" values={[false, true, true]} />
+            <FeatureRow label="AI Store Manager (4 Personas)" values={[false, true, true]} />
+            <FeatureRow label="Smart Reorder Automation" values={[false, true, true]} />
+            <FeatureRow label="Daily Owner Report" values={[false, true, true]} />
+            <FeatureRow label="Expiry-to-Discount Automation" values={[false, true, true]} />
+            <FeatureRow label="FBR Integration" values={[false, true, true]} />
+            <FeatureRow label="Inventory Financing" values={[false, true, true]} />
             {/* AI Usage Limit row with tooltip */}
             <tr className="hover:bg-slate-900/30">
               <td className="py-2 pr-4 text-slate-300 flex items-center gap-1">
@@ -165,8 +181,15 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
             <FeatureRow label="Devices per Branch" values={['3', '5', '5']} custom />
             <FeatureRow label="Support" values={['Email/WA', 'Priority WA', 'Dedicated + Phone']} custom />
             <FeatureRow label="AMC (yearly)" values={['Rs.6,000', 'Rs.15,000', 'Rs.15,000/branch']} custom />
+
+            {/* Enterprise Only */}
+            <tr className="bg-slate-900/30"><td colSpan={4} className="py-1.5 px-2 text-[9px] text-amber-400 font-mono uppercase tracking-wider">Enterprise Only</td></tr>
+            <FeatureRow label="Multi-Branch Management" values={[false, false, true]} />
+            <FeatureRow label="Consolidated Reports" values={[false, false, true]} />
+            <FeatureRow label="Dedicated Support" values={[false, false, true]} />
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Zaroori Limitations — collapsible */}
@@ -340,16 +363,20 @@ function PlanFeature({ included, label }: { included: boolean; label: string }) 
 
 function FeatureRow({ label, values, custom }: { label: string; values: (boolean | string)[]; custom?: boolean }) {
   return (
-    <tr className="hover:bg-slate-900/30">
-      <td className="py-2 pr-4 text-slate-300">{label}</td>
+    <tr className="hover:bg-slate-900/40 transition-colors border-b border-slate-800/30">
+      <td className="py-2.5 pr-4 text-slate-300 text-[11px]">{label}</td>
       {values.map((v, i) => (
-        <td key={i} className="text-center py-2 px-2">
+        <td key={i} className="text-center py-2.5 px-2">
           {custom ? (
-            <span className={i === 1 ? 'text-brand font-medium' : 'text-slate-300'}>{v as string}</span>
+            <span className={`text-[11px] font-medium ${i === 1 ? 'text-brand' : i === 2 ? 'text-amber-400' : 'text-slate-400'}`}>{v as string}</span>
           ) : v ? (
-            <Check className="h-4 w-4 text-brand mx-auto" />
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand/15">
+              <Check className="h-3 w-3 text-brand" />
+            </span>
           ) : (
-            <X className="h-4 w-4 text-slate-600 mx-auto" />
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800/50">
+              <X className="h-3 w-3 text-slate-600" />
+            </span>
           )}
         </td>
       ))}

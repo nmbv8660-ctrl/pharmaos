@@ -218,6 +218,72 @@ export function StockReceivingView() {
   const totalUnits = scannedItems.reduce((acc, i) => acc + i.quantity, 0);
   const totalValue = scannedItems.reduce((acc, i) => acc + (i.quantity * i.purchase_price), 0);
 
+  // ============================================================
+  // ISSUE D FIX: Delivery vs Order Reconciliation
+  // ============================================================
+  const [showReconcile, setShowReconcile] = useState(false);
+  const [poList, setPoList] = useState<any[]>([]);
+  const [selectedPoId, setSelectedPoId] = useState<string>('');
+  const [reconciliation, setReconciliation] = useState<any[] | null>(null);
+
+  const fetchPOs = async () => {
+    try {
+      const token = localStorage.getItem('po_session_token');
+      const acctId = localStorage.getItem('po_active_account');
+      const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const json = await res.json();
+      if (json.success) setPoList(json.orders.filter((o: any) => o.status === 'pending-delivery' || o.status === 'ordered'));
+    } catch { /* non-fatal */ }
+  };
+
+  const runReconciliation = () => {
+    if (!selectedPoId) return;
+    const po = poList.find(p => p.id === selectedPoId);
+    if (!po) return;
+    const poItems = Array.isArray(po.items) ? po.items : JSON.parse(po.items || '[]');
+
+    // Compare delivered (scanned) vs ordered (PO)
+    const results = poItems.map((ordered: any) => {
+      const delivered = scannedItems.find(s =>
+        s.matched_medicine_id === ordered.medicine_id ||
+        s.medicine_name?.toLowerCase().includes(ordered.medicine_name?.toLowerCase()) ||
+        s.matched_catalog_name?.toLowerCase().includes(ordered.medicine_name?.toLowerCase())
+      );
+      const orderedQty = ordered.suggested_quantity || ordered.quantity || 0;
+      const deliveredQty = delivered?.quantity || 0;
+      const diff = deliveredQty - orderedQty;
+      return {
+        medicine_name: ordered.medicine_name,
+        ordered_qty: orderedQty,
+        delivered_qty: deliveredQty,
+        shortage: diff < 0 ? Math.abs(diff) : 0,
+        excess: diff > 0 ? diff : 0,
+        matched: !!delivered,
+        status: diff === 0 ? 'match' : diff < 0 ? 'shortage' : 'excess',
+      };
+    });
+
+    // Also check for delivered items NOT in the PO
+    const unordered = scannedItems.filter(s =>
+      !poItems.some((o: any) =>
+        s.matched_medicine_id === o.medicine_id ||
+        s.medicine_name?.toLowerCase().includes(o.medicine_name?.toLowerCase())
+      )
+    ).map(s => ({
+      medicine_name: s.medicine_name,
+      ordered_qty: 0,
+      delivered_qty: s.quantity,
+      shortage: 0,
+      excess: s.quantity,
+      matched: false,
+      status: 'unordered',
+    }));
+
+    setReconciliation([...results, ...unordered]);
+  };
+
   const confidenceColor = (c: string) => {
     if (c === 'high') return 'bg-brand/10 text-brand border-brand/20';
     if (c === 'medium') return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
@@ -582,6 +648,108 @@ export function StockReceivingView() {
           </div>
         </div>
       </div>
+
+      {/* ============================================================ */}
+      {/* ISSUE D: Delivery vs Order Reconciliation                    */}
+      {/* Compare scanned delivery items against original Purchase Order */}
+      {/* ============================================================ */}
+      {scannedItems.length > 0 && (
+        <div className="immersive-card rounded-xl p-5 border-brand/20">
+          <div className="flex items-center gap-2 mb-3">
+            <Zap className="h-5 w-5 text-amber-400" />
+            <h3 className="text-sm font-bold text-slate-200">Delivery vs Order Reconciliation</h3>
+            <span className="text-[10px] text-slate-500">(Compare delivery against original PO)</span>
+          </div>
+
+          {!showReconcile ? (
+            <button
+              onClick={() => { fetchPOs(); setShowReconcile(true); }}
+              className="text-[11px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded font-bold cursor-pointer"
+            >
+              ⚡ Compare with Purchase Order
+            </button>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedPoId}
+                  onChange={e => setSelectedPoId(e.target.value)}
+                  className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand"
+                >
+                  <option value="">-- Select Purchase Order --</option>
+                  {poList.map(po => (
+                    <option key={po.id} value={po.id}>
+                      PO #{po.id.substring(0, 10)} · {po.po_date} · {po.grand_total.toLocaleString()} PKR
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={runReconciliation}
+                  disabled={!selectedPoId}
+                  className="glow-btn px-3 py-2 rounded text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  Reconcile
+                </button>
+              </div>
+
+              {poList.length === 0 && (
+                <p className="text-[10px] text-slate-500">No pending Purchase Orders found. Create a PO first from the Purchase Orders page.</p>
+              )}
+
+              {reconciliation && (
+                <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-slate-950 z-10">
+                      <tr className="text-left text-[10px] text-slate-400 uppercase font-mono border-b border-slate-800">
+                        <th className="p-2">Medicine</th>
+                        <th className="p-2 text-right">Ordered</th>
+                        <th className="p-2 text-right">Delivered</th>
+                        <th className="p-2 text-right">Shortage</th>
+                        <th className="p-2 text-right">Excess</th>
+                        <th className="p-2 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reconciliation.map((r, i) => (
+                        <tr key={i} className="border-b border-slate-800/50">
+                          <td className="p-2 text-slate-200">{r.medicine_name}</td>
+                          <td className="p-2 text-right font-mono text-slate-400">{r.ordered_qty}</td>
+                          <td className="p-2 text-right font-mono text-slate-300">{r.delivered_qty}</td>
+                          <td className="p-2 text-right font-mono text-red-400">{r.shortage > 0 ? `-${r.shortage}` : '-'}</td>
+                          <td className="p-2 text-right font-mono text-amber-400">{r.excess > 0 ? `+${r.excess}` : '-'}</td>
+                          <td className="p-2 text-center">
+                            <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold border ${
+                              r.status === 'match' ? 'bg-brand/10 text-brand border-brand/20' :
+                              r.status === 'shortage' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
+                              r.status === 'excess' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                              'bg-slate-500/10 text-slate-400 border-slate-500/20'
+                            }`}>
+                              {r.status === 'match' ? '✓ Match' :
+                               r.status === 'shortage' ? '⚠ Shortage' :
+                               r.status === 'excess' ? '+ Excess' :
+                               '? Unordered'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {reconciliation.filter(r => r.status === 'shortage').length > 0 && (
+                    <div className="mt-3 bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                      <p className="text-xs text-red-400 font-bold">
+                        ⚠ {reconciliation.filter(r => r.status === 'shortage').length} item(s) have shortage!
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        Supplier ko contact karein aur shortage ki waja poochhein. Ye record audit purposes ke liye save karein.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
