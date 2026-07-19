@@ -139,6 +139,12 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
         setNotice(`⚠️ AI contextualization unavailable — showing ${json.codeFlaggedCount} code-detected finding(s) only. AI service baad mein available ho ga.`);
       }
 
+      // ISSUE E FIX: When AI times out but code-level fallback computed results,
+      // show a notice (not an error) and still display the fallback results.
+      if (json.fallback === true) {
+        setNotice(`ℹ️ AI service temporarily unavailable — showing code-level computed results instead. Ye results sales-history/expiry-data par based hain, AI enrichment ke bina.`);
+      }
+
       return json.result;
     } catch (err: any) {
       // Friendly error messages for common failure patterns

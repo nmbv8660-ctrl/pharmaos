@@ -98,10 +98,42 @@ Discount rules:
       });
     }
   } catch (error: any) {
-    console.error('Expiry Discount Error:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Expiry discount failed' },
-      { status: 500 }
-    );
+    // ISSUE E FIX: Code-level fallback when AI times out.
+    // Instead of returning a scary error, compute discount recommendations
+    // using the same formula as the automation engine.
+    console.warn('[Expiry Discount] AI timeout — using code-level fallback');
+
+    const fallbackResult = (expiryAlerts || []).map((alert: any) => {
+      const days = alert.days_until_expiry || 0;
+      let discountPct = 0;
+      let urgency = 'low';
+      if (days <= 10) { discountPct = 30; urgency = 'critical'; }
+      else if (days <= 20) { discountPct = 20; urgency = 'high'; }
+      else if (days <= 30) { discountPct = 10; urgency = 'medium'; }
+      else if (days <= 60) { discountPct = 5; urgency = 'low'; }
+
+      const originalPrice = alert.sale_price || alert.value_at_risk || 0;
+      const discountedPrice = Math.round(originalPrice * (1 - discountPct / 100) * 100) / 100;
+
+      return {
+        medicine_id: alert.medicine_id,
+        medicine_name: alert.medicine_name,
+        batch_number: alert.batch_number,
+        expiry_date: alert.expiry_date,
+        days_until_expiry: days,
+        original_price: originalPrice,
+        suggested_discount_pct: discountPct,
+        discounted_price: discountedPrice,
+        urgency,
+        reasoning: `${days} days to expiry → ${discountPct}% discount recommended (code-level fallback — AI was unavailable)`,
+      };
+    });
+
+    return NextResponse.json({
+      success: true,
+      result: fallbackResult,
+      fallback: true,
+      message: 'AI service unavailable — showing code-level discount recommendations',
+    });
   }
 }

@@ -98,10 +98,53 @@ Forecasting rules:
       });
     }
   } catch (error: any) {
-    console.error('Demand Forecast Error:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Demand forecast failed' },
-      { status: 500 }
-    );
+    // ISSUE E FIX: Code-level fallback when AI times out.
+    // Instead of returning a scary error, compute a simple forecast
+    // from the sales history data.
+    console.warn('[Demand Forecast] AI timeout — using code-level fallback');
+
+    // Compute simple forecast: for each medicine, count units sold in the
+    // provided sales history and project for 30 days.
+    const medSalesMap = new Map<string, { name: string; totalQty: number; days: number }>();
+
+    // Determine the date range of sales history
+    let minDate = Date.now();
+    let maxDate = 0;
+    for (const sale of (salesHistory || [])) {
+      const d = new Date(sale.date || sale.sale_date || Date.now()).getTime();
+      if (d < minDate) minDate = d;
+      if (d > maxDate) maxDate = d;
+      const key = sale.medicine_id || sale.medicine_name;
+      if (!medSalesMap.has(key)) {
+        medSalesMap.set(key, { name: sale.medicine_name || key, totalQty: 0, days: 0 });
+      }
+      medSalesMap.get(key)!.totalQty += Number(sale.quantity) || 0;
+    }
+    const historyDays = maxDate > minDate ? Math.max(1, Math.ceil((maxDate - minDate) / 86400000)) : 1;
+
+    // Project to 30 days
+    const fallbackForecasts = (medicines || []).slice(0, 50).map((med: any) => {
+      const key = med.id || med.name;
+      const salesData = medSalesMap.get(key);
+      const historicalQty = salesData?.totalQty || 0;
+      const dailyRate = historicalQty / historyDays;
+      const predicted30 = Math.ceil(dailyRate * 30);
+      return {
+        medicine_id: med.id,
+        medicine_name: med.name,
+        predicted_quantity: predicted30,
+        confidence: historicalQty > 0 ? 'medium' : 'low',
+        reasoning: historicalQty > 0
+          ? `Based on ${historicalQty} units sold in ${historyDays} days (code-level fallback — AI was unavailable)`
+          : 'No sales history available (code-level fallback — AI was unavailable)',
+      };
+    });
+
+    return NextResponse.json({
+      success: true,
+      result: fallbackForecasts,
+      fallback: true,
+      message: 'AI service unavailable — showing code-level forecast based on sales history',
+    });
   }
 }

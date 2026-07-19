@@ -702,8 +702,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'supplier-payments' as AppRoute, label: 'Supplier Payments', icon: CreditCard },
       { route: 'purchase-orders' as AppRoute, label: 'Purchase Orders', icon: Package },
       { route: 'branches' as AppRoute, label: 'Branches', icon: Building2 },
-      { route: 'audit-log' as AppRoute, label: 'Audit Log', icon: ScrollText },
-      { route: 'license' as AppRoute, label: 'License & Security', icon: Key },
+      { route: 'license' as AppRoute, label: 'Security & Audit', icon: Key },
       // Pro+ only
       ...(hasFeatureAccess('fbrIntegration') ? [{ route: 'fbr-settings' as AppRoute, label: 'FBR Settings', icon: FileText }] : []),
       ...(hasFeatureAccess('inventoryFinancing') ? [{ route: 'inventory-financing' as AppRoute, label: 'Inventory Financing', icon: TrendingUp }] : []),
@@ -1034,7 +1033,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
               )}
 
-              {currentRoute === 'license' && currentRole !== 'seller' && (
+              {(currentRoute === 'license' || currentRoute === 'audit-log') && currentRole !== 'seller' && (
                 <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
               )}
 

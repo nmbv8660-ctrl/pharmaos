@@ -559,7 +559,7 @@ ${businessContext}`;
       estimated_grand_total: grandTotal,
       notes: poItems.length === 0
         ? `No items need reordering — all medicines are above reorder level (analyzed ${days}-day demand window).`
-        : `${poItems.length} item(s) need reordering based on ${days}-day demand analysis. Total estimated cost: Rs. ${grandTotal.toLocaleString()}.`,
+        : `${poItems.length} item(s) need reordering based on ${days}-day demand analysis. Total estimated cost: Rs. ${grandTotal.toLocaleString()}.` + (demandMap.size === 0 ? ' [Note: No sales in selected time window — results based on stock levels only. Try a longer time window for demand-based recommendations.]' : ''),
       code_calculated: true,
       demand_window_days: days, // Echo back for UI display
     };

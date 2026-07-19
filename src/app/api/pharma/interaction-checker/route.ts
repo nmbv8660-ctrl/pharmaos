@@ -49,6 +49,9 @@ Rules:
 - Be conservative — when in doubt, flag as caution
 - Consider pharmacological classes (e.g. two NSAIDs together = high risk)
 - Consider common drug-drug interactions (warfarin + NSAIDs, ACE inhibitors + potassium supplements, etc.)
+- CRITICAL: Analyze the ACTIVE INGREDIENT / DRUG CLASS of each medicine, not just the brand name
+- If generic_name is provided, use it to identify the active ingredient
+- If two medicines have the SAME active ingredient (e.g. Panadol + Calpol both contain Paracetamol), flag as "additive" interaction with caution
 - Use simple language that a pharmacist can explain to a patient
 - Always recommend consulting a doctor for high-risk combinations
 - Return ONLY valid JSON, no markdown`;

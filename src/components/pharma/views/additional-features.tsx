@@ -2451,6 +2451,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export function ReorderDraftsView() {
   const [drafts, setDrafts] = useState<any[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // ISSUE B FIX: Editable quantities for reorder drafts
+  const [editedItems, setEditedItems] = useState<Record<string, { reorder_level?: number; suggested_quantity?: number }>>({});
   const profile = getProfile();
   const currency = profile.currency || 'PKR';
 
@@ -2556,15 +2558,42 @@ export function ReorderDraftsView() {
                       </tr>
                     </thead>
                     <tbody>
-                      {draft.items.map((item: any, i: number) => (
+                      {draft.items.map((item: any, i: number) => {
+                        const editKey = `${draft.id}-${i}`;
+                        const edit = editedItems[editKey] || {};
+                        const displayReorder = edit.reorder_level !== undefined ? edit.reorder_level : item.reorder_level;
+                        const displayQty = edit.suggested_quantity !== undefined ? edit.suggested_quantity : item.suggested_quantity;
+                        const displayCost = displayQty * item.purchase_price;
+                        return (
                         <tr key={i} className="border-b border-slate-800/50">
                           <td className="p-2 text-slate-200">{item.medicine_name}</td>
                           <td className="p-2 text-right font-mono text-red-400">{item.current_stock}</td>
-                          <td className="p-2 text-right font-mono text-slate-400">{item.reorder_level}</td>
-                          <td className="p-2 text-right font-mono text-amber-400">{item.suggested_quantity}</td>
-                          <td className="p-2 text-right font-mono text-slate-300">{currency} {item.estimated_cost.toLocaleString()}</td>
+                          <td className="p-2 text-right">
+                            <input
+                              type="number"
+                              value={displayReorder}
+                              onChange={e => {
+                                const val = Math.max(0, Number(e.target.value));
+                                setEditedItems(prev => ({ ...prev, [editKey]: { ...prev[editKey], reorder_level: val } }));
+                              }}
+                              className="w-16 bg-slate-950 border border-slate-700 text-slate-300 text-right p-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+                            />
+                          </td>
+                          <td className="p-2 text-right">
+                            <input
+                              type="number"
+                              value={displayQty}
+                              onChange={e => {
+                                const val = Math.max(0, Number(e.target.value));
+                                setEditedItems(prev => ({ ...prev, [editKey]: { ...prev[editKey], suggested_quantity: val } }));
+                              }}
+                              className="w-20 bg-slate-950 border border-slate-700 text-amber-400 text-right p-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+                            />
+                          </td>
+                          <td className="p-2 text-right font-mono text-slate-300">{currency} {displayCost.toLocaleString()}</td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
