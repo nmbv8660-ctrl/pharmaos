@@ -15,7 +15,7 @@ import {
   ensureCatalogLoaded, syncAllFromDb, checkAndAutoGenerateReorderDraft,
   shouldGenerateDailyReport, generateDailyReport, checkAndGenerateExpiryDiscounts
 } from '@/lib/pharma/store';
-import { createSessionToken, setSessionToken } from '@/lib/pharma/security';
+import { createSessionToken, setSessionToken, logAuditEvent } from '@/lib/pharma/security';
 import type { StoreAccount } from '@/lib/pharma/types';
 import { PharmaAppShell } from './pharma-app-shell';
 import { PricingView } from './views/pricing-view';
@@ -310,6 +310,15 @@ function AccountAuthScreen({
           try { migrateAccountData(account.id); } catch (e) { console.warn('[migration] failed:', e); }
           const token = createSessionToken({ account_id: account.id, role: 'owner' });
           setSessionToken(token);
+          // Log audit event for owner login
+          logAuditEvent({
+            actor_id: account.id,
+            actor_name: account.owner_email,
+            actor_role: 'owner',
+            action: 'LOGIN_SUCCESS',
+            entity_type: 'account',
+            entity_id: account.id,
+          });
         }
         setLoading(false);
 
