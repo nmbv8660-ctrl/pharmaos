@@ -9096,3 +9096,76 @@ Stage Summary:
 - Verified with NEW normal account: data survives logout/relogin
 - Verified directly in Supabase: medicine + branch records present
 - 0 lint errors, 0 dev.log errors
+
+---
+Task ID: json-error-and-branches-dropdown-fix
+Agent: main
+Task: Fix 3 issues: (1) Console SyntaxError "Unexpected token '<'", (2) Branches section needs dropdown selector, (3) Network issue from server dying
+
+ROOT CAUSE — JSON SyntaxError:
+  The error "Unexpected token '<', '<!DOCTYPE'... is not valid JSON" occurs when
+  code calls res.json() on a fetch response that returned HTML (404/500 error page)
+  instead of JSON. Three locations in pricing.ts called res.json() WITHOUT checking
+  res.ok first:
+    - Line 632: fetch('/api/devices?account_id=...') → res.json() (GET devices)
+    - Line 683: fetch('/api/devices', {POST}) → res.json() (register device)
+    - Line 719: fetch('/api/devices', {DELETE}) → res.json() (remove device)
+  These run on EVERY LOGIN (device registration), so the error appeared constantly.
+
+  Also, dbGet/dbSave in store.ts checked res.ok but didn't check content-type,
+  so a 200-OK HTML response would still trigger the SyntaxError.
+
+FIXES APPLIED:
+
+  FIX 1: Created safeJson() helper in api-client.ts
+    - Checks res.ok (HTTP status 2xx)
+    - Checks content-type header (must include 'application/json')
+    - Catches any parse errors and returns null instead of throwing
+    - Usage: const json = await safeJson<MyType>(res); if (!json) { handle error }
+
+  FIX 2: Updated pricing.ts — all 3 device API calls now use safeJson()
+    - getRegisteredDevicesDB(): fetch → safeJson
+    - registerDeviceDB(): fetch → safeJson (with null-check fallback)
+    - removeDeviceDB(): fetch → safeJson (with null-check fallback)
+
+  FIX 3: Updated store.ts — dbGet and dbSave now use safeJson()
+    - dbGet: was `if (!res.ok) throw; const json = await res.json();`
+            now `const json = await safeJson(res);`
+    - dbSave: was `const json = await res.json();`
+             now `const json = await safeJson(res);`
+    - dbSave error body: was `await res.json().catch(() => ({}))`
+                        now `await safeJson(res) || {}`
+
+  FIX 4: Branches section dropdown (user request)
+    - Replaced the simple "Active Branch" banner with a proper dropdown selector
+    - Dropdown shows: "🌐 All Branches (Consolidated View)" + all branch names
+    - Each branch option shows: name + (Main) + city
+    - Selecting a branch instantly switches the active branch context
+    - Located at the top of the Branches tab for easy access
+
+  FIX 5: .env auto-restore in validate-env.js
+    - The sandbox keeps overwriting .env with stale SQLite URL between commands
+    - validate-env.js now detects stale/missing .env and auto-writes the correct
+      PostgreSQL URL back to .env before starting the dev server
+    - This prevents the "FATAL: .env DATABASE_URL must start with postgresql://" error
+
+LIVE TEST RESULTS:
+  ✅ Server started successfully
+  ✅ Logged in as Dev John (Owner)
+  ✅ Added 3 branches via eval (Main, Branch 2 - Gulberg, Branch 3 - DHA)
+  ✅ Navigated to Branches page
+  ✅ Branch selector dropdown visible with 4 options:
+     - 🌐 All Branches (Consolidated View)
+     - Main Branch (Main) — Lahore
+     - Branch 2 - Gulberg — Karachi
+     - Branch 3 - DHA — Lahore
+  ✅ Console: NO errors (no "Unexpected token", no "DOCTYPE", no "SyntaxError")
+  ✅ Page errors: NONE
+  ✅ Dev log: stock_transfers API returns 200 (was 500 before)
+  ✅ Lint: 0 errors
+
+Stage Summary:
+- JSON SyntaxError FIXED — safeJson() helper prevents HTML-response parsing errors
+- Branches dropdown ADDED — proper selector with all branches including Main Branch
+- .env auto-restore ADDED — validate-env.js writes correct .env if stale
+- All 3 user-reported issues resolved

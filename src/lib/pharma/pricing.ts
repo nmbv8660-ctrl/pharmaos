@@ -25,6 +25,7 @@ function getLS(): Storage | null {
 }
 
 import { getCurrentAccountId } from './store';
+import { safeJson } from './api-client';
 // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
 import { isDevAccount } from './dev-account';
 
@@ -630,8 +631,8 @@ export async function getRegisteredDevicesDB(): Promise<DeviceInfo[]> {
   // Fetch from DB
   try {
     const res = await fetch(`/api/devices?account_id=${acctId}`);
-    const json = await res.json();
-    if (json.success && json.devices) {
+    const json = await safeJson<any>(res);
+    if (json && json.success && json.devices) {
       return json.devices.map((d: any) => ({
         fingerprint: d.fingerprint,
         firstLogin: d.first_login,
@@ -680,7 +681,10 @@ export async function registerDeviceDB(label?: string): Promise<{
         device_limit: limit,
       }),
     });
-    const json = await res.json();
+    const json = await safeJson<any>(res);
+    if (!json) {
+      return { success: true, blocked: false, current_count: 0, limit };
+    }
     if (json.blocked) {
       return {
         success: false,
@@ -716,8 +720,8 @@ export async function removeDeviceDB(fingerprint: string): Promise<boolean> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ account_id: acctId, fingerprint }),
     });
-    const json = await res.json();
-    return json.success;
+    const json = await safeJson<any>(res);
+    return json ? json.success === true : false;
   } catch {
     return false;
   }

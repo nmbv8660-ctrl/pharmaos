@@ -20,6 +20,7 @@ import {
 import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
 // PERF: Catalog cache (IndexedDB) — replaces 10MB static import
 import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFromServer } from './catalog-cache';
+import { safeJson } from './api-client';
 
 // Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
 const CATALOG_VERSION = 'v1-23586';
@@ -202,9 +203,8 @@ async function dbGet<T>(type: string): Promise<T[] | null> {
     const res = await fetch(`/api/pharma/data?type=${type}&account_id=${acctId}`, {
       headers: getAuthHeaderForDB(),
     });
-    if (!res.ok) throw new Error(`DB API returned ${res.status}`);
-    const json = await res.json();
-    if (json.success && Array.isArray(json.data)) {
+    const json = await safeJson<{ success: boolean; data: T[] }>(res);
+    if (json && json.success && Array.isArray(json.data)) {
       _dbCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
       write(DB_CACHE_PREFIX + cacheKey, json.data);
       return json.data as T[];
@@ -241,7 +241,7 @@ async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
         // Do NOT retry — retrying a 400 "Unknown type" forever causes the
         // infinite-retry-loop bug that eats resources and slows the system.
         if (res.status >= 400 && res.status < 500) {
-          const errBody = await res.json().catch(() => ({}));
+          const errBody = await safeJson<any>(res) || {};
           lastError = errBody.error || `DB API returned ${res.status}`;
           console.warn(`[DB Sync] ❌ "${type}" permanently failed (HTTP ${res.status}): ${lastError}. NOT retrying — data stays in localStorage.`);
           // Do NOT add to pending queue — it will never succeed
@@ -249,8 +249,8 @@ async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
         }
         throw new Error(`DB API returned ${res.status}`);
       }
-      const json = await res.json();
-      if (json.success) {
+      const json = await safeJson<{ success: boolean; error?: string }>(res);
+      if (json && json.success) {
         // Success — update caches
         const cacheKey = `${acctId}_${type}`;
         _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
@@ -262,7 +262,7 @@ async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
         }
         return true;
       }
-      throw new Error(json.error || 'Unknown API error');
+      throw new Error(json?.error || 'Unknown API error');
     } catch (err: any) {
       lastError = err.message;
       if (attempt < MAX_RETRIES) {

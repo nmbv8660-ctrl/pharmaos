@@ -102,3 +102,34 @@ export function checkAIFeature(feature: 'ai_oracle' | 'ai_forecast' | 'ai_bulk_i
     return { available: true };
   }
 }
+
+/**
+ * Safely parse a fetch Response as JSON.
+ * Prevents the "Unexpected token '<', "<!DOCTYPE "... is not valid JSON" error
+ * that occurs when the server returns an HTML error page (404/500) instead of JSON.
+ *
+ * Usage:
+ *   const res = await fetch(url);
+ *   const json = await safeJson(res);
+ *   if (!json) { /* handle error *\/ }
+ */
+export async function safeJson<T = any>(res: Response): Promise<T | null> {
+  try {
+    // Check if response is OK (2xx status)
+    if (!res.ok) {
+      console.warn(`[safeJson] HTTP ${res.status} from ${res.url}`);
+      return null;
+    }
+    // Check content-type to ensure we got JSON, not HTML
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      console.warn(`[safeJson] Non-JSON response (${contentType}) from ${res.url}`);
+      return null;
+    }
+    return await res.json() as T;
+  } catch (err: any) {
+    // This catches "Unexpected token '<'" if the response is HTML despite the checks above
+    console.warn(`[safeJson] Parse error from ${res.url}:`, err.message);
+    return null;
+  }
+}

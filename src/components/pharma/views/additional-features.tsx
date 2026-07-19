@@ -774,15 +774,40 @@ export function BranchesView() {
       {/* ============================================================ */}
       {activeTab === 'branches' && (
         <>
-          {activeBranch && (
-            <div className="bg-brand/10 border border-brand/30 rounded-xl p-4 flex items-center gap-3">
-              <Building2 className="h-5 w-5 text-brand" />
+          {/* BRANCH SELECTOR DROPDOWN — select any branch to switch active context */}
+          <div className="immersive-card rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-brand/10 p-2.5 rounded-lg text-brand border border-brand/15">
+                <Building2 className="h-5 w-5" />
+              </div>
               <div>
-                <p className="text-[10px] text-brand font-mono uppercase">Active Branch</p>
-                <p className="text-sm font-bold text-slate-200">{activeBranch.name} {activeBranch.city && `— ${activeBranch.city}`}</p>
+                <p className="text-[10px] text-slate-400 font-mono uppercase">Active Branch (Select to Switch)</p>
+                <p className="text-sm font-bold text-slate-200">{activeBranch ? `${activeBranch.name}${activeBranch.city ? ' — ' + activeBranch.city : ''}` : 'All Branches (Consolidated)'}</p>
               </div>
             </div>
-          )}
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <select
+                value={getActiveBranchId() || 'all'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'all') {
+                    setActiveBranchId('all');
+                    setActiveBranch(null);
+                  } else {
+                    handleSwitch(val);
+                  }
+                }}
+                className="flex-1 sm:flex-none bg-slate-950 border border-slate-700 text-slate-100 px-3 py-2 rounded-lg text-xs font-bold focus:outline-none focus:border-brand cursor-pointer"
+              >
+                <option value="all">🌐 All Branches (Consolidated View)</option>
+                {branches.map(br => (
+                  <option key={br.id} value={br.id}>
+                    {br.name}{br.is_main ? ' (Main)' : ''}{br.city ? ' — ' + br.city : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {branches.map(br => {
