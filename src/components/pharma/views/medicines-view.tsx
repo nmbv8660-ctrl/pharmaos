@@ -180,6 +180,10 @@ export function MedicinesView() {
       alert('Medicine name is required');
       return;
     }
+    if (!formData.generic_name?.trim()) {
+      alert('Generic name is required — ye Substitute-Switcher ke liye zaroori hai');
+      return;
+    }
     const meds = getMedicines();
     if (editingMed) {
       const idx = meds.findIndex(m => m.id === editingMed.id);
@@ -519,8 +523,8 @@ export function MedicinesView() {
               <FormField label="Name *" full>
                 <input className="form-input" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </FormField>
-              <FormField label="Generic Name">
-                <input className="form-input" value={formData.generic_name} onChange={e => setFormData({...formData, generic_name: e.target.value})} />
+              <FormField label="Generic Name *">
+                <input className="form-input" value={formData.generic_name} onChange={e => setFormData({...formData, generic_name: e.target.value})} placeholder="e.g. Paracetamol" required />
               </FormField>
               <FormField label="Brand">
                 <input className="form-input" value={formData.brand} onChange={e => setFormData({...formData, brand: e.target.value})} />

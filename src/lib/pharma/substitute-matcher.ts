@@ -218,22 +218,34 @@ export function findSubstitutes(
   };
 
   // ============================================================
-  // LAYER 1: Exact Match (generic_name + strength, case-insensitive)
-  // Confidence: 1.0
+  // LAYER 1: Exact Match (generic_name, optionally + strength)
+  // Confidence: 1.0 (with strength) or 0.9 (generic-only)
   // ============================================================
-  if (targetGeneric && targetStrength) {
+  // If searched medicine has strength, require both generic+strength to match.
+  // If searched medicine has NO strength, match on generic_name alone.
+  // This handles catalog medicines where strength is often empty.
+  // ============================================================
+  if (targetGeneric) {
     for (const med of allMeds) {
       if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 
       const medGeneric = normalizeGeneric(med.generic_name || '');
-      const medStrength = normalizeStrength(med.strength || '');
+      if (medGeneric !== targetGeneric) continue;
 
-      if (medGeneric === targetGeneric && medStrength === targetStrength) {
+      const medStrength = normalizeStrength(med.strength || '');
+      const isExactMatch = targetStrength && medStrength && medStrength === targetStrength;
+      const isGenericOnlyMatch = !targetStrength || !medStrength;
+
+      if (isExactMatch || isGenericOnlyMatch) {
         const stockInfo = inStockMap.get(med.id);
         if (stockInfo && stockInfo.stock > 0) {
-          results.push(createResult(med, stockInfo, 1, 1.0, `Exact match: ${med.generic_name} ${med.strength}`));
+          const confidence = isExactMatch ? 1.0 : 0.9;
+          const reason = isExactMatch
+            ? `Exact match: ${med.generic_name} ${med.strength || ''}`
+            : `Generic match: ${med.generic_name} (strength not specified)`;
+          results.push(createResult(med, stockInfo, 1, confidence, reason));
           seenIds.add(med.id);
         }
       }
