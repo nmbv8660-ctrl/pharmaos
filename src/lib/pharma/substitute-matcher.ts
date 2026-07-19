@@ -216,13 +216,25 @@ export function findSubstitutes(
   const targetNameKeywords = extractNameKeywords(searchedMed.name || '');
   const targetCategory = searchedMed.category || '';
 
+  // ISSUE G FIX: Exclude the searched medicine itself AND any medicine with
+  // the exact same name (case-insensitive). A medicine cannot be its own
+  // substitute — even if there's another entry with the same name but
+  // different manufacturer, it's not a genuine "substitute".
+  const searchedNameLower = (searchedMed.name || '').toLowerCase().trim();
+  const isSameMedicine = (med: Medicine): boolean => {
+    if (med.id === searchedMed.id) return true;
+    const medNameLower = (med.name || '').toLowerCase().trim();
+    if (medNameLower === searchedNameLower && medNameLower.length > 0) return true;
+    return false;
+  };
+
   // ============================================================
   // LAYER 1: Exact Match (generic_name + strength, case-insensitive)
   // Confidence: 1.0
   // ============================================================
   if (targetGeneric && targetStrength) {
     for (const med of allMeds) {
-      if (med.id === searchedMed.id) continue;
+      if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 
@@ -245,7 +257,7 @@ export function findSubstitutes(
   // ============================================================
   if (targetGeneric) {
     for (const med of allMeds) {
-      if (med.id === searchedMed.id) continue;
+      if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 
@@ -275,7 +287,7 @@ export function findSubstitutes(
   // ============================================================
   if (targetGeneric) {
     for (const med of allMeds) {
-      if (med.id === searchedMed.id) continue;
+      if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 
@@ -301,7 +313,7 @@ export function findSubstitutes(
   // ============================================================
   if (results.length < 5 && targetNameKeywords.length > 0) {
     for (const med of allMeds) {
-      if (med.id === searchedMed.id) continue;
+      if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 
@@ -341,7 +353,7 @@ export function findSubstitutes(
     const searchedPrice = searchedMed.sale_price || 0;
 
     for (const med of allMeds) {
-      if (med.id === searchedMed.id) continue;
+      if (isSameMedicine(med)) continue;
       if (seenIds.has(med.id)) continue;
       if (hiddenIds.has(med.id)) continue;
 

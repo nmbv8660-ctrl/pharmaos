@@ -263,7 +263,11 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     }
 
     // Check if this medicine supports per-unit selling (units_per_pack > 1)
-    const upp = med.units_per_pack || 1;
+    // ISSUE C FIX: Always show the sell-mode popup if the medicine has a pack
+    // size > 1, OR if units_per_pack is set. This ensures the seller ALWAYS
+    // gets the choice to sell per-unit or per-pack — preventing the critical
+    // revenue bug where the full pack price is charged for a single tablet.
+    const upp = med.units_per_pack || med.pack_size || 1;
     if (upp > 1) {
       // Show sell-mode popup: Full Pack vs Individual Units
       setUnitSellMed(med);
@@ -690,10 +694,23 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                               </>
                             );
                           }
-                          return <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>;
+                          const upp = med.units_per_pack || med.pack_size || 1;
+                          const perUnit = upp > 1 ? (med.per_unit_price || (med.sale_price / upp)) : 0;
+                          return (
+                            <>
+                              <p className="text-sm font-bold text-brand font-mono">{profile.currency} {med.sale_price}</p>
+                              {upp > 1 && perUnit > 0 && (
+                                <p className="text-[9px] text-slate-500 font-mono">per unit: {profile.currency} {perUnit.toFixed(2)}</p>
+                              )}
+                            </>
+                          );
                         })()}
                         <p className={`text-[10px] font-mono ${med.total_stock <= med.reorder_level ? 'text-amber-400' : 'text-slate-500'}`}>
                           Stock: {med.total_stock} {med.unit}
+                          {(() => {
+                            const upp = med.units_per_pack || med.pack_size || 1;
+                            return upp > 1 ? ` (${med.total_stock * upp} units)` : '';
+                          })()}
                         </p>
                       </div>
                       {med.is_prescription_required && (
@@ -772,23 +789,47 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                 </div>
               ) : (
                 cart.map(item => (
-                  <div key={item.medicine_id} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5">
+                  <div key={item.medicine_id + (item.sale_mode || 'pack')} className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-2.5">
                     <div className="flex justify-between items-start mb-1.5">
-                      <p className="text-[11px] font-semibold text-slate-200 leading-tight flex-1 pr-1">{item.medicine_name}</p>
+                      <div className="flex-1 pr-1">
+                        <p className="text-[11px] font-semibold text-slate-200 leading-tight">{item.medicine_name}</p>
+                        {/* ISSUE C FIX: Clearly show Pack vs Unit in cart */}
+                        {item.sale_mode === 'unit' ? (
+                          <span className="text-[9px] bg-amber-500/15 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded font-bold mt-0.5 inline-block">
+                            {item.units_sold} Tablet(s) × {profile.currency} {item.unit_price.toFixed(2)}
+                          </span>
+                        ) : (
+                          <span className="text-[9px] bg-brand/10 text-brand border border-brand/20 px-1.5 py-0.5 rounded font-bold mt-0.5 inline-block">
+                            {item.quantity} Pack(s)
+                          </span>
+                        )}
+                      </div>
                       <button onClick={() => removeFromCart(item.medicine_id)} className="text-red-400 hover:text-red-300 cursor-pointer flex-shrink-0">
                         <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
                     <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-1.5">
-                        <button onClick={() => updateQty(item.medicine_id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="text-xs font-mono font-bold text-slate-100 w-6 text-center">{item.quantity}</span>
-                        <button onClick={() => updateQty(item.medicine_id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
+                      {item.sale_mode === 'unit' ? (
+                        <div className="flex items-center gap-1.5">
+                          <button onClick={() => setCart(prev => prev.map(i => i.medicine_id === item.medicine_id && i.sale_mode === 'unit' ? { ...i, units_sold: Math.max(1, (i.units_sold || 1) - 1), total: Math.max(1, (i.units_sold || 1) - 1) * i.unit_price } : i))} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="text-xs font-mono font-bold text-amber-400 w-8 text-center">{item.units_sold} units</span>
+                          <button onClick={() => setCart(prev => prev.map(i => i.medicine_id === item.medicine_id && i.sale_mode === 'unit' ? { ...i, units_sold: (i.units_sold || 1) + 1, total: ((i.units_sold || 1) + 1) * i.unit_price } : i))} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <button onClick={() => updateQty(item.medicine_id, -1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="text-xs font-mono font-bold text-slate-100 w-6 text-center">{item.quantity}</span>
+                          <button onClick={() => updateQty(item.medicine_id, 1)} className="bg-slate-800 hover:bg-slate-700 text-slate-300 w-5 h-5 rounded flex items-center justify-center cursor-pointer">
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
                       <span className="text-xs font-bold text-brand font-mono">{profile.currency} {item.total.toLocaleString()}</span>
                     </div>
                   </div>
@@ -1267,7 +1308,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       {/* per strip). Seller chooses: sell full pack or individual    */}
       {/* tablets/capsules with proportional pricing.                  */}
       {/* ============================================================ */}
-      {unitSellMed && (
+      {unitSellMed && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => { setUnitSellMed(null); setUnitSellQty(1); }}>
           <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
@@ -1350,7 +1391,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }

@@ -222,7 +222,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-brand animate-pulse" />
-            <h2 className="text-xl font-bold text-slate-100 tracking-wide">PharmaOS Workstation</h2>
+            <h2 className="text-xl font-bold text-slate-100 tracking-wide">{profile.pharmacy_name || 'PharmaOS'} Workstation</h2>
           </div>
           <p className="text-xs text-slate-400">
             System synchronized. <strong className="text-brand font-bold">{medicines.length} medicine formulas</strong> loaded with live batch inventory.
