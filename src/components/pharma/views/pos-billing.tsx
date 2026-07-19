@@ -263,12 +263,13 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     }
 
     // Check if this medicine supports per-unit selling (units_per_pack > 1)
-    // ISSUE C FIX: Always show the sell-mode popup if the medicine has a pack
-    // size > 1, OR if units_per_pack is set. This ensures the seller ALWAYS
-    // gets the choice to sell per-unit or per-pack — preventing the critical
-    // revenue bug where the full pack price is charged for a single tablet.
+    // ISSUE C FIX: Show the sell-mode popup if the medicine has a pack
+    // size > 1 AND has a valid sale_price > 0.
+    // If pack_size is missing/1 OR sale_price is 0/missing, skip the popup
+    // and add directly (per-unit selling doesn't make sense without valid price).
     const upp = med.units_per_pack || med.pack_size || 1;
-    if (upp > 1) {
+    const hasValidPrice = (med.sale_price || 0) > 0;
+    if (upp > 1 && hasValidPrice) {
       // Show sell-mode popup: Full Pack vs Individual Units
       setUnitSellMed(med);
       setUnitSellQty(1);
@@ -338,8 +339,8 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const addUnitsToCart = () => {
     if (!unitSellMed || unitSellQty < 1) return;
     const med = unitSellMed;
-    const upp = med.units_per_pack || 1;
-    const perUnitPrice = med.per_unit_price || (med.sale_price / upp);
+    const upp = med.units_per_pack || med.pack_size || 1;
+    const perUnitPrice = med.per_unit_price || (upp > 0 ? (med.sale_price || 0) / upp : (med.sale_price || 0));
 
     // Check if enough units available
     // total_stock is in PACKS. Total units available = total_stock * upp + any loose_units from inventory
@@ -1319,16 +1320,25 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
             </div>
             <div className="bg-slate-950/40 border border-slate-700/50 rounded-lg p-3 space-y-1 text-xs">
               <div className="text-slate-200 font-semibold">{unitSellMed.name}</div>
-              <div className="text-slate-400">
-                Pack Price: <span className="text-brand font-semibold">Rs.{unitSellMed.sale_price.toFixed(2)}</span>
-                {' '}({unitSellMed.units_per_pack} units per pack)
-              </div>
-              <div className="text-slate-400">
-                Per Unit: <span className="text-brand font-semibold">Rs.{(unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1)).toFixed(2)}</span>
-              </div>
-              <div className="text-slate-400">
-                Stock: {unitSellMed.total_stock} packs ({unitSellMed.total_stock * (unitSellMed.units_per_pack || 1)} units)
-              </div>
+              {(() => {
+                const upp = unitSellMed.units_per_pack || unitSellMed.pack_size || 1;
+                const packPrice = unitSellMed.sale_price || 0;
+                const perUnitPrice = unitSellMed.per_unit_price || (upp > 0 ? packPrice / upp : packPrice);
+                return (
+                  <>
+                    <div className="text-slate-400">
+                      Pack Price: <span className="text-brand font-semibold">Rs.{packPrice.toFixed(2)}</span>
+                      {' '}({upp} units per pack)
+                    </div>
+                    <div className="text-slate-400">
+                      Per Unit: <span className="text-brand font-semibold">Rs.{perUnitPrice.toFixed(2)}</span>
+                    </div>
+                    <div className="text-slate-400">
+                      Stock: {unitSellMed.total_stock} packs ({unitSellMed.total_stock * upp} units)
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             {/* Full Pack option */}
@@ -1339,9 +1349,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-sm font-semibold text-slate-100">Full Pack</div>
-                  <div className="text-xs text-slate-400">1 pack ({unitSellMed.units_per_pack} units)</div>
+                  <div className="text-xs text-slate-400">1 pack ({unitSellMed.units_per_pack || unitSellMed.pack_size || 1} units)</div>
                 </div>
-                <div className="text-brand font-bold">Rs.{unitSellMed.sale_price.toFixed(2)}</div>
+                <div className="text-brand font-bold">Rs.{(unitSellMed.sale_price || 0).toFixed(2)}</div>
               </div>
             </button>
 
@@ -1376,10 +1386,18 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               </div>
               <div className="flex items-center justify-between pt-1">
                 <div className="text-xs text-slate-400">
-                  {unitSellQty} × Rs.{(unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1)).toFixed(2)}
+                  {unitSellQty} × Rs.{(() => {
+                    const upp = unitSellMed.units_per_pack || unitSellMed.pack_size || 1;
+                    const pp = unitSellMed.per_unit_price || (upp > 0 ? (unitSellMed.sale_price || 0) / upp : (unitSellMed.sale_price || 0));
+                    return pp.toFixed(2);
+                  })()}
                 </div>
                 <div className="text-brand font-bold">
-                  Rs.{(unitSellQty * (unitSellMed.per_unit_price || unitSellMed.sale_price / (unitSellMed.units_per_pack || 1))).toFixed(2)}
+                  Rs.{(() => {
+                    const upp = unitSellMed.units_per_pack || unitSellMed.pack_size || 1;
+                    const pp = unitSellMed.per_unit_price || (upp > 0 ? (unitSellMed.sale_price || 0) / upp : (unitSellMed.sale_price || 0));
+                    return (unitSellQty * pp).toFixed(2);
+                  })()}
                 </div>
               </div>
               <button
