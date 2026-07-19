@@ -55,6 +55,7 @@ model StoreAccount {
   prescriptions   Prescription[]
   substitute_search_logs SubstituteSearchLog[]
   substitute_overrides   SubstituteOverride[]
+  stock_transfers       StockTransfer[] @relation("StockTransferAccount")
 }
 
 // ============================================================
@@ -134,6 +135,7 @@ model Inventory {
   id               String   @id @default(cuid())
   account_id       String
   account          StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  branch_id        String?  // MULTI-BRANCH: which branch holds this stock
   medicine_id      String
   medicine_name    String
   batch_number     String?
@@ -154,6 +156,7 @@ model Inventory {
 
   @@index([account_id, medicine_id])
   @@index([account_id, expiry_date])
+  @@index([account_id, branch_id])
 }
 
 // ============================================================
@@ -164,6 +167,7 @@ model Sale {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  branch_id       String?  // MULTI-BRANCH: which branch made this sale
   invoice_number  String
   patient_name    String?
   patient_phone   String?
@@ -195,6 +199,7 @@ model Sale {
   @@index([account_id, seller_id])
   @@index([account_id, invoice_number])
   @@index([account_id, customer_id])
+  @@index([account_id, branch_id])
 }
 
 // ============================================================
@@ -205,6 +210,7 @@ model Seller {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  branch_id       String?  // MULTI-BRANCH: which branch this seller is assigned to
   seller_code     String
   full_name       String
   role            String   @default("seller") // seller | manager | admin
@@ -255,6 +261,7 @@ model Return {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  branch_id       String?  // MULTI-BRANCH: which branch processed this return
   original_invoice_number String?
   return_date     DateTime @default(now())
   reason          String
@@ -277,6 +284,7 @@ model Expense {
   id              String   @id @default(cuid())
   account_id      String
   account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  branch_id       String?  // MULTI-BRANCH: which branch incurred this expense
   category        String
   amount          Float
   date            DateTime @default(now())
@@ -459,7 +467,39 @@ model Branch {
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
+  // MULTI-BRANCH: relations for stock transfers
+  transfers_from  StockTransfer[] @relation("TransferFromBranch")
+  transfers_to    StockTransfer[] @relation("TransferToBranch")
+
   @@index([account_id])
+}
+
+// ============================================================
+// STOCK TRANSFERS — inter-branch stock movement
+// ============================================================
+
+model StockTransfer {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation("StockTransferAccount", fields: [account_id], references: [id], onDelete: Cascade)
+  from_branch_id  String
+  from_branch     Branch @relation("TransferFromBranch", fields: [from_branch_id], references: [id], onDelete: Cascade)
+  to_branch_id    String
+  to_branch       Branch @relation("TransferToBranch", fields: [to_branch_id], references: [id], onDelete: Cascade)
+  medicine_id     String
+  medicine_name   String
+  quantity        Int
+  status          String   @default("pending") // pending | approved | rejected | completed
+  requested_by    String
+  approved_by     String?
+  requested_at    DateTime @default(now())
+  approved_at     DateTime?
+  completed_at    DateTime?
+  notes           String?
+
+  @@index([account_id, status])
+  @@index([from_branch_id])
+  @@index([to_branch_id])
 }
 
 // ============================================================
