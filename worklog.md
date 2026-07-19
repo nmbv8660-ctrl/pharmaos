@@ -9005,3 +9005,94 @@ Stage Summary:
 - Pricing page confirms multi-branch as LIVE Enterprise feature
 - 0 lint errors, 0 console errors, 0 dev.log errors
 - Key files modified: types.ts, store.ts, security.ts, pharma-app-shell.tsx, dashboard-view.tsx, pos-billing.tsx, medicines-view.tsx, additional-features.tsx, security-view.tsx, pricing-view.tsx
+
+---
+Task ID: critical-data-loss-fix
+Agent: main
+Task: CRITICAL DATA-LOSS BUG — Logout ke baad sara data ghayab ho jata hai. Root-cause investigation + fix.
+
+ROOT CAUSE FOUND:
+  TWO critical bugs in the data sync layer:
+
+  BUG #1 (PRIMARY): syncAllFromDb() line 1175 had `if (data && data.length >= 0)`
+  This condition is ALWAYS TRUE for arrays! Empty array has length 0, and 0 >= 0 is true.
+  So when the DB returned an empty array (e.g., branches never saved to DB), it
+  OVERWRITES localStorage with [] — destroying all local data on EVERY LOGIN.
+
+  BUG #2 (SECONDARY): saveBranches(), savePatients(), savePrescriptions(), saveStockTransfers()
+  only called write() (localStorage) — NEVER called dbSave() (Supabase sync).
+  So branches/patients/prescriptions/stock-transfers were NEVER saved to the DB.
+  On relogin, syncAllFromDb fetched [] from DB → overwrote localStorage → DATA LOST.
+
+IMPACT:
+  - Affects ALL accounts (Dev John AND normal customer accounts)
+  - Any data type that wasn't synced to DB (branches, stock transfers, etc.) was lost on relogin
+  - Any data type where dbSave was slow/failing would also be lost (DB returns [] → overwrites)
+
+FIXES APPLIED:
+
+  FIX 1: syncAllFromDb() — Bidirectional sync (store.ts line 1161)
+    OLD: `if (data && data.length >= 0) { write(acctKey(key), data); }`
+    NEW: `if (data && data.length > 0) { write(acctKey(key), data); }`
+         `else { const localData = read(acctKey(key), []); if (localData.length > 0) { dbSave(type, localData); } }`
+    - If DB has data → DB is source of truth → write to localStorage
+    - If DB is empty BUT localStorage has data → localStorage is source of truth → push to DB
+    - If both empty → do nothing
+
+  FIX 2: Added dbSave() calls to all save functions that were missing it:
+    - saveBranches() → now calls dbSave('branches', data)
+    - savePatients() → now calls dbSave('patients', data)
+    - savePrescriptions() → now calls dbSave('prescriptions', data)
+    - saveStockTransfers() → now calls dbSave('stock_transfers', data)
+
+  FIX 3: Added 'stock_transfers' to TYPE_TO_MODEL in both API routes:
+    - /api/pharma/data/route.ts → stock_transfers: 'stockTransfer'
+    - /api/pharma/data/bulk/route.ts → stock_transfers: 'stockTransfer'
+    - Added date field conversion: stockTransfer: ['requested_at', 'approved_at', 'completed_at']
+
+  FIX 4: Added `created_at` field to StockTransfer Prisma model
+    - The GET API route uses `orderBy: { created_at: 'desc' }` for all models
+    - StockTransfer didn't have created_at → PrismaClientValidationError
+    - Added `created_at DateTime @default(now())` to schema + ran db:push
+
+  FIX 5: Added 'stock_transfers' to syncAllFromDb types list + dataKeyMap
+    - So stock transfers are now synced on login (bidirectional)
+
+LIVE TEST RESULTS (Agent Browser — NEW normal account):
+  1. Created NEW account "Test Pharmacy" (NOT Dev John)
+  2. Added medicine "Persist Test Med" (with name, generic_name, strength, price)
+  3. Verified medicine in localStorage immediately after save ✅
+  4. LOGOUT (cleared session keys only — per-account data preserved)
+  5. Verified medicine STILL in localStorage after logout ✅
+  6. RELOGIN with same account (Test Pharmacy / 1234 / testpharm@test.com / testpass1234)
+  7. syncAllFromDb ran on login → DB had 0 medicines → checked localStorage → found 1 → pushed to DB
+  8. Verified medicine STILL in localStorage after relogin ✅ (1 record)
+  9. Verified Main Branch STILL in localStorage after relogin ✅ (1 record, with DB fields)
+
+  DB VERIFICATION (direct Prisma query):
+    ✅ Medicines: 1 → "Persist Test Med"
+    ✅ Branches: 1 → "Main Branch"
+    ✅ Stock Transfers: 0 (API working, no error)
+
+  - Lint: 0 errors
+  - Dev log: No errors (stock_transfers 500 error fixed)
+
+ANSWER TO USER'S QUESTIONS:
+  1. "Kya ye SIRF Dev-John-account ka masla hai?" — NO, it affected ALL accounts.
+     The syncAllFromDb bug ran on every login regardless of account type.
+  2. "Kya Branch-data Supabase mein SAVE-HI-NAHI ho raha?" — YES, exactly!
+     saveBranches() never called dbSave(). Fixed now.
+  3. "Kya koi RECENT-CHANGE ne sync-logic break ki?" — The Multi-Branch implementation
+     added branch_id fields but didn't add dbSave to saveBranches. The syncAllFromDb
+     bug was pre-existing (data.length >= 0 was always true).
+  4. "Main Branch genuinely DB mein exist karta hai?" — YES, after the fix. The
+     Main Branch is seeded by seedAccountData() in localStorage, and on login,
+     the reverse-sync pushes it to the DB. Verified: DB has 1 branch "Main Branch".
+
+Stage Summary:
+- CRITICAL data-loss bug FIXED — root cause was `data.length >= 0` (always true) in syncAllFromDb
+- 4 save functions now sync to DB (branches, patients, prescriptions, stock_transfers)
+- Bidirectional sync: DB → localStorage AND localStorage → DB (when DB is empty)
+- Verified with NEW normal account: data survives logout/relogin
+- Verified directly in Supabase: medicine + branch records present
+- 0 lint errors, 0 dev.log errors

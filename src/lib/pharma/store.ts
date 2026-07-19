@@ -1164,35 +1164,58 @@ export async function syncAllFromDb(): Promise<void> {
     'sellers', 'inventory', 'returns',
     'supplier_payments', 'supplier_purchases',
     'medicines', 'sales', 'patients', 'prescriptions', 'branches',
+    'stock_transfers',
   ];
   const acctId = getCurrentAccountId();
   if (!acctId) return;
+
+  // Map API type name to DATA_KEY
+  const dataKeyMap: Record<string, string> = {
+    expenses: DATA_KEYS.EXPENSES,
+    suppliers: DATA_KEYS.SUPPLIERS,
+    customers: DATA_KEYS.CUSTOMERS,
+    customer_payments: DATA_KEYS.CUSTOMER_PAYMENTS,
+    sellers: DATA_KEYS.SELLERS,
+    inventory: DATA_KEYS.INVENTORY,
+    returns: DATA_KEYS.RETURNS,
+    supplier_payments: DATA_KEYS.SUPPLIER_PAYMENTS,
+    supplier_purchases: DATA_KEYS.SUPPLIER_PURCHASES,
+    medicines: DATA_KEYS.MEDICINES,
+    sales: DATA_KEYS.SALES,
+    patients: DATA_KEYS.PATIENTS,
+    prescriptions: DATA_KEYS.PRESCRIPTIONS,
+    branches: DATA_KEYS.BRANCHES,
+    stock_transfers: DATA_KEYS.STOCK_TRANSFERS,
+  };
 
   // Fetch all data types in parallel
   const promises = types.map(async (type) => {
     try {
       const data = await dbGet<any>(type);
-      if (data && data.length >= 0) {
-        // Map API type name to DATA_KEY
-        const dataKeyMap: Record<string, string> = {
-          expenses: DATA_KEYS.EXPENSES,
-          suppliers: DATA_KEYS.SUPPLIERS,
-          customers: DATA_KEYS.CUSTOMERS,
-          customer_payments: DATA_KEYS.CUSTOMER_PAYMENTS,
-          sellers: DATA_KEYS.SELLERS,
-          inventory: DATA_KEYS.INVENTORY,
-          returns: DATA_KEYS.RETURNS,
-          supplier_payments: DATA_KEYS.SUPPLIER_PAYMENTS,
-          supplier_purchases: DATA_KEYS.SUPPLIER_PURCHASES,
-          medicines: DATA_KEYS.MEDICINES,
-          sales: DATA_KEYS.SALES,
-          patients: DATA_KEYS.PATIENTS,
-          prescriptions: DATA_KEYS.PRESCRIPTIONS,
-          branches: DATA_KEYS.BRANCHES,
-        };
-        const key = dataKeyMap[type];
-        if (key) {
-          write(acctKey(key), data);
+      const key = dataKeyMap[type];
+      if (!key) return;
+
+      // CRITICAL FIX: Bidirectional sync — don't let empty DB overwrite localStorage.
+      //
+      // OLD BUG: `if (data && data.length >= 0)` was ALWAYS true for arrays
+      // (empty array has length 0, and 0 >= 0 is true). So when the DB returned
+      // an empty array (e.g., branches never saved to DB), it OVERWRITE
+      // localStorage with [] — destroying all local data on every login.
+      //
+      // NEW LOGIC:
+      // 1. If DB has data (length > 0): DB is source of truth → write to localStorage
+      // 2. If DB is empty BUT localStorage has data: localStorage is source of truth
+      //    → push local data to DB (reverse sync) so future logins get it
+      // 3. If both empty: do nothing (nothing to sync)
+      if (data && data.length > 0) {
+        write(acctKey(key), data);
+      } else {
+        // DB returned empty (or null) — check if localStorage has data
+        const localData = read<any[]>(acctKey(key), []);
+        if (localData.length > 0) {
+          // localStorage has data that DB doesn't — push it up to DB
+          // (fire-and-forget, non-blocking)
+          dbSave(type, localData).catch(() => {});
         }
       }
     } catch {
@@ -1519,10 +1542,10 @@ export function getSessions(): SellerSession[] { return read<SellerSession[]>(ac
 export function saveSessions(data: SellerSession[]): void { write(acctKey(DATA_KEYS.SESSIONS), data); }
 
 export function getPatients(): Patient[] { return read<Patient[]>(acctKey(DATA_KEYS.PATIENTS), []); }
-export function savePatients(data: Patient[]): void { write(acctKey(DATA_KEYS.PATIENTS), data); }
+export function savePatients(data: Patient[]): void { write(acctKey(DATA_KEYS.PATIENTS), data); dbSave('patients', data).catch(() => {}); }
 
 export function getPrescriptions(): Prescription[] { return read<Prescription[]>(acctKey(DATA_KEYS.PRESCRIPTIONS), []); }
-export function savePrescriptions(data: Prescription[]): void { write(acctKey(DATA_KEYS.PRESCRIPTIONS), data); }
+export function savePrescriptions(data: Prescription[]): void { write(acctKey(DATA_KEYS.PRESCRIPTIONS), data); dbSave('prescriptions', data).catch(() => {}); }
 
 export function getExpenses(): Expense[] { return read<Expense[]>(acctKey(DATA_KEYS.EXPENSES), []); }
 export function saveExpenses(data: Expense[]): void { write(acctKey(DATA_KEYS.EXPENSES), data); dbSave('expenses', data).catch(() => {}); }
@@ -2875,7 +2898,7 @@ export function approveExpiryDiscount(medicineId: string): void {
   }
 }
 
-export function saveBranches(data: Branch[]): void { write(acctKey(DATA_KEYS.BRANCHES), data); }
+export function saveBranches(data: Branch[]): void { write(acctKey(DATA_KEYS.BRANCHES), data); dbSave('branches', data).catch(() => {}); }
 
 export function getActiveBranchId(): string | null {
   const ls = getStorage();
@@ -3408,6 +3431,7 @@ export function getStockTransfers(): StockTransfer[] {
 
 export function saveStockTransfers(data: StockTransfer[]): void {
   write(acctKey(DATA_KEYS.STOCK_TRANSFERS), data);
+  dbSave('stock_transfers', data).catch(() => {});
 }
 
 export function createStockTransfer(

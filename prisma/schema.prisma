@@ -496,6 +496,7 @@ model StockTransfer {
   approved_at     DateTime?
   completed_at    DateTime?
   notes           String?
+  created_at      DateTime @default(now())
 
   @@index([account_id, status])
   @@index([from_branch_id])

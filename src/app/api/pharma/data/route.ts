@@ -27,6 +27,7 @@ const TYPE_TO_MODEL: Record<string, any> = {
   patients: 'patient',
   prescriptions: 'prescription',
   branches: 'branch',
+  stock_transfers: 'stockTransfer',
 };
 
 export async function GET(req: NextRequest) {

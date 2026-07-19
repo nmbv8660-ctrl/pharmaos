@@ -27,6 +27,7 @@ const TYPE_TO_MODEL: Record<string, string> = {
   patients: 'patient',
   prescriptions: 'prescription',
   branches: 'branch',
+  stock_transfers: 'stockTransfer',
 };
 
 // Types whose `items` field (or other JSON-array fields) must be serialized
@@ -41,6 +42,7 @@ const DATE_FIELDS_BY_TYPE: Record<string, string[]> = {
   medicine: ['created_at', 'updated_at'],
   seller: ['created_at', 'last_login', 'locked_until'],
   patient: ['created_at'],
+  stockTransfer: ['requested_at', 'approved_at', 'completed_at'],
 };
 
 function sanitizeItem(item: any, modelName: string): any {
