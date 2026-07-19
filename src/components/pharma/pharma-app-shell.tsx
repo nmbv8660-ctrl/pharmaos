@@ -736,7 +736,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050a15] text-slate-100 font-sans selection:bg-brand/30 selection:text-white">
+    <div className="h-screen flex flex-col overflow-hidden bg-[#050a15] text-slate-100 font-sans selection:bg-brand/30 selection:text-white">
 
       {/* Top Header */}
       <header className={`h-16 border-b flex items-center justify-between px-4 md:px-6 bg-[#070b19]/80 backdrop-blur-xl transition-colors duration-300 ${
@@ -928,10 +928,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       <div className="flex-1 flex overflow-hidden">
 
         {/* Sidebar */}
-        <aside className={`fixed inset-y-0 left-0 top-16 z-40 w-64 bg-[#070b19]/95 backdrop-blur-xl border-r border-[#1e293b]/40 p-4 flex flex-col justify-between transform transition-transform duration-300 lg:translate-x-0 lg:static lg:top-0 ${
+        <aside className={`fixed inset-y-0 left-0 top-16 z-40 w-64 bg-[#070b19]/95 backdrop-blur-xl border-r border-[#1e293b]/40 flex flex-col transform transition-transform duration-300 lg:translate-x-0 lg:static lg:top-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
-          <div className="space-y-6">
+          {/* Sidebar nav — independently scrollable */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-6">
             <div className="flex justify-between items-center lg:hidden">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Navigation</span>
               <button onClick={() => setSidebarOpen(false)} className="p-1 hover:bg-slate-800 rounded cursor-pointer">
@@ -965,15 +966,17 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             </div>
           </div>
 
-          {/* Status Block */}
-          <div className="bg-slate-950/60 p-3.5 rounded-xl border border-brand/10 space-y-2 neon-border">
-            <div className="flex items-center gap-2">
-              <div className={`h-2 w-2 rounded-full ${isOwner ? 'bg-amber-400' : 'bg-brand'} animate-pulse shadow-[0_0_8px_currentColor]`} />
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${accentColor}`}>SYS_LIVE</span>
+          {/* Status Block — fixed at bottom of sidebar (outside scroll area) */}
+          <div className="flex-shrink-0 p-4 border-t border-[#1e293b]/40">
+            <div className="bg-slate-950/60 p-3.5 rounded-xl border border-brand/10 space-y-2 neon-border">
+              <div className="flex items-center gap-2">
+                <div className={`h-2 w-2 rounded-full ${isOwner ? 'bg-amber-400' : 'bg-brand'} animate-pulse shadow-[0_0_8px_currentColor]`} />
+                <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${accentColor}`}>SYS_LIVE</span>
+              </div>
+              <p className="text-[9px] text-slate-400 font-mono leading-relaxed">
+                PharmaOS • {currentRole.toUpperCase()} Mode
+              </p>
             </div>
-            <p className="text-[9px] text-slate-400 font-mono leading-relaxed">
-              PharmaOS • {currentRole.toUpperCase()} Mode
-            </p>
           </div>
         </aside>
 
