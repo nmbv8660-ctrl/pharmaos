@@ -88,6 +88,9 @@ function extractNameKeywords(name: string): string[] {
 
 /**
  * Check if two medicine names share keywords (Layer 4).
+ * Requires at least 1 shared keyword that is ≥4 characters.
+ * This prevents matching on short common words while allowing
+ * single-brand-name matches (e.g., "Panadol" in both names).
  */
 function sharesKeywords(name1: string, name2: string): boolean {
   const kw1 = new Set(extractNameKeywords(name1));
@@ -95,11 +98,10 @@ function sharesKeywords(name1: string, name2: string): boolean {
   if (kw1.size === 0 || kw2.length === 0) return false;
   let shared = 0;
   for (const k of kw2) {
-    if (kw1.has(k)) shared++;
+    // Only count keywords that are ≥4 chars (avoids matching "mg", "tab", etc.)
+    if (k.length >= 4 && kw1.has(k)) shared++;
   }
-  // Require at least 2 shared keywords for a genuine name-based match
-  // (1 shared keyword is too loose — e.g., "500mg" matches everything)
-  return shared >= 2;
+  return shared >= 1;
 }
 
 /**
@@ -144,19 +146,26 @@ export function findSubstitutes(
   );
 
   // ============================================================
-  // GENERIC_NAME INFERENCE (Critical for real catalog data)
+  // GENERIC_NAME INFERENCE
   // ============================================================
-  // Many catalog medicines have empty generic_name. If the searched
-  // medicine has empty generic_name, try to infer it from:
-  // 1. Another medicine with the EXACT same name (that has generic_name)
-  // 2. Another medicine with a SIMILAR name (Levenshtein distance ≤ 3)
-  // This is essential for Layer 1-3 matching to work on real data.
+  // If the searched medicine has empty generic_name, try to infer it
+  // ONLY from another medicine with the EXACT same name (case-insensitive).
+  //
+  // CRITICAL FIX: We DO NOT do fuzzy/prefix inference anymore.
+  // Previous code tried to match by first-keyword, which caused a bug
+  // where if only ONE medicine in the catalog had generic_name filled,
+  // that generic was inferred for EVERY searched medicine — producing
+  // the same substitute list every time regardless of what was searched.
+  //
+  // Now: if no exact name match, effectiveGeneric stays empty, and
+  // Layers 1-3 are skipped. Layers 4-5 match by NAME/CATEGORY only.
+  // If no genuine match is found, the empty-state is shown (correct).
   // ============================================================
   let effectiveGeneric = searchedMed.generic_name || '';
   let effectiveStrength = searchedMed.strength || '';
 
   if (!effectiveGeneric) {
-    // Try exact name match first (case-insensitive)
+    // Try EXACT name match only (case-insensitive)
     for (const m of allMeds) {
       if (m.generic_name && m.name?.toLowerCase() === searchedMed.name?.toLowerCase()) {
         effectiveGeneric = m.generic_name;
@@ -164,27 +173,7 @@ export function findSubstitutes(
         break;
       }
     }
-    // If still empty, try PREFIX match — the searched name must START WITH
-    // the same brand name as another medicine that has generic_name.
-    // e.g., "Panadol 500mg" matches "Panadol Extra" → both are Paracetamol
-    // This is stricter than sharesKeywords — requires the FIRST keyword to match.
-    if (!effectiveGeneric) {
-      const searchedKeywords = extractNameKeywords(searchedMed.name || '');
-      const searchedFirstKeyword = searchedKeywords[0] || '';
-      if (searchedFirstKeyword.length >= 4) {
-        for (const m of allMeds) {
-          if (!m.generic_name) continue;
-          const mKeywords = extractNameKeywords(m.name || '');
-          const mFirstKeyword = mKeywords[0] || '';
-          // Only match if the FIRST keyword (brand name) is the same
-          if (mFirstKeyword === searchedFirstKeyword) {
-            effectiveGeneric = m.generic_name;
-            if (!effectiveStrength) effectiveStrength = m.strength || '';
-            break;
-          }
-        }
-      }
-    }
+    // If no exact match, effectiveGeneric stays empty — Layers 1-3 skipped
   }
 
   // Build a map of in-stock medicines with their cheapest batch cost
@@ -335,13 +324,13 @@ export function findSubstitutes(
   // LAYER 5: Category-Based Fallback (last resort — same category)
   // Confidence: 0.25 — clearly labeled "not exact substitute"
   //
+  // CRITICAL FIX: Skip Layer 5 if the category is "Other" (default for
+  // most catalog medicines). "Other" is not a meaningful category —
+  // matching on it would return random unrelated medicines.
+  //
   // PRICE-SANITY CHECK: Reject items with anomalous prices.
-  // - If sale_price < 1 PKR → reject (clearly bogus/test data)
-  // - If sale_price is > 10x different from the searched medicine's price → reject
-  //   (likely wrong category match or data error)
-  // - If sale_price is > 90% below the category average → reject
   // ============================================================
-  if (results.length < 3 && targetCategory) {
+  if (results.length < 3 && targetCategory && targetCategory.toLowerCase() !== 'other') {
     // Calculate category average price for sanity check
     const categoryPrices = allMeds
       .filter(m => m.category === targetCategory && m.sale_price > 0 && m.sale_price < 100000)
