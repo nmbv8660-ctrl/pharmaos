@@ -183,6 +183,7 @@ export interface AuditEntry {
   new_value?: any;
   ip_or_device?: string;
   notes?: string;
+  branch_id?: string; // MULTI-BRANCH: which branch this action was performed on
 }
 
 const AUDIT_KEY_PREFIX = 'po_audit_log_';
@@ -198,8 +199,11 @@ export function logAuditEvent(entry: Omit<AuditEntry, 'id' | 'timestamp' | 'ip_o
   const key = getAuditKey();
   if (!key) return;
   const log: AuditEntry[] = readAuditLog();
+  // MULTI-BRANCH: auto-stamp branch_id from the active branch (if not already set)
+  const branch_id = entry.branch_id || window.localStorage.getItem('po_active_branch') || undefined;
   const newEntry: AuditEntry = {
     ...entry,
+    branch_id: branch_id === 'all' ? undefined : branch_id,
     id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
     timestamp: new Date().toISOString(),
     ip_or_device: getDeviceFingerprint(),

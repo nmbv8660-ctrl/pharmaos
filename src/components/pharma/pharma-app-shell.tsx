@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
-  getMedicines, getCurrentAccountId, retryPendingSyncs, getPendingSyncCount as getDbPendingSyncCount
+  getMedicines, getCurrentAccountId, retryPendingSyncs, getPendingSyncCount as getDbPendingSyncCount,
+  getBranches, getActiveBranchId, setActiveBranchId, isMultiBranchEnabled, getActiveBranchLabel
 } from '@/lib/pharma/store';
 import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
@@ -153,6 +154,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [deviceBlocked, setDeviceBlocked] = useState(false);
   // DB Sync indicator — shows when data failed to sync to Supabase
   const [dbSyncPending, setDbSyncPending] = useState(0);
+  // MULTI-BRANCH: active branch selector state
+  const [branchTick, setBranchTick] = useState(0); // increment to force view re-render
+  const [branchList, setBranchList] = useState<{ id: string; name: string; is_main: boolean }[]>([]);
+  const [activeBranchId, setActiveBranchIdState] = useState<string | null>(null);
+  const [showBranchDropdown, setShowBranchDropdown] = useState(false);
   // Pending plan selection from Pricing page — passed to Renew Plan page
   const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
 
@@ -177,6 +183,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       window.removeEventListener('online', handleRetry);
     };
   }, []);
+
+  // MULTI-BRANCH: Refresh branch list + active branch on every route change.
+  // This ensures the header Branch Selector stays in sync when branches are
+  // added/deleted in the BranchesView.
+  useEffect(() => {
+    setBranchList(getBranches().map(b => ({ id: b.id, name: b.name, is_main: b.is_main })));
+    setActiveBranchIdState(getActiveBranchId());
+  }, [currentRoute, branchTick]);
 
   // Initialize DB on mount
   useEffect(() => {
@@ -229,6 +243,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     setAmcActive(isAMCActive());
     setAmcDays(getAMCDaysRemaining());
     setPendingSyncCount(getPendingSyncCount());
+
+    // MULTI-BRANCH: load branches + active branch into state
+    setBranchList(getBranches().map(b => ({ id: b.id, name: b.name, is_main: b.is_main })));
+    setActiveBranchIdState(getActiveBranchId());
 
     // ============================================================
     // PRICING SYSTEM — trial check + device registration
@@ -571,6 +589,15 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       }
       setPreSellerRole(currentRole);
       setActiveSeller(res.seller);
+      // MULTI-BRANCH SECURITY: Lock seller to their assigned branch on login.
+      // If the seller has a branch_id, set it as the active branch so they can
+      // ONLY see/sell their own branch's data. Sellers without a branch_id
+      // (managers/admins typically) keep the current branch context.
+      if (res.seller.branch_id) {
+        setActiveBranchId(res.seller.branch_id);
+        setActiveBranchIdState(res.seller.branch_id);
+        setBranchTick(t => t + 1);
+      }
       // Set the role based on the seller's actual role so the correct nav pages load
       const newRole: UserRole = isManagerAccount ? 'manager' : 'seller';
       setCurrentRole(newRole);
@@ -768,6 +795,62 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
             </div>
           </div>
+
+          {/* MULTI-BRANCH SELECTOR — permanent dropdown in header.
+              Shows when account has >1 active branch (Enterprise tier).
+              Owners/managers can switch between branches or view "All Branches".
+              Sellers are locked to their assigned branch (handled in Phase 4). */}
+          {branchList.length > 1 && (currentRole === 'owner' || currentRole === 'manager') && (
+            <div className="relative">
+              <button
+                onClick={() => setShowBranchDropdown(!showBranchDropdown)}
+                className="flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 hover:border-brand/50 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-200 cursor-pointer transition-colors"
+                title="Switch branch"
+              >
+                <Building2 className="h-3.5 w-3.5 text-brand" />
+                <span className="hidden sm:inline max-w-[120px] truncate">{getActiveBranchLabel()}</span>
+                <span className="sm:hidden">Branch</span>
+              </button>
+              {showBranchDropdown && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowBranchDropdown(false)} />
+                  <div className="absolute top-full left-0 mt-1 w-52 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl z-50 overflow-hidden">
+                    <button
+                      onClick={() => {
+                        setActiveBranchId('all');
+                        setActiveBranchIdState('all');
+                        setShowBranchDropdown(false);
+                        setBranchTick(t => t + 1);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-[11px] font-semibold hover:bg-slate-800 cursor-pointer flex items-center gap-2 ${activeBranchId === 'all' || !activeBranchId ? 'text-brand bg-brand/5' : 'text-slate-300'}`}
+                    >
+                      <Building2 className="h-3.5 w-3.5" />
+                      All Branches
+                      {(activeBranchId === 'all' || !activeBranchId) && <span className="ml-auto text-brand">✓</span>}
+                    </button>
+                    <div className="border-t border-slate-800" />
+                    {branchList.map(br => (
+                      <button
+                        key={br.id}
+                        onClick={() => {
+                          setActiveBranchId(br.id);
+                          setActiveBranchIdState(br.id);
+                          setShowBranchDropdown(false);
+                          setBranchTick(t => t + 1);
+                        }}
+                        className={`w-full text-left px-3 py-2 text-[11px] font-semibold hover:bg-slate-800 cursor-pointer flex items-center gap-2 ${activeBranchId === br.id ? 'text-brand bg-brand/5' : 'text-slate-300'}`}
+                      >
+                        <Building2 className="h-3.5 w-3.5" />
+                        <span className="truncate">{br.name}</span>
+                        {br.is_main && <span className="text-[7px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 rounded">MAIN</span>}
+                        {activeBranchId === br.id && <span className="ml-auto text-brand">✓</span>}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Center Clock */}
@@ -992,7 +1075,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <AnimatePresence mode="wait">
             <motion.div
-              key={currentRoute}
+              key={`${currentRoute}-${branchTick}`}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}

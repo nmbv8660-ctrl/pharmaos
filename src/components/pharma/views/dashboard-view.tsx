@@ -6,9 +6,9 @@ import {
   TrendingUp, AlertTriangle, Calendar, Printer,
   ArrowUpRight, Package, Sparkles, Plus, ShoppingBag,
   Clock, DollarSign, Activity, Download, Monitor, Phone,
-  CheckCircle
+  CheckCircle, Building2
 } from 'lucide-react';
-import { getSales, getMedicines, getInventory, getExpenses, getProfile, getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount } from '@/lib/pharma/store';
+import { getSalesForActiveBranch as getSales, getMedicines, getInventoryForActiveBranch as getInventory, getExpensesForActiveBranch as getExpenses, getProfile, getInventorySummaryForActiveBranch as getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount, getActiveBranchLabel } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
@@ -220,9 +220,13 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-[0_0_30px_rgba(2,195,154,0.03)] backdrop-blur-md">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Sparkles className="h-5 w-5 text-brand animate-pulse" />
             <h2 className="text-xl font-bold text-slate-100 tracking-wide">{profile.pharmacy_name || 'PharmaOS'} Workstation</h2>
+            <span className="inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded-md text-[10px] font-bold">
+              <Building2 className="h-3 w-3" />
+              {getActiveBranchLabel()}
+            </span>
           </div>
           <p className="text-xs text-slate-400">
             System synchronized. <strong className="text-brand font-bold">{medicines.length} medicine formulas</strong> loaded with live batch inventory.

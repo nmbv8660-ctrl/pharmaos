@@ -7,7 +7,7 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock, Repeat, Award
 } from 'lucide-react';
-import { getMedicines, processSale, getProfile, getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventory } from '@/lib/pharma/store';
+import { getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventoryForActiveBranch as getInventory } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';

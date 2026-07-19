@@ -17,6 +17,7 @@ import {
   getAccountPlan, getRegisteredDevicesDB, removeDeviceDB, checkDeviceLimit,
   getPlan, getLicenseDaysRemaining, type DeviceInfo
 } from '@/lib/pharma/pricing';
+import { getBranches } from '@/lib/pharma/store';
 
 type SecurityTab = 'audit-log' | 'license-security';
 
@@ -99,6 +100,8 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
   const [searchQuery, setSearchQuery] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [branchFilter, setBranchFilter] = useState<string>('all');
+  const branchList = typeof window !== 'undefined' ? getBranches() : [];
 
   const refresh = () => {
     setAuditLog(readAuditLog());
@@ -127,6 +130,11 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
     return auditLog.filter(e => {
       // Action filter
       if (actionFilter !== 'all' && e.action !== actionFilter) return false;
+      // Branch filter (MULTI-BRANCH)
+      if (branchFilter !== 'all') {
+        if (branchFilter === 'none' && e.branch_id) return false;
+        if (branchFilter !== 'none' && e.branch_id !== branchFilter) return false;
+      }
       // Search filter
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -145,7 +153,7 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
       }
       return true;
     });
-  }, [auditLog, actionFilter, searchQuery, fromDate, toDate]);
+  }, [auditLog, actionFilter, searchQuery, fromDate, toDate, branchFilter]);
 
   const securityPosture = [
     { label: 'PIN Hashing', icon: Hash, desc: 'SHA-256 + salt (Web Crypto)', active: true },
@@ -304,6 +312,22 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                     ))}
                   </select>
                 </div>
+                {branchList.length > 1 && (
+                  <div>
+                    <label className="text-[10px] text-slate-400 uppercase font-mono block mb-1">Branch</label>
+                    <select
+                      value={branchFilter}
+                      onChange={e => setBranchFilter(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-800 text-slate-100 px-2 py-2 rounded-lg text-xs focus:outline-none focus:border-brand"
+                    >
+                      <option value="all">All Branches</option>
+                      <option value="none">No Branch (account-wide)</option>
+                      {branchList.map(br => (
+                        <option key={br.id} value={br.id}>{br.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div>
                   <label className="text-[10px] text-slate-400 uppercase font-mono block mb-1">From Date</label>
                   <input
@@ -327,9 +351,9 @@ export function SecurityView({ onNavigate }: { onNavigate?: (route: 'pricing') =
                 <p className="text-[10px] text-slate-500">
                   Showing <span className="text-brand font-bold">{filteredLog.length}</span> of {auditLog.length} entries
                 </p>
-                {(searchQuery || actionFilter !== 'all' || fromDate || toDate) && (
+                {(searchQuery || actionFilter !== 'all' || fromDate || toDate || branchFilter !== 'all') && (
                   <button
-                    onClick={() => { setSearchQuery(''); setActionFilter('all'); setFromDate(''); setToDate(''); }}
+                    onClick={() => { setSearchQuery(''); setActionFilter('all'); setFromDate(''); setToDate(''); setBranchFilter('all'); }}
                     className="text-[10px] text-slate-400 hover:text-red-400 cursor-pointer"
                   >
                     Clear filters

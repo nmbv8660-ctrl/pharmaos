@@ -184,7 +184,7 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
 
             {/* Enterprise Only */}
             <tr className="bg-slate-900/30"><td colSpan={4} className="py-1.5 px-2 text-[9px] text-amber-400 font-mono uppercase tracking-wider">Enterprise Only</td></tr>
-            <FeatureRow label="Multi-Branch Management" values={[false, false, true]} />
+            <FeatureRow label="Multi-Branch Management (LIVE)" values={[false, false, true]} />
             <FeatureRow label="Consolidated Reports" values={[false, false, true]} />
             <FeatureRow label="Dedicated Support" values={[false, false, true]} />
           </tbody>

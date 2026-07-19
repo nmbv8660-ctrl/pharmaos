@@ -14,7 +14,7 @@ import {
   getMedicines, getSales, getReturns, processReturn,
   getSupplierPayments, addSupplierPayment, getSupplierPurchases, addSupplierPurchase,
   getSupplierOutstanding, getSuppliers,
-  getBranches, saveBranches, getActiveBranch, setActiveBranchId,
+  getBranches, saveBranches, getActiveBranch, setActiveBranchId, getActiveBranchId,
   getOnlineOrders, createOnlineOrder, updateOnlineOrderStatus,
   getSellers, addSeller, deleteSeller, getAllSellerStats, loadDemoStaff,
   getExpiryAlerts, generateExpiryAlerts, acknowledgeAlert,
@@ -25,10 +25,13 @@ import {
   getCustomerPayments, addCustomerPayment,
   getCustomerCreditSales, getCustomerPaymentsById,
   // Auto Reorder Drafts
-  getAutoReorderDrafts, approveReorderDraft, dismissReorderDraft
+  getAutoReorderDrafts, approveReorderDraft, dismissReorderDraft,
+  // MULTI-BRANCH: Stock Transfers
+  getStockTransfers, createStockTransfer, approveStockTransfer, rejectStockTransfer, completeStockTransfer,
+  getBranchStockForMedicine, getActiveBranchLabel, getInventoryForActiveBranch, getCurrentAccount
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
-import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats, Customer, CustomerPayment } from '@/lib/pharma/types';
+import type { Medicine, Sale, Return, Supplier, SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert, Seller, SellerStats, Customer, CustomerPayment, StockTransfer } from '@/lib/pharma/types';
 
 // ============================================================
 // 1. SALES RETURNS / REFUNDS VIEW
@@ -553,25 +556,43 @@ export function ExpiryAlertsView() {
 }
 
 // ============================================================
-// 4. MULTI-BRANCH VIEW
+// 4. MULTI-BRANCH VIEW (with Stock Transfers)
 // ============================================================
 export function BranchesView() {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [activeBranch, setActiveBranch] = useState<Branch | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [activeTab, setActiveTab] = useState<'branches' | 'transfers'>('branches');
   const [formData, setFormData] = useState({ name: '', address: '', city: '', phone: '', manager_name: '' });
+
+  // Stock transfer state
+  const [transfers, setTransfers] = useState<StockTransfer[]>([]);
+  const [showTransferForm, setShowTransferForm] = useState(false);
+  const [transferForm, setTransferForm] = useState({
+    from_branch_id: '', to_branch_id: '', medicine_id: '', quantity: 1, notes: '',
+  });
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [transferError, setTransferError] = useState('');
+  const [actionResult, setActionResult] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+
+  const refreshAll = () => {
+    const brs = getBranches();
+    setBranches(brs);
+    setActiveBranch(getActiveBranch());
+    setTransfers(getStockTransfers());
+    setMedicines(getMedicines().filter(m => m.total_stock > 0));
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBranches(getBranches());
-     
-    setActiveBranch(getActiveBranch());
+    refreshAll();
   }, []);
 
   const handleSwitch = (id: string) => {
     setActiveBranchId(id);
     setActiveBranch(getBranches().find(b => b.id === id) || null);
-    alert('Branch switched! Now viewing: ' + (getBranches().find(b => b.id === id)?.name));
+    setActionResult({ type: 'success', msg: `Switched to: ${getBranches().find(b => b.id === id)?.name}` });
+    setTimeout(() => setActionResult(null), 2500);
   };
 
   const handleAdd = () => {
@@ -584,7 +605,7 @@ export function BranchesView() {
     };
     const updated = [...branches, newBranch];
     saveBranches(updated);
-    setBranches(updated);
+    refreshAll();
     setShowForm(false);
     setFormData({ name: '', address: '', city: '', phone: '', manager_name: '' });
   };
@@ -592,64 +613,303 @@ export function BranchesView() {
   const handleDelete = (id: string) => {
     const branch = branches.find(b => b.id === id);
     if (branch?.is_main) { alert('Main branch delete nahi ho sakti'); return; }
-    if (!confirm('Delete this branch?')) return;
+    if (!confirm('Delete this branch? Related stock aur sellers reassign honge.')) return;
     const updated = branches.filter(b => b.id !== id);
     saveBranches(updated);
-    setBranches(updated);
+    refreshAll();
   };
+
+  // ---- Stock Transfer handlers ----
+  const handleCreateTransfer = () => {
+    setTransferError('');
+    if (!transferForm.from_branch_id || !transferForm.to_branch_id) {
+      setTransferError('Source aur destination branch dono select karein'); return;
+    }
+    if (transferForm.from_branch_id === transferForm.to_branch_id) {
+      setTransferError('Source aur destination branch same nahi ho sakte'); return;
+    }
+    if (!transferForm.medicine_id) {
+      setTransferError('Medicine select karein'); return;
+    }
+    if (transferForm.quantity < 1) {
+      setTransferError('Quantity kam az kam 1 honi chahiye'); return;
+    }
+    // Check source branch has enough stock
+    const sourceStock = getBranchStockForMedicineId(transferForm.from_branch_id, transferForm.medicine_id);
+    if (transferForm.quantity > sourceStock) {
+      setTransferError(`Source branch mein sirf ${sourceStock} packs hain. ${transferForm.quantity} required.`); return;
+    }
+    const fromBranch = branches.find(b => b.id === transferForm.from_branch_id)!;
+    const toBranch = branches.find(b => b.id === transferForm.to_branch_id)!;
+    const med = medicines.find(m => m.id === transferForm.medicine_id)!;
+    const account = getCurrentAccount();
+    createStockTransfer({
+      from_branch_id: transferForm.from_branch_id,
+      from_branch_name: fromBranch.name,
+      to_branch_id: transferForm.to_branch_id,
+      to_branch_name: toBranch.name,
+      medicine_id: transferForm.medicine_id,
+      medicine_name: med.name,
+      quantity: transferForm.quantity,
+      requested_by: account?.owner_name || 'Owner',
+      notes: transferForm.notes || undefined,
+    }, { id: account?.id || 'owner', name: account?.owner_name || 'Owner', role: 'owner' });
+    setShowTransferForm(false);
+    setTransferForm({ from_branch_id: '', to_branch_id: '', medicine_id: '', quantity: 1, notes: '' });
+    refreshAll();
+    setActionResult({ type: 'success', msg: 'Stock transfer request created — approval pending' });
+    setTimeout(() => setActionResult(null), 3000);
+  };
+
+  // Helper: get stock for a medicine at a SPECIFIC branch (not active branch)
+  const getBranchStockForMedicineId = (branchId: string, medicineId: string): number => {
+    const allInv = getInventory();
+    return allInv
+      .filter(inv => inv.medicine_id === medicineId && (inv.branch_id || null) === (branchId || null))
+      .reduce((sum, inv) => sum + inv.quantity, 0);
+  };
+
+  const handleApprove = (id: string) => {
+    const account = getCurrentAccount();
+    const result = approveStockTransfer(id, { id: account?.id || 'owner', name: account?.owner_name || 'Owner', role: 'owner' });
+    if (result.success) {
+      refreshAll();
+      setActionResult({ type: 'success', msg: 'Transfer approved — ab "Complete" karein stock move karne ke liye' });
+    } else {
+      setActionResult({ type: 'error', msg: result.error || 'Approve failed' });
+    }
+    setTimeout(() => setActionResult(null), 3000);
+  };
+
+  const handleReject = (id: string) => {
+    const reason = prompt('Reject reason (optional):') || undefined;
+    const account = getCurrentAccount();
+    const result = rejectStockTransfer(id, { id: account?.id || 'owner', name: account?.owner_name || 'Owner', role: 'owner' }, reason);
+    if (result.success) {
+      refreshAll();
+      setActionResult({ type: 'success', msg: 'Transfer rejected' });
+    } else {
+      setActionResult({ type: 'error', msg: result.error || 'Reject failed' });
+    }
+    setTimeout(() => setActionResult(null), 3000);
+  };
+
+  const handleComplete = (id: string) => {
+    const account = getCurrentAccount();
+    const result = completeStockTransfer(id, { id: account?.id || 'owner', name: account?.owner_name || 'Owner', role: 'owner' });
+    if (result.success) {
+      refreshAll();
+      setActionResult({ type: 'success', msg: 'Stock moved successfully! Destination branch inventory updated.' });
+    } else {
+      setActionResult({ type: 'error', msg: result.error || 'Complete failed' });
+    }
+    setTimeout(() => setActionResult(null), 4000);
+  };
+
+  const statusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+      approved: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+      rejected: 'bg-red-500/10 text-red-400 border-red-500/20',
+      completed: 'bg-brand/10 text-brand border-brand/20',
+    };
+    return colors[status] || colors.pending;
+  };
+
+  const pendingTransfers = transfers.filter(t => t.status === 'pending');
+  const approvedTransfers = transfers.filter(t => t.status === 'approved');
+  const completedTransfers = transfers.filter(t => t.status === 'completed');
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center flex-wrap gap-2">
         <div>
-          <h2 className="text-lg font-bold text-slate-200">Multi-Branch Management</h2>
-          <p className="text-xs text-slate-400">Ek se zyada stores ka management — branch switch karein aur data filter karein</p>
+          <h2 className="text-lg font-bold text-slate-200 flex items-center gap-2">
+            Multi-Branch Management
+            <span className="inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded-md text-[10px] font-bold">
+              <Building2 className="h-3 w-3" /> {getActiveBranchLabel()}
+            </span>
+          </h2>
+          <p className="text-xs text-slate-400">Branch-level data isolation, stock transfers, aur consolidated reports</p>
         </div>
-        <button onClick={() => setShowForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-          <Plus className="h-4 w-4" /> Add Branch
+        <div className="flex gap-2">
+          {activeTab === 'transfers' && (
+            <button onClick={() => setShowTransferForm(true)} className="glow-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <Plus className="h-4 w-4" /> New Transfer
+            </button>
+          )}
+          <button onClick={() => setShowForm(true)} className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors">
+            <Plus className="h-4 w-4" /> Add Branch
+          </button>
+        </div>
+      </div>
+
+      {/* Tab Switcher */}
+      <div className="flex gap-1 bg-slate-950/50 border border-slate-800 rounded-lg p-1 w-fit">
+        <button
+          onClick={() => setActiveTab('branches')}
+          className={`px-4 py-1.5 rounded text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${activeTab === 'branches' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+        >
+          <Building2 className="h-3.5 w-3.5" /> Branches ({branches.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('transfers')}
+          className={`px-4 py-1.5 rounded text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1.5 ${activeTab === 'transfers' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+        >
+          <Truck className="h-3.5 w-3.5" /> Stock Transfers
+          {pendingTransfers.length > 0 && <span className="bg-amber-500 text-[#050a15] px-1 rounded text-[9px]">{pendingTransfers.length}</span>}
         </button>
       </div>
 
-      {activeBranch && (
-        <div className="bg-brand/10 border border-brand/30 rounded-xl p-4 flex items-center gap-3">
-          <Building2 className="h-5 w-5 text-brand" />
-          <div>
-            <p className="text-[10px] text-brand font-mono uppercase">Active Branch</p>
-            <p className="text-sm font-bold text-slate-200">{activeBranch.name} — {activeBranch.city}</p>
-          </div>
+      {/* Action Result Toast */}
+      {actionResult && (
+        <div className={`rounded-lg p-3 text-xs font-bold flex items-center gap-2 ${actionResult.type === 'success' ? 'bg-brand/10 text-brand border border-brand/30' : 'bg-red-500/10 text-red-400 border border-red-500/30'}`}>
+          {actionResult.type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+          {actionResult.msg}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {branches.map(br => (
-          <div key={br.id} className={`immersive-card rounded-xl p-4 space-y-2 ${activeBranch?.id === br.id ? 'border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]' : ''}`}>
-            <div className="flex justify-between items-start">
-              <div className="flex items-center gap-2">
-                <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15"><Building2 className="h-4 w-4" /></div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-200">{br.name}</p>
-                  {br.is_main && <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded font-bold">MAIN</span>}
+      {/* ============================================================ */}
+      {/* TAB: BRANCHES                                                */}
+      {/* ============================================================ */}
+      {activeTab === 'branches' && (
+        <>
+          {activeBranch && (
+            <div className="bg-brand/10 border border-brand/30 rounded-xl p-4 flex items-center gap-3">
+              <Building2 className="h-5 w-5 text-brand" />
+              <div>
+                <p className="text-[10px] text-brand font-mono uppercase">Active Branch</p>
+                <p className="text-sm font-bold text-slate-200">{activeBranch.name} {activeBranch.city && `— ${activeBranch.city}`}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {branches.map(br => {
+              const brStock = getInventory().filter(inv => (inv.branch_id || null) === (br.id || null));
+              const brStockValue = brStock.reduce((s, i) => s + i.quantity * (i.purchase_price || 0), 0);
+              return (
+                <div key={br.id} className={`immersive-card rounded-xl p-4 space-y-2 ${activeBranch?.id === br.id ? 'border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]' : ''}`}>
+                  <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-2">
+                      <div className="bg-brand/10 p-2 rounded-lg text-brand border border-brand/15"><Building2 className="h-4 w-4" /></div>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-200">{br.name}</p>
+                        {br.is_main && <span className="text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded font-bold">MAIN</span>}
+                      </div>
+                    </div>
+                    {activeBranch?.id === br.id && <span className="text-[8px] bg-brand text-[#050a15] px-1.5 py-0.5 rounded font-bold">ACTIVE</span>}
+                  </div>
+                  <div className="space-y-1 text-[11px] text-slate-400 pt-2 border-t border-slate-800/50">
+                    {br.address && <p className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {br.address}, {br.city}</p>}
+                    {br.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {br.phone}</p>}
+                    {br.manager_name && <p className="flex items-center gap-1.5"><Shield className="h-3 w-3" /> {br.manager_name}</p>}
+                    <p className="flex items-center gap-1.5"><Package className="h-3 w-3" /> {brStock.length} batches • Rs {brStockValue.toLocaleString()}</p>
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    {activeBranch?.id !== br.id && (
+                      <button onClick={() => handleSwitch(br.id)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer">Switch to this</button>
+                    )}
+                    {!br.is_main && (
+                      <button onClick={() => handleDelete(br.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* ============================================================ */}
+      {/* TAB: STOCK TRANSFERS                                         */}
+      {/* ============================================================ */}
+      {activeTab === 'transfers' && (
+        <div className="space-y-4">
+          {branches.length < 2 ? (
+            <div className="immersive-card rounded-xl p-12 text-center text-slate-500 text-xs">
+              <Truck className="h-10 w-10 mx-auto mb-2 opacity-50" />
+              Stock transfers ke liye kam az kam 2 branches chahiye.
+              <br />Pehle "Add Branch" se ek aur branch add karein.
+            </div>
+          ) : (
+            <>
+              {/* Summary cards */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="immersive-card p-3 rounded-xl">
+                  <span className="text-[9px] text-slate-400 uppercase font-mono block">Pending</span>
+                  <span className="text-lg font-bold text-amber-400 font-mono">{pendingTransfers.length}</span>
+                </div>
+                <div className="immersive-card p-3 rounded-xl">
+                  <span className="text-[9px] text-slate-400 uppercase font-mono block">Approved</span>
+                  <span className="text-lg font-bold text-sky-400 font-mono">{approvedTransfers.length}</span>
+                </div>
+                <div className="immersive-card p-3 rounded-xl">
+                  <span className="text-[9px] text-slate-400 uppercase font-mono block">Completed</span>
+                  <span className="text-lg font-bold text-brand font-mono">{completedTransfers.length}</span>
+                </div>
+                <div className="immersive-card p-3 rounded-xl">
+                  <span className="text-[9px] text-slate-400 uppercase font-mono block">Total</span>
+                  <span className="text-lg font-bold text-slate-100 font-mono">{transfers.length}</span>
                 </div>
               </div>
-              {activeBranch?.id === br.id && <span className="text-[8px] bg-brand text-[#050a15] px-1.5 py-0.5 rounded font-bold">ACTIVE</span>}
-            </div>
-            <div className="space-y-1 text-[11px] text-slate-400 pt-2 border-t border-slate-800/50">
-              {br.address && <p className="flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {br.address}, {br.city}</p>}
-              {br.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {br.phone}</p>}
-              {br.manager_name && <p className="flex items-center gap-1.5"><Shield className="h-3 w-3" /> {br.manager_name}</p>}
-            </div>
-            <div className="flex gap-2 pt-2">
-              {activeBranch?.id !== br.id && (
-                <button onClick={() => handleSwitch(br.id)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer">Switch to this</button>
-              )}
-              {!br.is_main && (
-                <button onClick={() => handleDelete(br.id)} className="px-2 py-1.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 rounded cursor-pointer"><Trash2 className="h-3 w-3" /></button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
 
+              {transfers.length === 0 ? (
+                <div className="immersive-card rounded-xl p-12 text-center text-slate-500 text-xs">
+                  <Truck className="h-10 w-10 mx-auto mb-2 opacity-50" />
+                  No stock transfers yet. "New Transfer" button se pehla transfer create karein.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                  {transfers.map(t => (
+                    <div key={t.id} className="immersive-card rounded-xl p-4">
+                      <div className="flex justify-between items-start mb-2 flex-wrap gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="bg-slate-800 p-2 rounded-lg text-slate-300"><Truck className="h-4 w-4" /></div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-200">{t.medicine_name}</p>
+                            <p className="text-[10px] text-slate-500 font-mono">{t.id.slice(-8)} • {new Date(t.requested_at).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        <span className={`text-[8px] px-2 py-0.5 rounded border font-bold uppercase ${statusBadge(t.status)}`}>{t.status}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-2 flex-wrap">
+                        <span className="bg-red-500/10 text-red-400 px-2 py-0.5 rounded">{t.from_branch_name}</span>
+                        <span className="text-slate-500">→</span>
+                        <span className="bg-brand/10 text-brand px-2 py-0.5 rounded">{t.to_branch_name}</span>
+                        <span className="text-slate-300 font-bold ml-2">{t.quantity} packs</span>
+                      </div>
+                      {t.notes && <p className="text-[10px] text-slate-500 italic mb-2">"{t.notes}"</p>}
+                      {t.approved_by && <p className="text-[9px] text-slate-600">Approved by: {t.approved_by}</p>}
+
+                      {/* Action buttons */}
+                      <div className="flex gap-2 pt-2 border-t border-slate-800/50">
+                        {t.status === 'pending' && (
+                          <>
+                            <button onClick={() => handleApprove(t.id)} className="flex-1 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 py-1.5 rounded text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1"><CheckCircle className="h-3 w-3" /> Approve</button>
+                            <button onClick={() => handleReject(t.id)} className="flex-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 py-1.5 rounded text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1"><X className="h-3 w-3" /> Reject</button>
+                          </>
+                        )}
+                        {t.status === 'approved' && (
+                          <button onClick={() => handleComplete(t.id)} className="flex-1 glow-btn py-1.5 rounded text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1"><Truck className="h-3 w-3" /> Complete Transfer (Move Stock)</button>
+                        )}
+                        {t.status === 'completed' && (
+                          <span className="text-[10px] text-brand flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Stock moved to destination</span>
+                        )}
+                        {t.status === 'rejected' && (
+                          <span className="text-[10px] text-red-400">Rejected</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Add Branch Modal */}
       {showForm && (
         <Modal title="Add New Branch" onClose={() => setShowForm(false)}>
           <div className="space-y-3">
@@ -659,6 +919,49 @@ export function BranchesView() {
             <Field label="Phone"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></Field>
             <Field label="Manager Name"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.manager_name} onChange={e => setFormData({...formData, manager_name: e.target.value})} /></Field>
             <button onClick={handleAdd} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Add Branch</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* New Transfer Modal */}
+      {showTransferForm && (
+        <Modal title="New Stock Transfer" onClose={() => { setShowTransferForm(false); setTransferError(''); }}>
+          <div className="space-y-3">
+            {transferError && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] p-2 rounded flex items-center gap-1.5"><AlertCircle className="h-3.5 w-3.5" /> {transferError}</div>
+            )}
+            <Field label="From Branch (Source) *">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={transferForm.from_branch_id} onChange={e => setTransferForm({...transferForm, from_branch_id: e.target.value, medicine_id: ''})}>
+                <option value="">Select source branch</option>
+                {branches.map(br => <option key={br.id} value={br.id}>{br.name}{br.is_main ? ' (Main)' : ''}</option>)}
+              </select>
+            </Field>
+            <Field label="To Branch (Destination) *">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={transferForm.to_branch_id} onChange={e => setTransferForm({...transferForm, to_branch_id: e.target.value})}>
+                <option value="">Select destination branch</option>
+                {branches.filter(b => b.id !== transferForm.from_branch_id).map(br => <option key={br.id} value={br.id}>{br.name}{br.is_main ? ' (Main)' : ''}</option>)}
+              </select>
+            </Field>
+            <Field label="Medicine *">
+              <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={transferForm.medicine_id} onChange={e => setTransferForm({...transferForm, medicine_id: e.target.value})}>
+                <option value="">Select medicine</option>
+                {transferForm.from_branch_id && medicines.map(m => {
+                  const stock = getBranchStockForMedicineId(transferForm.from_branch_id, m.id);
+                  if (stock <= 0) return null;
+                  return <option key={m.id} value={m.id}>{m.name} (Stock: {stock} packs)</option>;
+                })}
+              </select>
+            </Field>
+            {transferForm.medicine_id && transferForm.from_branch_id && (
+              <p className="text-[10px] text-slate-500">
+                Available at source: <strong className="text-brand">{getBranchStockForMedicineId(transferForm.from_branch_id, transferForm.medicine_id)} packs</strong>
+              </p>
+            )}
+            <Field label="Quantity (packs) *">
+              <input type="number" min="1" className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={transferForm.quantity} onChange={e => setTransferForm({...transferForm, quantity: parseInt(e.target.value) || 1})} />
+            </Field>
+            <Field label="Notes (optional)"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={transferForm.notes} onChange={e => setTransferForm({...transferForm, notes: e.target.value})} placeholder="e.g. Urgent restock request" /></Field>
+            <button onClick={handleCreateTransfer} className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold cursor-pointer">Create Transfer Request</button>
           </div>
         </Modal>
       )}
@@ -1045,25 +1348,29 @@ export function SellerManagementView() {
   const [formData, setFormData] = useState({
     seller_code: '', full_name: '', pin_hash: '', role: 'seller' as const,
     shift: 'morning' as const, discount_limit: 5, commission_rate: 0, sales_target: 0,
+    branch_id: '' as string,
   });
   const profile = getProfile();
+  const [branchList, setBranchList] = useState<Branch[]>([]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSellers(getSellers());
-     
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setStats(getAllSellerStats());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBranchList(getBranches());
   }, []);
 
   const openSellerForm = () => {
     setFormMode('seller');
-    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0, branch_id: '' });
     setShowForm(true);
   };
 
   const openManagerForm = () => {
     setFormMode('manager');
-    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'manager', shift: 'full_day', discount_limit: 15, commission_rate: 0, sales_target: 0 });
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'manager', shift: 'full_day', discount_limit: 15, commission_rate: 0, sales_target: 0, branch_id: '' });
     setShowForm(true);
   };
 
@@ -1078,13 +1385,14 @@ export function SellerManagementView() {
     }
     addSeller({
       ...formData,
+      branch_id: formData.branch_id || undefined,
       role: formMode === 'manager' ? 'manager' : formData.role,
       is_active: true,
     });
     setSellers(getSellers());
     setStats(getAllSellerStats());
     setShowForm(false);
-    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0 });
+    setFormData({ seller_code: '', full_name: '', pin_hash: '', role: 'seller', shift: 'morning', discount_limit: 5, commission_rate: 0, sales_target: 0, branch_id: '' });
   };
 
   const handleDelete = (id: string) => {
@@ -1178,6 +1486,9 @@ export function SellerManagementView() {
                           <div>
                             <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
                             <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+                            {branchList.length > 1 && (
+                              <p className="text-[9px] text-brand font-bold mt-0.5 flex items-center gap-1"><Building2 className="h-2.5 w-2.5" />{seller.branch_id ? branchList.find(b => b.id === seller.branch_id)?.name || 'Unassigned' : 'All Branches'}</p>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1221,6 +1532,9 @@ export function SellerManagementView() {
                           <div>
                             <p className="text-sm font-bold text-slate-200">{seller.full_name}</p>
                             <p className="text-[10px] text-slate-500 font-mono">{seller.seller_code} • {seller.shift} shift</p>
+                            {branchList.length > 1 && (
+                              <p className="text-[9px] text-brand font-bold mt-0.5 flex items-center gap-1"><Building2 className="h-2.5 w-2.5" />{seller.branch_id ? branchList.find(b => b.id === seller.branch_id)?.name || 'Unassigned' : 'All Branches'}</p>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1298,6 +1612,15 @@ export function SellerManagementView() {
               <Field label="4-Digit PIN *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs font-mono focus:outline-none focus:border-brand" placeholder="1234" maxLength={4} value={formData.pin_hash} onChange={e => setFormData({...formData, pin_hash: e.target.value.replace(/[^0-9]/g, '')})} /></Field>
             </div>
             <Field label="Full Name *"><input className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" placeholder={formMode === 'manager' ? 'Ahmed Khan' : 'Imran Qureshi'} value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} /></Field>
+            {branchList.length > 1 && (
+              <Field label="Branch Assignment (Multi-Branch)">
+                <select className="w-full bg-slate-950 border border-slate-800 text-slate-100 p-2 rounded text-xs focus:outline-none focus:border-brand" value={formData.branch_id} onChange={e => setFormData({...formData, branch_id: e.target.value})}>
+                  <option value="">All Branches (no restriction)</option>
+                  {branchList.map(br => <option key={br.id} value={br.id}>{br.name}{br.is_main ? ' (Main)' : ''}</option>)}
+                </select>
+                <p className="text-[9px] text-slate-500 mt-1">Seller sirf assigned branch ka data dekh sakta hai. "All Branches" = koi restriction nahi.</p>
+              </Field>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <Field label="Role (Locked)">
                 <select disabled className="w-full bg-slate-950/50 border border-slate-800 text-slate-500 p-2 rounded text-xs cursor-not-allowed" value={formMode === 'manager' ? 'manager' : 'seller'}>

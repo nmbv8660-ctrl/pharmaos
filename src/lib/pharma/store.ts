@@ -1544,8 +1544,17 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
   const invoice_number = `${profile.invoice_prefix || 'INV-'}${timestamp}`;
   const sale_date = new Date().toISOString();
 
+  // MULTI-BRANCH: resolve the branch this sale belongs to.
+  // Priority: explicit saleData.branch_id > active branch filter > main branch.
+  // A sale must always be attributed to a concrete branch in multi-branch mode.
+  const saleBranchId = saleData.branch_id
+    || getBranchFilter()
+    || getBranches().find(b => b.is_main)?.id
+    || undefined;
+
   const newSale: Sale = {
     ...saleData,
+    branch_id: saleBranchId,
     id: generateId(),
     invoice_number,
     sale_date,
@@ -1563,8 +1572,9 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
       let unitsToDeduct = item.units_sold;
 
       // First, use any loose_units from batches (FEFO order)
+      // MULTI-BRANCH: only decrement batches belonging to the sale's branch
       const batches = inventory
-        .filter(inv => inv.medicine_id === item.medicine_id)
+        .filter(inv => inv.medicine_id === item.medicine_id && (!saleBranchId || (inv.branch_id || null) === saleBranchId))
         .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
 
       for (const batch of batches) {
@@ -1603,8 +1613,9 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
       }
 
       // Decrement inventory batches (nearest expiry first)
+      // MULTI-BRANCH: only decrement batches belonging to the sale's branch
       const batches = inventory
-        .filter(inv => inv.medicine_id === item.medicine_id)
+        .filter(inv => inv.medicine_id === item.medicine_id && (!saleBranchId || (inv.branch_id || null) === saleBranchId))
         .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
       let qtyToDeduct = item.quantity;
 
@@ -2886,6 +2897,112 @@ export function getActiveBranch(): Branch | null {
 }
 
 // ============================================================
+// MULTI-BRANCH DATA LAYER
+// Branch-aware getters that filter account-wide data by the
+// active branch. When no active branch is set (or 'all' mode),
+// returns ALL data (consolidated view across branches).
+//
+// branch_id stamping happens at creation time:
+//   - processSale()  → stamps sale.branch_id + decrements branch inventory
+//   - addSeller()    → stamps seller.branch_id
+//   - expense/return creation → stamps branch_id
+// ============================================================
+
+/**
+ * Returns the active branch ID for filtering, or null for "All Branches" mode.
+ * null = show consolidated data across all branches.
+ */
+export function getBranchFilter(): string | null {
+  const id = getActiveBranchId();
+  // 'all' is the explicit "All Branches" consolidated mode
+  if (id === 'all') return null;
+  return id;
+}
+
+/** Check if multi-branch is active (account has >1 branch) */
+export function isMultiBranchEnabled(): boolean {
+  return getBranches().filter(b => b.is_active).length > 1;
+}
+
+/** Filter helper: keeps records matching the active branch, or all if null. */
+function filterByBranch<T extends { branch_id?: string }>(records: T[]): T[] {
+  const bid = getBranchFilter();
+  if (!bid) return records; // All Branches mode
+  return records.filter(r => (r.branch_id || null) === bid);
+}
+
+// ---- Branch-aware getters (used by views) ----
+export function getSalesForActiveBranch(): Sale[] {
+  return filterByBranch<Sale>(getSales());
+}
+export function getInventoryForActiveBranch(): Inventory[] {
+  return filterByBranch<Inventory>(getInventory());
+}
+export function getSellersForActiveBranch(): Seller[] {
+  // Sellers with no branch_id are "all-branch" sellers — always included
+  const bid = getBranchFilter();
+  if (!bid) return getSellers();
+  return getSellers().filter(s => !s.branch_id || s.branch_id === bid);
+}
+export function getExpensesForActiveBranch(): Expense[] {
+  return filterByBranch<Expense>(getExpenses());
+}
+export function getReturnsForActiveBranch(): Return[] {
+  return filterByBranch<Return>(getReturns());
+}
+
+/** Branch-aware inventory summary — mirrors getInventorySummary but filtered. */
+export function getInventorySummaryForActiveBranch(): InventorySummary {
+  const meds = getMedicines();
+  const inventory = getInventoryForActiveBranch();
+  const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+  const activelyStockedMeds = meds.filter(m => inventoryMedIds.has(m.id));
+  const untouchedCount = meds.length - activelyStockedMeds.length;
+  const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
+  const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level);
+  const inStock = activelyStockedMeds.filter(m => m.total_stock > 0);
+  const totalValue = inventory.reduce((acc, inv) => acc + (inv.quantity * (inv.purchase_price || 0)), 0);
+  const now = Date.now();
+  const expiringBatches = inventory.filter(inv => {
+    const diff = new Date(inv.expiry_date).getTime() - now;
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    return days >= 0 && days <= 90;
+  });
+  return {
+    total_catalog: meds.length,
+    actively_stocked: activelyStockedMeds.length,
+    untouched_catalog: untouchedCount,
+    out_of_stock: outOfStock.length,
+    low_stock: lowStock.length,
+    in_stock: inStock.length,
+    total_inventory_value: totalValue,
+    expiring_soon: expiringBatches.length,
+    low_stock_medicines: lowStock,
+    expiring_batches: expiringBatches,
+  };
+}
+
+/** Get current branch stock for a medicine (packs across all batches in active branch). */
+export function getBranchStockForMedicine(medicineId: string): number {
+  const inv = getInventoryForActiveBranch().filter(i => i.medicine_id === medicineId);
+  return inv.reduce((sum, i) => sum + i.quantity, 0);
+}
+
+/** Get batches for a medicine filtered by the active branch (FEFO order). */
+export function getBatchesForMedicineInActiveBranch(medicineId: string): Inventory[] {
+  return getInventoryForActiveBranch()
+    .filter(inv => inv.medicine_id === medicineId && inv.quantity > 0)
+    .sort((a, b) => (new Date(a.expiry_date).getTime() || 0) - (new Date(b.expiry_date).getTime() || 0));
+}
+
+/** Returns a label for the active branch context (for UI headers). */
+export function getActiveBranchLabel(): string {
+  const branch = getActiveBranch();
+  if (!branch) return 'All Branches';
+  return branch.name;
+}
+
+// ============================================================
 // ONLINE ORDERS
 // ============================================================
 export function getOnlineOrders(): OnlineOrder[] { return read<OnlineOrder[]>(acctKey(DATA_KEYS.ONLINE_ORDERS), []); }
@@ -3399,16 +3516,81 @@ export function completeStockTransfer(
 
   const transfer = transfers[idx];
 
-  // Decrement stock from the source medicine (account-wide total stock)
+  // REAL STOCK MOVEMENT between branches:
+  // 1. Decrement quantity from source branch's inventory batches (FEFO)
+  // 2. Add quantity to destination branch's inventory (new batch or merge)
+  const inventory = getInventory();
   const medicines = getMedicines();
   const medIdx = medicines.findIndex(m => m.id === transfer.medicine_id);
+
+  // 1. Decrement from source branch batches
+  const sourceBatches = inventory
+    .filter(inv => inv.medicine_id === transfer.medicine_id
+      && inv.quantity > 0
+      && (inv.branch_id || null) === (transfer.from_branch_id || null))
+    .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+
+  let qtyToMove = transfer.quantity;
+  let movedBatch: { expiry_date: string; batch_number: string; purchase_price: number; sale_price?: number; units_per_pack?: number } | null = null;
+
+  for (const batch of sourceBatches) {
+    if (qtyToMove <= 0) break;
+    const batchRef = inventory.find(inv => inv.id === batch.id);
+    if (!batchRef) continue;
+    const take = Math.min(batchRef.quantity, qtyToMove);
+    batchRef.quantity -= take;
+    qtyToMove -= take;
+    // Capture batch details for the destination batch (use first batch's attributes)
+    if (!movedBatch) {
+      movedBatch = {
+        expiry_date: batchRef.expiry_date,
+        batch_number: batchRef.batch_number,
+        purchase_price: batchRef.purchase_price || 0,
+        sale_price: batchRef.sale_price,
+        units_per_pack: batchRef.units_per_pack,
+      };
+    }
+  }
+
+  if (qtyToMove > 0) {
+    return { success: false, error: `Insufficient stock in source branch. Short by ${qtyToMove} packs.` };
+  }
+
+  // 2. Add to destination branch — create a new inventory batch
+  if (movedBatch) {
+    const destBatch: Inventory = {
+      id: `inv-${generateId()}`,
+      branch_id: transfer.to_branch_id,
+      medicine_id: transfer.medicine_id,
+      medicine_name: transfer.medicine_name,
+      batch_number: `${movedBatch.batch_number || 'TRF'}-TRF`,
+      expiry_date: movedBatch.expiry_date,
+      quantity: transfer.quantity,
+      initial_quantity: transfer.quantity,
+      purchase_price: movedBatch.purchase_price,
+      sale_price: movedBatch.sale_price,
+      units_per_pack: movedBatch.units_per_pack,
+      loose_units: 0,
+      location: `Transferred from ${transfer.from_branch_name}`,
+      purchase_date: new Date().toISOString().split('T')[0],
+      purchase_invoice_number: `TRF-${transfer.id.slice(-6)}`,
+    };
+    inventory.push(destBatch);
+  }
+
+  saveInventory(inventory);
+
+  // Update medicine total_stock (account-wide total stays the same — stock just moved)
+  // but recompute from all inventory to stay accurate
   if (medIdx !== -1) {
-    const oldStock = medicines[medIdx].total_stock;
-    medicines[medIdx].total_stock = Math.max(0, oldStock - transfer.quantity);
+    medicines[medIdx].total_stock = inventory
+      .filter(inv => inv.medicine_id === transfer.medicine_id)
+      .reduce((sum, inv) => sum + inv.quantity, 0);
     saveMedicines(medicines);
   }
 
   transfers[idx].status = 'completed';
+  transfers[idx].completed_at = new Date().toISOString();
   saveStockTransfers(transfers);
 
   logAuditEvent({

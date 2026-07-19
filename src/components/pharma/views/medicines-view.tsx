@@ -7,7 +7,7 @@ import {
   AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
   Sparkles, Loader2
 } from 'lucide-react';
-import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummary } from '@/lib/pharma/store';
+import { getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummaryForActiveBranch as getInventorySummary } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
 import { logAuditEvent } from '@/lib/pharma/security';
 import { authFetch } from '@/lib/pharma/api-client';

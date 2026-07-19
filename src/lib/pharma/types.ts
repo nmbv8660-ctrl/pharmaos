@@ -82,6 +82,7 @@ export interface SaleItem {
 export interface Sale {
   id: string;
   invoice_number: string;
+  branch_id?: string; // MULTI-BRANCH: which branch made this sale
   patient_name?: string;
   patient_phone?: string;
   items: SaleItem[];
@@ -124,6 +125,7 @@ export interface Supplier {
 
 export interface Inventory {
   id: string;
+  branch_id?: string; // MULTI-BRANCH: which branch holds this stock batch
   medicine_id: string;
   medicine_name: string;
   batch_number: string;
@@ -161,6 +163,7 @@ export interface Seller {
   seller_code: string;
   full_name: string;
   pin_hash: string;
+  branch_id?: string; // MULTI-BRANCH: which branch this seller is assigned to (null = all branches)
   role: SellerRole;
   shift: 'morning' | 'evening' | 'night' | 'full_day';
   discount_limit: number;
@@ -260,6 +263,7 @@ export interface Prescription {
 
 export interface Expense {
   id: string;
+  branch_id?: string; // MULTI-BRANCH: which branch incurred this expense
   expense_date: string;
   category: string;
   title: string;
@@ -273,6 +277,7 @@ export interface Expense {
 
 export interface Return {
   id: string;
+  branch_id?: string; // MULTI-BRANCH: which branch processed this return
   original_invoice_id?: string;
   original_invoice_number?: string;
   medicine_id: string;
