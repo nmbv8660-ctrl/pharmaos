@@ -12,6 +12,8 @@ import { getProfile } from '@/lib/pharma/store';
 import { logAuditEvent } from '@/lib/pharma/security';
 import { authFetch } from '@/lib/pharma/api-client';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
+import { formatDisplay } from '@/lib/pharma/date-utils';
+import { DatePicker } from '@/components/pharma/date-picker';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
 const CATEGORIES: MedicineCategory[] = ['Antibiotic', 'Painkiller', 'Cardiac', 'Diabetes', 'Dermatology', 'Gastro', 'Respiratory', 'Neurology', 'Ophthalmic', 'Vitamins', 'Antifungal', 'Antiviral', 'Hormonal', 'Other'];
@@ -461,7 +463,7 @@ export function MedicinesView() {
                         </div>
                       )}
                     </td>
-                    <td className="p-3 text-center hidden sm:table-cell text-slate-400 text-[10px]">{med.nearest_expiry || '-'}</td>
+                    <td className="p-3 text-center hidden sm:table-cell text-slate-400 text-[10px]">{formatDisplay(med.nearest_expiry)}</td>
                     <td className="p-3">
                       <div className="flex items-center justify-center gap-1">
                         <button onClick={() => handleOpenEdit(med)} className="p-1.5 bg-slate-800 hover:bg-brand/20 text-slate-300 hover:text-brand rounded cursor-pointer transition-colors">
@@ -544,11 +546,12 @@ export function MedicinesView() {
               </FormField>
               {/* CRITICAL FIELDS — moved up for visibility (expiry + stock are most important) */}
               <FormField label="Nearest Expiry Date *">
-                <input
-                  type="date"
-                  className="form-input border-amber-500/30"
+                <DatePicker
                   value={formData.nearest_expiry || ''}
-                  onChange={e => setFormData({...formData, nearest_expiry: e.target.value})}
+                  onChange={iso => setFormData({...formData, nearest_expiry: iso})}
+                  required
+                  minYear={2025}
+                  maxYear={2035}
                 />
               </FormField>
               <FormField label="Current Stock (packs)">

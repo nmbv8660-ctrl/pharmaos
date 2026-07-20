@@ -32,6 +32,8 @@ import {
   type UploadHistoryEntry
 } from '@/lib/pharma/upload-history';
 import { authFetch } from '@/lib/pharma/api-client';
+import { parseDateInput, formatDisplay, isDateAmbiguous } from '@/lib/pharma/date-utils';
+import { AmbiguousDateBatchDialog, type AmbiguousDateEntry } from '@/components/pharma/date-picker';
 import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 
 type InputTab = 'paste' | 'csv' | 'image';
@@ -39,9 +41,10 @@ type PasteFormat = 'csv' | 'raw';
 
 // ============================================================
 // Helper: normalize expiry date to ISO YYYY-MM-DD
+// Uses new date-utils with ambiguity detection
 // ============================================================
 function normalizeExpiry(dateStr: string): string {
-  const parsed = parseDate(dateStr);
+  const parsed = parseDateInput(dateStr);
   if (parsed.iso) return parsed.iso;
   // Fallback: return original string (store layer will treat as raw)
   return dateStr;
@@ -87,6 +90,9 @@ export function BulkProcessorView() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
+  // DATE AMBIGUITY: tracks items with ambiguous expiry dates (day/month both ≤ 12)
+  const [ambiguousDateEntries, setAmbiguousDateEntries] = useState<AmbiguousDateEntry[]>([]);
+  const [pendingSavePayloads, setPendingSavePayloads] = useState<any[] | null>(null);
 
   // --- Filter state for clickable stat cards ---
   // null = show all; otherwise filter by match_type or status
@@ -360,6 +366,38 @@ export function BulkProcessorView() {
           .map(toSavePayload);
 
         if (cleanPayloads.length > 0) {
+          // ============================================================
+          // DATE AMBIGUITY CHECK: Before saving, detect any items where
+          // the expiry date is ambiguous (both day and month ≤ 12).
+          // If found, show the AmbiguousDateBatchDialog and BLOCK the save
+          // until the user confirms each date.
+          // ============================================================
+          const ambiguousEntries: AmbiguousDateEntry[] = [];
+          cleanPayloads.forEach((payload, idx) => {
+            const dateStr = payload.expiry_date as string;
+            if (dateStr && isDateAmbiguous(dateStr)) {
+              const parsed = parseDateInput(dateStr);
+              if (parsed.day && parsed.month && parsed.year) {
+                ambiguousEntries.push({
+                  rowIndex: idx,
+                  medicineName: payload.medicine_name,
+                  rawDate: dateStr,
+                  day: parsed.day,
+                  month: parsed.month,
+                  year: parsed.year,
+                });
+              }
+            }
+          });
+
+          if (ambiguousEntries.length > 0) {
+            // BLOCK save — show ambiguous date dialog
+            setAmbiguousDateEntries(ambiguousEntries);
+            setPendingSavePayloads(cleanPayloads);
+            setNotice(`⚠️ ${ambiguousEntries.length} item(s) have ambiguous expiry dates (day/month both ≤ 12). Please confirm the correct dates before saving.`);
+            return; // Don't save yet
+          }
+
           const res = await bulkProcessMedicines(cleanPayloads);
           // READ-BACK VERIFICATION: bulkProcessMedicines now re-reads from
           // localStorage and only returns VERIFIED saved/updated counts.
@@ -1568,6 +1606,41 @@ export function BulkProcessorView() {
           )}
         </div>
       )}
+
+      {/* ============================================================ */}
+      {/* DATE AMBIGUITY DIALOG — blocks save until user confirms       */}
+      {/* ============================================================ */}
+      {ambiguousDateEntries.length > 0 && pendingSavePayloads && (
+        <AmbiguousDateBatchDialog
+          entries={ambiguousDateEntries}
+          onResolve={(resolutions) => {
+            // Apply confirmed dates to the pending payloads
+            const updatedPayloads = pendingSavePayloads.map((payload, idx) => {
+              const resolution = resolutions.find(r => r.rowIndex === idx);
+              if (resolution) {
+                return { ...payload, expiry_date: resolution.isoDate };
+              }
+              return payload;
+            });
+            setAmbiguousDateEntries([]);
+            setPendingSavePayloads(null);
+            setNotice(null);
+            // Now save with confirmed dates
+            (async () => {
+              const res = await bulkProcessMedicines(updatedPayloads);
+              setFastAutoSaved({ saved: res.saved, updated: res.updated });
+              if (res.errors.length > 0) {
+                setError(`Save completed with ${res.errors.length} errors. Check console for details.`);
+              }
+            })();
+          }}
+          onCancel={() => {
+            setAmbiguousDateEntries([]);
+            setPendingSavePayloads(null);
+            setNotice('Upload cancelled — ambiguous dates were not confirmed.');
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1753,7 +1826,7 @@ function ResultRow({
         {item.stock_quantity !== null ? item.stock_quantity : <span className="text-red-400">—</span>}
       </td>
       <td className="px-2 py-2 text-slate-300 font-mono text-[11px]">
-        {item.expiry_date || <span className="text-red-400">—</span>}
+        {item.expiry_date ? formatDisplay(item.expiry_date as string) : <span className="text-red-400">—</span>}
       </td>
       <td className="px-2 py-2">{matchBadge}</td>
       <td className="px-2 py-2">{statusBadge}</td>

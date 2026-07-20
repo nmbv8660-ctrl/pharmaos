@@ -12,6 +12,7 @@ import {
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
 import { resizeImageForOCR } from '@/lib/pharma/image-utils';
+import { formatDisplay } from '@/lib/pharma/date-utils';
 import type { Medicine } from '@/lib/pharma/types';
 
 interface ScannedItem {
@@ -587,9 +588,8 @@ export function StockReceivingView() {
                     <div>
                       <label className="block text-[8px] text-slate-500 font-mono uppercase mb-0.5">Expiry</label>
                       <input
-                        type="text"
+                        type="date"
                         className="w-full bg-slate-950 border border-slate-800 text-slate-200 px-1.5 py-1 rounded text-[10px] font-mono focus:outline-none focus:border-brand"
-                        placeholder="YYYY-MM-DD"
                         value={item.expiry_date}
                         onChange={e => handleEditItem(idx, 'expiry_date', e.target.value)}
                       />

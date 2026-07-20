@@ -10,6 +10,7 @@ import {
 import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventoryForActiveBranch as getInventory, invalidateBranchMedsCache } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
+import { formatDisplay } from '@/lib/pharma/date-utils';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
 interface POSBillingProps {
@@ -1292,7 +1293,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                       </div>
                       <div>
                         <div className="text-slate-500">Expiry</div>
-                        <div className="text-slate-200 font-semibold">{batch.expiry_date}</div>
+                        <div className="text-slate-200 font-semibold">{formatDisplay(batch.expiry_date)}</div>
                       </div>
                       <div>
                         <div className="text-slate-500">Price</div>
