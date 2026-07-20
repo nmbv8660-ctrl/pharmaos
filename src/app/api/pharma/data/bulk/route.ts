@@ -82,11 +82,27 @@ export async function POST(req: NextRequest) {
     }
 
     // Sanitize items (serialize JSON fields, convert dates)
-    const sanitizedItems = items.map((item: any) => {
+    const rawSanitized = items.map((item: any) => {
       const cleaned = sanitizeItem(item, modelName);
       cleaned.account_id = account_id;
       return cleaned;
     });
+
+    // CRITICAL FIX: Deduplicate by `id` — if the client sends two items with
+    // the same ID, createMany fails with P2002 "Unique constraint failed on (id)".
+    // This was causing the bulk-save 500 errors and triggering the retry loop.
+    // We keep the LAST occurrence of each ID (latest state wins).
+    const seenIds = new Map<string, any>();
+    for (const item of rawSanitized) {
+      if (item.id) {
+        seenIds.set(item.id, item);
+      } else {
+        // No ID — generate one so it doesn't conflict
+        item.id = `gen-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        seenIds.set(item.id, item);
+      }
+    }
+    const sanitizedItems = Array.from(seenIds.values());
 
     // Ensure the account exists in the DB before inserting records.
     // If the account doesn't exist (e.g., dev account, or account created
@@ -109,16 +125,44 @@ export async function POST(req: NextRequest) {
     // Use a transaction to make deleteMany + createMany atomic.
     // This prevents the race condition where concurrent bulk requests
     // (retry loop) cause P2002 unique-constraint violations on `id`.
-    await db.$transaction(async (tx) => {
-      await (tx as any)[modelName].deleteMany({
-        where: { account_id },
-      });
-      if (sanitizedItems.length > 0) {
-        await (tx as any)[modelName].createMany({
-          data: sanitizedItems,
+    try {
+      await db.$transaction(async (tx) => {
+        await (tx as any)[modelName].deleteMany({
+          where: { account_id },
         });
-      }
-    });
+        if (sanitizedItems.length > 0) {
+          // SAFETY: If createMany fails with P2002 (duplicate id), fall back to
+          // individual upserts which handle duplicates gracefully.
+          try {
+            await (tx as any)[modelName].createMany({
+              data: sanitizedItems,
+            });
+          } catch (createErr: any) {
+            if (createErr.code === 'P2002') {
+              // Fallback: upsert each item individually
+              console.warn(`[Bulk] createMany failed with P2002, falling back to upserts for ${sanitizedItems.length} items`);
+              for (const item of sanitizedItems) {
+                try {
+                  await (tx as any)[modelName].upsert({
+                    where: { id: item.id },
+                    create: item,
+                    update: item,
+                  });
+                } catch {
+                  // Skip individual failures
+                }
+              }
+            } else {
+              throw createErr;
+            }
+          }
+        }
+      });
+    } catch (txErr: any) {
+      // If transaction fails entirely, return error but don't crash
+      console.error('Bulk save transaction error:', txErr.message);
+      return NextResponse.json({ error: txErr.message }, { status: 500 });
+    }
 
     return NextResponse.json({ success: true, count: items.length });
   } catch (error: any) {

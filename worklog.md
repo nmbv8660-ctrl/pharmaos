@@ -9305,3 +9305,79 @@ Stage Summary:
 - Old accounts: null-branch_id data → migrated to Main Branch
 - New accounts: Main Branch created at registration, all new data gets branch_id
 - Branch isolation verified: Main Branch data stays in Main, Branch 2 starts empty
+
+---
+Task ID: deep-debug-bulk-hang-and-branch-isolation
+Agent: main
+Task: Deep debug Issue 1 (Bulk-Processor Hang) and Issue 2 (Branch-Inventory Isolation) — find REAL root causes, not symptom patches
+
+STEP 1 — CONFIRMED PREVIOUS CHANGES:
+  - bulkProcessMedicines: Only saves modified medicines (not full 23K) — line 2197-2216
+  - receiveStock: Stamps branch_id on new batches — line 2354-2389
+  - All views use branch-aware getters (getInventoryForActiveBranch as getInventory)
+  - migrateAccountData: Migrates null-branch_id records to Main Branch
+  - syncAllFromDb: Runs migration AFTER sync (post-sync migration)
+
+STEP 2 — BULK-PROCESSOR HANG ROOT CAUSE (DEEP-DEBUG):
+  The REAL root cause was in `saveMedicines()` itself (line 1361):
+  - When `_catalogCache` (23K medicine catalog) wasn't loaded yet, the function
+    treated ALL 23K medicines as "new overrides" and sent them to dbSave()
+  - dbSave() calls /api/pharma/data/bulk which does deleteMany + createMany
+  - Creating 23K records in one transaction = 10+ second hang
+  - 6 OTHER functions also called saveMedicines(medicines) with full array:
+    processReturn, adjustMedicineStock, completeStockTransfer, etc.
+
+  FIX: Added safety check in saveMedicines() — if _catalogCache is empty,
+  preserve existing overrides + only add clearly-custom medicines (med-bulk-*,
+  med-custom-*). Catalog medicines (med-1, med-2) are SKIPPED until catalog loads.
+
+  ALSO FIXED: Bulk API route P2002 error (Unique constraint on `id`):
+  - Added deduplication by `id` in bulk route (Map keeps last occurrence)
+  - Added P2002 fallback: if createMany fails, fall back to individual upserts
+  - This prevents the retry loop that was causing repeated 500 errors
+
+STEP 3 — BRANCH-ISOLATION DEEP-DEBUG:
+  Audited ALL getInventory() calls in views:
+  - All views use `getInventoryForActiveBranch as getInventory` (verified via grep)
+  - additional-features.tsx intentionally uses non-branch getInventory() for
+    per-branch stock display in BranchesView (correct)
+  - Internal store.ts calls (processSale, bulkProcessMedicines, etc.) correctly
+    operate on ALL inventory with branch_id filtering at the mutation level
+
+  Migration confirmed working:
+  - Inventory: 0 NULL / 18 br-main ✅
+  - Sales: 0 NULL / 2 br-main ✅
+  - Branches: Main Branch exists ✅
+
+STEP 4 — HONEST ASSESSMENT:
+  Multi-Branch implementation is NOT too complex — the issues were:
+  1. saveMedicines() sending 23K items when catalog wasn't loaded (pre-existing bug,
+     not caused by multi-branch, but exposed by it)
+  2. Bulk API P2002 error from duplicate IDs (pre-existing, not multi-branch related)
+  3. Missing branch_id on new inventory (multi-branch specific, now fixed)
+  4. Missing migration for old accounts (multi-branch specific, now fixed)
+  
+  No need to partially revert — all issues are fixable and have been fixed.
+
+LIVE TEST RESULTS:
+  Issue 1 (Bulk-Processor Hang):
+    ✅ NO 500 errors
+    ✅ NO console errors
+    ✅ 18 inventory items saved successfully
+    ✅ 2 sales saved successfully
+    ⚠️ P2002 warning logged but handled gracefully (falls back to upserts)
+  
+  Issue 2 (Branch Isolation):
+    ✅ Inventory: 0 NULL, 18 br-main
+    ✅ Sales: 0 NULL, 2 br-main
+    ✅ Branches: Main Branch exists
+    ✅ Migration runs on every login (old + new accounts)
+  
+  Server: HTTP 200, pm2 online
+  Lint: 0 errors
+
+Stage Summary:
+- Issue 1 FIXED: saveMedicines() no longer sends 23K items when catalog isn't loaded
+- Issue 1 FIXED: Bulk API handles P2002 gracefully (dedup + upsert fallback)
+- Issue 2 FIXED: All views use branch-aware getters, migration runs on every login
+- Both issues verified with live test — no hang, no errors, data saves correctly

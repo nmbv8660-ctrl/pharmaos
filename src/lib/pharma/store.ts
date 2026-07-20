@@ -1363,6 +1363,31 @@ export function saveMedicines(data: Medicine[]): void {
   // PERF FIX: Use shallow field-by-field comparison instead of JSON.stringify
   // (JSON.stringify on 23K medicines takes 100-500ms; shallow diff is <10ms).
   const baseCatalog = _catalogCache || [];
+
+  // CRITICAL HANG FIX: If catalog cache isn't loaded yet, DON'T treat all 23K
+  // medicines as "new overrides" — that would send 23K items to dbSave() →
+  // massive deleteMany+createMany transaction → 10+ second UI hang.
+  // Instead, preserve existing overrides + only add clearly-custom medicines.
+  if (baseCatalog.length === 0) {
+    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+    const existingMap = new Map(existingOverrides.map(m => [m.id, m]));
+    // Only keep medicines that already had overrides OR are clearly custom
+    // (IDs like 'med-bulk-...', 'med-custom-...' — NOT catalog IDs like 'med-1')
+    for (const m of data) {
+      if (existingMap.has(m.id)) {
+        existingMap.set(m.id, m); // Update existing override
+      } else if (m.id.startsWith('med-bulk-') || m.id.startsWith('med-custom-')) {
+        existingMap.set(m.id, m); // New custom medicine
+      }
+      // Catalog medicines (med-1, med-2, etc.) are SKIPPED — they'll be diffed
+      // properly once the catalog loads.
+    }
+    const allOverrides = Array.from(existingMap.values());
+    write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    dbSave('medicines', allOverrides).catch(() => {});
+    return;
+  }
+
   const globalMap = new Map(baseCatalog.map(m => [m.id, m]));
   const overrides = data.filter(m => {
     const g = globalMap.get(m.id);
