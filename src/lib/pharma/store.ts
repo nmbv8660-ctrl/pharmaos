@@ -1076,6 +1076,94 @@ export function migrateAccountData(accountId: string): void {
   } catch {
     // Non-fatal — integrity check is best-effort
   }
+
+  // ============================================================
+  // 5. MULTI-BRANCH MIGRATION (applies to ALL accounts — old & new)
+  //
+  // PROBLEM: Pre-multi-branch accounts have inventory/sales/returns/expenses
+  // with `branch_id = null/undefined`. When a user creates a NEW branch
+  // (Branch 2), this old data should NOT appear in Branch 2 — it belongs
+  // to the Main Branch.
+  //
+  // Without migration:
+  //   - Old data (branch_id=null) is INVISIBLE in Main Branch view
+  //     (because null !== 'br-main')
+  //   - Old data is correctly EXCLUDED from Branch 2 (null !== 'br-2')
+  //   - This means the user's existing data "disappears" when multi-branch
+  //     is enabled — very confusing!
+  //
+  // FIX: Assign ALL null-branch_id records to the Main Branch's branch_id.
+  // This ensures:
+  //   - Old data shows in Main Branch (br-main === br-main) ✅
+  //   - Old data does NOT show in Branch 2 (br-main !== br-2) ✅
+  //   - New data created in Branch 2 stays in Branch 2 ✅
+  //
+  // This migration is IDEMPOTENT — safe to run on every login.
+  // ============================================================
+  try {
+    // Get the Main Branch ID (create branches array if missing)
+    let branchesRaw = ls.getItem(`po_${accountId}_branches`);
+    let branches: Branch[] = branchesRaw ? JSON.parse(branchesRaw) : [];
+    let mainBranchId = 'br-main';
+
+    if (branches.length === 0) {
+      // Old account with no branches — create Main Branch
+      mainBranchId = 'br-main';
+      branches = [{
+        id: mainBranchId,
+        name: 'Main Branch',
+        address: '',
+        city: '',
+        phone: '',
+        manager_name: '',
+        is_active: true,
+        is_main: true,
+      }];
+      ls.setItem(`po_${accountId}_branches`, JSON.stringify(branches));
+      dbSave('branches', branches).catch(() => {});
+    } else {
+      // Find the main branch
+      const mainBranch = branches.find(b => b.is_main) || branches[0];
+      mainBranchId = mainBranch.id;
+    }
+
+    // Migrate null-branch_id records to mainBranchId for ALL data types
+    const dataTypesToMigrate = [
+      DATA_KEYS.INVENTORY,
+      DATA_KEYS.SALES,
+      DATA_KEYS.RETURNS,
+      DATA_KEYS.EXPENSES,
+    ];
+
+    for (const key of dataTypesToMigrate) {
+      const raw = ls.getItem(`po_${accountId}_${key}`);
+      if (!raw) continue;
+      try {
+        const records = JSON.parse(raw);
+        if (!Array.isArray(records)) continue;
+
+        let modified = false;
+        for (const record of records) {
+          if (!record.branch_id || record.branch_id === '' || record.branch_id === 'undefined') {
+            record.branch_id = mainBranchId;
+            modified = true;
+          }
+        }
+
+        if (modified) {
+          ls.setItem(`po_${accountId}_${key}`, JSON.stringify(records));
+          // Sync to DB (fire-and-forget)
+          dbSave(key === DATA_KEYS.INVENTORY ? 'inventory' :
+                 key === DATA_KEYS.SALES ? 'sales' :
+                 key === DATA_KEYS.RETURNS ? 'returns' : 'expenses', records).catch(() => {});
+        }
+      } catch {
+        // Non-fatal — corrupted data, skip
+      }
+    }
+  } catch {
+    // Non-fatal — migration is best-effort
+  }
 }
 
 // Reset DB (dev utility) — clears everything
@@ -1223,6 +1311,20 @@ export async function syncAllFromDb(): Promise<void> {
     }
   });
   await Promise.all(promises);
+
+  // ============================================================
+  // POST-SYNC MIGRATION: After DB sync (which may bring in null-branch_id
+  // records from old accounts), run the branch migration to assign all
+  // null-branch_id records to the Main Branch.
+  //
+  // This ensures that even if the DB has stale data (from before multi-branch),
+  // it gets properly migrated to the Main Branch on every login.
+  // ============================================================
+  try {
+    migrateAccountData(acctId);
+  } catch {
+    // Non-fatal
+  }
 }
 
 /**

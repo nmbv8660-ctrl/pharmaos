@@ -9237,3 +9237,71 @@ Stage Summary:
 - Issue 2 (Inventory Branch-Isolation) FIXED — all views use branch-aware getters, new inventory stamped with branch_id
 - Verified: Main Branch data stays in Main Branch, Branch 2 starts empty, no cross-branch leakage
 - All 7 views audited and updated: ai-agents, ai-features, store-manager, operations, stock-receiving, additional-features, dashboard
+
+---
+Task ID: apply-updates-to-all-accounts
+Agent: main
+Task: Apply multi-branch updates to ALL accounts (old + new) — ensure migration runs on every login
+
+ROOT CAUSE:
+  Old accounts (created before multi-branch) have inventory/sales/returns/expenses
+  with `branch_id = null/undefined`. When a user creates a NEW branch (Branch 2),
+  this old data would:
+  - Be INVISIBLE in Main Branch view (null !== 'br-main')
+  - Be correctly EXCLUDED from Branch 2 (null !== 'br-2')
+  - This means existing data "disappears" when multi-branch is enabled
+
+  Also, `syncAllFromDb()` runs AFTER `migrateAccountData()` on login, and it
+  fetches DB data (which has null branch_id for old accounts) → OVERWRITES the
+  migrated local data → migration was being undone.
+
+FIX APPLIED:
+  1. Added Section 5 to `migrateAccountData()` — MULTI-BRANCH MIGRATION:
+     - If account has NO branches → create Main Branch (id='br-main')
+     - If account HAS branches → find the Main Branch ID
+     - Migrate ALL null-branch_id records (inventory, sales, returns, expenses)
+       to the Main Branch's branch_id
+     - Sync migrated data to DB (fire-and-forget)
+     - IDEMPOTENT — safe to run on every login
+
+  2. Added POST-SYNC MIGRATION to `syncAllFromDb()`:
+     - After fetching DB data and writing to localStorage, runs `migrateAccountData()`
+     - This ensures that even if DB brings in null-branch_id records, they get
+       properly migrated to Main Branch
+     - Fixes the "migration undone by sync" bug
+
+  3. New accounts: `seedAccountData()` already creates Main Branch with id='br-main'
+     on registration (verified working).
+
+LIVE TEST RESULTS — OLD ACCOUNT (Dev John):
+  BEFORE migration:
+    - Inventory: 18 items with NULL branch_id
+    - Sales: 2 items with NULL branch_id
+    - Branches: 0
+  
+  AFTER migration (post-sync):
+    - Inventory: 0 items with NULL branch_id ✅, 18 items with br-main ✅
+    - Sales: 0 items with NULL branch_id ✅, 2 items with br-main ✅
+    - Branches: Main Branch created ✅
+  
+  Branch isolation test:
+    - Branch 2 inventory: 0 (NO LEAK from Main!) ✅
+    - Main Branch inventory: 18 (preserved) ✅
+    - Branch 2 sales: 0 (NO LEAK) ✅
+    - Main Branch sales: 2 (preserved) ✅
+
+LIVE TEST RESULTS — NEW ACCOUNT (fresh registration):
+  - Account created: acct-83pawz1xfn9d2 ✅
+  - Main Branch exists from day one (id='br-main') ✅
+  - Inventory/sales arrays initialized empty ✅
+  - Added Branch 2 → both branches exist ✅
+
+  Console: 0 errors
+  Server: HTTP 200, pm2 online (4m uptime)
+
+Stage Summary:
+- Migration runs on EVERY LOGIN for ALL accounts (old + new)
+- Post-sync migration ensures DB data doesn't undo the migration
+- Old accounts: null-branch_id data → migrated to Main Branch
+- New accounts: Main Branch created at registration, all new data gets branch_id
+- Branch isolation verified: Main Branch data stays in Main, Branch 2 starts empty
