@@ -360,7 +360,7 @@ export function BulkProcessorView() {
           .map(toSavePayload);
 
         if (cleanPayloads.length > 0) {
-          const res = bulkProcessMedicines(cleanPayloads);
+          const res = await bulkProcessMedicines(cleanPayloads);
           // READ-BACK VERIFICATION: bulkProcessMedicines now re-reads from
           // localStorage and only returns VERIFIED saved/updated counts.
           // If res.saved < cleanPayloads.length, some items failed to persist
@@ -436,7 +436,7 @@ export function BulkProcessorView() {
   };
 
   // Save approved items to the store
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!summary) return;
     if (selectedIndices.size === 0) {
       setError('Koi items approved nahi. Pehle checkboxes check karein ya "Approve All Clean" use karein.');
@@ -472,7 +472,7 @@ export function BulkProcessorView() {
       const preview = saveProcessedItems(summary, selectedIndices);
       void preview; // kept for potential future UX use
 
-      const res = bulkProcessMedicines(toSave);
+      const res = await bulkProcessMedicines(toSave);
       setSaveResult(res);
 
       // HONEST error handling: bulkProcessMedicines now returns VERIFIED counts

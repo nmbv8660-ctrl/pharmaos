@@ -2038,14 +2038,14 @@ export function getActiveSeller(): Seller | null {
 // account. If found, it treats the item as an UPDATE instead.
 // ALSO: No medicine is ever created with price=0 or stock=0 — items with
 // invalid data are rejected with an error, never silently written.
-export function bulkProcessMedicines(items: Array<{
+export async function bulkProcessMedicines(items: Array<{
   medicine_name: string;
   price: number;
   stock_quantity: number;
   expiry_date: string;
   match_type: 'new' | 'update';
   matched_medicine_id?: string;
-}>): { saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] } {
+}>): Promise<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] }> {
   const medicines = getMedicines();
   const inventory = getInventory();
   const errors: string[] = [];
@@ -2057,7 +2057,19 @@ export function bulkProcessMedicines(items: Array<{
   // Track medicines created in THIS batch to prevent intra-batch duplicates
   const createdInThisBatch = new Map<string, string>(); // normalized name → medicine ID
 
-  for (const item of items) {
+  // ISSUE C FIX: Process in chunks + yield to UI thread so the rest of the
+  // app stays responsive during bulk processing. Without this, processing 100+
+  // items blocks the main thread for several seconds, freezing the UI.
+  const CHUNK_SIZE = 25;
+  for (let idx = 0; idx < items.length; idx++) {
+    const item = items[idx];
+
+    // Yield to UI thread every CHUNK_SIZE items — lets the browser repaint
+    // and handle user interactions (clicks, navigation) during bulk processing
+    if (idx > 0 && idx % CHUNK_SIZE === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+
     try {
       // VALIDATION: Reject items with invalid data — NEVER create broken records
       if (!item.medicine_name || item.medicine_name.trim().length === 0) {
@@ -3188,6 +3200,63 @@ export function getExpensesForActiveBranch(): Expense[] {
 }
 export function getReturnsForActiveBranch(): Return[] {
   return filterByBranch<Return>(getReturns());
+}
+
+/**
+ * Branch-aware medicines — returns the FULL medicine catalog but with
+ * `total_stock` recalculated to reflect ONLY the active branch's inventory.
+ *
+ * ROOT CAUSE of "same products in different branches" bug:
+ * getMedicines() returns the global catalog with account-wide total_stock
+ * (sum of ALL inventory across ALL branches). This meant Branch 2 showed
+ * Main Branch's stock as "available".
+ *
+ * FIX: This function clones each medicine and sets total_stock = sum of
+ * inventory batches in the ACTIVE branch only. Medicines with 0 stock in
+ * the active branch still appear (they're catalog items) but show stock=0.
+ *
+ * Also recalculates nearest_expiry from branch-specific batches (FEFO).
+ */
+export function getMedicinesForActiveBranch(): Medicine[] {
+  const allMeds = getMedicines();
+  const bid = getBranchFilter();
+
+  // "All Branches" mode — return medicines with account-wide stock (original behavior)
+  if (!bid) return allMeds;
+
+  // Branch-specific mode — recalculate total_stock from branch inventory only
+  const branchInventory = getInventory().filter(inv => (inv.branch_id || null) === bid);
+
+  // Build a map: medicine_id → { totalPacks, nearestExpiry }
+  const branchStockMap = new Map<string, { totalPacks: number; nearestExpiry: string | undefined }>();
+  for (const inv of branchInventory) {
+    const existing = branchStockMap.get(inv.medicine_id) || { totalPacks: 0, nearestExpiry: undefined as string | undefined };
+    existing.totalPacks += inv.quantity;
+    // Track nearest expiry (FEFO)
+    if (inv.expiry_date && inv.quantity > 0) {
+      if (!existing.nearestExpiry || new Date(inv.expiry_date) < new Date(existing.nearestExpiry)) {
+        existing.nearestExpiry = inv.expiry_date;
+      }
+    }
+    branchStockMap.set(inv.medicine_id, existing);
+  }
+
+  // Clone medicines with branch-specific stock
+  return allMeds.map(med => {
+    const branchStock = branchStockMap.get(med.id);
+    if (branchStock) {
+      return {
+        ...med,
+        total_stock: branchStock.totalPacks,
+        nearest_expiry: branchStock.nearestExpiry || med.nearest_expiry,
+      };
+    }
+    // Medicine has NO stock in this branch — show 0
+    return {
+      ...med,
+      total_stock: 0,
+    };
+  });
 }
 
 /** Branch-aware inventory summary — mirrors getInventorySummary but filtered. */

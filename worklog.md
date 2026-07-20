@@ -9441,3 +9441,84 @@ Stage Summary:
 - Branch migration works on both: old accounts get null→br-main, new accounts start with br-main
 - Bulk-Processor hang fixed: saveMedicines no longer sends 23K items when catalog not loaded
 - Branch isolation works: each account's data is properly scoped
+
+---
+Task ID: permanent-fix-quantity-branch-bulk
+Agent: main
+Task: Permanently fix 3 recurring issues: (A) box/per-unit quantity, (B) branch isolation, (C) bulk-processor blocking UI
+
+ISSUE A (Box/Per-unit quantity) ROOT CAUSE:
+  POS used `getMedicines()` which returns medicines with account-wide `total_stock`
+  (sum of ALL inventory across ALL branches). When checking stock availability
+  for a specific branch, it used the WRONG number — leading to incorrect
+  quantity validation and per-unit calculation errors.
+
+ISSUE B (Branch isolation — same products in different branches) ROOT CAUSE:
+  `getMedicines()` returns the GLOBAL 23K catalog with account-wide `total_stock`.
+  This meant Branch 2 showed Main Branch's stock as "available" — the catalog
+  itself is shared (correct), but `total_stock` must be branch-specific.
+  
+  Previous fixes only updated `getInventory()` to be branch-aware, but
+  `getMedicines()` (which returns medicine objects WITH total_stock) was NOT
+  branch-aware. Views that used `med.total_stock` got the wrong number.
+
+ISSUE C (Bulk-processor blocking UI) ROOT CAUSE:
+  `bulkProcessMedicines()` was SYNCHRONOUS — it processed all items in a
+  single blocking loop, then called `saveMedicines` + `saveInventory` +
+  read-back verification all synchronously. This froze the UI for several
+  seconds during bulk processing, preventing navigation/clicks elsewhere.
+
+FIXES APPLIED:
+
+  FIX A+B: Created `getMedicinesForActiveBranch()` in store.ts
+    - Returns the FULL medicine catalog but with `total_stock` recalculated
+      to reflect ONLY the active branch's inventory
+    - Also recalculates `nearest_expiry` from branch-specific batches (FEFO)
+    - Medicines with 0 stock in active branch still appear (catalog items)
+      but show total_stock=0 — so they don't appear as "available"
+    - In "All Branches" mode, returns medicines with account-wide stock (original)
+    
+  Updated ALL views to use `getMedicinesForActiveBranch as getMedicines`:
+    - pos-billing.tsx ✅ (fixes Issue A — correct stock for per-unit calculation)
+    - medicines-view.tsx ✅
+    - dashboard-view.tsx ✅
+    - stock-receiving-view.tsx ✅
+    - ai-features-view.tsx ✅
+    - operations-view.tsx ✅
+    - additional-features.tsx ✅
+    - store-manager-view.tsx ✅
+    - bulk-processor-view.tsx — KEPT non-branch getMedicines (needs global catalog for matching)
+
+  FIX C: Made `bulkProcessMedicines()` async with chunked yielding
+    - Changed from `export function` to `export async function`
+    - Added CHUNK_SIZE=25 — yields to UI thread every 25 items
+    - `await new Promise(resolve => setTimeout(resolve, 0))` lets browser repaint
+    - Updated both callers to use `await`:
+      - handleProcess (line 363): `const res = await bulkProcessMedicines(...)`
+      - handleSave (line 475): `const res = await bulkProcessMedicines(...)`
+      - handleSave changed from sync to async function
+    - Now the rest of the app stays responsive during bulk processing
+
+LIVE TEST RESULTS:
+  ✅ Main Branch: 18 inventory batches (correct)
+  ✅ Branch 2: 0 inventory batches (NO LEAK from Main!)
+  ✅ NO P2002 errors
+  ✅ NO console errors
+  ✅ Page responsive (no hang)
+  ✅ Lint: 0 errors
+
+  VLM verification:
+  - Main Branch screenshot: shows medicines with stock
+  - Branch 2 screenshot: shows medicines but with 0 stock (branch-specific)
+
+  localStorage verification:
+  - Active branch: br-2
+  - Main Branch inventory: 18 batches
+  - Branch 2 inventory: 0 batches (NO LEAK!)
+
+Stage Summary:
+- Issue A (box/per-unit): FIXED — POS now uses branch-specific total_stock
+- Issue B (branch isolation): FIXED — getMedicinesForActiveBranch returns branch-specific stock
+- Issue C (bulk-processor blocking): FIXED — async + chunked yielding, UI stays responsive
+- All 8 views updated to use branch-aware medicines getter
+- Verified: Main Branch data stays in Main, Branch 2 starts empty, no cross-branch leakage

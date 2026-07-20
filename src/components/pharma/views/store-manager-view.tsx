@@ -12,7 +12,7 @@ import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
 import { isAMCActive } from '@/lib/pharma/security';
 import {
-  getSalesForActiveBranch as getSales, getMedicines, getExpensesForActiveBranch as getExpenses, getSellersForActiveBranch as getSellers,
+  getSalesForActiveBranch as getSales, getMedicinesForActiveBranch as getMedicines, getExpensesForActiveBranch as getExpenses, getSellersForActiveBranch as getSellers,
   getReturnsForActiveBranch as getReturns, getExpiryAlerts, getProfile, getInventoryForActiveBranch as getInventory, getInventorySummaryForActiveBranch as getInventorySummary
 } from '@/lib/pharma/store';
 

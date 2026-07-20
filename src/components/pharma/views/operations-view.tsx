@@ -9,7 +9,7 @@ import {
   ShoppingBag, Package, AlertTriangle, CheckCircle, Upload
 } from 'lucide-react';
 import {
-  getMedicines, getSalesForActiveBranch as getSales, getSuppliers, saveSuppliers,
+  getMedicinesForActiveBranch as getMedicines, getSalesForActiveBranch as getSales, getSuppliers, saveSuppliers,
   getPatients, savePatients, getPrescriptions, savePrescriptions,
   getExpensesForActiveBranch as getExpenses, saveExpenses, getInventoryForActiveBranch as getInventory, getProfile, saveProfile,
   exportAllData, importAllData

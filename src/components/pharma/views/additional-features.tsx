@@ -11,7 +11,7 @@ import {
   Edit, Wallet, Printer
 } from 'lucide-react';
 import {
-  getMedicines, getSalesForActiveBranch as getSales, getReturnsForActiveBranch as getReturns, processReturn,
+  getMedicinesForActiveBranch as getMedicines, getSalesForActiveBranch as getSales, getReturnsForActiveBranch as getReturns, processReturn,
   getSupplierPayments, addSupplierPayment, getSupplierPurchases, addSupplierPurchase,
   getSupplierOutstanding, getSuppliers,
   getBranches, saveBranches, getActiveBranch, setActiveBranchId, getActiveBranchId,

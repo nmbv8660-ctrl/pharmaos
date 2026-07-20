@@ -8,7 +8,7 @@ import {
   Clock, DollarSign, Activity, Download, Monitor, Phone,
   CheckCircle, Building2
 } from 'lucide-react';
-import { getSalesForActiveBranch as getSales, getMedicines, getInventoryForActiveBranch as getInventory, getExpensesForActiveBranch as getExpenses, getProfile, getInventorySummaryForActiveBranch as getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount, getActiveBranchLabel } from '@/lib/pharma/store';
+import { getSalesForActiveBranch as getSales, getMedicinesForActiveBranch as getMedicines, getInventoryForActiveBranch as getInventory, getExpensesForActiveBranch as getExpenses, getProfile, getInventorySummaryForActiveBranch as getInventorySummary, getTotalUdhaarOutstanding, getPendingReorderDraftsCount, getAutoReorderDrafts, getRefillsDueWithin, markRefillReminderSent, getLatestDailyReport, markReportViewed, getUnviewedReportsCount, getActiveBranchLabel } from '@/lib/pharma/store';
 import { getLicenseDaysRemaining, isLicenseExpiringSoon, getTrialDaysRemaining, getAccountPlan } from '@/lib/pharma/pricing';
 import { usePWAInstall } from '@/lib/pharma/use-pwa-install';
 import type { Sale, Medicine, Inventory, AppRoute } from '@/lib/pharma/types';
