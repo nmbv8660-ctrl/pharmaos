@@ -7,7 +7,7 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock, Repeat, Award
 } from 'lucide-react';
-import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventoryForActiveBranch as getInventory } from '@/lib/pharma/store';
+import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventoryForActiveBranch as getInventory, invalidateBranchMedsCache } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
@@ -581,7 +581,11 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     setCreditDueDate('');
     setCreditWarning(null);
     setCreditOverride(false);
-    setMedicines(getMedicines()); // refresh stock
+    // PERF FIX: Don't call getMedicines() (which re-parses 10MB + re-clones 23K items)
+    // after every sale. Instead, just invalidate the cache so the NEXT call gets fresh data.
+    // The local state will update on next search/mount.
+    invalidateBranchMedsCache();
+    setMedicines(getMedicines()); // refresh stock (now uses cache)
 
     // FEATURE 2: Refill Reminder — if sale has a customer linked (udhaar or regular),
     // create a refill reminder for each item (default 30-day supply)

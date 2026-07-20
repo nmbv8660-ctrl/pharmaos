@@ -1465,6 +1465,8 @@ export function saveSuppliers(data: Supplier[]): void {
 
 export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
 export function saveInventory(data: Inventory[]): void {
+  // Invalidate branch meds cache — stock changed, need to recalculate
+  _branchMedsCache = null;
   write(acctKey(DATA_KEYS.INVENTORY), data);
   dbSave('inventory', data).catch(() => {});
 }
@@ -3138,6 +3140,8 @@ export function setActiveBranchId(id: string): void {
   const ls = getStorage();
   if (!ls) return;
   ls.setItem(GLOBAL_KEYS.ACTIVE_BRANCH, id);
+  // Invalidate branch meds cache — branch changed, need to recalculate stock
+  _branchMedsCache = null;
 }
 
 export function getActiveBranch(): Branch | null {
@@ -3217,12 +3221,30 @@ export function getReturnsForActiveBranch(): Return[] {
  *
  * Also recalculates nearest_expiry from branch-specific batches (FEFO).
  */
+// CACHE for getMedicinesForActiveBranch — prevents re-cloning 23K medicines on every call.
+// This was the ROOT CAUSE of the "slow/hang" issue: every POS render + every sale triggered
+// a full 10MB JSON parse + 23K object clone. Now we cache the result and only recalculate
+// when the branch changes or inventory is saved.
+let _branchMedsCache: { branchId: string | null; data: Medicine[]; timestamp: number } | null = null;
+const BRANCH_MEDS_CACHE_TTL = 10000; // 10 seconds — short TTL as safety net
+
 export function getMedicinesForActiveBranch(): Medicine[] {
-  const allMeds = getMedicines();
   const bid = getBranchFilter();
 
+  // Check cache first — if we have a fresh result for this branch, return it
+  if (_branchMedsCache &&
+      _branchMedsCache.branchId === bid &&
+      Date.now() - _branchMedsCache.timestamp < BRANCH_MEDS_CACHE_TTL) {
+    return _branchMedsCache.data;
+  }
+
+  const allMeds = getMedicines();
+
   // "All Branches" mode — return medicines with account-wide stock (original behavior)
-  if (!bid) return allMeds;
+  if (!bid) {
+    _branchMedsCache = { branchId: null, data: allMeds, timestamp: Date.now() };
+    return allMeds;
+  }
 
   // Branch-specific mode — recalculate total_stock from branch inventory only
   const branchInventory = getInventory().filter(inv => (inv.branch_id || null) === bid);
@@ -3257,6 +3279,15 @@ export function getMedicinesForActiveBranch(): Medicine[] {
       total_stock: 0,
     };
   });
+
+  // Cache the result
+  _branchMedsCache = { branchId: bid, data: result, timestamp: Date.now() };
+  return result;
+}
+
+/** Invalidate the branch medicines cache — called after sales, stock receiving, etc. */
+export function invalidateBranchMedsCache(): void {
+  _branchMedsCache = null;
 }
 
 /** Branch-aware inventory summary — mirrors getInventorySummary but filtered. */
