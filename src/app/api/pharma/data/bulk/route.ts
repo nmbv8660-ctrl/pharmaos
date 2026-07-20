@@ -85,20 +85,25 @@ export async function POST(req: NextRequest) {
     const rawSanitized = items.map((item: any) => {
       const cleaned = sanitizeItem(item, modelName);
       cleaned.account_id = account_id;
+      // ROOT CAUSE FIX for P2002: The `id` field is a GLOBAL primary key in the DB.
+      // Client generates generic IDs like 'br-main', 'med-1', 'inv-001' which are
+      // NOT unique across accounts. When account A saves id='br-main' and account B
+      // tries to save id='br-main', P2002 fires.
+      // FIX: Prefix the id with account_id to make it globally unique in the DB.
+      // The GET route strips this prefix before returning data to the client.
+      if (cleaned.id && !cleaned.id.startsWith(`${account_id}_`)) {
+        cleaned.id = `${account_id}_${cleaned.id}`;
+      }
       return cleaned;
     });
 
-    // CRITICAL FIX: Deduplicate by `id` — if the client sends two items with
-    // the same ID, createMany fails with P2002 "Unique constraint failed on (id)".
-    // This was causing the bulk-save 500 errors and triggering the retry loop.
-    // We keep the LAST occurrence of each ID (latest state wins).
+    // Deduplicate by `id` (after prefixing, so IDs are now account-specific)
     const seenIds = new Map<string, any>();
     for (const item of rawSanitized) {
       if (item.id) {
         seenIds.set(item.id, item);
       } else {
-        // No ID — generate one so it doesn't conflict
-        item.id = `gen-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        item.id = `${account_id}_gen-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         seenIds.set(item.id, item);
       }
     }
@@ -139,8 +144,11 @@ export async function POST(req: NextRequest) {
             });
           } catch (createErr: any) {
             if (createErr.code === 'P2002') {
+              // ROOT CAUSE DEBUG: Log which type and IDs are conflicting
+              const ids = sanitizedItems.map((i: any) => i.id);
+              const dupIds = ids.filter((id: string, idx: number) => ids.indexOf(id) !== idx);
+              console.warn(`[Bulk] P2002 on type="${type}" model="${modelName}" account="${account_id}" — ${sanitizedItems.length} items, dupIds in batch: [${dupIds.join(',')}]`);
               // Fallback: upsert each item individually
-              console.warn(`[Bulk] createMany failed with P2002, falling back to upserts for ${sanitizedItems.length} items`);
               for (const item of sanitizedItems) {
                 try {
                   await (tx as any)[modelName].upsert({

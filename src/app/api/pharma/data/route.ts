@@ -60,6 +60,13 @@ export async function GET(req: NextRequest) {
     const jsonFields = JSON_FIELDS[modelName] || [];
     const data = records.map((r: any) => {
       const out = { ...r };
+      // ROOT CAUSE FIX for P2002: Strip the account_id prefix from `id` that was
+      // added by the bulk route. This restores the original client-side ID
+      // (e.g., 'acct-dev-john-0001_br-main' → 'br-main').
+      const prefix = `${accountId}_`;
+      if (out.id && typeof out.id === 'string' && out.id.startsWith(prefix)) {
+        out.id = out.id.slice(prefix.length);
+      }
       for (const f of jsonFields) {
         if (out[f] && typeof out[f] === 'string') {
           try { out[f] = JSON.parse(out[f]); } catch { /* keep as string */ }

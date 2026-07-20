@@ -130,6 +130,14 @@ const MAX_RETRIES = 3;
 const _dbCache: Map<string, { data: any; timestamp: number }> = new Map();
 const DB_CACHE_TTL = 30000; // 30 seconds — refresh from DB after this
 
+// PER-TYPE LOCK: Prevents concurrent dbSave calls for the SAME data type.
+// ROOT CAUSE OF P2002: syncAllFromDb calls dbSave('inventory', data1) AND
+// migrateAccountData calls dbSave('inventory', data2) at the same time.
+// Both do deleteMany + createMany with the SAME IDs → P2002 Unique constraint.
+// This lock serializes them: the second call WAITS for the first to finish,
+// then runs with the LATEST data (which includes the migration changes).
+const _dbSaveLocks: Map<string, Promise<boolean>> = new Map();
+
 // Pending sync queue — stores failed dbSave operations for retry
 interface PendingSyncEntry {
   type: string;
@@ -222,11 +230,38 @@ async function dbGet<T>(type: string): Promise<T[] | null> {
  * - On failure, adds to pending-sync queue for later retry
  * - On success, removes from pending queue if it was there
  * - Logs all failures to console.warn for visibility
+ *
+ * PER-TYPE LOCK: If a dbSave for the same type is already in progress,
+ * this call WAITS for it to finish before starting. This prevents the
+ * P2002 "Unique constraint on (id)" error caused by two concurrent
+ * deleteMany+createMany transactions with the same IDs.
  */
 async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
   const acctId = getCurrentAccountId();
   if (!acctId) return false;
 
+  // PER-TYPE LOCK: Wait for any in-progress dbSave for this type to finish.
+  // The latest call always has the most up-to-date data, so we chain them.
+  const lockKey = `${acctId}_${type}`;
+  const previousLock = _dbSaveLocks.get(lockKey) || Promise.resolve(true);
+
+  const currentSave = previousLock.then(async () => {
+    return await _dbSaveInternal<T>(type, items, acctId);
+  });
+
+  _dbSaveLocks.set(lockKey, currentSave.catch(() => false));
+
+  // Don't let one failed lock block future saves
+  currentSave.catch(() => {});
+
+  return currentSave;
+}
+
+/**
+ * Internal save function — does the actual API call with retries.
+ * Called by dbSave() after acquiring the per-type lock.
+ */
+async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Promise<boolean> {
   let lastError: string | undefined;
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
@@ -1301,9 +1336,14 @@ export async function syncAllFromDb(): Promise<void> {
         // DB returned empty (or null) — check if localStorage has data
         const localData = read<any[]>(acctKey(key), []);
         if (localData.length > 0) {
-          // localStorage has data that DB doesn't — push it up to DB
-          // (fire-and-forget, non-blocking)
-          dbSave(type, localData).catch(() => {});
+          // OPTIMIZATION: Skip reverse-sync for types that migrateAccountData
+          // will handle (it adds branch_id and then saves). This avoids
+          // duplicate dbSave calls that caused P2002 errors.
+          // migrateAccountData runs right after syncAllFromDb completes.
+          const migrationTypes = ['inventory', 'sales', 'returns', 'expenses', 'branches'];
+          if (!migrationTypes.includes(type)) {
+            dbSave(type, localData).catch(() => {});
+          }
         }
       }
     } catch {
