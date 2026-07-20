@@ -12,8 +12,8 @@ import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resilientStream } from '@/lib/pharma/resilient-stream';
 import { isAMCActive } from '@/lib/pharma/security';
 import {
-  getSales, getMedicines, getExpenses, getSellers,
-  getReturns, getExpiryAlerts, getProfile, getInventory, getInventorySummary
+  getSalesForActiveBranch as getSales, getMedicines, getExpensesForActiveBranch as getExpenses, getSellersForActiveBranch as getSellers,
+  getReturnsForActiveBranch as getReturns, getExpiryAlerts, getProfile, getInventoryForActiveBranch as getInventory, getInventorySummaryForActiveBranch as getInventorySummary
 } from '@/lib/pharma/store';
 
 interface ChatMessage {

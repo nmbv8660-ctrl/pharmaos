@@ -8,8 +8,8 @@ import {
   Image as ImageIcon, FileSpreadsheet, Layers
 } from 'lucide-react';
 import {
-  getInventory,
-  getSuppliers, bulkImportMedicines, getInventorySummary,
+  getInventoryForActiveBranch as getInventory,
+  getSuppliers, bulkImportMedicines, getInventorySummaryForActiveBranch as getInventorySummary,
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resizeImageForOCR } from '@/lib/pharma/image-utils';

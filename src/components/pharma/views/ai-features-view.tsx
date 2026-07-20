@@ -14,8 +14,8 @@ import {
   isAMCActive, logAuditEvent, getLicense
 } from '@/lib/pharma/security';
 import {
-  getMedicines, getSales, getExpiryAlerts,
-  getAllSellerStats, getReturns, getExpenses, getSellers, getProfile, getInventorySummary, getInventory, getSuppliers
+  getMedicines, getSalesForActiveBranch as getSales, getExpiryAlerts,
+  getAllSellerStats, getReturnsForActiveBranch as getReturns, getExpensesForActiveBranch as getExpenses, getSellersForActiveBranch as getSellers, getProfile, getInventorySummaryForActiveBranch as getInventorySummary, getInventoryForActiveBranch as getInventory, getSuppliers
 } from '@/lib/pharma/store';
 
 // ============================================================

@@ -11,7 +11,7 @@ import {
   Edit, Wallet, Printer
 } from 'lucide-react';
 import {
-  getMedicines, getSales, getReturns, processReturn,
+  getMedicines, getSalesForActiveBranch as getSales, getReturnsForActiveBranch as getReturns, processReturn,
   getSupplierPayments, addSupplierPayment, getSupplierPurchases, addSupplierPurchase,
   getSupplierOutstanding, getSuppliers,
   getBranches, saveBranches, getActiveBranch, setActiveBranchId, getActiveBranchId,
@@ -2504,7 +2504,7 @@ export function FBRSettingsView() {
 export function InventoryFinancingView() {
   const [sales] = useState(getSales());
   const [medicines] = useState(getMedicines());
-  const [inventory] = useState(getInventory());
+  const [inventory] = useState(getInventoryForActiveBranch());
   const profile = getProfile();
   const currency = profile.currency || 'PKR';
 

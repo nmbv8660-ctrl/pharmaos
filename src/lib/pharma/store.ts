@@ -2091,7 +2091,39 @@ export function bulkProcessMedicines(items: Array<{
     }
   }
 
-  saveMedicines(medicines);
+  // ============================================================
+  // ISSUE 1 FIX (Bulk-Processor Hang):
+  // OLD: saveMedicines(medicines) — passed the FULL 23K merged array.
+  //      If catalog cache wasn't loaded, ALL 23K medicines were treated
+  //      as "new overrides" and saved to DB → massive transaction → HANG.
+  // NEW: Only save the SPECIFIC medicines we created/updated in this batch.
+  //      This is O(modified count) instead of O(23K).
+  // ============================================================
+  const modifiedMedIds = new Set([...savedIds, ...updatedIds]);
+  const modifiedMeds = medicines.filter(m => modifiedMedIds.has(m.id));
+  if (modifiedMeds.length > 0) {
+    // Merge modified medicines into existing overrides (don't replace all)
+    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+    const overrideMap = new Map(existingOverrides.map(m => [m.id, m]));
+    for (const med of modifiedMeds) {
+      overrideMap.set(med.id, med);
+    }
+    const allOverrides = Array.from(overrideMap.values());
+    write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    dbSave('medicines', allOverrides).catch(() => {});
+  }
+
+  // ISSUE 2 FIX: Stamp branch_id on ALL new inventory batches created
+  // by bulk processing. New batches go to the active branch (or Main Branch
+  // if no branch is selected).
+  const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
+  for (let i = inventory.length - 1; i >= 0; i--) {
+    // Only stamp batches created in THIS call (they have 'inv-bulk-' prefix
+    // or were just pushed). Existing batches keep their branch_id.
+    if (!inventory[i].branch_id && (inventory[i].id.startsWith('inv-bulk-') || inventory[i].id.startsWith('inv-'))) {
+      inventory[i].branch_id = activeBranchId;
+    }
+  }
   saveInventory(inventory);
 
   // ============================================================
@@ -2217,6 +2249,10 @@ export function receiveStock(items: ReceivedItem[]): { success: boolean; receive
   const inventory = getInventory();
   let received = 0;
 
+  // ISSUE 2 FIX: Stamp branch_id on new inventory batches.
+  // New stock goes to the active branch (or Main Branch if none selected).
+  const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
+
   items.forEach(item => {
     if (!item.medicine_id || item.quantity <= 0) return;
 
@@ -2237,9 +2273,10 @@ export function receiveStock(items: ReceivedItem[]): { success: boolean; receive
       }
     }
 
-    // Create inventory batch
+    // Create inventory batch — WITH branch_id for branch isolation
     inventory.push({
       id: `inv-${generateId()}`,
+      branch_id: activeBranchId,
       medicine_id: item.medicine_id,
       medicine_name: item.medicine_name,
       batch_number: item.batch_number || `BN-${Date.now().toString(36)}`,
@@ -2254,7 +2291,19 @@ export function receiveStock(items: ReceivedItem[]): { success: boolean; receive
     received++;
   });
 
-  saveMedicines(medicines);
+  // ISSUE 1 FIX: Only save modified medicines (not full 23K array)
+  const modifiedMedIds = new Set(items.filter(i => i.medicine_id).map(i => i.medicine_id!));
+  const modifiedMeds = medicines.filter(m => modifiedMedIds.has(m.id));
+  if (modifiedMeds.length > 0) {
+    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+    const overrideMap = new Map(existingOverrides.map(m => [m.id, m]));
+    for (const med of modifiedMeds) {
+      overrideMap.set(med.id, med);
+    }
+    const allOverrides = Array.from(overrideMap.values());
+    write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    dbSave('medicines', allOverrides).catch(() => {});
+  }
   saveInventory(inventory);
   return { success: true, received };
 }

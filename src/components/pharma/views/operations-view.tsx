@@ -9,9 +9,9 @@ import {
   ShoppingBag, Package, AlertTriangle, CheckCircle, Upload
 } from 'lucide-react';
 import {
-  getMedicines, getSales, getSuppliers, saveSuppliers,
+  getMedicines, getSalesForActiveBranch as getSales, getSuppliers, saveSuppliers,
   getPatients, savePatients, getPrescriptions, savePrescriptions,
-  getExpenses, saveExpenses, getInventory, getProfile, saveProfile,
+  getExpensesForActiveBranch as getExpenses, saveExpenses, getInventoryForActiveBranch as getInventory, getProfile, saveProfile,
   exportAllData, importAllData
 } from '@/lib/pharma/store';
 import type { AppRoute, UserRole, Supplier, Patient, Prescription, Expense } from '@/lib/pharma/types';

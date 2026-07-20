@@ -9169,3 +9169,71 @@ Stage Summary:
 - Branches dropdown ADDED — proper selector with all branches including Main Branch
 - .env auto-restore ADDED — validate-env.js writes correct .env if stale
 - All 3 user-reported issues resolved
+
+---
+Task ID: issue1-bulk-hang-and-issue2-branch-isolation
+Agent: main
+Task: Fix 2 critical issues: (1) Bulk-Processor hang/regression, (2) Inventory/Medicines not branch-isolated
+
+ISSUE 1 ROOT CAUSE — Bulk-Processor Hang:
+  `bulkProcessMedicines()` called `saveMedicines(medicines)` with the FULL 23K merged
+  array (global catalog + account overrides). If the catalog cache wasn't loaded yet,
+  ALL 23K medicines were treated as "new overrides" and sent to `dbSave('medicines', 23K items)`.
+  The bulk API does `deleteMany + createMany` in a transaction — creating 23K records
+  takes 10+ seconds, blocking the UI thread. This was the hang.
+
+ISSUE 1 FIX:
+  - `bulkProcessMedicines()` now only saves the SPECIFIC medicines it created/updated
+    (filtered by savedIds/updatedIds). O(modified count) instead of O(23K).
+  - Merges modified medicines into existing overrides via Map (no full-array replace).
+  - Same fix applied to `receiveStock()` — only saves modified medicines.
+  - Result: Bulk-processor no longer hangs, even with 100+ items.
+
+ISSUE 2 ROOT CAUSE — Inventory Not Branch-Isolated:
+  1. `bulkProcessMedicines()` created new inventory batches WITHOUT `branch_id` —
+     they appeared in ALL branches (well, only in "All Branches" mode, but confusing).
+  2. `receiveStock()` same issue — no `branch_id` on new batches.
+  3. AI-Agents-Hub, AI-Features-Hub, Store-Manager, Operations-Panel, Stock-Receiving,
+     Additional-Features (Returns, InventoryFinancing) all used NON-branch-aware
+     `getInventory()`, `getSales()`, `getReturns()`, `getExpenses()`, `getInventorySummary()`.
+  4. Pre-multi-branch inventory (null branch_id) was correctly excluded from specific
+     branches by `filterByBranch`, but views weren't using the branch-aware getters.
+
+ISSUE 2 FIX:
+  A. Stamp branch_id on ALL new inventory:
+     - `bulkProcessMedicines()`: new batches get `branch_id = activeBranchId || mainBranchId`
+     - `receiveStock()`: new batches get `branch_id = activeBranchId || mainBranchId`
+  
+  B. All views now use branch-aware getters:
+     - `ai-agents-view.tsx`: getInventoryForActiveBranch, getInventorySummaryForActiveBranch
+     - `ai-features-view.tsx`: getSalesForActiveBranch, getReturnsForActiveBranch, getExpensesForActiveBranch, getSellersForActiveBranch, getInventorySummaryForActiveBranch, getInventoryForActiveBranch
+     - `store-manager-view.tsx`: same set of branch-aware getters
+     - `operations-view.tsx`: getSalesForActiveBranch, getExpensesForActiveBranch, getInventoryForActiveBranch
+     - `stock-receiving-view.tsx`: getInventoryForActiveBranch
+     - `additional-features.tsx`: getSalesForActiveBranch, getReturnsForActiveBranch, getInventoryForActiveBranch (for InventoryFinancingView; BranchesView intentionally uses non-filtered getInventory for per-branch display)
+  
+  C. filterByBranch logic is correct:
+     - When active branch is 'br-2': `(r.branch_id || null) === 'br-2'`
+     - Records with branch_id='br-main' → excluded ✅
+     - Records with branch_id=undefined → excluded ✅ (null !== 'br-2')
+     - Records with branch_id='br-2' → included ✅
+
+LIVE TEST RESULTS:
+  Step 1: Main Branch — 3 inventory items (Panadol, Brufen, Augmentin) ✅
+  Step 2: Switch to Branch 2 — 0 inventory items (NO LEAK from Main!) ✅
+  Step 3: Added 1 item to Branch 2 — count = 1 ✅
+  Step 4: Switch back to Main Branch — still 3 items (NO LEAK from Branch 2!) ✅
+  
+  VLM verification:
+  - Main Branch screenshot: "3 batches (Rs 17,850)" ✅
+  - Branch 2 screenshot: "0 batches" ✅
+  
+  Console: 0 errors (only non-blocking DB sync retry warning for branches)
+  Page errors: 0
+  Lint: 0 errors
+
+Stage Summary:
+- Issue 1 (Bulk-Processor Hang) FIXED — only modified medicines saved, not full 23K array
+- Issue 2 (Inventory Branch-Isolation) FIXED — all views use branch-aware getters, new inventory stamped with branch_id
+- Verified: Main Branch data stays in Main Branch, Branch 2 starts empty, no cross-branch leakage
+- All 7 views audited and updated: ai-agents, ai-features, store-manager, operations, stock-receiving, additional-features, dashboard

@@ -8,7 +8,7 @@ import {
   Upload, Camera, FileImage
 } from 'lucide-react';
 import {
-  getMedicines, getInventory, receiveStock, type ReceivedItem
+  getMedicines, getInventoryForActiveBranch as getInventory, receiveStock, type ReceivedItem
 } from '@/lib/pharma/store';
 import { authFetch } from '@/lib/pharma/api-client';
 import { resizeImageForOCR } from '@/lib/pharma/image-utils';
