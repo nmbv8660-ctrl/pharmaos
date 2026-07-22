@@ -42,21 +42,51 @@ export function AccountGate() {
     // PERF: Load medicine catalog from API/IndexedDB (replaces 10MB static import)
     // Non-blocking — the login screen shows immediately while catalog loads in background
     ensureCatalogLoaded().catch(err => console.warn('[Catalog] Load failed:', err));
-    // ISSUE A FIX: NEVER auto-login. Always show login screen on app restart.
-    // Clear any stale session data so user must re-authenticate every time.
-    // CRITICAL: Only clear on FIRST mount (when ready=false), NOT on re-renders.
-    // This prevents HMR or navigation from clearing the session token
-    // while the user is logged in and using the app.
+
+    // OFFLINE FIX: DON'T clear session on every page mount!
+    // OLD CODE (lines 50-54) cleared po_active_account + po_session_token on
+    // EVERY mount. This meant: if network drops → browser reloads → user is
+    // LOGGED OUT and has to re-login. This is extremely disruptive.
+    //
+    // NEW: Check if a VALID session token exists. If yes, restore the session
+    // (auto-login). If no (first visit or explicit logout), show login screen.
     if (!ready && typeof window !== 'undefined') {
-      window.localStorage.removeItem('po_active_account');
-      window.localStorage.removeItem('po_current_seller_id');
-      window.localStorage.removeItem('po_active_session_id');
-      window.localStorage.removeItem('po_session_token');
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!ready) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLoggedIn(false);
+      const token = window.localStorage.getItem('po_session_token');
+      const activeAcct = window.localStorage.getItem('po_active_account');
+
+      if (token && activeAcct) {
+        // Valid session exists — restore it (auto-login, NO re-login needed)
+        try {
+          const session = JSON.parse(atob(token));
+          if (session.expires_at && Date.now() < session.expires_at) {
+            // Session still valid — auto-login
+            const restoredRole: UserRole = session.role === 'manager' ? 'manager' : session.role === 'seller' ? 'seller' : 'owner';
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLoginRole(restoredRole);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLoginSellerName(session.seller_name);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLoggedIn(true);
+          } else {
+            // Session expired — clear and show login
+            window.localStorage.removeItem('po_active_account');
+            window.localStorage.removeItem('po_current_seller_id');
+            window.localStorage.removeItem('po_active_session_id');
+            window.localStorage.removeItem('po_session_token');
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLoggedIn(false);
+          }
+        } catch {
+          // Invalid token — clear and show login
+          window.localStorage.removeItem('po_session_token');
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setLoggedIn(false);
+        }
+      } else {
+        // No session — show login screen
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setLoggedIn(false);
+      }
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setReady(true);
     }
@@ -135,8 +165,10 @@ export function AccountGate() {
         setLoginRole(role);
         setLoginSellerName(sellerName);
         setLoggedIn(true);
-        // DB SYNC: Fetch latest data from Supabase → localStorage cache
-        syncAllFromDb().catch(() => {});
+        // DB SYNC: Only sync if online — if offline, localStorage data is used as-is
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
+          syncAllFromDb().catch(() => {});
+        }
         // FEATURE 1: Auto-check for reorder drafts on login
         if (role === 'owner' || role === 'manager') {
           checkAndAutoGenerateReorderDraft();
