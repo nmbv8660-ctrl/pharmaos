@@ -19,6 +19,7 @@ export interface BulkItem {
   price: number | null;
   stock_quantity: number | null;
   expiry_date: string | null; // ISO format YYYY-MM-DD
+  units_per_pack?: number | null; // FEATURE: Packaging-variant detection
   confidence_flags: string[];
   source_format: 'excel' | 'csv' | 'image' | 'text';
   row_index: number;
@@ -114,7 +115,7 @@ export function parseCSVText(text: string): BulkItem[] {
   const items: BulkItem[] = [];
 
   // Map columns if header exists
-  let nameCol = 0, priceCol = 1, stockCol = 2, expiryCol = 3;
+  let nameCol = 0, priceCol = 1, stockCol = 2, expiryCol = 3, uppCol = -1;
   if (hasHeader) {
     for (let i = 0; i < headerRow.length; i++) {
       const h = headerRow[i];
@@ -122,6 +123,8 @@ export function parseCSVText(text: string): BulkItem[] {
       else if (h.includes('price') || h.includes('rate') || h.includes('mrp') || h.includes('cost')) priceCol = i;
       else if (h.includes('stock') || h.includes('qty') || h.includes('quantity') || h.includes('units')) stockCol = i;
       else if (h.includes('expir') || h.includes('batch') || h.includes('date')) expiryCol = i;
+      // FEATURE: Detect units_per_pack / pack_size column
+      else if (h.includes('units_per_pack') || h.includes('pack_size') || h.includes('upp') || h.includes('tabs_per_strip') || h.includes('units_per_strip')) uppCol = i;
     }
   }
 
@@ -133,6 +136,7 @@ export function parseCSVText(text: string): BulkItem[] {
     const priceStr = priceCol < cols.length ? cols[priceCol] : '';
     const stockStr = stockCol < cols.length ? cols[stockCol] : '';
     const expiryStr = expiryCol < cols.length ? cols[expiryCol] : '';
+    const uppStr = uppCol >= 0 && uppCol < cols.length ? cols[uppCol] : '';
 
     if (!name) flags.push('Missing medicine name');
     if (!priceStr && priceStr !== '0') flags.push('Missing price');
@@ -142,9 +146,9 @@ export function parseCSVText(text: string): BulkItem[] {
     items.push({
       medicine_name: name,
       price: priceStr ? parseFloat(priceStr.replace(/[^0-9.]/g, '')) || null : null,
-      // Preserve minus sign for negative stock values (e.g., -50 → -50, not 50)
       stock_quantity: stockStr ? parseInt(stockStr.replace(/[^0-9-]/g, '')) || null : null,
       expiry_date: expiryStr || null,
+      units_per_pack: uppStr ? parseInt(uppStr.replace(/[^0-9]/g, '')) || null : null, // FEATURE
       confidence_flags: flags,
       source_format: 'csv',
       row_index: i,
@@ -401,12 +405,40 @@ export function validateItem(
     }
   }
 
-  // Rule 3: Ambiguous date format
+  // Rule 3: Ambiguous date format — AUTO-RESOLVE instead of flagging
+  // PROFESSIONAL APPROACH: Don't reject/flag products for date format ambiguity.
+  // Instead, use "master-level intelligence" to auto-resolve:
+  // - If both parts ≤ 12, assume DD/MM (Pakistan standard — day first)
+  // - Only flag if date is in the PAST (genuinely expired)
+  // This prevents 80%+ of items from being flagged just because date format
+  // could be interpreted two ways.
   if (item.expiry_date) {
     const parsed = parseDate(item.expiry_date);
-    if (parsed.ambiguous) {
-      flags.push('ambiguous_date');
-      flag_details.push(parsed.reason || `Date "${item.expiry_date}" format is ambiguous`);
+    if (parsed.ambiguous && parsed.iso === null) {
+      // Auto-resolve: assume DD/MM format (Pakistan standard)
+      // parseDate returns day/month in parsed.day/parsed.month
+      // We already have this logic in date-utils but parseDate here is local
+      // Just use the first number as day, second as month
+      const slashMatch = item.expiry_date.trim().match(/^(\d{1,2})[/](\d{1,2})[/](\d{2,4})$/);
+      if (slashMatch) {
+        const day = parseInt(slashMatch[1]);
+        const month = parseInt(slashMatch[2]);
+        let year = parseInt(slashMatch[3]);
+        if (year < 100) year += 2000;
+        // Pakistan standard: DD/MM — first is day, second is month
+        const resolvedIso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        // Check if resolved date is in the past
+        const resolvedDate = new Date(resolvedIso);
+        if (resolvedDate < new Date()) {
+          flags.push('expired_date');
+          flag_details.push(`Expiry date ${resolvedIso} (auto-resolved from "${item.expiry_date}" as DD/MM) is in the past`);
+        }
+        // Don't flag as ambiguous — we resolved it
+      } else {
+        // Truly unrecognizable date format — flag this
+        flags.push('ambiguous_date');
+        flag_details.push(`Could not parse date: "${item.expiry_date}"`);
+      }
     }
   }
 
@@ -434,10 +466,19 @@ export function validateItem(
     batchNames.set(normalizedName, count + 1);
   }
 
-  // Rule 6: Low-confidence extraction (from parser flags)
-  if (item.confidence_flags.length > 0) {
+  // Rule 6: Low-confidence extraction — ONLY genuine OCR/extraction errors
+  // Minor parser notes (like "Missing expiry") do NOT cause flagging —
+  // Rule 7 handles required-field validation. Only flag if parser reports
+  // genuine extraction failures (garbled, unreadable, corrupted, OCR failed).
+  const genuineExtractionErrors = item.confidence_flags.filter(f =>
+    f.toLowerCase().includes('garbled') ||
+    f.toLowerCase().includes('unreadable') ||
+    f.toLowerCase().includes('corrupted') ||
+    f.toLowerCase().includes('ocr failed')
+  );
+  if (genuineExtractionErrors.length > 0) {
     flags.push('low_confidence');
-    flag_details.push(...item.confidence_flags);
+    flag_details.push(...genuineExtractionErrors);
   }
 
   // Rule 7: Missing required fields

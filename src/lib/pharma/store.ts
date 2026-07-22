@@ -2047,6 +2047,7 @@ export async function bulkProcessMedicines(items: Array<{
   expiry_date: string;
   match_type: 'new' | 'update';
   matched_medicine_id?: string;
+  units_per_pack?: number; // FEATURE: Packaging-variant detection
 }>): Promise<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] }> {
   const medicines = getMedicines();
   const inventory = getInventory();
@@ -2133,37 +2134,57 @@ export async function bulkProcessMedicines(items: Array<{
       }
 
       if (item.match_type === 'update' && item.matched_medicine_id) {
-        // Update existing medicine — with batch/expiry/price-aware logic
+        // Update existing medicine — with batch/expiry/price/packaging-aware logic
         const idx = medicines.findIndex(m => m.id === item.matched_medicine_id);
         if (idx !== -1) {
           const med = medicines[idx];
           const newExpiry = item.expiry_date || '';
           const newPrice = item.price;
 
-          // Check if there's an existing inventory batch with SAME expiry AND SAME price
+          // FEATURE: Packaging-Variant Detection
+          // Compare new batch's units_per_pack vs existing batches'
+          // If different → create SEPARATE batch (don't overwrite old packaging)
+          const newItemUpp = item.units_per_pack || med.units_per_pack || med.pack_size || 1;
           const existingBatches = inventory.filter(inv => inv.medicine_id === med.id);
+          const hasPackagingVariant = existingBatches.length > 0 && existingBatches.some(b =>
+            (b.units_per_pack || med.units_per_pack || med.pack_size || 1) !== newItemUpp
+          );
+
+          // Check if there's an existing batch with SAME expiry, price, AND units_per_pack
           const matchingBatch = existingBatches.find(b =>
             b.expiry_date === newExpiry &&
-            (b.sale_price ?? med.sale_price) === newPrice
+            (b.sale_price ?? med.sale_price) === newPrice &&
+            (b.units_per_pack || med.units_per_pack || med.pack_size || 1) === newItemUpp
           );
 
           if (matchingBatch) {
+            // Same expiry + price + packaging → add to existing batch
             matchingBatch.quantity += item.stock_quantity;
             matchingBatch.initial_quantity += item.stock_quantity;
             med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
           } else {
+            // New batch — different expiry, price, OR packaging variant
             inventory.push({
               id: `inv-bulk-${generateId()}`,
               medicine_id: med.id,
-              medicine_name: med.name, // Use medicine's STORED name, never the uploaded name
+              medicine_name: med.name,
               batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
               expiry_date: newExpiry,
               quantity: item.stock_quantity,
               initial_quantity: item.stock_quantity,
               purchase_price: Math.round(newPrice * 0.85),
               sale_price: newPrice,
+              units_per_pack: newItemUpp, // Store packaging info per-batch
             });
             med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+
+            // If packaging variant detected, update medicine's units_per_pack to latest
+            if (hasPackagingVariant) {
+              med.units_per_pack = newItemUpp;
+              med.pack_size = newItemUpp;
+              med.per_unit_price = newItemUpp > 0 ? newPrice / newItemUpp : newPrice;
+            }
+
             if (existingBatches.length === 0) {
               med.sale_price = newPrice;
               med.mrp = newPrice;

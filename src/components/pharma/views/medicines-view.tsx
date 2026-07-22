@@ -394,7 +394,14 @@ export function MedicinesView() {
                 paginatedMeds.map(med => (
                   <tr key={med.id} className="border-b border-slate-800/30 hover:bg-slate-900/30 transition-colors">
                     <td className="p-3">
-                      <p className="font-semibold text-slate-200">{med.name}</p>
+                      <p className="font-semibold text-slate-200">
+                        {med.name}
+                        {(med.units_per_pack || med.pack_size) && Number(med.units_per_pack || med.pack_size) > 1 && (
+                          <span className="ml-1.5 text-[8px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1 py-0.5 rounded font-bold align-middle">
+                            {med.units_per_pack || med.pack_size}/pack
+                          </span>
+                        )}
+                      </p>
                       <p className="text-[10px] text-slate-500">{med.generic_name} {med.strength && `• ${med.strength}`}</p>
                       {med.is_prescription_required && <span className="inline-block text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded mt-0.5 font-bold">Rx</span>}
                     </td>

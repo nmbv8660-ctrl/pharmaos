@@ -1267,6 +1267,10 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                 const expiryDate = new Date(batch.expiry_date);
                 const daysToExpiry = Math.ceil((expiryDate.getTime() - Date.now()) / 86400000);
                 const isExpiringSoon = daysToExpiry <= 90;
+                // FEATURE: Show packaging variant badge if different from default
+                const batchUpp = batch.units_per_pack || batchSelectorMed.units_per_pack || batchSelectorMed.pack_size || 1;
+                const medUpp = batchSelectorMed.units_per_pack || batchSelectorMed.pack_size || 1;
+                const isPackagingVariant = batchUpp !== medUpp;
                 return (
                   <button
                     key={batch.id}
@@ -1280,6 +1284,11 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${i === 0 ? 'bg-brand/20 text-brand' : 'bg-slate-800 text-slate-400'}`}>
                           {i === 0 ? 'FEFO' : `Batch ${String.fromCharCode(65 + i)}`}
                         </span>
+                        {isPackagingVariant && (
+                          <span className="text-[9px] bg-purple-500/15 text-purple-400 border border-purple-500/20 px-1.5 py-0.5 rounded font-bold">
+                            {batchUpp}/pack variant
+                          </span>
+                        )}
                         {isExpiringSoon && (
                           <span className="text-[10px] text-amber-400">⚠ Expires in {daysToExpiry}d</span>
                         )}
@@ -1346,31 +1355,17 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               })()}
             </div>
 
-            {/* Full Pack option */}
-            <button
-              onClick={addFullPackToCart}
-              className="w-full text-left rounded-lg border border-brand/30 bg-brand/5 p-3 hover:bg-brand/10 transition-all"
-            >
+            {/* INDIVIDUAL UNITS option — FIRST (unit size pehle, pack size baad mein) */}
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-semibold text-slate-100">Full Pack</div>
-                  <div className="text-xs text-slate-400">1 pack ({unitSellMed.units_per_pack || unitSellMed.pack_size || 1} units)</div>
-                </div>
-                <div className="text-brand font-bold">Rs.{(unitSellMed.sale_price || 0).toFixed(2)}</div>
-              </div>
-            </button>
-
-            {/* Individual Units option */}
-            <div className="rounded-lg border border-slate-700/50 bg-slate-950/40 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-semibold text-slate-100">Individual Units</div>
-                  <div className="text-xs text-slate-400">Sell individual tablets/capsules</div>
+                  <div className="text-sm font-semibold text-slate-100">Per Unit (Tablets/Capsules)</div>
+                  <div className="text-xs text-slate-400">Sell individual units — pack break hoga</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setUnitSellQty(Math.max(1, unitSellQty - 1))}
-                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800 cursor-pointer"
                   >
                     <Minus className="h-3 w-3 mx-auto" />
                   </button>
@@ -1383,7 +1378,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                   />
                   <button
                     onClick={() => setUnitSellQty(unitSellQty + 1)}
-                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+                    className="h-7 w-7 rounded border border-slate-600 text-slate-300 hover:bg-slate-800 cursor-pointer"
                   >
                     <Plus className="h-3 w-3 mx-auto" />
                   </button>
@@ -1397,7 +1392,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     return pp.toFixed(2);
                   })()}
                 </div>
-                <div className="text-brand font-bold">
+                <div className="text-amber-400 font-bold">
                   Rs.{(() => {
                     const upp = unitSellMed.units_per_pack || unitSellMed.pack_size || 1;
                     const pp = unitSellMed.per_unit_price || (upp > 0 ? (unitSellMed.sale_price || 0) / upp : (unitSellMed.sale_price || 0));
@@ -1407,11 +1402,25 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
               </div>
               <button
                 onClick={addUnitsToCart}
-                className="w-full glow-btn py-2 rounded-lg text-sm font-bold"
+                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2 rounded-lg text-sm font-bold cursor-pointer"
               >
                 Add {unitSellQty} Units to Cart
               </button>
             </div>
+
+            {/* FULL PACK option — SECOND (pack size baad mein) */}
+            <button
+              onClick={addFullPackToCart}
+              className="w-full text-left rounded-lg border border-brand/30 bg-brand/5 p-3 hover:bg-brand/10 transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-semibold text-slate-100">Full Pack (Box)</div>
+                  <div className="text-xs text-slate-400">1 pack ({unitSellMed.units_per_pack || unitSellMed.pack_size || 1} units)</div>
+                </div>
+                <div className="text-brand font-bold">Rs.{(unitSellMed.sale_price || 0).toFixed(2)}</div>
+              </div>
+            </button>
           </div>
         </div>
       , document.body)}

@@ -61,6 +61,7 @@ function toSavePayload(item: ProcessedItem) {
     expiry_date: normalizeExpiry(item.expiry_date as string),
     match_type: (item.match_type === 'ambiguous' ? 'new' : item.match_type) as 'new' | 'update',
     matched_medicine_id: item.matched_medicine_id,
+    units_per_pack: item.units_per_pack || undefined, // FEATURE: Pass packaging info
   };
 }
 
