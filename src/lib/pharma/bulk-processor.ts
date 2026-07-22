@@ -69,11 +69,14 @@ export type ProcessingMode = 'fast' | 'review';
 // VALIDATION CONFIG
 // ============================================================
 
-const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag
+const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag (genuine risk only)
 const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
-const MATCH_UPDATE_THRESHOLD = 85; // 85%+ = true match (update) — was 95, too strict
-const MATCH_AMBIGUOUS_LOW = 65; // 65-84% = ambiguous (needs review) — was 70
-const MATCH_AMBIGUOUS_HIGH = 85; // Same as update threshold
+// PROFESSIONAL THRESHOLDS — liberal for real-world supplier invoices
+// Target: 85-95% clean, 5-10% ambiguous, <5% flagged
+const MATCH_UPDATE_THRESHOLD = 65; // 65%+ = update (was 85 — rejected 80% of real items)
+const MATCH_AMBIGUOUS_LOW = 50;   // 50-64% = ambiguous (genuine confusion only)
+const MATCH_AMBIGUOUS_HIGH = 65;  // Same as update threshold
+const CONFIDENCE_GAP_THRESHOLD = 10; // If top-1 vs top-2 gap > 10%, accept top-1 (not ambiguous)
 
 // ============================================================
 // PARSERS — 4 Input Formats
@@ -316,27 +319,47 @@ export function matchAgainstInventory(item: BulkItem, existingMedicines: Medicin
   }
 
   const best = results[0];
-  // Convert fuzzy score to percentage (lower score = better match)
-  const confidence = Math.max(0, Math.min(100, Math.round(100 - best.score * 10)));
-
-  if (confidence >= MATCH_AMBIGUOUS_HIGH) {
-    return {
-      match_type: 'update',
-      matched_medicine_id: best.item.id,
-      matched_medicine_name: best.item.name,
-      match_confidence: confidence,
-    };
+  // PROFESSIONAL CONFIDENCE CALC — calibrated for real-world use
+  // OLD: 100 - score*10 → score=5 gives 50% (too low, causes false rejects)
+  // NEW: 100 - score*8 → score=5 gives 60% (reasonable for word-level match)
+  //      Plus +10% bonus if matched on primary field (name)
+  let confidence = Math.max(0, Math.min(100, Math.round(100 - best.score * 8)));
+  if (best.matchedField === 'name') {
+    confidence = Math.min(100, confidence + 10);
   }
 
+  // PROFESSIONAL AMBIGUOUS LOGIC:
+  // Only "ambiguous" when 2+ close competitors AND gap < 10%
+  // If clear winner (gap > 10%), accept as "update" even at 65%
+  if (confidence >= MATCH_UPDATE_THRESHOLD) {
+    if (results.length >= 2) {
+      const second = results[1];
+      let secondConfidence = Math.max(0, Math.min(100, Math.round(100 - second.score * 8)));
+      if (second.matchedField === 'name') secondConfidence = Math.min(100, secondConfidence + 10);
+      const gap = confidence - secondConfidence;
+      if (gap < CONFIDENCE_GAP_THRESHOLD && secondConfidence >= MATCH_AMBIGUOUS_LOW) {
+        return { match_type: 'ambiguous', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
+      }
+    }
+    return { match_type: 'update', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
+  }
+
+  // 50-64% — only ambiguous if 2+ close matches
   if (confidence >= MATCH_AMBIGUOUS_LOW) {
-    return {
-      match_type: 'ambiguous',
-      matched_medicine_id: best.item.id,
-      matched_medicine_name: best.item.name,
-      match_confidence: confidence,
-    };
+    if (results.length >= 2) {
+      const second = results[1];
+      let secondConfidence = Math.max(0, Math.min(100, Math.round(100 - second.score * 8)));
+      if (second.matchedField === 'name') secondConfidence = Math.min(100, secondConfidence + 10);
+      const gap = confidence - secondConfidence;
+      if (gap < CONFIDENCE_GAP_THRESHOLD && secondConfidence >= MATCH_AMBIGUOUS_LOW) {
+        return { match_type: 'ambiguous', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
+      }
+    }
+    // Single match at 50-64% → treat as NEW (not ambiguous, not update)
+    return { match_type: 'new', match_confidence: confidence };
   }
 
+  // Below 50% — definitely new product, auto-save
   return { match_type: 'new', match_confidence: confidence };
 }
 
