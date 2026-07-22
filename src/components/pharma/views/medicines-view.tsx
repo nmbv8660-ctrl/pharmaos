@@ -7,7 +7,7 @@ import {
   AlertTriangle, CheckCircle, Pill, DollarSign, Boxes,
   Sparkles, Loader2
 } from 'lucide-react';
-import { getMedicinesForActiveBranch as getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummaryForActiveBranch as getInventorySummary } from '@/lib/pharma/store';
+import { getMedicinesForActiveBranch as getMedicines, saveMedicines, updateMedicinePrices, adjustMedicineStock, getInventorySummaryForActiveBranch as getInventorySummary, invalidateBranchMedsCache } from '@/lib/pharma/store';
 import { getProfile } from '@/lib/pharma/store';
 import { logAuditEvent } from '@/lib/pharma/security';
 import { authFetch } from '@/lib/pharma/api-client';
@@ -45,6 +45,14 @@ export function MedicinesView() {
 
   useEffect(() => {
     setMedicines(getMedicines());
+    // REFRESH FIX: Also refresh medicines when the page receives focus
+    // (e.g., user returns from Bulk Processor after saving items)
+    const handleFocus = () => {
+      invalidateBranchMedsCache();
+      setMedicines(getMedicines());
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, []);
 
   // Debounce search query for fuzzy search
