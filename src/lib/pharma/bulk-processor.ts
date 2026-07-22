@@ -244,45 +244,104 @@ export function parseDate(dateStr: string): ParsedDate {
 
   const cleaned = dateStr.trim().replace(/['"]/g, '');
 
-  // Try ISO format first (YYYY-MM-DD)
+  // Month name lookup (both abbreviated and full)
+  const MONTH_MAP: Record<string, number> = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+    apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+    aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10,
+    nov: 11, november: 11, dec: 12, december: 12,
+  };
+
+  // 1. ISO format (YYYY-MM-DD)
   const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (isoMatch) {
     return { iso: `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`, ambiguous: false };
   }
 
-  // Try DD/MM/YYYY or MM/DD/YYYY (ambiguous!)
+  // 2. DD/MM/YYYY or MM/DD/YYYY
   const slashMatch = cleaned.match(/^(\d{1,2})[/](\d{1,2})[/](\d{2,4})$/);
   if (slashMatch) {
     const first = parseInt(slashMatch[1]);
     const second = parseInt(slashMatch[2]);
     let year = parseInt(slashMatch[3]);
     if (year < 100) year += 2000;
-
-    // If first > 12, it must be DD/MM
     if (first > 12 && second <= 12) {
       return { iso: `${year}-${String(second).padStart(2, '0')}-${String(first).padStart(2, '0')}`, ambiguous: false };
     }
-    // If second > 12, it must be MM/DD
     if (second > 12 && first <= 12) {
       return { iso: `${year}-${String(first).padStart(2, '0')}-${String(second).padStart(2, '0')}`, ambiguous: false };
     }
-    // Both <= 12 — AMBIGUOUS
-    return {
-      iso: null,
-      ambiguous: true,
-      reason: `Date "${dateStr}" is ambiguous — could be DD/MM (day ${first}, month ${second}) or MM/DD (month ${first}, day ${second})`,
-    };
+    // Both ≤ 12 → AMBIGUOUS (Rule 3 auto-resolves as DD/MM later)
+    return { iso: null, ambiguous: true, reason: `Ambiguous DD/MM vs MM/DD: "${dateStr}"` };
   }
 
-  // Try MM/YYYY format
+  // 3. MMM YYYY or MMMM YYYY (e.g., "Apr 2027", "April 2027", "apr 2027")
+  // Default to LAST day of that month (expiry safety — batch expires at month-end)
+  const monthNameYearMatch = cleaned.match(/^([a-zA-Z]{3,9})\s+(\d{4})$/);
+  if (monthNameYearMatch) {
+    const monthName = monthNameYearMatch[1].toLowerCase();
+    const year = parseInt(monthNameYearMatch[2]);
+    const month = MONTH_MAP[monthName];
+    if (month) {
+      const lastDay = new Date(year, month, 0).getDate();
+      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`, ambiguous: false };
+    }
+  }
+
+  // 4. YYYY-MM (e.g., "2027-04") — ISO month-only, default to last day
+  const yearMonthIsoMatch = cleaned.match(/^(\d{4})-(\d{1,2})$/);
+  if (yearMonthIsoMatch) {
+    const year = parseInt(yearMonthIsoMatch[1]);
+    const month = parseInt(yearMonthIsoMatch[2]);
+    if (month >= 1 && month <= 12) {
+      const lastDay = new Date(year, month, 0).getDate();
+      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`, ambiguous: false };
+    }
+  }
+
+  // 5. MM/YYYY (e.g., "04/2027", "4/2027") — default to last day
   const monthYearMatch = cleaned.match(/^(\d{1,2})[/](\d{4})$/);
   if (monthYearMatch) {
     const month = parseInt(monthYearMatch[1]);
     const year = parseInt(monthYearMatch[2]);
     if (month >= 1 && month <= 12) {
-      // Use last day of month
       const lastDay = new Date(year, month, 0).getDate();
       return { iso: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`, ambiguous: false };
+    }
+  }
+
+  // 6. M-YYYY (e.g., "4-2027") — default to last day
+  const monthYearDashMatch = cleaned.match(/^(\d{1,2})-(\d{4})$/);
+  if (monthYearDashMatch) {
+    const month = parseInt(monthYearDashMatch[1]);
+    const year = parseInt(monthYearDashMatch[2]);
+    if (month >= 1 && month <= 12) {
+      const lastDay = new Date(year, month, 0).getDate();
+      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`, ambiguous: false };
+    }
+  }
+
+  // 7. DD-MMM-YYYY or DD MMM YYYY (e.g., "15 Apr 2027", "15-Apr-2027")
+  const dayMonthNameYearMatch = cleaned.match(/^(\d{1,2})[-\s]([a-zA-Z]{3,9})[-\s](\d{4})$/);
+  if (dayMonthNameYearMatch) {
+    const day = parseInt(dayMonthNameYearMatch[1]);
+    const monthName = dayMonthNameYearMatch[2].toLowerCase();
+    const year = parseInt(dayMonthNameYearMatch[3]);
+    const month = MONTH_MAP[monthName];
+    if (month) {
+      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, ambiguous: false };
+    }
+  }
+
+  // 8. MMM-DD-YYYY (e.g., "Apr 15 2027", "Apr-15-2027")
+  const monthNameDayYearMatch = cleaned.match(/^([a-zA-Z]{3,9})[-\s](\d{1,2})[-\s](\d{4})$/);
+  if (monthNameDayYearMatch) {
+    const monthName = monthNameDayYearMatch[1].toLowerCase();
+    const day = parseInt(monthNameDayYearMatch[2]);
+    const year = parseInt(monthNameDayYearMatch[3]);
+    const month = MONTH_MAP[monthName];
+    if (month) {
+      return { iso: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, ambiguous: false };
     }
   }
 
