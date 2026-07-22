@@ -72,12 +72,9 @@ export type ProcessingMode = 'fast' | 'review';
 
 const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag (genuine risk only)
 const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
-// PROFESSIONAL THRESHOLDS — liberal for real-world supplier invoices
-// Target: 85-95% clean, 5-10% ambiguous, <5% flagged
-const MATCH_UPDATE_THRESHOLD = 65; // 65%+ = update (was 85 — rejected 80% of real items)
-const MATCH_AMBIGUOUS_LOW = 50;   // 50-64% = ambiguous (genuine confusion only)
-const MATCH_AMBIGUOUS_HIGH = 65;  // Same as update threshold
-const CONFIDENCE_GAP_THRESHOLD = 10; // If top-1 vs top-2 gap > 10%, accept top-1 (not ambiguous)
+// BINARY MATCH SYSTEM — No "ambiguous" state. Only UPDATE or NEW.
+// Spec: Confidence ≥ 50% → UPDATE (mandatory), < 50% → NEW (mandatory)
+const MATCH_UPDATE_THRESHOLD = 50; // 50%+ = UPDATE, <50% = NEW
 
 // ============================================================
 // PARSERS — 4 Input Formats
@@ -293,7 +290,7 @@ export function parseDate(dateStr: string): ParsedDate {
 }
 
 // ============================================================
-// MATCHING LAYER — New vs Update vs Ambiguous
+// MATCHING LAYER — Binary: UPDATE or NEW (no ambiguous state)
 // ============================================================
 
 export function matchAgainstInventory(item: BulkItem, existingMedicines: Medicine[]): {
@@ -323,47 +320,25 @@ export function matchAgainstInventory(item: BulkItem, existingMedicines: Medicin
   }
 
   const best = results[0];
-  // PROFESSIONAL CONFIDENCE CALC — calibrated for real-world use
-  // OLD: 100 - score*10 → score=5 gives 50% (too low, causes false rejects)
-  // NEW: 100 - score*8 → score=5 gives 60% (reasonable for word-level match)
-  //      Plus +10% bonus if matched on primary field (name)
+  // CONFIDENCE FORMULATION: Confidence = 100 - (fuzzy_score × 8)
+  // Bonus: +10% if matched on primary name field
   let confidence = Math.max(0, Math.min(100, Math.round(100 - best.score * 8)));
   if (best.matchedField === 'name') {
     confidence = Math.min(100, confidence + 10);
   }
 
-  // PROFESSIONAL AMBIGUOUS LOGIC:
-  // Only "ambiguous" when 2+ close competitors AND gap < 10%
-  // If clear winner (gap > 10%), accept as "update" even at 65%
+  // BINARY DECISION — No ambiguous state
+  // Confidence ≥ 50% → UPDATE (mandatory, inventory update required)
+  // Confidence < 50% → NEW (mandatory, new medicine + inventory creation required)
   if (confidence >= MATCH_UPDATE_THRESHOLD) {
-    if (results.length >= 2) {
-      const second = results[1];
-      let secondConfidence = Math.max(0, Math.min(100, Math.round(100 - second.score * 8)));
-      if (second.matchedField === 'name') secondConfidence = Math.min(100, secondConfidence + 10);
-      const gap = confidence - secondConfidence;
-      if (gap < CONFIDENCE_GAP_THRESHOLD && secondConfidence >= MATCH_AMBIGUOUS_LOW) {
-        return { match_type: 'ambiguous', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
-      }
-    }
-    return { match_type: 'update', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
+    return {
+      match_type: 'update',
+      matched_medicine_id: best.item.id,
+      matched_medicine_name: best.item.name,
+      match_confidence: confidence,
+    };
   }
 
-  // 50-64% — only ambiguous if 2+ close matches
-  if (confidence >= MATCH_AMBIGUOUS_LOW) {
-    if (results.length >= 2) {
-      const second = results[1];
-      let secondConfidence = Math.max(0, Math.min(100, Math.round(100 - second.score * 8)));
-      if (second.matchedField === 'name') secondConfidence = Math.min(100, secondConfidence + 10);
-      const gap = confidence - secondConfidence;
-      if (gap < CONFIDENCE_GAP_THRESHOLD && secondConfidence >= MATCH_AMBIGUOUS_LOW) {
-        return { match_type: 'ambiguous', matched_medicine_id: best.item.id, matched_medicine_name: best.item.name, match_confidence: confidence };
-      }
-    }
-    // Single match at 50-64% → treat as NEW (not ambiguous, not update)
-    return { match_type: 'new', match_confidence: confidence };
-  }
-
-  // Below 50% — definitely new product, auto-save
   return { match_type: 'new', match_confidence: confidence };
 }
 
@@ -392,16 +367,28 @@ export function validateItem(
     }
   }
 
-  // Rule 2: Already-expired date
+  // Rule 2: Floating Window Expiry Verification (near_expiry_or_expired)
+  // SPEC: Dynamic rolling 5-month boundary — NO hardcoded year limits.
+  // Pharmacy items can have valid shelf lives of 5-10+ years (up to 2032, 2040+).
+  // Cutoff = Current Date + 5 Calendar Months
+  // If Expiry ≤ Cutoff → FAILED/REJECTED (expired or critical near-expiry)
+  // If Expiry > Cutoff → CLEAN ACCEPT (100% valid, no warnings)
   if (item.expiry_date) {
     const parsed = parseDate(item.expiry_date);
     if (parsed.iso && !parsed.ambiguous) {
       const expiryDate = new Date(parsed.iso);
-      const today = new Date();
-      if (expiryDate < today) {
+      const now = new Date();
+      // Calculate rolling 5-month cutoff
+      const cutoffDate = new Date(now.getFullYear(), now.getMonth() + 5, now.getDate());
+      if (expiryDate <= cutoffDate) {
         flags.push('expired_date');
-        flag_details.push(`Expiry date ${parsed.iso} is in the past — already expired`);
+        if (expiryDate < now) {
+          flag_details.push(`Expiry date ${parsed.iso} is in the past — already expired`);
+        } else {
+          flag_details.push(`Expiry date ${parsed.iso} is within 5 months (critical near-expiry) — expires ${Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000)} days`);
+        }
       }
+      // If expiry > cutoff → CLEAN, no flags, no warnings (even if year is 2040+)
     }
   }
 
@@ -880,30 +867,14 @@ function matchAgainstInventoryFast(
     return { match_type: 'new', match_confidence: 0 };
   }
 
-  // If strength or suffix differs, NEVER update — always ambiguous
-  if (bestHasStrengthDiff || bestHasSuffixDiff) {
-    return {
-      match_type: 'ambiguous',
-      matched_medicine_id: bestItem.id,
-      matched_medicine_name: bestItem.name,
-      match_confidence: Math.min(bestConfidence, 75),
-    };
-  }
-
-  // 85%+ confidence = update (true match)
+  // BINARY DECISION — No ambiguous state (spec requirement)
+  // Confidence ≥ 50% → UPDATE (mandatory)
+  // Confidence < 50% → NEW (mandatory)
+  // Strength/suffix differences no longer cause "ambiguous" — they either
+  // match (≥50%) and update, or don't match (<50%) and create new.
   if (bestConfidence >= MATCH_UPDATE_THRESHOLD) {
     return {
       match_type: 'update',
-      matched_medicine_id: bestItem.id,
-      matched_medicine_name: bestItem.name,
-      match_confidence: bestConfidence,
-    };
-  }
-
-  // 65-84% = ambiguous (needs review)
-  if (bestConfidence >= MATCH_AMBIGUOUS_LOW) {
-    return {
-      match_type: 'ambiguous',
       matched_medicine_id: bestItem.id,
       matched_medicine_name: bestItem.name,
       match_confidence: bestConfidence,
