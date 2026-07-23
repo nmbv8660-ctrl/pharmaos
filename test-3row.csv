@@ -1,0 +1,4 @@
+name,brand,manufacturer,batch_no,expiry_date,cost_price,sale_price,quantity,category,hsn_code,gst_rate,pack_size,low_stock_threshold
+Paracetamol,Crocin,GSK,BATCH001,Apr 2027,50,75,100,Tablet,30049099,12,10,20
+Brand-New-Test-Medicine-XYZ,TestBrand,TestMfg,BATCH002,Apr 2027,80,120,50,Tablet,30049099,12,10,10
+Ibuprofen,Brufen,Abbott,BATCH003,Apr 2027,60,90,80,Tablet,30049099,12,10,15
