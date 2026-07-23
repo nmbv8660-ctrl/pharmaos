@@ -785,10 +785,10 @@ interface IndexedMedicine {
   suffix: string;
 }
 
-function matchAgainstInventoryFast(
+export function matchAgainstInventoryFast(
   item: BulkItem,
   index: IndexedMedicine[]
-): { match_type: MatchType; matched_medicine_id?: string; matched_medicine_name?: string; match_confidence: number } {
+): { match_type: MatchType; matched_medicine_id?: string; matched_medicine_name?: string; match_confidence: number; matched_tier?: string } {
   if (!item.medicine_name) {
     return { match_type: 'new', match_confidence: 0 };
   }
@@ -805,21 +805,25 @@ function matchAgainstInventoryFast(
   let bestItem: Medicine | null = null;
   let bestHasStrengthDiff = false;
   let bestHasSuffixDiff = false;
+  let bestTier = '';
 
   for (const entry of index) {
     if (!entry.normalizedName) continue;
 
     let confidence = 0;
+    let tier = '';
     let hasStrengthDiff = false;
     let hasSuffixDiff = false;
 
     // Tier 1: Exact deep-normalized match
     if (entry.normalizedName === queryNorm) {
       confidence = 100;
+      tier = 'Tier1-exact';
     }
     // Tier 2: Near-exact — only whitespace differences
     else if (entry.normalizedName.replace(/\s/g, '') === queryCompact) {
       confidence = 99;
+      tier = 'Tier2-compact';
     }
     else {
       // Check strength & suffix differences
@@ -841,19 +845,23 @@ function matchAgainstInventoryFast(
             if (queryParsed.strength !== null && entry.parsed.strength !== null
                 && queryParsed.strength === entry.parsed.strength) {
               confidence = 96; // Both have matching strength → high confidence
+              tier = 'Tier3-baseExact+strength';
             } else {
               confidence = 92;
+              tier = 'Tier3-baseExact';
             }
           }
           // Tier 4: One base starts with the other
           else if (eBase.startsWith(qBase) || qBase.startsWith(eBase)) {
             const diff = Math.abs(eBase.length - qBase.length);
             confidence = Math.max(0, 90 - diff * 4);
+            tier = 'Tier4-startsWith';
           }
           // Tier 5: One base contains the other
           else if (eBase.includes(qBase) || qBase.includes(eBase)) {
             const diff = Math.abs(eBase.length - qBase.length);
             confidence = Math.max(0, 85 - diff * 4);
+            tier = 'Tier5-contains';
           }
           // Tier 6: Levenshtein similarity on base name
           else {
@@ -862,52 +870,82 @@ function matchAgainstInventoryFast(
             if (maxLen > 0) {
               const similarity = 1 - (dist / maxLen);
               confidence = Math.round(similarity * 88); // Cap at 88% for fuzzy base match
+              tier = 'Tier6-levenshtein-base';
             }
           }
         }
 
-        // Tier 6b: Levenshtein on full normalized name as fallback
+        // ============================================================
+        // CRITICAL FIX: Tier 6b — full-name Levenshtein fallback
+        // ============================================================
+        // Previous code gave up to 85% confidence here, which caused
+        // completely unrelated names like "EditProofMed" → "Zithromed"
+        // to match at 51% (above the 50 UPDATE threshold) — WRONG!
+        //
+        // FIX: Cap this fallback at 40 (below 50 threshold) so unrelated
+        // names NEVER match as UPDATE. This tier is only a weak signal,
+        // not a confident match. Genuine same-name matches are already
+        // caught by Tiers 1-6 (exact, starts-with, contains, base match).
+        // ============================================================
         if (confidence === 0) {
           const dist = levenshtein(queryNorm, entry.normalizedName);
           const maxLen = Math.max(queryNorm.length, entry.normalizedName.length);
           if (maxLen > 0) {
             const similarity = 1 - (dist / maxLen);
-            confidence = Math.round(similarity * 85);
+            // Only give meaningful confidence if similarity is very high (≥85%)
+            // and cap at 40 so it NEVER triggers UPDATE (threshold=50)
+            if (similarity >= 0.85) {
+              confidence = Math.round(similarity * 40);
+              tier = 'Tier6b-levenshtein-full';
+            }
           }
         }
 
         // Generic name exact match (boost if found)
         if (entry.normalizedGeneric && entry.normalizedGeneric === queryNorm) {
-          confidence = Math.max(confidence, 90);
+          if (90 > confidence) {
+            confidence = 90;
+            tier = 'Tier-genericNameExact';
+          }
         }
       } else {
-        // Has strength or suffix difference — still do loose base-name matching
-        // but cap confidence at 75 (AMBIGUOUS). This ensures items with different
-        // strengths/suffixes still get matched (as AMBIGUOUS, not UPDATE) via
-        // base-name similarity, rather than being missed entirely (NEW).
+        // ============================================================
+        // CRITICAL FIX: Different strength OR suffix = DIFFERENT product
+        // ============================================================
+        // Previous code capped confidence at 75 (above the 50 UPDATE threshold),
+        // which caused "Risek 20mg" to merge into "Risek 40mg" — WRONG!
+        // Different strength = different product. These MUST be NEW.
+        //
+        // FIX: Cap confidence at 45 (below 50 threshold) so different-strength
+        // items are ALWAYS created as NEW, never merged as UPDATE.
+        // ============================================================
         const qBase = queryParsed.base;
         const eBase = entry.parsed.base;
         if (qBase && eBase) {
           if (qBase === eBase) {
-            confidence = 75; // Same base, different strength/suffix → ambiguous
+            confidence = 45; // Same base, different strength/suffix → NEW (was 75)
+            tier = 'Tier7a-baseExact-diffStrength (NEW)';
           }
-          // Tier 7b: Base starts-with (capped at 72 for strength-diff items)
+          // Tier 7b: Base starts-with (capped at 42 for strength-diff items)
           else if (eBase.startsWith(qBase) || qBase.startsWith(eBase)) {
             const diff = Math.abs(eBase.length - qBase.length);
-            confidence = Math.max(0, 72 - diff * 4);
+            confidence = Math.max(0, 42 - diff * 4);
+            tier = 'Tier7b-startsWith-diffStrength (NEW)';
           }
-          // Tier 7c: Base contains (capped at 68)
+          // Tier 7c: Base contains (capped at 38)
           else if (eBase.includes(qBase) || qBase.includes(eBase)) {
             const diff = Math.abs(eBase.length - qBase.length);
-            confidence = Math.max(0, 68 - diff * 4);
+            confidence = Math.max(0, 38 - diff * 4);
+            tier = 'Tier7c-contains-diffStrength (NEW)';
           }
-          // Tier 7d: Levenshtein on base name (capped at 72)
+          // Tier 7d: Levenshtein on base name (capped at 42)
           else {
             const dist = levenshtein(qBase, eBase);
             const maxLen = Math.max(qBase.length, eBase.length);
             if (maxLen > 0) {
               const similarity = 1 - (dist / maxLen);
-              confidence = Math.round(similarity * 72);
+              confidence = Math.round(similarity * 42);
+              tier = 'Tier7d-levenshtein-base-diffStrength (NEW)';
             }
           }
         }
@@ -919,11 +957,12 @@ function matchAgainstInventoryFast(
       bestItem = entry.item;
       bestHasStrengthDiff = hasStrengthDiff;
       bestHasSuffixDiff = hasSuffixDiff;
+      bestTier = tier;
     }
   }
 
   if (!bestItem || bestConfidence === 0) {
-    return { match_type: 'new', match_confidence: 0 };
+    return { match_type: 'new', match_confidence: 0, matched_tier: 'none' };
   }
 
   // BINARY DECISION — No ambiguous state (spec requirement)
@@ -937,10 +976,11 @@ function matchAgainstInventoryFast(
       matched_medicine_id: bestItem.id,
       matched_medicine_name: bestItem.name,
       match_confidence: bestConfidence,
+      matched_tier: bestTier,
     };
   }
 
-  return { match_type: 'new', match_confidence: bestConfidence };
+  return { match_type: 'new', match_confidence: bestConfidence, matched_tier: bestTier };
 }
 
 // ============================================================

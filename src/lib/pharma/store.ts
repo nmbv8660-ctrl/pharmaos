@@ -2141,6 +2141,15 @@ export async function bulkProcessMedicines(items: Array<{
           const newExpiry = item.expiry_date || '';
           const newPrice = item.price;
 
+          // FIX: If existing medicine has empty strength, extract from uploaded name
+          // (e.g., "Panadol 500mg" → strength = "500mg")
+          if (!med.strength) {
+            const sMatch = item.medicine_name.match(/(\d+(?:\.\d+)?)\s*(mg|ml|mcg|g|iu|ug|million)\b/i);
+            if (sMatch) {
+              med.strength = `${sMatch[1]}${sMatch[2]}`;
+            }
+          }
+
           // FEATURE: Packaging-Variant Detection
           // Compare new batch's units_per_pack vs existing batches'
           // If different → create SEPARATE batch (don't overwrite old packaging)
@@ -2193,6 +2202,64 @@ export async function bulkProcessMedicines(items: Array<{
           }
           updated++;
           updatedIds.push(med.id);
+        } else {
+          // ============================================================
+          // CRITICAL FIX: matched_medicine_id not found in medicines array.
+          // Previously this was silently dropped (no else block) — item
+          // was classified as UPDATE but never saved to inventory.
+          // FIX: Fall back to creating a NEW medicine + inventory batch
+          // so the item is never lost.
+          // ============================================================
+          const medId = `med-bulk-${generateId()}`;
+          const packMatch = item.medicine_name.match(/(\d+)\s*(?:tablet|tab|capsule|cap|pill)/i);
+          const isTabletOrCapsule = /tab|cap|pill|tablet|capsule/i.test(item.medicine_name);
+          const unitsPerPack = packMatch ? parseInt(packMatch[1]) : (isTabletOrCapsule ? 10 : 1);
+          const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
+          const strengthMatch = item.medicine_name.match(/(\d+(?:\.\d+)?)\s*(mg|ml|mcg|g|iu|ug|million)\b/i);
+          const strengthStr = strengthMatch ? `${strengthMatch[1]}${strengthMatch[2]}` : '';
+
+          medicines.push({
+            id: medId,
+            name: item.medicine_name,
+            generic_name: '',
+            brand: '',
+            category: 'Other',
+            sub_category: '',
+            manufacturer: '',
+            dosage_form: 'Tablet',
+            strength: strengthStr,
+            pack_size: 1,
+            unit: 'Strip',
+            units_per_pack: unitsPerPack,
+            purchase_price: Math.round(item.price * 0.85),
+            sale_price: item.price,
+            per_unit_price: perUnitPrice,
+            mrp: item.price,
+            tax_percentage: 0,
+            reorder_level: 10,
+            is_prescription_required: false,
+            is_controlled_substance: false,
+            total_stock: item.stock_quantity,
+            nearest_expiry: item.expiry_date,
+            status: 'active',
+          });
+          createdInThisBatch.set(normalizedName, medId);
+
+          if (item.expiry_date) {
+            inventory.push({
+              id: `inv-bulk-${generateId()}`,
+              medicine_id: medId,
+              medicine_name: item.medicine_name,
+              batch_number: `BN-${Date.now().toString(36)}`,
+              expiry_date: item.expiry_date,
+              quantity: item.stock_quantity,
+              initial_quantity: item.stock_quantity,
+              purchase_price: Math.round(item.price * 0.85),
+              sale_price: item.price,
+            });
+          }
+          saved++;
+          savedIds.push(medId);
         }
       } else if (item.match_type === 'new') {
         // DUPLICATE GUARD: Check if a medicine with the same normalized name
@@ -2240,6 +2307,9 @@ export async function bulkProcessMedicines(items: Array<{
         const isTabletOrCapsule = /tab|cap|pill|tablet|capsule/i.test(item.medicine_name);
         const unitsPerPack = packMatch ? parseInt(packMatch[1]) : (isTabletOrCapsule ? 10 : 1);
         const perUnitPrice = unitsPerPack > 1 ? item.price / unitsPerPack : item.price;
+        // FIX: Extract strength (e.g., "500mg") from medicine name so it's not blank
+        const strengthMatchNew = item.medicine_name.match(/(\d+(?:\.\d+)?)\s*(mg|ml|mcg|g|iu|ug|million)\b/i);
+        const strengthStrNew = strengthMatchNew ? `${strengthMatchNew[1]}${strengthMatchNew[2]}` : '';
 
         medicines.push({
           id: medId,
@@ -2250,7 +2320,7 @@ export async function bulkProcessMedicines(items: Array<{
           sub_category: '',
           manufacturer: '',
           dosage_form: 'Tablet',
-          strength: '',
+          strength: strengthStrNew,
           pack_size: 1,
           unit: 'Strip',
           units_per_pack: unitsPerPack,

@@ -1,0 +1,301 @@
+name,brand,manufacturer,batch_no,expiry_date,cost_price,sale_price,quantity,category,pack_size
+Nutrifactor Melatonin,,Nutrifactor Melatonin 3mg,BN-1000,May 2027,50,120,80,Tablet,10
+Canter,,Indus Pharma,BN-1001,Apr 2027,150,220,200,Tablet,10
+Appdom,,Delux,BN-1002,2027-06-30,50,150,10,Tablet,10
+Isoflurane inj,,Akhai,BN-1003,Apr 2027,300,400,30,Tablet,10
+Glucophage,,Martin Dow,BN-1004,2027-06-30,100,120,20,Tablet,10
+Febrin,,Remington,BN-1005,Apr 2027,80,180,50,Tablet,10
+Cenex,,Dr.Raza,BN-1006,May 2027,80,150,100,Tablet,10
+Cecure,,Rex,BN-1007,Apr 2027,200,230,80,Tablet,10
+Syphilinum 30C,,Boiron,BN-1008,May 2027,150,220,100,Tablet,10
+Vatin,,ACE,BN-1009,Apr 2027,50,70,0,Tablet,10
+Carlov,,Hilton,BN-1010,Apr 2027,50,70,0,Tablet,10
+Paste,,Generic,BN-1011,Jun 2028,150,180,100,Tablet,10
+Pro-statin 10mg,,CCL,BN-1012,Apr 2027,0,0,20,Tablet,10
+Alergo,,Pharmix,BN-1013,2027-06-30,150,250,10,Tablet,10
+Azineu,,Neutro,BN-1014,Apr 2027,80,110,80,Tablet,10
+Ceftas,,Platinum,BN-1015,2027-06-30,100,150,80,Tablet,10
+Fenadex,,Usawa,BN-1016,Apr 2027,120,170,200,Tablet,10
+Fruseride,,Werick,BN-1017,Apr 2027,50,70,0,Tablet,10
+Stazin,,Munawar Pharma,BN-1018,Apr 2027,150,170,10,Tablet,10
+Others,,Generic,BN-1019,Apr 2027,150,180,200,Tablet,10
+Artinex,,Nexus,BN-1020,May 2027,50,70,20,Tablet,10
+Xcept  20mg,,Pharm Evo,BN-1021,Jun 2028,100,200,10,Tablet,10
+Efpiro,,Biocare,BN-1022,Apr 2027,100,170,30,Tablet,10
+sharbat toot siah liquid 120ml,,Sharbat,BN-1023,2027-06-30,50,100,50,Tablet,10
+ISN Brotein Cocobon Protein Bar 4136,,Others,BN-1024,May 2027,200,300,150,Tablet,10
+lays chips yogurt & herb rs.70,,Lays,BN-1025,Jun 2028,120,150,30,Tablet,10
+Valrox,,Polyfine,BN-1026,Apr 2027,200,270,50,Tablet,10
+Paclitaxel Ebewe,,Novartis,BN-1027,Jun 2028,80,150,10,Tablet,10
+Floc,,Ambrosia,BN-1028,Jun 2028,300,350,80,Tablet,10
+Pramed,,Medicraft,BN-1029,Apr 2027,0,0,10,Tablet,10
+Others,,Generic,BN-1030,May 2027,200,250,20,Tablet,10
+Insuman Rapid,,Sanofi,BN-1031,May 2027,250,350,100,Tablet,10
+Amaryl,,Sanofi,BN-1032,Apr 2027,150,180,80,Tablet,10
+Droxcef,,Lowitt,BN-1033,2027-06-30,200,250,150,Tablet,10
+loacker quadratini chocolate wafer 45g,,Loacker,BN-1034,Apr 2027,250,350,50,Tablet,10
+Piofit,,Schazoo Pharmaceuticals,BN-1035,Apr 2027,50,150,50,Tablet,10
+Melfax,,AGP,BN-1036,2027-06-30,200,300,100,Tablet,10
+Iovanic,,Munawar Pharma,BN-1037,2027-06-30,150,250,80,Tablet,10
+Delide,,Dermagen,BN-1038,Apr 2027,150,250,30,Tablet,10
+Foster Nexthaler,,Chiesi,BN-1039,Apr 2027,250,280,80,Tablet,10
+Menactra,,Sanofi,BN-1040,Apr 2027,0,0,20,Tablet,10
+Cepaxin,,Epoch,BN-1041,Apr 2027,200,270,200,Tablet,10
+Cebosh,,Bosch,BN-1042,Apr 2027,300,330,20,Tablet,10
+Nt-Fungal,,Wns Field,BN-1043,2027-06-30,200,220,50,Tablet,10
+Ceforains,,Mac & Rains,BN-1044,Apr 2027,120,150,10,Tablet,10
+Metfor,,Valor,BN-1045,Jun 2028,100,120,0,Tablet,10
+Motidil,,Caraway,BN-1046,2027-06-30,250,350,50,Tablet,10
+Others,,Generic,BN-1047,2027-06-30,250,280,30,Tablet,10
+Heproxil,,Healthtek,BN-1048,Apr 2027,80,150,50,Tablet,10
+Avifix,,Radium,BN-1049,Apr 2027,100,120,0,Tablet,10
+Roxalis,,Titlis Pharma,BN-1050,Jun 2028,80,150,30,Tablet,10
+Ulcicare,,Jawa,BN-1051,Jun 2028,200,270,150,Tablet,10
+Corinef,,Cirin,BN-1052,Apr 2027,100,170,200,Tablet,10
+Nesgesic,,Pearl,BN-1053,2027-06-30,150,250,200,Tablet,10
+Cefamezin,,Barrett,BN-1054,Apr 2027,80,130,50,Tablet,10
+Valetta,,Wilshire,BN-1055,Apr 2027,80,110,30,Tablet,10
+Klarimax,,Helicon,BN-1056,Apr 2027,120,140,150,Tablet,10
+Body Shimmer Purple,,Body Shimmer Purple,BN-1057,Jun 2028,250,270,50,Tablet,10
+Marula oil,,Shampoo,BN-1058,Apr 2027,50,150,150,Tablet,10
+Medidex,,Medipak,BN-1059,2027-06-30,80,100,0,Tablet,10
+Zefen,,Xenon,BN-1060,Apr 2027,0,0,20,Tablet,10
+Esogood,,Goodman,BN-1061,Apr 2027,120,190,50,Tablet,10
+pepsi diet 250 ml can,,Pepsi,BN-1062,2027-06-30,250,300,150,Tablet,10
+Biocam,,Biorex,BN-1063,May 2027,0,0,10,Tablet,10
+Alfoz,,Fozan,BN-1064,Apr 2027,250,350,10,Tablet,10
+Hamdard Arq-e-Podina 800ml,,Hamdard Arq-e-Podina 800ml,BN-1065,Apr 2027,300,330,10,Tablet,10
+Fenkil,,Stand Pharm,BN-1066,2027-06-30,300,350,100,Tablet,10
+Keppra,,GlaxoSmithKline,BN-1067,Apr 2027,250,300,20,Tablet,10
+Centrum,,Pfizer,BN-1068,2027-06-30,50,100,50,Tablet,10
+Fenmol,,Polyfine,BN-1069,Apr 2027,50,70,50,Tablet,10
+Chef,,Al-Habib,BN-1070,Apr 2027,100,130,30,Tablet,10
+Namflox,,Everest,BN-1071,2027-06-30,120,190,80,Tablet,10
+Innogen M30,,Pharm Evo,BN-1072,Apr 2027,80,110,80,Tablet,10
+Quinoflox 0.03 % 5 ml Eye Drops,,Bosch,BN-1073,Apr 2027,150,250,150,Tablet,10
+Nutrifactor Biotin Plus Supplements 1 x 30's Gummies Bottle,,Gummies,BN-1074,Apr 2027,80,180,50,Tablet,10
+Metacef,,Semos,BN-1075,Apr 2027,80,180,10,Tablet,10
+Diagesic Plus,,Wilson's,BN-1076,Apr 2027,200,220,100,Tablet,10
+Novidat 250mg / 5ml Dry Powder Suspension,,Sami,BN-1077,May 2027,300,320,150,Tablet,10
+Mofstan,,Jinnah Pharma,BN-1078,Apr 2027,300,330,150,Tablet,10
+Flosure,,Ferozsons,BN-1079,Apr 2027,150,250,200,Tablet,10
+Organic Noni Juice,,Nutriorg,BN-1080,Apr 2027,0,0,30,Tablet,10
+Hexidyl 2mg,,Zafa,BN-1081,Apr 2027,0,0,10,Tablet,10
+pringles chips original flavor 165g,,Pringles,BN-1082,Apr 2027,300,400,150,Tablet,10
+Organic Ashwagandha KSM-66 Capsules,,Organic India,BN-1083,Apr 2027,200,230,200,Tablet,10
+Hemani Slim Tea Green Apple 20Tb,,Hemani Slim Tea Green Apple 20Tb,BN-1084,Apr 2027,200,250,80,Tablet,10
+Butrin XL,,Genetics Pharmaceuticals,BN-1085,2027-06-30,120,140,50,Tablet,10
+...,,Generic,BN-1086,Apr 2027,120,190,200,Tablet,10
+Raheeq Sidr Honey 250 gm Bottle,,Honey,BN-1087,2027-06-30,150,180,150,Tablet,10
+Dermolone,,Vega,BN-1088,Apr 2027,200,270,100,Tablet,10
+Urso,,AGP,BN-1089,Apr 2027,200,250,200,Tablet,10
+Gpride,,Sami,BN-1090,Apr 2027,80,110,100,Tablet,10
+Diklonat P,,Pliva,BN-1091,2027-06-30,100,130,50,Tablet,10
+Rozimet,,Wilshire,BN-1092,Apr 2027,150,170,50,Tablet,10
+Napzol,,Lowitt,BN-1093,Apr 2027,150,170,30,Tablet,10
+Heumatic,,Neutro,BN-1094,Apr 2027,100,120,0,Tablet,10
+Khatooni,,Khatooni 120ml,BN-1095,Jun 2028,100,120,0,Tablet,10
+Accu-Check Active Strips 25s,,Accu-check,BN-1096,Apr 2027,50,150,80,Tablet,10
+wislor,,Wise Pharma,BN-1097,May 2027,100,120,80,Tablet,10
+Faroquin,,Flow Pharma,BN-1098,Apr 2027,80,150,200,Tablet,10
+Organic Postnatal Multivitamin,,Nutriorg,BN-1099,Jun 2028,50,80,30,Tablet,10
+Lantigen-B,,Lantigen-Bruschettini-Angelini,BN-1100,May 2027,50,70,0,Tablet,10
+Bepsar,,Nabi Qasim,BN-1101,2027-06-30,250,350,50,Tablet,10
+Famoscot,,Scotman,BN-1102,Apr 2027,300,350,150,Tablet,10
+Acno,,Paramount,BN-1103,Apr 2027,80,110,50,Tablet,10
+Lensonen,,Nenza,BN-1104,Apr 2027,120,150,20,Tablet,10
+Ophth Hypertonic Saline 5%,,Ophth Pharma,BN-1105,Apr 2027,300,350,10,Tablet,10
+Histom,,Karachi Chemical,BN-1106,May 2027,300,320,50,Tablet,10
+Biozil,,Bio Labs,BN-1107,Apr 2027,120,190,20,Tablet,10
+Freac,,Wilshire,BN-1108,Apr 2027,150,180,20,Tablet,10
+Zentro,,Bosch,BN-1109,Apr 2027,150,220,20,Tablet,10
+polyfax plus ointment 20g,,Polyfax,BN-1110,Apr 2027,250,300,200,Tablet,10
+Lansotech,,Hygeia,BN-1111,Apr 2027,250,300,80,Tablet,10
+Freehale,,High-Q,BN-1112,2027-06-30,50,100,10,Tablet,10
+Caroli Maxi Normal - Extra Soft Sanitary Pads 20 Pcs. Pack,,Pcs,BN-1113,May 2027,300,350,30,Tablet,10
+Selexin,,Semos,BN-1114,Apr 2027,300,320,200,Tablet,10
+OFLOBID,,Hilton,BN-1115,Apr 2027,80,110,100,Tablet,10
+Faxoleen 150ml,,Generic,BN-1116,Apr 2027,250,350,10,Tablet,10
+Renvela,,Sanofi,BN-1117,Jun 2028,200,220,150,Tablet,10
+Dulan,,Hilton,BN-1118,2027-06-30,0,0,10,Tablet,10
+Hypertax,,Ipharm,BN-1119,Apr 2027,250,270,50,Tablet,10
+Cetahist,,Pharmacare,BN-1120,Apr 2027,300,370,10,Tablet,10
+Gabro,,Rock PhARMA,BN-1121,Apr 2027,150,220,200,Tablet,10
+Xilica,,Pharm Evo,BN-1122,2027-06-30,100,120,0,Tablet,10
+Vedicar 6.25mg,,Barrett,BN-1123,Apr 2027,150,250,10,Tablet,10
+Hyzith,,Axis,BN-1124,2027-06-30,80,150,20,Tablet,10
+Sensodyne Original Toothpaste,,Toothpaste,BN-1125,Apr 2027,150,250,80,Tablet,10
+Paracetamol,,Miracle,BN-1126,Apr 2027,300,330,200,Tablet,10
+Hi-Paradent,,Toothpaste,BN-1127,2027-06-30,100,120,80,Tablet,10
+Osfit,,Scotman,BN-1128,May 2027,0,0,20,Tablet,10
+Mebdal,,Pharma Wise,BN-1129,Jun 2028,50,100,80,Tablet,10
+Fexokure,,L A Kurative,BN-1130,Apr 2027,300,330,200,Tablet,10
+Chlorpheniramine,,KPL,BN-1131,Jun 2028,250,320,100,Tablet,10
+Transamin,,Hilton,BN-1132,Apr 2027,50,70,0,Tablet,10
+Selflox,,ACE,BN-1133,2027-06-30,250,270,100,Tablet,10
+Co-Renitec,,OBS,BN-1134,Apr 2027,250,320,30,Tablet,10
+Amzine,,Ambrosia,BN-1135,Apr 2027,200,220,200,Tablet,10
+Catazol-v,,Metro,BN-1136,2027-06-30,50,70,0,Tablet,10
+Dilzem,,Pfizer,BN-1137,2027-06-30,100,120,200,Tablet,10
+Hemani Oudh Al Meetham,,Hemani Oudh Al Meetham,BN-1138,Jun 2028,250,270,100,Tablet,10
+Duraxic,,Danas,BN-1139,May 2027,0,0,20,Tablet,10
+Reckeweg R191 Drops (Anti-Smoking),,Dr. Reckeweg,BN-1140,2027-06-30,300,400,10,Tablet,10
+Proviva,,Better Health Company,BN-1141,Apr 2027,150,180,20,Tablet,10
+Others,,Generic,BN-1142,2027-06-30,80,150,30,Tablet,10
+Bendole,,Pharma Wise,BN-1143,Apr 2027,50,70,0,Tablet,10
+Naxen,,Paramount,BN-1144,Apr 2027,200,250,150,Tablet,10
+Neonir,,Envoy,BN-1145,Apr 2027,100,130,30,Tablet,10
+Zee-k Whitening,,Zee-k Whitening,BN-1146,2027-06-30,0,0,30,Tablet,10
+Rocimed,,Medicraft,BN-1147,2027-06-30,100,130,200,Tablet,10
+Tanamol,,Epoch,BN-1148,2027-06-30,50,120,80,Tablet,10
+Gevolox,,Hilton,BN-1149,2027-06-30,300,350,80,Tablet,10
+Veskor,,Raazee,BN-1150,Apr 2027,150,220,80,Tablet,10
+Aerocef,,Raazee,BN-1151,Apr 2027,300,320,50,Tablet,10
+Reckeweg R74 Drops (Rheumatism),,Dr. Reckeweg,BN-1152,May 2027,150,200,10,Tablet,10
+Co-Trimoxazole,,Nawab sons,BN-1153,May 2027,150,170,10,Tablet,10
+Organic Mass Gainer - Vanilla,,HealthKart,BN-1154,Apr 2027,150,180,100,Tablet,10
+Unibactum,,Pulse,BN-1155,May 2027,150,180,20,Tablet,10
+Havositol,,Raisin Pharma,BN-1156,Apr 2027,150,220,10,Tablet,10
+Nature's Bounty Selenium 200mcg,,Nature's Bounty Selenium 200mcg,BN-1157,2027-06-30,80,130,100,Tablet,10
+Magnofenac,,AGP,BN-1158,Apr 2027,100,200,100,Tablet,10
+Clafax,,Medicraft,BN-1159,Apr 2027,50,70,0,Tablet,10
+Klavor,,English Pharma,BN-1160,May 2027,0,0,20,Tablet,10
+Pcodine,,Pearl,BN-1161,May 2027,200,220,200,Tablet,10
+Delvocin,,Mass-PH Health,BN-1162,Apr 2027,120,190,100,Tablet,10
+Ramipace 1.25mg,,Pharm Evo,BN-1163,Apr 2027,150,250,20,Tablet,10
+Artem Plus,,Hilton,BN-1164,Jun 2028,150,250,150,Tablet,10
+"...devicesAndSupport,",,"...devicesandsupport,",BN-1165,2027-06-30,50,70,0,Tablet,10
+Healazin,,Healthtek,BN-1166,2027-06-30,200,300,50,Tablet,10
+Sense-T 100gm,,Platinum,BN-1167,Apr 2027,300,350,150,Tablet,10
+Evion,,Martin Dow,BN-1168,Apr 2027,50,100,200,Tablet,10
+Sondic,,Medizan,BN-1169,Apr 2027,100,170,200,Tablet,10
+Clopixol,,Lundbeck,BN-1170,May 2027,100,120,0,Tablet,10
+Oh Mah Beard Brush,,Others,BN-1171,Jun 2028,100,170,20,Tablet,10
+Ketalite,,E-Lite,BN-1172,Apr 2027,150,170,100,Tablet,10
+Pediasure Vanilla 850gm,,Pediasure Vanilla 850gm,BN-1173,May 2027,120,170,20,Tablet,10
+...,,Generic,BN-1174,Apr 2027,200,220,150,Tablet,10
+Efrome,,Akson,BN-1175,Apr 2027,80,100,0,Tablet,10
+Nodep 20mg,,Aspin Pharma,BN-1176,Apr 2027,50,70,100,Tablet,10
+Dynacef,,PDH,BN-1177,Apr 2027,120,140,50,Tablet,10
+V Pride,,Scilife,BN-1178,Apr 2027,0,0,10,Tablet,10
+Taixa,,Noa Hemis,BN-1179,May 2027,50,100,30,Tablet,10
+Awzi,,Amson,BN-1180,Apr 2027,100,120,10,Tablet,10
+Others,,Generic,BN-1181,Apr 2027,120,220,100,Tablet,10
+Ledoren,,Angelini,BN-1182,2027-06-30,100,170,20,Tablet,10
+Sopral Plus,,Bryon,BN-1183,Apr 2027,200,300,20,Tablet,10
+Ativan,,Wyeth,BN-1184,Apr 2027,50,150,80,Tablet,10
+Claribest,,Pearl,BN-1185,May 2027,50,70,0,Tablet,10
+Malavis,,Global-Vision,BN-1186,2027-06-30,0,0,20,Tablet,10
+Letrozone,,Pharmadic,BN-1187,Apr 2027,300,320,20,Tablet,10
+Gerdpill,,Platinum,BN-1188,Apr 2027,100,150,100,Tablet,10
+Bamtel,,Schazoo Pharmaceuticals,BN-1189,Apr 2027,150,220,150,Tablet,10
+Glusimet 50mg/500mg,,Scilife,BN-1190,Jun 2028,120,190,200,Tablet,10
+Zeenaryl,,High-Q,BN-1191,2027-06-30,300,370,150,Tablet,10
+C-Yalta 60 mg,,Aspin Pharma,BN-1192,May 2027,200,250,100,Tablet,10
+Cebosh DS 30ml,,Bosch,BN-1193,Jun 2028,300,320,20,Tablet,10
+Sitagen,,Ferozsons,BN-1194,Apr 2027,80,130,30,Tablet,10
+Brufen,,Abbott Laboratories,BN-1195,Apr 2027,200,220,150,Tablet,10
+Trophin,,Akson,BN-1196,2027-06-30,250,270,80,Tablet,10
+Cefopearl,,Pearl,BN-1197,Apr 2027,120,150,200,Tablet,10
+Cepalex,,Pliva,BN-1198,Apr 2027,200,220,80,Tablet,10
+Butterfly Ultra - Extra Large Sanitary Pads 7 Pcs. Pack,,Pcs,BN-1199,May 2027,0,0,30,Tablet,10
+Regofen,,Regent,BN-1200,2027-06-30,0,0,30,Tablet,10
+Voltec,,Safe Pharma,BN-1201,Apr 2027,150,170,30,Tablet,10
+Deponit,,Atco,BN-1202,Apr 2027,200,250,10,Tablet,10
+Hiway,,Mass-PH Health,BN-1203,2027-06-30,250,270,30,Tablet,10
+Tab Vaccine,,Berna-Hakimsons,BN-1204,2027-06-30,50,70,0,Tablet,10
+Masarrat Misbah Ethereal Glow,,...,BN-1205,Apr 2027,250,320,100,Tablet,10
+Pentagesic,,LCPW,BN-1206,Jun 2028,200,300,20,Tablet,10
+Floxolev,,Platinum,BN-1207,Apr 2027,50,70,80,Tablet,10
+Voltral,,Novartis,BN-1208,Apr 2027,300,370,80,Tablet,10
+Accu-Chek Instant S meter,,Accu-chek,BN-1209,Apr 2027,200,270,20,Tablet,10
+Erexin,,Axis,BN-1210,Apr 2027,300,400,80,Tablet,10
+lagita advance 120 ml sugar free suspension,,Lagita,BN-1211,Apr 2027,50,70,50,Tablet,10
+Lamprene,,Schazoo Pharmaceuticals,BN-1212,Apr 2027,100,150,80,Tablet,10
+Orva,,Bosch,BN-1213,Apr 2027,250,280,30,Tablet,10
+Nux Vomica 30C,,SBL,BN-1214,Jun 2028,200,220,150,Tablet,10
+Naprox,,Pharmadic,BN-1215,Jun 2028,50,120,20,Tablet,10
+Prograf,,Organ Care and Cure Pharma,BN-1216,Apr 2027,250,320,80,Tablet,10
+Tobcoid,,Hudson Pharma's,BN-1217,Jun 2028,200,230,200,Tablet,10
+Qazzo,,Wilshire,BN-1218,Apr 2027,50,70,0,Tablet,10
+C-doxil,,Nova Med,BN-1219,Apr 2027,250,350,150,Tablet,10
+Geniquin,,Genera,BN-1220,Apr 2027,150,200,50,Tablet,10
+Fixim,,EG Pharma,BN-1221,May 2027,80,180,50,Tablet,10
+Bexus,,Shaigan,BN-1222,Apr 2027,100,130,20,Tablet,10
+Mozart,,Scotman,BN-1223,May 2027,100,120,30,Tablet,10
+Atrelax,,Abbott Laboratories,BN-1224,2027-06-30,300,400,200,Tablet,10
+Doctor Defender Medium Toothbrush 1 Pcs. Pack,,Pcs,BN-1225,2027-06-30,0,0,30,Tablet,10
+Visodic,,Global-Vision,BN-1226,Apr 2027,200,230,200,Tablet,10
+Felon N,,Jaens,BN-1227,Apr 2027,150,200,10,Tablet,10
+Colgate Herbal Toothpaste 100 gm ( GAC ) Pack,,Toothpaste,BN-1228,Apr 2027,300,370,10,Tablet,10
+F-Zole,,Jafson,BN-1229,2027-06-30,0,0,10,Tablet,10
+Aprovel,,Sanofi,BN-1230,2027-06-30,50,70,0,Tablet,10
+Bronokast,,Mass-PH Health,BN-1231,Apr 2027,300,400,10,Tablet,10
+"oslia softgel capsules 200,000iu (1 box = 1 capsule)",,Oslia,BN-1232,Apr 2027,0,0,30,Tablet,10
+Morinaga BF Grow -3,,Morinaga BF Grow -3,BN-1233,Apr 2027,100,120,200,Tablet,10
+Boshcam-B,,Bosch,BN-1234,May 2027,0,0,20,Tablet,10
+Fynkoline,,Fynk,BN-1235,2027-06-30,100,120,50,Tablet,10
+BioMed,,ACE,BN-1236,Apr 2027,100,120,0,Tablet,10
+Amifate,,Caraway,BN-1237,Apr 2027,200,250,150,Tablet,10
+Luxafen K,,Unimark,BN-1238,Apr 2027,50,100,20,Tablet,10
+Breath,,Grays,BN-1239,2027-06-30,250,300,80,Tablet,10
+Triax,,Wilshire,BN-1240,Apr 2027,100,150,20,Tablet,10
+Glyper,,Maple,BN-1241,Apr 2027,200,250,150,Tablet,10
+Iderox,,Ideal,BN-1242,2027-06-30,80,130,150,Tablet,10
+Organic Almond Oil,,24 Mantra Organic,BN-1243,2027-06-30,100,200,20,Tablet,10
+Starcox,,Getz Pharma,BN-1244,Apr 2027,200,220,100,Tablet,10
+Foxamine 200mg,,CCL,BN-1245,May 2027,80,100,0,Tablet,10
+Venticort,,Macter,BN-1246,Apr 2027,120,150,30,Tablet,10
+Canesten Topical,,Bayer,BN-1247,Apr 2027,0,0,10,Tablet,10
+Zolpip,,Titlis Pharma,BN-1248,Apr 2027,50,100,30,Tablet,10
+Zilpro,,Wilshire,BN-1249,2027-06-30,100,200,30,Tablet,10
+Rosaced DF,,Delux,BN-1250,2027-06-30,200,230,200,Tablet,10
+Glycerin,,KCI Pharma,BN-1251,Apr 2027,300,330,50,Tablet,10
+Ridmal,,Saydon,BN-1252,May 2027,0,0,20,Tablet,10
+Oretil,,Daew,BN-1253,2027-06-30,300,370,80,Tablet,10
+Espogen,,Aster,BN-1254,Jun 2028,250,280,50,Tablet,10
+CaC-1000 Plus Orange 1 x 20's,,GSK Consumer Healthcare,BN-1255,Jun 2028,150,170,200,Tablet,10
+Ceftax,,Wns Field,BN-1256,Apr 2027,80,180,20,Tablet,10
+Always Ultra Long 16 pads,,Sanitary napkins,BN-1257,Jun 2028,150,220,30,Tablet,10
+Pentum,,Epla,BN-1258,May 2027,120,190,100,Tablet,10
+Mibega,,Getz Pharma,BN-1259,Apr 2027,250,350,100,Tablet,10
+Penral,,CCL,BN-1260,Apr 2027,80,100,0,Tablet,10
+Ocupentolate,,Farmigea,BN-1261,Apr 2027,80,130,30,Tablet,10
+Reyan,,Star,BN-1262,Apr 2027,300,330,200,Tablet,10
+Aerolin,,Ankaz,BN-1263,Apr 2027,80,100,80,Tablet,10
+Natrum Sulph 200C,,Dr. Reckeweg,BN-1264,Apr 2027,250,270,80,Tablet,10
+Dzire Ribbed & Dotted,,Condom,BN-1265,Apr 2027,120,190,200,Tablet,10
+The Vitamin Company Strong Bone Formula,,The Vitamin Company Strong Bone Formula,BN-1266,Apr 2027,0,0,20,Tablet,10
+Cefazid,,Mass-PH Health,BN-1267,Apr 2027,120,150,80,Tablet,10
+Biovit-M,,Pharma Health,BN-1268,Apr 2027,120,220,150,Tablet,10
+Orthonate,,Schazoo Pharmaceuticals,BN-1269,Apr 2027,200,220,10,Tablet,10
+Mupir,,Valor,BN-1270,2027-06-30,250,300,80,Tablet,10
+Clonatril,,Polyfine,BN-1271,2027-06-30,80,130,50,Tablet,10
+Gerdis,,Candid,BN-1272,Apr 2027,200,230,10,Tablet,10
+Esim,,Genome Pharma,BN-1273,2027-06-30,100,170,200,Tablet,10
+Eprex,,Janssen,BN-1274,2027-06-30,0,0,10,Tablet,10
+Ultech,,Wise Pharma,BN-1275,Apr 2027,50,70,0,Tablet,10
+Paracetamol,,Werick,BN-1276,May 2027,120,140,100,Tablet,10
+Cipzin,,Leama Chemi,BN-1277,2027-06-30,300,350,10,Tablet,10
+Physiogel Cream,,Physiogel,BN-1278,Apr 2027,200,220,100,Tablet,10
+Eleva,,Wilshire,BN-1279,Jun 2028,250,320,200,Tablet,10
+Idezem,,Ideal,BN-1280,Apr 2027,100,170,200,Tablet,10
+Revotril,,Martin Dow,BN-1281,Apr 2027,150,170,150,Tablet,10
+Glixim,,Glitz,BN-1282,Apr 2027,100,200,80,Tablet,10
+Biocef,,Searle,BN-1283,2027-06-30,150,200,200,Tablet,10
+Paracetamol,,Nawab sons,BN-1284,Apr 2027,300,350,200,Tablet,10
+Vaxepur B,,Berna-Hakimsons,BN-1285,2027-06-30,0,0,20,Tablet,10
+Cefpo,,Paramount,BN-1286,Apr 2027,50,70,150,Tablet,10
+Arzolin,,Ardin,BN-1287,Apr 2027,0,0,30,Tablet,10
+Shazday White Quinoa 500 gm Pouch,,Grains,BN-1288,Apr 2027,300,320,30,Tablet,10
+Vedicar 12.5mg Tablets,,Barrett,BN-1289,May 2027,200,250,150,Tablet,10
+Arufen,,Progressive,BN-1290,Apr 2027,100,170,100,Tablet,10
+Cefim,,Hilton,BN-1291,Apr 2027,100,200,100,Tablet,10
+Feveral,,Surge,BN-1292,2027-06-30,120,140,10,Tablet,10
+Diajard-M,,Highnoon,BN-1293,Apr 2027,250,350,20,Tablet,10
+Ottomax,,Ottoman,BN-1294,2027-06-30,300,330,80,Tablet,10
+Sunlex Max,,Derm Care,BN-1295,Apr 2027,50,70,0,Tablet,10
+Seaxim,,Semos,BN-1296,Apr 2027,0,0,20,Tablet,10
+Floaid,,Abbott Laboratories,BN-1297,2027-06-30,80,130,100,Tablet,10
+Oflocin,,Helix Pharma,BN-1298,2027-06-30,150,200,30,Tablet,10
+Brivera,,Helix Pharma,BN-1299,Apr 2027,100,120,0,Tablet,10
