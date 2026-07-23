@@ -28,12 +28,14 @@ const TYPE_TO_MODEL: Record<string, string> = {
   prescriptions: 'prescription',
   branches: 'branch',
   stock_transfers: 'stockTransfer',
+  review_queue: 'reviewQueueItem',
 };
 
 // Types whose `items` field (or other JSON-array fields) must be serialized
 // to a JSON string before being stored in a VARCHAR/TEXT column.
 const JSON_FIELDS_BY_TYPE: Record<string, string[]> = {
   sale: ['items'],
+  reviewQueueItem: ['flag_reasons', 'raw_data'],
 };
 
 // Date fields that need conversion from ISO string → Date object
@@ -43,6 +45,7 @@ const DATE_FIELDS_BY_TYPE: Record<string, string[]> = {
   seller: ['created_at', 'last_login', 'locked_until'],
   patient: ['created_at'],
   stockTransfer: ['requested_at', 'approved_at', 'completed_at'],
+  reviewQueueItem: ['added_at'],
 };
 
 // ============================================================
@@ -93,10 +96,12 @@ const ALLOWED_FIELDS_BY_MODEL: Record<string, string[]> = {
     'status', 'created_at',
   ],
   sale: [
-    'id', 'account_id', 'invoice_number', 'sale_date', 'customer_name',
-    'customer_phone', 'seller_id', 'seller_name', 'branch_id', 'subtotal',
-    'discount', 'tax', 'total', 'payment_mode', 'amount_paid', 'change_given',
-    'items', 'status', 'notes', 'prescription_id', 'created_at',
+    'id', 'account_id', 'invoice_number', 'sale_date', 'patient_name',
+    'patient_phone', 'seller_id', 'seller_name', 'branch_id', 'subtotal',
+    'tax_amount', 'discount_amount', 'total_amount', 'payment_method',
+    'payment_status', 'items', 'amount_paid', 'amount_due', 'due_date',
+    'customer_id', 'customer_name', 'buyer_cnic', 'has_controlled_items',
+    'prescription_ref', 'fbr_pos_invoice_id', 'fbr_pos_qr_data', 'created_at',
   ],
   seller: [
     'id', 'account_id', 'name', 'code', 'pin', 'phone', 'email', 'role',
@@ -141,6 +146,12 @@ const ALLOWED_FIELDS_BY_MODEL: Record<string, string[]> = {
     'id', 'account_id', 'from_branch_id', 'to_branch_id', 'medicine_id',
     'medicine_name', 'quantity', 'status', 'requested_by', 'approved_by',
     'requested_at', 'approved_at', 'completed_at', 'notes',
+  ],
+  reviewQueueItem: [
+    'id', 'account_id', 'added_at', 'source', 'file_name',
+    'medicine_name', 'price', 'stock_quantity', 'expiry_date',
+    'match_type', 'match_confidence', 'matched_medicine_id',
+    'matched_medicine_name', 'flag_reasons', 'units_per_pack', 'raw_data',
   ],
 };
 

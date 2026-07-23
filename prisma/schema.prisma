@@ -56,6 +56,7 @@ model StoreAccount {
   substitute_search_logs SubstituteSearchLog[]
   substitute_overrides   SubstituteOverride[]
   stock_transfers       StockTransfer[] @relation("StockTransferAccount")
+  review_queue_items    ReviewQueueItem[]
 }
 
 // ============================================================
@@ -668,4 +669,39 @@ model SubstituteOverride {
   active          Boolean  @default(true)
 
   @@index([account_id, medicine_id])
+}
+
+// ============================================================
+// REVIEW QUEUE — flagged/ambiguous items moved for later review
+// ============================================================
+// When a user clicks "Move to Review" on a flagged bulk-processor item,
+// the item is persisted here. It stays until the user explicitly
+// approves, edits, or deletes it. Items NEVER auto-expire.
+// ============================================================
+model ReviewQueueItem {
+  id              String   @id @default(cuid())
+  account_id      String
+  account         StoreAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  added_at        DateTime @default(now()) // when moved to review
+  source          String   @default("bulk_processor") // where it came from
+  file_name       String?  // original upload filename (if applicable)
+
+  // The flagged item's original data
+  medicine_name   String
+  price           Float
+  stock_quantity  Int
+  expiry_date     String
+  match_type      String   // 'new' | 'update' | 'ambiguous'
+  match_confidence Float?
+  matched_medicine_id   String?
+  matched_medicine_name String?
+  flag_reasons    String   // JSON array of flag reason strings
+  units_per_pack  Int?
+
+  // Optional raw CSV row data (JSON)
+  raw_data        String?
+
+  @@index([account_id])
+  @@index([account_id, match_type])
 }

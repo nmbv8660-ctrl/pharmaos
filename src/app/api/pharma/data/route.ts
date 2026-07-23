@@ -28,6 +28,7 @@ const TYPE_TO_MODEL: Record<string, any> = {
   prescriptions: 'prescription',
   branches: 'branch',
   stock_transfers: 'stockTransfer',
+  review_queue: 'reviewQueueItem',
 };
 
 export async function GET(req: NextRequest) {
@@ -46,16 +47,24 @@ export async function GET(req: NextRequest) {
     }
 
     // @ts-ignore — dynamic model access
+    // Use the correct date field for ordering — most models use `created_at`,
+    // but ReviewQueueItem uses `added_at`.
+    const ORDER_BY_FIELD: Record<string, string> = {
+      reviewQueueItem: 'added_at',
+    };
+    const orderField = ORDER_BY_FIELD[modelName] || 'created_at';
     const records = await (db as any)[modelName].findMany({
       where: { account_id: accountId },
-      orderBy: { created_at: 'desc' },
+      orderBy: { [orderField]: 'desc' as const },
     });
 
     // Deserialize fields for client consumption:
     // - Sale.items is stored as JSON string → parse back to array
+    // - ReviewQueueItem.flag_reasons is stored as JSON string → parse back to array
     // - DateTime fields → convert to ISO strings
     const JSON_FIELDS: Record<string, string[]> = {
       sale: ['items'],
+      reviewQueueItem: ['flag_reasons', 'raw_data'],
     };
     const jsonFields = JSON_FIELDS[modelName] || [];
     const data = records.map((r: any) => {

@@ -31,6 +31,11 @@ import {
   addUploadHistory, getUploadHistory, getHistoryMinutesRemaining, deleteUploadHistory, clearUploadHistory,
   type UploadHistoryEntry
 } from '@/lib/pharma/upload-history';
+import {
+  addToReviewQueue, getReviewQueue, approveReviewQueueItem,
+  deleteReviewQueueItem, updateReviewQueueItem,
+  type ReviewQueueItem
+} from '@/lib/pharma/review-queue';
 import { authFetch } from '@/lib/pharma/api-client';
 import { parseDateInput, formatDisplay, isDateAmbiguous } from '@/lib/pharma/date-utils';
 import { AmbiguousDateBatchDialog, type AmbiguousDateEntry } from '@/components/pharma/date-picker';
@@ -38,6 +43,7 @@ import { resizeImageForOCR } from '@/lib/pharma/image-utils';
 
 type InputTab = 'paste' | 'csv' | 'image';
 type PasteFormat = 'csv' | 'raw';
+type MainTab = 'processor' | 'review';
 
 // ============================================================
 // Helper: normalize expiry date to ISO YYYY-MM-DD
@@ -69,6 +75,9 @@ function toSavePayload(item: ProcessedItem) {
 // MAIN COMPONENT
 // ============================================================
 export function BulkProcessorView() {
+  // --- Top-level tab: 'processor' (main bulk upload) vs 'review' (Review Queue) ---
+  const [mainTab, setMainTab] = useState<MainTab>('processor');
+
   // --- Input state ---
   const [activeTab, setActiveTab] = useState<InputTab>('paste');
   const [pasteFormat, setPasteFormat] = useState<PasteFormat>('csv');
@@ -94,6 +103,23 @@ export function BulkProcessorView() {
   // DATE AMBIGUITY: tracks items with ambiguous expiry dates (day/month both ≤ 12)
   const [ambiguousDateEntries, setAmbiguousDateEntries] = useState<AmbiguousDateEntry[]>([]);
   const [pendingSavePayloads, setPendingSavePayloads] = useState<any[] | null>(null);
+
+  // --- Per-row action state (3-button flagged items) ---
+  // When set, shows an inline Edit form for that item
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState<{ name: string; price: string; stock: string; expiry: string }>({ name: '', price: '', stock: '', expiry: '' });
+  // Per-row action feedback (inline message)
+  const [rowActionMsg, setRowActionMsg] = useState<{ idx: number; msg: string; type: 'success' | 'error' | 'info' } | null>(null);
+  // Per-row loading state
+  const [rowActionLoading, setRowActionLoading] = useState<number | null>(null);
+
+  // --- Review Queue state (Phase 3) ---
+  const [reviewQueue, setReviewQueue] = useState<ReviewQueueItem[]>([]);
+  // Edit form for review queue items
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [reviewEditForm, setReviewEditForm] = useState<{ name: string; price: string; stock: string; expiry: string }>({ name: '', price: '', stock: '', expiry: '' });
+  const [reviewActionMsg, setReviewActionMsg] = useState<{ id: string; msg: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [reviewActionLoading, setReviewActionLoading] = useState<string | null>(null);
 
   // --- Filter state for clickable stat cards ---
   // null = show all; otherwise filter by match_type or status
@@ -550,6 +576,286 @@ export function BulkProcessorView() {
     }
   };
 
+  // ============================================================
+  // PHASE 3: Per-row actions for flagged items (3 buttons)
+  // ============================================================
+  // 1. Confirm & Add As-Is → save item to inventory with original values
+  // 2. Edit & Add → show inline edit form, then save with edited values
+  // 3. Move to Review → move to Review Queue tab (persisted to DB)
+  // ============================================================
+
+  // Action 1: Confirm & Add As-Is (save with original values)
+  const handleConfirmAddAsIs = async (idx: number) => {
+    if (!summary) return;
+    const item = summary.items[idx];
+    if (!item) return;
+
+    // Validate required fields
+    if (!item.medicine_name?.trim()) {
+      setRowActionMsg({ idx, msg: '❌ Medicine name missing', type: 'error' });
+      return;
+    }
+    if (!item.price || item.price <= 0) {
+      setRowActionMsg({ idx, msg: `❌ Invalid price: ${item.price}`, type: 'error' });
+      return;
+    }
+    if (item.stock_quantity === null || item.stock_quantity === undefined || item.stock_quantity < 0) {
+      setRowActionMsg({ idx, msg: `❌ Invalid stock: ${item.stock_quantity}`, type: 'error' });
+      return;
+    }
+    if (!item.expiry_date) {
+      setRowActionMsg({ idx, msg: '❌ Expiry date missing', type: 'error' });
+      return;
+    }
+
+    setRowActionLoading(idx);
+    setRowActionMsg(null);
+    try {
+      const payload = toSavePayload(item);
+      const res = await bulkProcessMedicines([payload]);
+      if (res.saved > 0 || res.updated > 0) {
+        setRowActionMsg({ idx, msg: `✅ ${res.saved > 0 ? `Added (${res.saved} new)` : `Updated (${res.updated})`}`, type: 'success' });
+        // Mark item as processed — remove from visible list after 2s
+        setTimeout(() => {
+          if (summary) {
+            const newItems = [...summary.items];
+            newItems[idx] = { ...newItems[idx], status: 'clean' as const };
+            setSummary({ ...summary, items: newItems });
+            setRowActionMsg(null);
+          }
+        }, 2000);
+      } else {
+        setRowActionMsg({ idx, msg: `❌ Save failed: ${res.errors.join('; ') || 'Unknown error'}`, type: 'error' });
+      }
+    } catch (e: any) {
+      setRowActionMsg({ idx, msg: `❌ Error: ${e?.message || e}`, type: 'error' });
+    } finally {
+      setRowActionLoading(null);
+    }
+  };
+
+  // Action 2a: Show Edit form for an item
+  const handleEditAddShow = (idx: number) => {
+    if (!summary) return;
+    const item = summary.items[idx];
+    if (!item) return;
+    setEditingIdx(idx);
+    setEditForm({
+      name: item.medicine_name || '',
+      price: item.price?.toString() || '',
+      stock: item.stock_quantity?.toString() || '',
+      expiry: item.expiry_date || '',
+    });
+    setRowActionMsg(null);
+  };
+
+  // Action 2b: Save edited item
+  const handleEditAddSave = async () => {
+    if (editingIdx === null || !summary) return;
+
+    // Validate edited values
+    if (!editForm.name.trim()) {
+      setRowActionMsg({ idx: editingIdx, msg: '❌ Name cannot be empty', type: 'error' });
+      return;
+    }
+    const priceNum = parseFloat(editForm.price);
+    if (isNaN(priceNum) || priceNum <= 0) {
+      setRowActionMsg({ idx: editingIdx, msg: `❌ Invalid price: ${editForm.price}`, type: 'error' });
+      return;
+    }
+    const stockNum = parseInt(editForm.stock);
+    if (isNaN(stockNum) || stockNum < 0) {
+      setRowActionMsg({ idx: editingIdx, msg: `❌ Invalid stock: ${editForm.stock}`, type: 'error' });
+      return;
+    }
+    if (!editForm.expiry.trim()) {
+      setRowActionMsg({ idx: editingIdx, msg: '❌ Expiry cannot be empty', type: 'error' });
+      return;
+    }
+
+    setRowActionLoading(editingIdx);
+    try {
+      const original = summary.items[editingIdx];
+      // Normalize expiry date
+      const normalizedExpiry = normalizeExpiry(editForm.expiry);
+      const payload = {
+        medicine_name: editForm.name.trim(),
+        price: priceNum,
+        stock_quantity: stockNum,
+        expiry_date: normalizedExpiry,
+        match_type: (original.match_type === 'ambiguous' ? 'new' : original.match_type) as 'new' | 'update',
+        matched_medicine_id: original.matched_medicine_id,
+        units_per_pack: original.units_per_pack || undefined,
+      };
+      const res = await bulkProcessMedicines([payload]);
+      if (res.saved > 0 || res.updated > 0) {
+        setRowActionMsg({ idx: editingIdx, msg: `✅ Edited & saved (${res.saved > 0 ? 'new' : 'update'})`, type: 'success' });
+        setEditingIdx(null);
+        setTimeout(() => {
+          if (summary) {
+            const newItems = [...summary.items];
+            newItems[editingIdx] = { ...newItems[editingIdx], status: 'clean' as const };
+            setSummary({ ...summary, items: newItems });
+            setRowActionMsg(null);
+          }
+        }, 2000);
+      } else {
+        setRowActionMsg({ idx: editingIdx, msg: `❌ Save failed: ${res.errors.join('; ')}`, type: 'error' });
+      }
+    } catch (e: any) {
+      setRowActionMsg({ idx: editingIdx, msg: `❌ Error: ${e?.message || e}`, type: 'error' });
+    } finally {
+      setRowActionLoading(null);
+    }
+  };
+
+  // Action 3: Move to Review Queue
+  const handleMoveToReview = (idx: number) => {
+    if (!summary) return;
+    const item = summary.items[idx];
+    if (!item) return;
+
+    if (!item.medicine_name?.trim()) {
+      setRowActionMsg({ idx, msg: '❌ Cannot move — medicine name missing', type: 'error' });
+      return;
+    }
+
+    const added = addToReviewQueue({
+      source: 'bulk_processor',
+      file_name: fileName,
+      medicine_name: item.medicine_name,
+      price: item.price ?? 0,
+      stock_quantity: item.stock_quantity ?? 0,
+      expiry_date: item.expiry_date ?? '',
+      match_type: item.match_type,
+      match_confidence: item.match_confidence,
+      matched_medicine_id: item.matched_medicine_id,
+      matched_medicine_name: item.matched_medicine_name,
+      flag_reasons: item.flag_details,
+      units_per_pack: item.units_per_pack || undefined,
+    });
+
+    if (added) {
+      setRowActionMsg({ idx, msg: '✅ Moved to Review Queue', type: 'success' });
+      // Refresh review queue state
+      setReviewQueue(getReviewQueue());
+      // Remove item from visible list after 1.5s
+      setTimeout(() => {
+        if (summary) {
+          const newItems = [...summary.items];
+          newItems[idx] = { ...newItems[idx], status: 'clean' as const };
+          setSummary({ ...summary, items: newItems });
+          setRowActionMsg(null);
+        }
+      }, 1500);
+    } else {
+      setRowActionMsg({ idx, msg: '❌ Failed to move — no active account', type: 'error' });
+    }
+  };
+
+  // ============================================================
+  // REVIEW QUEUE actions
+  // ============================================================
+
+  // Refresh review queue from store
+  const refreshReviewQueue = () => {
+    setReviewQueue(getReviewQueue());
+  };
+
+  // Approve review queue item as-is
+  const handleReviewApprove = async (itemId: string) => {
+    setReviewActionLoading(itemId);
+    setReviewActionMsg(null);
+    try {
+      const res = await approveReviewQueueItem(itemId);
+      if (res.success) {
+        setReviewActionMsg({ id: itemId, msg: `✅ Added to inventory (${res.saved ? 'new' : 'update'})`, type: 'success' });
+        refreshReviewQueue();
+        setTimeout(() => setReviewActionMsg(null), 3000);
+      } else {
+        setReviewActionMsg({ id: itemId, msg: `❌ ${res.error}`, type: 'error' });
+      }
+    } catch (e: any) {
+      setReviewActionMsg({ id: itemId, msg: `❌ ${e?.message || e}`, type: 'error' });
+    } finally {
+      setReviewActionLoading(null);
+    }
+  };
+
+  // Show edit form for review queue item
+  const handleReviewEditShow = (item: ReviewQueueItem) => {
+    setEditingReviewId(item.id);
+    setReviewEditForm({
+      name: item.medicine_name,
+      price: item.price.toString(),
+      stock: item.stock_quantity.toString(),
+      expiry: item.expiry_date,
+    });
+    setReviewActionMsg(null);
+  };
+
+  // Save edited review queue item
+  const handleReviewEditSave = async () => {
+    if (!editingReviewId) return;
+
+    if (!reviewEditForm.name.trim()) {
+      setReviewActionMsg({ id: editingReviewId, msg: '❌ Name cannot be empty', type: 'error' });
+      return;
+    }
+    const priceNum = parseFloat(reviewEditForm.price);
+    if (isNaN(priceNum) || priceNum <= 0) {
+      setReviewActionMsg({ id: editingReviewId, msg: `❌ Invalid price`, type: 'error' });
+      return;
+    }
+    const stockNum = parseInt(reviewEditForm.stock);
+    if (isNaN(stockNum) || stockNum < 0) {
+      setReviewActionMsg({ id: editingReviewId, msg: `❌ Invalid stock`, type: 'error' });
+      return;
+    }
+
+    setReviewActionLoading(editingReviewId);
+    try {
+      const res = await approveReviewQueueItem(editingReviewId, {
+        medicine_name: reviewEditForm.name.trim(),
+        price: priceNum,
+        stock_quantity: stockNum,
+        expiry_date: reviewEditForm.expiry.trim() || undefined,
+      });
+      if (res.success) {
+        setReviewActionMsg({ id: editingReviewId, msg: `✅ Edited & added to inventory`, type: 'success' });
+        setEditingReviewId(null);
+        refreshReviewQueue();
+        setTimeout(() => setReviewActionMsg(null), 3000);
+      } else {
+        setReviewActionMsg({ id: editingReviewId, msg: `❌ ${res.error}`, type: 'error' });
+      }
+    } catch (e: any) {
+      setReviewActionMsg({ id: editingReviewId, msg: `❌ ${e?.message || e}`, type: 'error' });
+    } finally {
+      setReviewActionLoading(null);
+    }
+  };
+
+  // Delete review queue item
+  const handleReviewDelete = (itemId: string) => {
+    if (!confirm('Delete this item permanently?')) return;
+    const ok = deleteReviewQueueItem(itemId);
+    if (ok) {
+      setReviewActionMsg({ id: itemId, msg: '✅ Deleted', type: 'success' });
+      refreshReviewQueue();
+      setTimeout(() => setReviewActionMsg(null), 2000);
+    } else {
+      setReviewActionMsg({ id: itemId, msg: '❌ Delete failed', type: 'error' });
+    }
+  };
+
+  // Load review queue on mount and when mainTab switches to 'review'
+  useEffect(() => {
+    if (mainTab === 'review') {
+      refreshReviewQueue();
+    }
+  }, [mainTab]);
+
   // Reset everything
   const handleReset = () => {
     setParsedItems([]);
@@ -827,6 +1133,58 @@ export function BulkProcessorView() {
   // ============================================================
   return (
     <div className="space-y-4 animate-fade-in">
+      {/* Top-level Tab Switcher: Bulk Processor vs Review Queue */}
+      <div className="flex gap-2 bg-slate-950/60 border border-slate-700/40 rounded-lg p-1">
+        <button
+          onClick={() => setMainTab('processor')}
+          className={`flex-1 px-4 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition ${
+            mainTab === 'processor'
+              ? 'bg-brand/15 text-brand border border-brand/30'
+              : 'text-slate-400 hover:text-slate-200 border border-transparent'
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" /> Bulk Processor
+        </button>
+        <button
+          onClick={() => setMainTab('review')}
+          className={`flex-1 px-4 py-2 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition ${
+            mainTab === 'review'
+              ? 'bg-brand/15 text-brand border border-brand/30'
+              : 'text-slate-400 hover:text-slate-200 border border-transparent'
+          }`}
+        >
+          <AlertCircle className="h-3.5 w-3.5" /> Review Queue
+          {reviewQueue.length > 0 && (
+            <span className="ml-1 bg-amber-500/20 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-full border border-amber-500/30">
+              {reviewQueue.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {mainTab === 'review' ? (
+        /* ============================================================
+           REVIEW QUEUE TAB
+           ============================================================ */
+        <ReviewQueueTab
+          items={reviewQueue}
+          editingId={editingReviewId}
+          editForm={reviewEditForm}
+          setEditForm={setReviewEditForm}
+          actionLoading={reviewActionLoading}
+          actionMsg={reviewActionMsg}
+          onApprove={handleReviewApprove}
+          onEditShow={handleReviewEditShow}
+          onEditSave={handleReviewEditSave}
+          onEditCancel={() => { setEditingReviewId(null); setReviewActionMsg(null); }}
+          onDelete={handleReviewDelete}
+          onRefresh={refreshReviewQueue}
+        />
+      ) : (
+        /* ============================================================
+           BULK PROCESSOR TAB (original content)
+           ============================================================ */
+        <>
       {/* Header */}
       <div className="bg-gradient-to-r from-brand/10 via-slate-950/70 to-slate-950/40 border border-brand/25 rounded-xl p-5 flex items-center gap-4">
         <div className="bg-brand/10 p-3 rounded-xl text-brand border border-brand/20 animate-pulse-glow">
@@ -1208,6 +1566,18 @@ export function BulkProcessorView() {
                       reason={reason}
                       selected={selectedIndices.has(idx)}
                       onToggle={() => toggleSelect(idx)}
+                      // Phase 3: 3-button action props (only for flagged/failed items)
+                      isFlagged={item.status === 'flagged' || item.status === 'failed'}
+                      isEditing={editingIdx === idx}
+                      editForm={editForm}
+                      setEditForm={setEditForm}
+                      actionLoading={rowActionLoading === idx}
+                      actionMsg={rowActionMsg}
+                      onConfirmAddAsIs={handleConfirmAddAsIs}
+                      onEditAddShow={handleEditAddShow}
+                      onEditAddSave={handleEditAddSave}
+                      onEditCancel={() => { setEditingIdx(null); setRowActionMsg(null); }}
+                      onMoveToReview={handleMoveToReview}
                     />
                   ))}
                 </tbody>
@@ -1642,6 +2012,8 @@ export function BulkProcessorView() {
           }}
         />
       )}
+        </>
+      )}
     </div>
   );
 }
@@ -1759,13 +2131,29 @@ function StatCard({
 }
 
 function ResultRow({
-  item, idx, reason, selected, onToggle
+  item, idx, reason, selected, onToggle,
+  // Phase 3: 3-button action props (optional — passed from parent)
+  isFlagged, isEditing, editForm, setEditForm,
+  actionLoading, actionMsg,
+  onConfirmAddAsIs, onEditAddShow, onEditAddSave, onEditCancel, onMoveToReview
 }: {
   item: ProcessedItem;
   idx: number;
   reason: string;
   selected: boolean;
   onToggle: () => void;
+  // Phase 3 optional props
+  isFlagged?: boolean;
+  isEditing?: boolean;
+  editForm?: { name: string; price: string; stock: string; expiry: string };
+  setEditForm?: (f: { name: string; price: string; stock: string; expiry: string }) => void;
+  actionLoading?: boolean;
+  actionMsg?: { idx: number; msg: string; type: 'success' | 'error' | 'info' } | null;
+  onConfirmAddAsIs?: (idx: number) => void;
+  onEditAddShow?: (idx: number) => void;
+  onEditAddSave?: () => void;
+  onEditCancel?: () => void;
+  onMoveToReview?: (idx: number) => void;
 }) {
   // Row styling based on status
   let rowClass = 'border-b border-slate-800/60';
@@ -1805,38 +2193,342 @@ function ResultRow({
   );
 
   return (
-    <tr className={rowClass}>
-      <td className="px-2 py-2 text-center">
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={onToggle}
-          className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 text-brand focus:ring-brand/40 cursor-pointer"
-        />
-      </td>
-      <td className="px-2 py-2 text-slate-200">
-        <div className="font-medium truncate max-w-[160px]">{item.medicine_name || <span className="text-red-400 italic">— missing —</span>}</div>
-        {item.matched_medicine_name && (
-          <div className="text-[10px] text-slate-500 truncate max-w-[160px]">→ {item.matched_medicine_name}</div>
+    <>
+      <tr className={rowClass}>
+        <td className="px-2 py-2 text-center">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggle}
+            className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 text-brand focus:ring-brand/40 cursor-pointer"
+          />
+        </td>
+        <td className="px-2 py-2 text-slate-200">
+          <div className="font-medium truncate max-w-[160px]">{item.medicine_name || <span className="text-red-400 italic">— missing —</span>}</div>
+          {item.matched_medicine_name && (
+            <div className="text-[10px] text-slate-500 truncate max-w-[160px]">→ {item.matched_medicine_name}</div>
+          )}
+        </td>
+        <td className="px-2 py-2 text-right font-mono text-slate-300">
+          {item.price !== null ? `Rs.${item.price.toFixed(2)}` : <span className="text-red-400">—</span>}
+        </td>
+        <td className="px-2 py-2 text-right font-mono text-slate-300">
+          {item.stock_quantity !== null ? item.stock_quantity : <span className="text-red-400">—</span>}
+        </td>
+        <td className="px-2 py-2 text-slate-300 font-mono text-[11px]">
+          {item.expiry_date ? formatDisplay(item.expiry_date as string) : <span className="text-red-400">—</span>}
+        </td>
+        <td className="px-2 py-2">{matchBadge}</td>
+        <td className="px-2 py-2">{statusBadge}</td>
+        <td className="px-2 py-2 text-[11px] text-slate-400">
+          <div className="leading-tight">{reason}</div>
+          {item.flag_details.length > 1 && (
+            <div className="text-slate-500 mt-0.5">+{item.flag_details.length - 1} more flag(s)</div>
+          )}
+        </td>
+        {/* Phase 3: 3 action buttons for flagged items */}
+        {isFlagged && onConfirmAddAsIs && onEditAddShow && onMoveToReview && (
+          <td className="px-2 py-2">
+            <div className="flex gap-1 flex-wrap">
+              <button
+                onClick={() => onConfirmAddAsIs(idx)}
+                disabled={actionLoading}
+                className="px-2 py-1 rounded text-[10px] bg-green-600/30 text-green-300 border border-green-500/40 hover:bg-green-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                title="Confirm & Add As-Is — save with original values"
+              >
+                {actionLoading ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Check className="h-2.5 w-2.5" />}
+                Confirm & Add
+              </button>
+              <button
+                onClick={() => onEditAddShow(idx)}
+                disabled={actionLoading}
+                className="px-2 py-1 rounded text-[10px] bg-blue-600/30 text-blue-300 border border-blue-500/40 hover:bg-blue-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                title="Edit & Add — edit fields, then save"
+              >
+                <RefreshCw className="h-2.5 w-2.5" /> Edit & Add
+              </button>
+              <button
+                onClick={() => onMoveToReview(idx)}
+                disabled={actionLoading}
+                className="px-2 py-1 rounded text-[10px] bg-amber-600/30 text-amber-300 border border-amber-500/40 hover:bg-amber-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                title="Move to Review Queue — save for later"
+              >
+                <AlertCircle className="h-2.5 w-2.5" /> To Review
+              </button>
+            </div>
+            {/* Inline action feedback */}
+            {actionMsg && actionMsg.idx === idx && (
+              <div className={`mt-1 text-[10px] px-1.5 py-0.5 rounded ${
+                actionMsg.type === 'success' ? 'bg-green-950/40 text-green-300' :
+                actionMsg.type === 'error' ? 'bg-red-950/40 text-red-300' :
+                'bg-blue-950/40 text-blue-300'
+              }`}>
+                {actionMsg.msg}
+              </div>
+            )}
+          </td>
         )}
-      </td>
-      <td className="px-2 py-2 text-right font-mono text-slate-300">
-        {item.price !== null ? `Rs.${item.price.toFixed(2)}` : <span className="text-red-400">—</span>}
-      </td>
-      <td className="px-2 py-2 text-right font-mono text-slate-300">
-        {item.stock_quantity !== null ? item.stock_quantity : <span className="text-red-400">—</span>}
-      </td>
-      <td className="px-2 py-2 text-slate-300 font-mono text-[11px]">
-        {item.expiry_date ? formatDisplay(item.expiry_date as string) : <span className="text-red-400">—</span>}
-      </td>
-      <td className="px-2 py-2">{matchBadge}</td>
-      <td className="px-2 py-2">{statusBadge}</td>
-      <td className="px-2 py-2 text-[11px] text-slate-400">
-        <div className="leading-tight">{reason}</div>
-        {item.flag_details.length > 1 && (
-          <div className="text-slate-500 mt-0.5">+{item.flag_details.length - 1} more flag(s)</div>
-        )}
-      </td>
-    </tr>
+      </tr>
+      {/* Phase 3: Inline Edit Form row (shown when isEditing is true) */}
+      {isEditing && editForm && setEditForm && onEditAddSave && onEditCancel && (
+        <tr className="bg-slate-900/60 border-b border-slate-700/40">
+          <td colSpan={9} className="px-4 py-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col">
+                <label className="text-[10px] text-slate-400 mb-1">Name</label>
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-48"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] text-slate-400 mb-1">Price (Rs)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={editForm.price}
+                  onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                  className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-24"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] text-slate-400 mb-1">Stock Qty</label>
+                <input
+                  type="number"
+                  value={editForm.stock}
+                  onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
+                  className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-20"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] text-slate-400 mb-1">Expiry</label>
+                <input
+                  type="text"
+                  placeholder="YYYY-MM-DD or Apr 2027"
+                  value={editForm.expiry}
+                  onChange={(e) => setEditForm({ ...editForm, expiry: e.target.value })}
+                  className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-32"
+                />
+              </div>
+              <button
+                onClick={onEditAddSave}
+                disabled={actionLoading}
+                className="glow-btn px-3 py-1 rounded text-xs flex items-center gap-1 disabled:opacity-40"
+              >
+                {actionLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                Save Edit
+              </button>
+              <button
+                onClick={onEditCancel}
+                className="px-3 py-1 rounded text-xs border border-slate-600/50 text-slate-300 hover:bg-slate-800/40"
+              >
+                Cancel
+              </button>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+// ============================================================
+// REVIEW QUEUE TAB COMPONENT
+// ============================================================
+function ReviewQueueTab({
+  items, editingId, editForm, setEditForm,
+  actionLoading, actionMsg,
+  onApprove, onEditShow, onEditSave, onEditCancel, onDelete, onRefresh
+}: {
+  items: ReviewQueueItem[];
+  editingId: string | null;
+  editForm: { name: string; price: string; stock: string; expiry: string };
+  setEditForm: (f: { name: string; price: string; stock: string; expiry: string }) => void;
+  actionLoading: string | null;
+  actionMsg: { id: string; msg: string; type: 'success' | 'error' | 'info' } | null;
+  onApprove: (id: string) => void;
+  onEditShow: (item: ReviewQueueItem) => void;
+  onEditSave: () => void;
+  onEditCancel: () => void;
+  onDelete: (id: string) => void;
+  onRefresh: () => void;
+}) {
+  return (
+    <div className="immersive-card rounded-xl p-5 space-y-4 animate-fade-in">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <h2 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-amber-400" /> Review Queue
+          <span className="text-xs text-slate-500 font-normal">
+            Flagged items for later review ({items.length} pending)
+          </span>
+        </h2>
+        <button
+          onClick={onRefresh}
+          className="px-3 py-1 rounded border border-slate-600/50 text-slate-300 hover:bg-slate-800/40 text-xs flex items-center gap-1"
+        >
+          <RefreshCw className="h-3 w-3" /> Refresh
+        </button>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="text-center py-8 text-slate-500 text-sm">
+          <CheckCircle className="h-8 w-8 mx-auto mb-2 opacity-40" />
+          Review Queue khaali hai. Jab bhi koi flagged item &quot;Move to Review&quot; button se yahan bheja jaye, woh yahan persist hoga.
+        </div>
+      ) : (
+        <div className="border border-slate-700/40 rounded-lg overflow-hidden">
+          <div className="max-h-[60vh] overflow-y-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-slate-900/80 sticky top-0 z-10">
+                <tr className="text-left text-slate-400 border-b border-slate-700/40">
+                  <th className="px-3 py-2">Name</th>
+                  <th className="px-3 py-2 text-right">Price</th>
+                  <th className="px-3 py-2 text-right">Stock</th>
+                  <th className="px-3 py-2">Expiry</th>
+                  <th className="px-3 py-2">Match</th>
+                  <th className="px-3 py-2">Flag Reasons</th>
+                  <th className="px-3 py-2">Added</th>
+                  <th className="px-3 py-2 min-w-[280px]">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map(item => (
+                  <React.Fragment key={item.id}>
+                    <tr className="border-b border-slate-800/60 bg-amber-950/10 border-l-2 border-l-amber-500/40">
+                      <td className="px-3 py-2 text-slate-200">
+                        <div className="font-medium">{item.medicine_name}</div>
+                        {item.matched_medicine_name && (
+                          <div className="text-[10px] text-slate-500">→ {item.matched_medicine_name}</div>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-slate-300">Rs.{item.price.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-right font-mono text-slate-300">{item.stock_quantity}</td>
+                      <td className="px-3 py-2 text-slate-300 font-mono">{item.expiry_date}</td>
+                      <td className="px-3 py-2">
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                          item.match_type === 'new' ? 'bg-blue-950/40 text-blue-300 border border-blue-700/40' :
+                          item.match_type === 'update' ? 'bg-teal-950/40 text-brand border border-brand/40' :
+                          'bg-purple-950/40 text-purple-300 border border-purple-700/40'
+                        }`}>
+                          {item.match_type.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-[10px] text-slate-400">
+                        {item.flag_reasons?.length > 0 ? item.flag_reasons.join('; ') : '—'}
+                      </td>
+                      <td className="px-3 py-2 text-[10px] text-slate-500">
+                        {new Date(item.added_at).toLocaleString()}
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1 flex-wrap">
+                          <button
+                            onClick={() => onApprove(item.id)}
+                            disabled={actionLoading === item.id}
+                            className="px-2 py-1 rounded text-[10px] bg-green-600/30 text-green-300 border border-green-500/40 hover:bg-green-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                            title="Approve & Add As-Is — save to inventory with current values"
+                          >
+                            {actionLoading === item.id ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Check className="h-2.5 w-2.5" />}
+                            Confirm & Add
+                          </button>
+                          <button
+                            onClick={() => onEditShow(item)}
+                            disabled={actionLoading === item.id}
+                            className="px-2 py-1 rounded text-[10px] bg-blue-600/30 text-blue-300 border border-blue-500/40 hover:bg-blue-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                          >
+                            <RefreshCw className="h-2.5 w-2.5" /> Edit & Add
+                          </button>
+                          <button
+                            onClick={() => onDelete(item.id)}
+                            disabled={actionLoading === item.id}
+                            className="px-2 py-1 rounded text-[10px] bg-red-600/30 text-red-300 border border-red-500/40 hover:bg-red-600/50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                          >
+                            <X className="h-2.5 w-2.5" /> Delete
+                          </button>
+                        </div>
+                        {actionMsg && actionMsg.id === item.id && (
+                          <div className={`mt-1 text-[10px] px-1.5 py-0.5 rounded ${
+                            actionMsg.type === 'success' ? 'bg-green-950/40 text-green-300' :
+                            actionMsg.type === 'error' ? 'bg-red-950/40 text-red-300' :
+                            'bg-blue-950/40 text-blue-300'
+                          }`}>
+                            {actionMsg.msg}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                    {/* Inline Edit Form for Review Queue item */}
+                    {editingId === item.id && (
+                      <tr className="bg-slate-900/60 border-b border-slate-700/40">
+                        <td colSpan={8} className="px-4 py-3">
+                          <div className="flex flex-wrap items-end gap-3">
+                            <div className="flex flex-col">
+                              <label className="text-[10px] text-slate-400 mb-1">Name</label>
+                              <input
+                                type="text"
+                                value={editForm.name}
+                                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                                className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-48"
+                              />
+                            </div>
+                            <div className="flex flex-col">
+                              <label className="text-[10px] text-slate-400 mb-1">Price (Rs)</label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                value={editForm.price}
+                                onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                                className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-24"
+                              />
+                            </div>
+                            <div className="flex flex-col">
+                              <label className="text-[10px] text-slate-400 mb-1">Stock Qty</label>
+                              <input
+                                type="number"
+                                value={editForm.stock}
+                                onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
+                                className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-20"
+                              />
+                            </div>
+                            <div className="flex flex-col">
+                              <label className="text-[10px] text-slate-400 mb-1">Expiry</label>
+                              <input
+                                type="text"
+                                placeholder="YYYY-MM-DD or Apr 2027"
+                                value={editForm.expiry}
+                                onChange={(e) => setEditForm({ ...editForm, expiry: e.target.value })}
+                                className="bg-slate-950/70 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 w-32"
+                              />
+                            </div>
+                            <button
+                              onClick={onEditSave}
+                              disabled={actionLoading === item.id}
+                              className="glow-btn px-3 py-1 rounded text-xs flex items-center gap-1 disabled:opacity-40"
+                            >
+                              {actionLoading === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                              Save & Add
+                            </button>
+                            <button
+                              onClick={onEditCancel}
+                              className="px-3 py-1 rounded text-xs border border-slate-600/50 text-slate-300 hover:bg-slate-800/40"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      <div className="text-[11px] text-slate-500">
+        💡 Yahan items tab tak rehte hain jab tak aap explicitly Confirm/Edit/Delete na karein. Refresh ke baad bhi persist rehte hain (localStorage + DB).
+      </div>
+    </div>
   );
 }

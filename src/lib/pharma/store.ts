@@ -236,7 +236,7 @@ async function dbGet<T>(type: string): Promise<T[] | null> {
  * P2002 "Unique constraint on (id)" error caused by two concurrent
  * deleteMany+createMany transactions with the same IDs.
  */
-async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
+export async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
   const acctId = getCurrentAccountId();
   if (!acctId) return false;
 
