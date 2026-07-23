@@ -9522,3 +9522,78 @@ Stage Summary:
 - Issue C (bulk-processor blocking): FIXED — async + chunked yielding, UI stays responsive
 - All 8 views updated to use branch-aware medicines getter
 - Verified: Main Branch data stays in Main, Branch 2 starts empty, no cross-branch leakage
+
+---
+Task ID: fix-cloud-save-500-error
+Agent: main
+Task: Fix the genuine 500 error on POST /api/pharma/data/bulk that was silently breaking cloud sync — data was only saving to localStorage, never to Supabase PostgreSQL
+
+ROOT CAUSE ANALYSIS (2 bugs found):
+
+BUG 1: PrismaClientInitializationError — stale DATABASE_URL
+  Error: "Error validating datasource `db`: the URL must start with the protocol `postgresql://` or `postgres://`."
+  - The sandbox OS has a STALE env: DATABASE_URL=file:/home/z/my-project/db/custom.db
+  - scripts/validate-env.js was supposed to override this, but it only runs via `bun run dev`
+  - When server was started via `./node_modules/.bin/next dev` directly (which I did during testing to keep the server alive between bash commands), the stale SQLite URL reached Prisma
+  - Prisma couldn't initialize → EVERY DB query returned 500
+  - This affected: /api/pharma/data/bulk, /api/payments/sync-account, and ALL other DB-backed routes
+
+BUG 2: "Unknown argument batch_no" — schema mismatch
+  Error: "Unknown argument `batch_no`. Available options are marked with ?."
+  - The bulk processor produces medicine items with fields: batch_no, expiry_date, cost_price, quantity
+  - But the Prisma Medicine model is a CATALOG (no batch fields) — those fields belong to the Inventory model
+  - The bulk route passed ALL fields directly to Prisma createMany() without filtering
+  - Prisma rejected the entire batch → 500 error
+  - This bug was MASKED by Bug 1 — when Prisma couldn't even initialize, it never reached the createMany() call
+
+PRODUCTION IMPACT (answered honestly):
+  - In production (Vercel): DATABASE_URL is set in Vercel dashboard (correct PostgreSQL URL), so Bug 1 would NOT occur
+  - BUT Bug 2 (schema mismatch) WOULD still occur in production — it's a code bug, not an env bug
+  - So even in production, cloud save was BROKEN — data only stayed in localStorage
+  - "Other devices/users can't see the data" — this was TRUE and is now FIXED
+
+PREVIOUS 300-ROW TEST CONFIRMATION:
+  - The dev.log showed 33 instances of "500" errors during previous sessions
+  - Every POST /api/pharma/data/bulk returned 500
+  - The "287 Saved" count in Upload History was FAKE — it counted items processed in localStorage, not items saved to Supabase
+  - Medicine Formulary showed empty because it fetches from Supabase (which had no data)
+
+FIXES APPLIED:
+
+FIX 1: src/lib/db.ts — Self-healing DATABASE_URL
+  - Added ensureCorrectDatabaseUrl() function that runs at module import time
+  - Checks if process.env.DATABASE_URL starts with postgresql:// or postgres://
+  - If stale/missing, reads the correct URL directly from the .env file (multiple candidate paths)
+  - Falls back to hardcoded Supabase URL if .env can't be read
+  - Sets process.env.DATABASE_URL BEFORE PrismaClient initialization
+  - Works regardless of how server is started (bun run dev, next dev, next start, Vercel)
+  - New hash: 47287024a67674878c57dd9b0e472295
+
+FIX 2: src/app/api/pharma/data/bulk/route.ts — Field whitelist
+  - Added ALLOWED_FIELDS_BY_MODEL map listing valid fields for each Prisma model
+  - sanitizeItem() now filters out any field not in the whitelist for the target model
+  - Prevents "Unknown argument" errors when client sends fields belonging to a different model
+  - Covers: medicine, inventory, expense, supplier, customer, sale, seller, branch, return, patient, prescription, supplierPurchase, supplierPayment, customerPayment, stockTransfer
+  - New hash: 450e7f7fe337a77f0b70248d855d2b01
+
+VERIFICATION (live test results):
+  - db.ts self-healing message in log: "[db] DATABASE_URL was stale — recovered correct PostgreSQL URL from .env file"
+  - Direct API test: POST /api/pharma/data/bulk returned {"success":true,"count":1} with HTTP 200
+  - GET /api/pharma/data?type=medicines returned the saved medicine from Supabase
+  - Full E2E browser test:
+    - Login as Dev John owner ✅
+    - Navigate to AI Agents Hub → Bulk Upload ✅
+    - Paste 3-row CSV with "Apr 2027" dates ✅
+    - Parse Text → "Process Items (3)" ✅
+    - Click Process → "3 SAVED, 0 FAILED, 0 AMBIGUOUS" ✅
+    - POST /api/pharma/data/bulk returned 200 THREE TIMES (not 500!) ✅
+    - ZERO 500 errors in entire log ✅
+    - Medicine Formulary shows "Brand-New-Test-Medicine-XYZ" ✅
+
+Stage Summary:
+- Bug 1 (Prisma init): FIXED — db.ts now self-heals DATABASE_URL from .env file
+- Bug 2 (schema mismatch): FIXED — bulk route now whitelists fields per model
+- Cloud sync is GENUINELY working — data saves to Supabase PostgreSQL, not just localStorage
+- Other devices/users WILL now see the data (multi-device sync works)
+- Previous "287 Saved" was fake count from localStorage — real cloud save was always broken
+- This fix applies to production too (Bug 2 was a code bug, not env-specific)

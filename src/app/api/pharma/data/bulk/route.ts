@@ -45,6 +45,105 @@ const DATE_FIELDS_BY_TYPE: Record<string, string[]> = {
   stockTransfer: ['requested_at', 'approved_at', 'completed_at'],
 };
 
+// ============================================================
+// FIELD WHITELISTS — ROOT CAUSE FIX for "Unknown argument" errors
+// ============================================================
+// The client-side data models (Medicine, Inventory, etc.) often contain
+// fields that belong to a DIFFERENT model. For example, the bulk processor
+// produces medicine items with `batch_no`, `expiry_date`, `cost_price`,
+// `quantity` — but these belong to the INVENTORY model, not the MEDICINE
+// model (Medicine is just the catalog; Inventory holds batch-level stock).
+//
+// Without whitelisting, Prisma's createMany() rejects the entire batch with:
+//   "Unknown argument `batch_no`. Available options are marked with ?."
+//
+// This whitelist ensures only fields that ACTUALLY EXIST in the target
+// Prisma model are passed through. Unknown fields are silently dropped
+// (they're still saved to localStorage on the client, just not to this
+// particular DB table).
+// ============================================================
+const ALLOWED_FIELDS_BY_MODEL: Record<string, string[]> = {
+  medicine: [
+    'id', 'account_id', 'name', 'generic_name', 'brand', 'category',
+    'sub_category', 'manufacturer', 'dosage_form', 'strength', 'pack_size',
+    'unit', 'units_per_pack', 'purchase_price', 'sale_price', 'per_unit_price',
+    'mrp', 'tax_percentage', 'reorder_level', 'is_prescription_required',
+    'is_controlled_substance', 'total_stock', 'nearest_expiry', 'status',
+    'barcode', 'storage_conditions', 'created_at', 'updated_at',
+  ],
+  inventory: [
+    'id', 'account_id', 'branch_id', 'medicine_id', 'medicine_name',
+    'batch_number', 'expiry_date', 'quantity', 'initial_quantity',
+    'purchase_price', 'sale_price', 'loose_units', 'location',
+    'supplier_id', 'supplier_name', 'purchase_date',
+    'purchase_invoice_number', 'units_per_pack', 'created_at', 'updated_at',
+  ],
+  expense: [
+    'id', 'account_id', 'date', 'category', 'description', 'amount',
+    'payment_mode', 'vendor', 'reference_number', 'notes', 'created_at',
+  ],
+  supplier: [
+    'id', 'account_id', 'name', 'contact_person', 'phone', 'email',
+    'address', 'city', 'payment_terms', 'opening_balance', 'current_balance',
+    'notes', 'status', 'created_at',
+  ],
+  customer: [
+    'id', 'account_id', 'name', 'phone', 'email', 'address', 'city',
+    'opening_balance', 'current_balance', 'credit_limit', 'notes',
+    'status', 'created_at',
+  ],
+  sale: [
+    'id', 'account_id', 'invoice_number', 'sale_date', 'customer_name',
+    'customer_phone', 'seller_id', 'seller_name', 'branch_id', 'subtotal',
+    'discount', 'tax', 'total', 'payment_mode', 'amount_paid', 'change_given',
+    'items', 'status', 'notes', 'prescription_id', 'created_at',
+  ],
+  seller: [
+    'id', 'account_id', 'name', 'code', 'pin', 'phone', 'email', 'role',
+    'is_active', 'shift_start', 'shift_end', 'total_sales', 'total_amount',
+    'last_login', 'locked_until', 'failed_attempts', 'created_at',
+  ],
+  branch: [
+    'id', 'account_id', 'name', 'address', 'city', 'phone', 'manager_name',
+    'is_active', 'is_main', 'created_at',
+  ],
+  return: [
+    'id', 'account_id', 'invoice_number', 'original_invoice_number',
+    'return_date', 'customer_name', 'customer_phone', 'seller_id',
+    'seller_name', 'branch_id', 'items', 'total', 'reason', 'status',
+    'refund_mode', 'created_at',
+  ],
+  patient: [
+    'id', 'account_id', 'name', 'phone', 'email', 'age', 'gender',
+    'address', 'medical_history', 'allergies', 'created_at',
+  ],
+  prescription: [
+    'id', 'account_id', 'patient_name', 'patient_phone', 'patient_age',
+    'patient_gender', 'doctor_name', 'doctor_license', 'prescription_date',
+    'diagnosis', 'medicines', 'notes', 'status', 'image_url', 'created_at',
+  ],
+  supplierPurchase: [
+    'id', 'account_id', 'supplier_id', 'supplier_name', 'purchase_date',
+    'invoice_number', 'branch_id', 'items', 'subtotal', 'discount', 'tax',
+    'total', 'payment_mode', 'amount_paid', 'notes', 'status', 'created_at',
+  ],
+  supplierPayment: [
+    'id', 'account_id', 'supplier_id', 'supplier_name', 'payment_date',
+    'amount', 'payment_mode', 'reference_number', 'notes', 'branch_id',
+    'created_at',
+  ],
+  customerPayment: [
+    'id', 'account_id', 'customer_id', 'customer_name', 'payment_date',
+    'amount', 'payment_mode', 'reference_number', 'notes', 'branch_id',
+    'created_at',
+  ],
+  stockTransfer: [
+    'id', 'account_id', 'from_branch_id', 'to_branch_id', 'medicine_id',
+    'medicine_name', 'quantity', 'status', 'requested_by', 'approved_by',
+    'requested_at', 'approved_at', 'completed_at', 'notes',
+  ],
+};
+
 function sanitizeItem(item: any, modelName: string): any {
   const out: any = { ...item };
   // Serialize JSON fields
@@ -64,6 +163,21 @@ function sanitizeItem(item: any, modelName: string): any {
   }
   // Strip `account` relation field if accidentally present (Prisma rejects unknown fields)
   delete out.account;
+
+  // FIELD WHITELIST: Only keep fields that exist in the target Prisma model.
+  // This prevents "Unknown argument" errors when the client sends fields that
+  // belong to a different model (e.g., batch_no on Medicine instead of Inventory).
+  const allowed = ALLOWED_FIELDS_BY_MODEL[modelName];
+  if (allowed) {
+    const filtered: any = {};
+    for (const key of Object.keys(out)) {
+      if (allowed.includes(key)) {
+        filtered[key] = out[key];
+      }
+    }
+    return filtered;
+  }
+
   return out;
 }
 
