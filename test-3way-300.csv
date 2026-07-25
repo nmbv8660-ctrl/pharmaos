@@ -1,0 +1,301 @@
+name,brand,manufacturer,batch_no,expiry_date,cost_price,sale_price,quantity,category,pack_size
+Nutrifactor Melatonin,B,M,3WAY-001,May 2027,50,120,30,Tablet,10
+Canter,B,M,3WAY-002,2027-06-30,200,270,20,Tablet,10
+Appdom,B,M,3WAY-003,Jun 2028,50,70,100,Tablet,10
+Isoflurane inj,B,M,3WAY-004,2027-06-30,150,220,80,Tablet,10
+Glucophage,B,M,3WAY-005,Apr 2027,150,170,20,Tablet,10
+Febrin,B,M,3WAY-006,Apr 2027,200,230,50,Tablet,10
+Cenex,B,M,3WAY-007,2027-06-30,0,0,0,Tablet,10
+Cecure,B,M,3WAY-008,Jun 2028,50,70,50,Tablet,10
+Syphilinum 30C,B,M,3WAY-009,2027-06-30,0,0,0,Tablet,10
+Vatin,B,M,3WAY-010,May 2027,100,130,30,Tablet,10
+Carlov,B,M,3WAY-011,Jun 2028,200,250,50,Tablet,10
+Paste,B,M,3WAY-012,Apr 2027,0,0,0,Tablet,10
+Pro-statin 10mg,B,M,3WAY-013,2027-06-30,150,170,10,Tablet,10
+Alergo,B,M,3WAY-014,2027-06-30,80,130,10,Tablet,10
+Azineu,B,M,3WAY-015,Jun 2028,80,150,80,Tablet,10
+Ceftas,B,M,3WAY-016,Jun 2028,200,220,100,Tablet,10
+Fenadex,B,M,3WAY-017,Apr 2027,0,0,0,Tablet,10
+Fruseride,B,M,3WAY-018,2027-06-30,0,0,0,Tablet,10
+Stazin,B,M,3WAY-019,Jun 2028,50,80,30,Tablet,10
+Others,B,M,3WAY-020,Jun 2028,200,250,20,Tablet,10
+Artinex,B,M,3WAY-021,May 2027,100,120,10,Tablet,10
+Xcept  20mg,B,M,3WAY-022,2027-06-30,50,70,30,Tablet,10
+Efpiro,B,M,3WAY-023,May 2027,100,130,100,Tablet,10
+sharbat toot siah liquid 120ml,B,M,3WAY-024,Apr 2027,120,140,10,Tablet,10
+ISN Brotein Cocobon Protein Bar 4136,B,M,3WAY-025,2027-06-30,0,0,0,Tablet,10
+lays chips yogurt & herb rs.70,B,M,3WAY-026,2027-06-30,100,130,50,Tablet,10
+Valrox,B,M,3WAY-027,2027-06-30,100,120,30,Tablet,10
+Paclitaxel Ebewe,B,M,3WAY-028,May 2027,200,220,30,Tablet,10
+Floc,B,M,3WAY-029,2027-06-30,0,0,0,Tablet,10
+Pramed,B,M,3WAY-030,2027-06-30,0,0,0,Tablet,10
+Others,B,M,3WAY-031,2027-06-30,0,0,0,Tablet,10
+Insuman Rapid,B,M,3WAY-032,Apr 2027,0,0,0,Tablet,10
+Amaryl,B,M,3WAY-033,2027-06-30,100,170,100,Tablet,10
+Droxcef,B,M,3WAY-034,Apr 2027,200,220,50,Tablet,10
+loacker quadratini chocolate wafer 45g,B,M,3WAY-035,2027-06-30,0,0,0,Tablet,10
+Piofit,B,M,3WAY-036,2027-06-30,120,170,30,Tablet,10
+Melfax,B,M,3WAY-037,Jun 2028,200,230,50,Tablet,10
+Iovanic,B,M,3WAY-038,May 2027,50,100,30,Tablet,10
+Delide,B,M,3WAY-039,Apr 2027,150,200,10,Tablet,10
+Foster Nexthaler,B,M,3WAY-040,Jun 2028,0,0,0,Tablet,10
+Menactra,B,M,3WAY-041,May 2027,100,120,10,Tablet,10
+Cepaxin,B,M,3WAY-042,Apr 2027,100,170,80,Tablet,10
+Cebosh,B,M,3WAY-043,Apr 2027,150,180,30,Tablet,10
+Nt-Fungal,B,M,3WAY-044,May 2027,50,80,30,Tablet,10
+Ceforains,B,M,3WAY-045,Jun 2028,200,250,80,Tablet,10
+Metfor,B,M,3WAY-046,Jun 2028,50,100,80,Tablet,10
+Motidil,B,M,3WAY-047,Jun 2028,100,170,100,Tablet,10
+Others,B,M,3WAY-048,May 2027,80,150,100,Tablet,10
+Heproxil,B,M,3WAY-049,Apr 2027,80,130,50,Tablet,10
+Avifix,B,M,3WAY-050,Jun 2028,80,150,80,Tablet,10
+Roxalis,B,M,3WAY-051,May 2027,120,150,80,Tablet,10
+Ulcicare,B,M,3WAY-052,Apr 2027,200,230,100,Tablet,10
+Corinef,B,M,3WAY-053,2027-06-30,200,250,10,Tablet,10
+Nesgesic,B,M,3WAY-054,Apr 2027,80,110,20,Tablet,10
+Cefamezin,B,M,3WAY-055,May 2027,120,140,50,Tablet,10
+Valetta,B,M,3WAY-056,2027-06-30,0,0,0,Tablet,10
+Klarimax,B,M,3WAY-057,2027-06-30,120,190,50,Tablet,10
+Body Shimmer Purple,B,M,3WAY-058,May 2027,200,220,10,Tablet,10
+Marula oil,B,M,3WAY-059,2027-06-30,200,270,10,Tablet,10
+Medidex,B,M,3WAY-060,Apr 2027,0,0,0,Tablet,10
+Zefen,B,M,3WAY-061,May 2027,120,170,50,Tablet,10
+Esogood,B,M,3WAY-062,May 2027,150,220,20,Tablet,10
+pepsi diet 250 ml can,B,M,3WAY-063,May 2027,80,130,80,Tablet,10
+Biocam,B,M,3WAY-064,Jun 2028,100,170,10,Tablet,10
+Alfoz,B,M,3WAY-065,Apr 2027,100,150,80,Tablet,10
+Hamdard Arq-e-Podina 800ml,B,M,3WAY-066,2027-06-30,80,150,100,Tablet,10
+Fenkil,B,M,3WAY-067,Jun 2028,50,120,50,Tablet,10
+Keppra,B,M,3WAY-068,May 2027,120,140,20,Tablet,10
+Centrum,B,M,3WAY-069,May 2027,150,170,80,Tablet,10
+Fenmol,B,M,3WAY-070,May 2027,100,150,50,Tablet,10
+Chef,B,M,3WAY-071,2027-06-30,200,230,50,Tablet,10
+Namflox,B,M,3WAY-072,Jun 2028,120,140,50,Tablet,10
+Innogen M30,B,M,3WAY-073,2027-06-30,120,150,50,Tablet,10
+Quinoflox 0.03 % 5 ml Eye Drops,B,M,3WAY-074,Apr 2027,0,0,0,Tablet,10
+Nutrifactor Biotin Plus Supplements 1 x 30's Gummies Bottle,B,M,3WAY-075,Apr 2027,0,0,0,Tablet,10
+Metacef,B,M,3WAY-076,2027-06-30,120,150,50,Tablet,10
+Diagesic Plus,B,M,3WAY-077,May 2027,120,170,20,Tablet,10
+Novidat 250mg / 5ml Dry Powder Suspension,B,M,3WAY-078,Jun 2028,120,170,50,Tablet,10
+Mofstan,B,M,3WAY-079,Apr 2027,120,140,100,Tablet,10
+Flosure,B,M,3WAY-080,Jun 2028,0,0,0,Tablet,10
+Organic Noni Juice,B,M,3WAY-081,2027-06-30,50,70,10,Tablet,10
+Hexidyl 2mg,B,M,3WAY-082,2027-06-30,50,80,20,Tablet,10
+pringles chips original flavor 165g,B,M,3WAY-083,Jun 2028,50,80,50,Tablet,10
+Organic Ashwagandha KSM-66 Capsules,B,M,3WAY-084,Jun 2028,80,100,20,Tablet,10
+Hemani Slim Tea Green Apple 20Tb,B,M,3WAY-085,May 2027,50,100,80,Tablet,10
+Butrin XL,B,M,3WAY-086,2027-06-30,200,230,10,Tablet,10
+...,B,M,3WAY-087,Apr 2027,100,120,80,Tablet,10
+Raheeq Sidr Honey 250 gm Bottle,B,M,3WAY-088,Jun 2028,120,170,10,Tablet,10
+Dermolone,B,M,3WAY-089,May 2027,120,190,10,Tablet,10
+Urso,B,M,3WAY-090,May 2027,0,0,0,Tablet,10
+Gpride,B,M,3WAY-091,Jun 2028,120,150,100,Tablet,10
+Diklonat P,B,M,3WAY-092,May 2027,150,220,50,Tablet,10
+Rozimet,B,M,3WAY-093,2027-06-30,150,200,30,Tablet,10
+Napzol,B,M,3WAY-094,2027-06-30,50,100,50,Tablet,10
+Heumatic,B,M,3WAY-095,Apr 2027,150,220,30,Tablet,10
+Khatooni,B,M,3WAY-096,2027-06-30,100,130,50,Tablet,10
+Accu-Check Active Strips 25s,B,M,3WAY-097,Jun 2028,100,150,30,Tablet,10
+wislor,B,M,3WAY-098,2027-06-30,150,180,10,Tablet,10
+Faroquin,B,M,3WAY-099,May 2027,120,150,100,Tablet,10
+Organic Postnatal Multivitamin,B,M,3WAY-100,Apr 2027,120,190,10,Tablet,10
+Lantigen-B,B,M,3WAY-101,Jun 2028,120,150,30,Tablet,10
+Bepsar,B,M,3WAY-102,Jun 2028,150,200,50,Tablet,10
+Famoscot,B,M,3WAY-103,Jun 2028,120,170,30,Tablet,10
+Acno,B,M,3WAY-104,Apr 2027,200,230,30,Tablet,10
+Lensonen,B,M,3WAY-105,2027-06-30,200,230,20,Tablet,10
+Ophth Hypertonic Saline 5%,B,M,3WAY-106,2027-06-30,100,150,10,Tablet,10
+Histom,B,M,3WAY-107,Apr 2027,100,130,30,Tablet,10
+Biozil,B,M,3WAY-108,Apr 2027,80,130,10,Tablet,10
+Freac,B,M,3WAY-109,May 2027,200,230,100,Tablet,10
+Zentro,B,M,3WAY-110,May 2027,50,100,50,Tablet,10
+polyfax plus ointment 20g,B,M,3WAY-111,May 2027,80,100,30,Tablet,10
+Lansotech,B,M,3WAY-112,Apr 2027,50,120,50,Tablet,10
+Freehale,B,M,3WAY-113,2027-06-30,200,220,20,Tablet,10
+Caroli Maxi Normal - Extra Soft Sanitary Pads 20 Pcs. Pack,B,M,3WAY-114,Apr 2027,100,120,20,Tablet,10
+Selexin,B,M,3WAY-115,May 2027,120,150,80,Tablet,10
+OFLOBID,B,M,3WAY-116,May 2027,120,170,80,Tablet,10
+Faxoleen 150ml,B,M,3WAY-117,Apr 2027,150,170,80,Tablet,10
+Renvela,B,M,3WAY-118,2027-06-30,0,0,0,Tablet,10
+Dulan,B,M,3WAY-119,2027-06-30,100,120,20,Tablet,10
+Hypertax,B,M,3WAY-120,May 2027,50,80,10,Tablet,10
+Cetahist,B,M,3WAY-121,Apr 2027,150,220,30,Tablet,10
+Gabro,B,M,3WAY-122,May 2027,200,250,100,Tablet,10
+Xilica,B,M,3WAY-123,2027-06-30,80,130,100,Tablet,10
+Vedicar 6.25mg,B,M,3WAY-124,2027-06-30,150,180,100,Tablet,10
+Hyzith,B,M,3WAY-125,2027-06-30,0,0,0,Tablet,10
+Sensodyne Original Toothpaste,B,M,3WAY-126,Jun 2028,80,130,80,Tablet,10
+Paracetamol,B,M,3WAY-127,May 2027,120,170,100,Tablet,10
+Hi-Paradent,B,M,3WAY-128,May 2027,0,0,0,Tablet,10
+Osfit,B,M,3WAY-129,Jun 2028,150,170,50,Tablet,10
+Mebdal,B,M,3WAY-130,Apr 2027,50,70,20,Tablet,10
+Fexokure,B,M,3WAY-131,Jun 2028,0,0,0,Tablet,10
+Chlorpheniramine,B,M,3WAY-132,May 2027,80,150,80,Tablet,10
+Transamin,B,M,3WAY-133,2027-06-30,0,0,0,Tablet,10
+Selflox,B,M,3WAY-134,May 2027,0,0,0,Tablet,10
+Co-Renitec,B,M,3WAY-135,Jun 2028,120,140,50,Tablet,10
+Amzine,B,M,3WAY-136,Jun 2028,100,120,20,Tablet,10
+Catazol-v,B,M,3WAY-137,May 2027,120,170,100,Tablet,10
+Dilzem,B,M,3WAY-138,Apr 2027,150,170,50,Tablet,10
+Hemani Oudh Al Meetham,B,M,3WAY-139,Apr 2027,100,120,50,Tablet,10
+Duraxic,B,M,3WAY-140,Apr 2027,150,220,50,Tablet,10
+Reckeweg R191 Drops (Anti-Smoking),B,M,3WAY-141,May 2027,100,170,100,Tablet,10
+Proviva,B,M,3WAY-142,2027-06-30,80,130,80,Tablet,10
+Others,B,M,3WAY-143,May 2027,0,0,0,Tablet,10
+Bendole,B,M,3WAY-144,May 2027,0,0,0,Tablet,10
+Naxen,B,M,3WAY-145,2027-06-30,200,230,100,Tablet,10
+Neonir,B,M,3WAY-146,2027-06-30,50,120,10,Tablet,10
+Zee-k Whitening,B,M,3WAY-147,Apr 2027,0,0,0,Tablet,10
+Rocimed,B,M,3WAY-148,Jun 2028,50,80,50,Tablet,10
+Tanamol,B,M,3WAY-149,May 2027,100,170,50,Tablet,10
+Gevolox,B,M,3WAY-150,2027-06-30,150,180,50,Tablet,10
+Veskor,B,M,3WAY-151,2027-06-30,0,0,0,Tablet,10
+Aerocef,B,M,3WAY-152,Jun 2028,0,0,0,Tablet,10
+Reckeweg R74 Drops (Rheumatism),B,M,3WAY-153,Jun 2028,120,170,80,Tablet,10
+Co-Trimoxazole,B,M,3WAY-154,May 2027,100,150,80,Tablet,10
+Organic Mass Gainer - Vanilla,B,M,3WAY-155,May 2027,0,0,0,Tablet,10
+Unibactum,B,M,3WAY-156,May 2027,100,150,80,Tablet,10
+Havositol,B,M,3WAY-157,2027-06-30,100,130,100,Tablet,10
+Nature's Bounty Selenium 200mcg,B,M,3WAY-158,Jun 2028,80,150,10,Tablet,10
+Magnofenac,B,M,3WAY-159,2027-06-30,200,270,50,Tablet,10
+Clafax,B,M,3WAY-160,Jun 2028,50,80,80,Tablet,10
+Klavor,B,M,3WAY-161,May 2027,0,0,0,Tablet,10
+Pcodine,B,M,3WAY-162,2027-06-30,120,140,100,Tablet,10
+Delvocin,B,M,3WAY-163,May 2027,200,230,10,Tablet,10
+Ramipace 1.25mg,B,M,3WAY-164,May 2027,100,150,80,Tablet,10
+Artem Plus,B,M,3WAY-165,May 2027,100,170,30,Tablet,10
+...devicesAndSupport,,B,M,3WAY-166,Apr 2027,0,0,0,Tablet,10
+Healazin,B,M,3WAY-167,Apr 2027,80,130,20,Tablet,10
+Sense-T 100gm,B,M,3WAY-168,2027-06-30,50,70,50,Tablet,10
+Evion,B,M,3WAY-169,Apr 2027,50,70,30,Tablet,10
+Sondic,B,M,3WAY-170,2027-06-30,100,170,20,Tablet,10
+Clopixol,B,M,3WAY-171,2027-06-30,150,180,20,Tablet,10
+Oh Mah Beard Brush,B,M,3WAY-172,2027-06-30,120,150,50,Tablet,10
+Ketalite,B,M,3WAY-173,Jun 2028,200,250,50,Tablet,10
+Pediasure Vanilla 850gm,B,M,3WAY-174,2027-06-30,120,170,100,Tablet,10
+...,B,M,3WAY-175,May 2027,100,150,100,Tablet,10
+Efrome,B,M,3WAY-176,May 2027,120,170,20,Tablet,10
+Nodep 20mg,B,M,3WAY-177,Apr 2027,0,0,0,Tablet,10
+Dynacef,B,M,3WAY-178,Jun 2028,150,200,80,Tablet,10
+V Pride,B,M,3WAY-179,Jun 2028,0,0,0,Tablet,10
+Taixa,B,M,3WAY-180,Apr 2027,200,270,30,Tablet,10
+Awzi,B,M,3WAY-181,May 2027,200,220,80,Tablet,10
+Others,B,M,3WAY-182,Jun 2028,100,130,80,Tablet,10
+Ledoren,B,M,3WAY-183,2027-06-30,80,130,100,Tablet,10
+Sopral Plus,B,M,3WAY-184,May 2027,200,220,30,Tablet,10
+Ativan,B,M,3WAY-185,Jun 2028,100,130,10,Tablet,10
+Claribest,B,M,3WAY-186,2027-06-30,120,150,20,Tablet,10
+Malavis,B,M,3WAY-187,Jun 2028,100,150,20,Tablet,10
+Letrozone,B,M,3WAY-188,May 2027,0,0,0,Tablet,10
+Gerdpill,B,M,3WAY-189,Jun 2028,0,0,0,Tablet,10
+Bamtel,B,M,3WAY-190,Apr 2027,100,120,50,Tablet,10
+Glusimet 50mg/500mg,B,M,3WAY-191,Jun 2028,80,150,80,Tablet,10
+Zeenaryl,B,M,3WAY-192,Apr 2027,120,140,30,Tablet,10
+C-Yalta 60 mg,B,M,3WAY-193,May 2027,200,250,80,Tablet,10
+Cebosh DS 30ml,B,M,3WAY-194,2027-06-30,100,120,100,Tablet,10
+Sitagen,B,M,3WAY-195,2027-06-30,150,200,80,Tablet,10
+Brufen,B,M,3WAY-196,Jun 2028,200,270,100,Tablet,10
+Trophin,B,M,3WAY-197,Apr 2027,50,80,10,Tablet,10
+Cefopearl,B,M,3WAY-198,2027-06-30,120,140,10,Tablet,10
+Cepalex,B,M,3WAY-199,2027-06-30,0,0,0,Tablet,10
+Butterfly Ultra - Extra Large Sanitary Pads 7 Pcs. Pack,B,M,3WAY-200,2027-06-30,100,170,80,Tablet,10
+Regofen,B,M,3WAY-201,Apr 2027,0,0,0,Tablet,10
+Voltec,B,M,3WAY-202,Apr 2027,150,220,30,Tablet,10
+Deponit,B,M,3WAY-203,2027-06-30,80,150,50,Tablet,10
+Hiway,B,M,3WAY-204,Apr 2027,0,0,0,Tablet,10
+Tab Vaccine,B,M,3WAY-205,Jun 2028,0,0,0,Tablet,10
+Masarrat Misbah Ethereal Glow,B,M,3WAY-206,May 2027,200,250,10,Tablet,10
+Pentagesic,B,M,3WAY-207,2027-06-30,50,120,10,Tablet,10
+Floxolev,B,M,3WAY-208,Jun 2028,150,170,10,Tablet,10
+Voltral,B,M,3WAY-209,2027-06-30,80,110,10,Tablet,10
+Accu-Chek Instant S meter,B,M,3WAY-210,Apr 2027,80,130,20,Tablet,10
+Erexin,B,M,3WAY-211,Jun 2028,80,110,80,Tablet,10
+lagita advance 120 ml sugar free suspension,B,M,3WAY-212,Apr 2027,50,70,20,Tablet,10
+Lamprene,B,M,3WAY-213,2027-06-30,80,130,10,Tablet,10
+Orva,B,M,3WAY-214,Apr 2027,80,150,80,Tablet,10
+Nux Vomica 30C,B,M,3WAY-215,Apr 2027,120,190,30,Tablet,10
+Naprox,B,M,3WAY-216,Jun 2028,80,100,100,Tablet,10
+Prograf,B,M,3WAY-217,May 2027,50,70,50,Tablet,10
+Tobcoid,B,M,3WAY-218,May 2027,50,120,100,Tablet,10
+Qazzo,B,M,3WAY-219,2027-06-30,50,100,80,Tablet,10
+C-doxil,B,M,3WAY-220,Jun 2028,100,150,50,Tablet,10
+Geniquin,B,M,3WAY-221,Apr 2027,150,220,10,Tablet,10
+Fixim,B,M,3WAY-222,2027-06-30,0,0,0,Tablet,10
+Bexus,B,M,3WAY-223,May 2027,80,150,30,Tablet,10
+Mozart,B,M,3WAY-224,May 2027,200,220,30,Tablet,10
+Atrelax,B,M,3WAY-225,May 2027,100,150,20,Tablet,10
+Doctor Defender Medium Toothbrush 1 Pcs. Pack,B,M,3WAY-226,Apr 2027,50,70,50,Tablet,10
+Visodic,B,M,3WAY-227,Apr 2027,100,130,80,Tablet,10
+Felon N,B,M,3WAY-228,Apr 2027,150,200,100,Tablet,10
+Colgate Herbal Toothpaste 100 gm ( GAC ) Pack,B,M,3WAY-229,Apr 2027,200,270,100,Tablet,10
+F-Zole,B,M,3WAY-230,Jun 2028,0,0,0,Tablet,10
+Aprovel,B,M,3WAY-231,May 2027,150,180,20,Tablet,10
+Bronokast,B,M,3WAY-232,Jun 2028,50,100,80,Tablet,10
+oslia softgel capsules 200,000iu (1 box = 1 capsule),B,M,3WAY-233,Apr 2027,100,130,50,Tablet,10
+Morinaga BF Grow -3,B,M,3WAY-234,2027-06-30,200,250,10,Tablet,10
+Boshcam-B,B,M,3WAY-235,Apr 2027,100,150,30,Tablet,10
+Fynkoline,B,M,3WAY-236,2027-06-30,80,150,10,Tablet,10
+BioMed,B,M,3WAY-237,2027-06-30,50,70,100,Tablet,10
+Amifate,B,M,3WAY-238,Jun 2028,120,170,20,Tablet,10
+Luxafen K,B,M,3WAY-239,2027-06-30,100,120,10,Tablet,10
+Breath,B,M,3WAY-240,Apr 2027,150,170,100,Tablet,10
+Triax,B,M,3WAY-241,May 2027,200,270,50,Tablet,10
+Glyper,B,M,3WAY-242,May 2027,80,100,30,Tablet,10
+Iderox,B,M,3WAY-243,Jun 2028,200,270,80,Tablet,10
+Organic Almond Oil,B,M,3WAY-244,2027-06-30,120,140,10,Tablet,10
+Starcox,B,M,3WAY-245,Jun 2028,80,110,30,Tablet,10
+Foxamine 200mg,B,M,3WAY-246,May 2027,50,120,100,Tablet,10
+Venticort,B,M,3WAY-247,Jun 2028,120,150,80,Tablet,10
+Canesten Topical,B,M,3WAY-248,Apr 2027,200,220,50,Tablet,10
+Zolpip,B,M,3WAY-249,May 2027,50,100,80,Tablet,10
+Zilpro,B,M,3WAY-250,Apr 2027,200,270,30,Tablet,10
+Rosaced DF,B,M,3WAY-251,May 2027,100,130,80,Tablet,10
+Glycerin,B,M,3WAY-252,Apr 2027,100,120,50,Tablet,10
+Ridmal,B,M,3WAY-253,Apr 2027,150,220,80,Tablet,10
+Oretil,B,M,3WAY-254,Jun 2028,100,150,20,Tablet,10
+Espogen,B,M,3WAY-255,2027-06-30,50,70,80,Tablet,10
+CaC-1000 Plus Orange 1 x 20's,B,M,3WAY-256,Jun 2028,0,0,0,Tablet,10
+Ceftax,B,M,3WAY-257,Apr 2027,200,230,20,Tablet,10
+Always Ultra Long 16 pads,B,M,3WAY-258,2027-06-30,80,110,80,Tablet,10
+Pentum,B,M,3WAY-259,May 2027,200,220,20,Tablet,10
+Mibega,B,M,3WAY-260,Jun 2028,150,220,100,Tablet,10
+Penral,B,M,3WAY-261,Jun 2028,0,0,0,Tablet,10
+Ocupentolate,B,M,3WAY-262,Jun 2028,50,120,50,Tablet,10
+Reyan,B,M,3WAY-263,Apr 2027,150,170,30,Tablet,10
+Aerolin,B,M,3WAY-264,Jun 2028,120,140,10,Tablet,10
+Natrum Sulph 200C,B,M,3WAY-265,May 2027,50,70,80,Tablet,10
+Dzire Ribbed & Dotted,B,M,3WAY-266,2027-06-30,150,170,50,Tablet,10
+The Vitamin Company Strong Bone Formula,B,M,3WAY-267,May 2027,120,150,10,Tablet,10
+Cefazid,B,M,3WAY-268,2027-06-30,100,120,80,Tablet,10
+Biovit-M,B,M,3WAY-269,2027-06-30,200,270,50,Tablet,10
+Orthonate,B,M,3WAY-270,Jun 2028,100,170,50,Tablet,10
+Mupir,B,M,3WAY-271,Jun 2028,50,100,10,Tablet,10
+Clonatril,B,M,3WAY-272,Jun 2028,200,270,30,Tablet,10
+Gerdis,B,M,3WAY-273,Apr 2027,200,230,30,Tablet,10
+Esim,B,M,3WAY-274,May 2027,80,130,30,Tablet,10
+Eprex,B,M,3WAY-275,May 2027,200,220,30,Tablet,10
+Ultech,B,M,3WAY-276,Apr 2027,100,130,100,Tablet,10
+Paracetamol,B,M,3WAY-277,Jun 2028,120,170,10,Tablet,10
+Cipzin,B,M,3WAY-278,2027-06-30,80,130,50,Tablet,10
+Physiogel Cream,B,M,3WAY-279,Jun 2028,80,110,10,Tablet,10
+Eleva,B,M,3WAY-280,Jun 2028,50,70,100,Tablet,10
+Idezem,B,M,3WAY-281,2027-06-30,0,0,0,Tablet,10
+Revotril,B,M,3WAY-282,2027-06-30,80,110,20,Tablet,10
+Glixim,B,M,3WAY-283,2027-06-30,50,120,30,Tablet,10
+Biocef,B,M,3WAY-284,Jun 2028,0,0,0,Tablet,10
+Paracetamol,B,M,3WAY-285,2027-06-30,120,150,80,Tablet,10
+Vaxepur B,B,M,3WAY-286,May 2027,120,150,30,Tablet,10
+Cefpo,B,M,3WAY-287,May 2027,100,170,80,Tablet,10
+Arzolin,B,M,3WAY-288,2027-06-30,0,0,0,Tablet,10
+Shazday White Quinoa 500 gm Pouch,B,M,3WAY-289,May 2027,80,130,10,Tablet,10
+Vedicar 12.5mg Tablets,B,M,3WAY-290,Apr 2027,0,0,0,Tablet,10
+Arufen,B,M,3WAY-291,Apr 2027,150,170,30,Tablet,10
+Cefim,B,M,3WAY-292,2027-06-30,100,170,80,Tablet,10
+Feveral,B,M,3WAY-293,Jun 2028,50,80,50,Tablet,10
+Diajard-M,B,M,3WAY-294,May 2027,0,0,0,Tablet,10
+Ottomax,B,M,3WAY-295,May 2027,150,200,20,Tablet,10
+Sunlex Max,B,M,3WAY-296,Jun 2028,0,0,0,Tablet,10
+Seaxim,B,M,3WAY-297,Jun 2028,100,120,100,Tablet,10
+Floaid,B,M,3WAY-298,May 2027,80,100,30,Tablet,10
+Oflocin,B,M,3WAY-299,Apr 2027,80,150,50,Tablet,10
+Brivera,B,M,3WAY-300,Apr 2027,0,0,0,Tablet,10
