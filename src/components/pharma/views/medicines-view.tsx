@@ -129,16 +129,36 @@ export function MedicinesView() {
       return true;
     });
     if (!q) return preFiltered;
-    // PERF: Pass 50 as maxResults instead of preFiltered.length — avoids sorting
-    // and returning ALL matches when we only display PAGE_SIZE (50) at a time.
+    // ============================================================
+    // FIX: Exact match priority + higher maxResults
+    // ============================================================
+    // Previous code used maxResults=50, which meant exact-name matches
+    // could be missed if 50 other medicines had higher fuzzy scores.
+    // FIX: 1) Always include exact name matches first
+    //      2) Increase maxResults to 200 (paginated anyway, PAGE_SIZE=50)
+    // ============================================================
+    const qNorm = q.toLowerCase().trim();
+
+    // Step 1: Exact name matches (always shown, highest priority)
+    const exactMatches = preFiltered.filter(m =>
+      m.name.toLowerCase() === qNorm ||
+      m.name.toLowerCase().startsWith(qNorm + ' ') ||
+      m.name.toLowerCase().startsWith(qNorm)
+    );
+
+    // Step 2: Fuzzy search for partial matches (higher maxResults)
     const results = fuzzySearch(preFiltered, q, [
       { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
       { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
       { field: (m: Medicine) => m.brand || '', weight: 2, name: 'brand' },
       { field: (m: Medicine) => m.manufacturer || '', weight: 3, name: 'manufacturer' },
       { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
-    ], 50);
-    return results.map(r => r.item);
+    ], 200);
+
+    // Step 3: Merge — exact matches first, then fuzzy results (deduped)
+    const exactIds = new Set(exactMatches.map(m => m.id));
+    const fuzzyItems = results.map(r => r.item).filter(m => !exactIds.has(m.id));
+    return [...exactMatches, ...fuzzyItems];
   }, [medicines, debouncedQuery, categoryFilter, groupFilter, stockFilter]);
 
   // Build dynamic list of product groups (sub_categories) for the Group filter

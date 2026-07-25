@@ -1,0 +1,301 @@
+name,brand,manufacturer,batch_no,expiry_date,cost_price,sale_price,quantity,category,pack_size
+Wizy,B,M,FULL-001,Apr 2027,200,270,10,Tablet,10
+Cosvit,B,M,FULL-002,2027-06-30,200,250,80,Tablet,10
+Weight Lifting Belt,B,M,FULL-003,Apr 2027,150,200,100,Tablet,10
+Sulvorid,B,M,FULL-004,Apr 2027,80,110,80,Tablet,10
+Denum K,B,M,FULL-005,2027-06-30,100,120,100,Tablet,10
+T-kast,B,M,FULL-006,Apr 2027,120,190,20,Tablet,10
+Anplag,B,M,FULL-007,Jun 2028,80,100,50,Tablet,10
+Newday,B,M,FULL-008,Jun 2028,100,130,10,Tablet,10
+Neo-Sedil,B,M,FULL-009,Apr 2027,100,150,20,Tablet,10
+Zeftrox,B,M,FULL-010,Jun 2028,120,150,50,Tablet,10
+Flunginal,B,M,FULL-011,Apr 2027,200,230,20,Tablet,10
+Bactirid,B,M,FULL-012,2027-06-30,150,170,30,Tablet,10
+Neudoxine,B,M,FULL-013,Apr 2027,100,170,10,Tablet,10
+Ophth-Atropine 10ml Drop,B,M,FULL-014,Apr 2027,100,130,10,Tablet,10
+Cefrome,B,M,FULL-015,2027-06-30,100,130,30,Tablet,10
+Amibazol,B,M,FULL-016,Apr 2027,200,220,20,Tablet,10
+Crocus,B,M,FULL-017,Apr 2027,80,100,20,Tablet,10
+Focin,B,M,FULL-018,Jun 2028,80,150,80,Tablet,10
+Navis 40 mg Tablet 2 x 7's Pack,B,M,FULL-019,Apr 2027,80,100,80,Tablet,10
+Carazone,B,M,FULL-020,Apr 2027,80,110,100,Tablet,10
+Oflobiotic Eye,B,M,FULL-021,Jun 2028,50,100,20,Tablet,10
+Akso-D,B,M,FULL-022,Jun 2028,100,130,30,Tablet,10
+Hemani Petroleum Jelly Pure 80Ml,B,M,FULL-023,Apr 2027,200,270,50,Tablet,10
+Artemex L Ds,B,M,FULL-024,Apr 2027,80,130,80,Tablet,10
+Valoron,B,M,FULL-025,Jun 2028,150,180,30,Tablet,10
+Transamin,B,M,FULL-026,Jun 2028,80,130,30,Tablet,10
+Biped,B,M,FULL-027,2027-06-30,80,150,30,Tablet,10
+Estro,B,M,FULL-028,Apr 2027,50,80,100,Tablet,10
+Epophenicol,B,M,FULL-029,2027-06-30,50,80,10,Tablet,10
+Artiwin,B,M,FULL-030,Jun 2028,100,130,80,Tablet,10
+herbiotics b-complex tablets (1 bottle = 30 tablets),B,M,FULL-031,Jun 2028,150,180,50,Tablet,10
+Fluarix,B,M,FULL-032,Jun 2028,120,190,80,Tablet,10
+Fibo,B,M,FULL-033,2027-06-30,50,120,30,Tablet,10
+Oroxizaf,B,M,FULL-034,Apr 2027,80,100,30,Tablet,10
+Ropsol Ophthalmic Emulsion,B,M,FULL-035,Jun 2028,50,100,10,Tablet,10
+Martan,B,M,FULL-036,Apr 2027,50,70,30,Tablet,10
+Traumanil,B,M,FULL-037,Jun 2028,200,250,100,Tablet,10
+Azocam,B,M,FULL-038,Apr 2027,200,250,30,Tablet,10
+Acne Soft,B,M,FULL-039,Apr 2027,50,120,80,Tablet,10
+Carbotinol,B,M,FULL-040,Apr 2027,200,230,80,Tablet,10
+Vadefo,B,M,FULL-041,Jun 2028,100,130,80,Tablet,10
+Engcef,B,M,FULL-042,Jun 2028,150,200,100,Tablet,10
+Emphatic,B,M,FULL-043,2027-06-30,200,250,80,Tablet,10
+Cefi,B,M,FULL-044,2027-06-30,80,100,10,Tablet,10
+G.P.D,B,M,FULL-045,Apr 2027,200,230,80,Tablet,10
+Zelesse 250mL,B,M,FULL-046,Apr 2027,200,250,100,Tablet,10
+A-Flox,B,M,FULL-047,Apr 2027,80,110,30,Tablet,10
+Clamentin BD,B,M,FULL-048,2027-06-30,200,270,20,Tablet,10
+Comax,B,M,FULL-049,Apr 2027,120,140,30,Tablet,10
+Vapalac,B,M,FULL-050,Jun 2028,80,110,80,Tablet,10
+Myocam,B,M,FULL-051,Apr 2027,200,220,50,Tablet,10
+Cosom 120ml,B,M,FULL-052,2027-06-30,200,230,100,Tablet,10
+Parodontax Complete Protection,B,M,FULL-053,2027-06-30,80,100,10,Tablet,10
+Regain xr,B,M,FULL-054,Jun 2028,120,190,50,Tablet,10
+Infecure,B,M,FULL-055,Apr 2027,80,130,30,Tablet,10
+Paracetamol,B,M,FULL-056,Jun 2028,100,150,10,Tablet,10
+Zefen,B,M,FULL-057,2027-06-30,150,170,30,Tablet,10
+Dicloyan-S,B,M,FULL-058,2027-06-30,80,150,50,Tablet,10
+Lowxen,B,M,FULL-059,2027-06-30,150,180,20,Tablet,10
+Tasocam,B,M,FULL-060,Apr 2027,80,110,100,Tablet,10
+Pirojoint,B,M,FULL-061,2027-06-30,100,120,30,Tablet,10
+Thelmox,B,M,FULL-062,2027-06-30,50,80,30,Tablet,10
+Ronil,B,M,FULL-063,Apr 2027,80,100,30,Tablet,10
+Optoflox Plus 5ml,B,M,FULL-064,2027-06-30,100,150,100,Tablet,10
+Certeza Blood Pressure Monitor (BM-407),B,M,FULL-065,Jun 2028,100,170,10,Tablet,10
+Blissalkali,B,M,FULL-066,2027-06-30,120,150,50,Tablet,10
+Xib,B,M,FULL-067,2027-06-30,120,140,20,Tablet,10
+Phaxin,B,M,FULL-068,Jun 2028,200,250,80,Tablet,10
+ON (Optimum Nutrition) 100% Gold Standard Whey Protein-Size-10lb,B,M,FULL-069,2027-06-30,150,170,100,Tablet,10
+Doctor Toothpaste - Jumbo,B,M,FULL-070,2027-06-30,120,170,20,Tablet,10
+Aspirin,B,M,FULL-071,Jun 2028,120,150,30,Tablet,10
+Lefin,B,M,FULL-072,2027-06-30,50,120,10,Tablet,10
+Hemani Pink Passion Hand Wash 500Ml,B,M,FULL-073,Apr 2027,150,180,100,Tablet,10
+Glow,B,M,FULL-074,2027-06-30,120,170,80,Tablet,10
+Medirium,B,M,FULL-075,Jun 2028,200,270,80,Tablet,10
+Fenal,B,M,FULL-076,Apr 2027,120,190,80,Tablet,10
+Ventolin Evohaler,B,M,FULL-077,Jun 2028,50,100,20,Tablet,10
+Tarcit,B,M,FULL-078,Jun 2028,50,70,50,Tablet,10
+Others,B,M,FULL-079,Apr 2027,200,220,10,Tablet,10
+Levtral,B,M,FULL-080,2027-06-30,50,100,30,Tablet,10
+Dinaphin,B,M,FULL-081,2027-06-30,120,140,30,Tablet,10
+Ibugen,B,M,FULL-082,Apr 2027,200,230,50,Tablet,10
+Larmol,B,M,FULL-083,Apr 2027,80,150,30,Tablet,10
+Kamflox,B,M,FULL-084,2027-06-30,120,190,10,Tablet,10
+Marzine,B,M,FULL-085,Jun 2028,200,230,30,Tablet,10
+Biodine,B,M,FULL-086,Jun 2028,120,190,30,Tablet,10
+Dolo-K,B,M,FULL-087,Jun 2028,150,180,80,Tablet,10
+R-42  Varicosis,B,M,FULL-088,2027-06-30,80,150,30,Tablet,10
+Irene,B,M,FULL-089,Jun 2028,80,150,50,Tablet,10
+Vomi,B,M,FULL-090,Jun 2028,150,170,50,Tablet,10
+Imuran,B,M,FULL-091,2027-06-30,80,100,100,Tablet,10
+Xival,B,M,FULL-092,Apr 2027,80,150,50,Tablet,10
+Disposable Gloves 100's,B,M,FULL-093,Jun 2028,80,100,80,Tablet,10
+Dimis,B,M,FULL-094,2027-06-30,50,70,30,Tablet,10
+Adronil,B,M,FULL-095,2027-06-30,50,80,80,Tablet,10
+Mahir,B,M,FULL-096,2027-06-30,200,230,80,Tablet,10
+Natural Element Hair Mask,B,M,FULL-097,Jun 2028,100,170,30,Tablet,10
+Vefixim,B,M,FULL-098,2027-06-30,100,120,80,Tablet,10
+Others,B,M,FULL-099,2027-06-30,120,170,80,Tablet,10
+Venofer,B,M,FULL-100,2027-06-30,80,150,20,Tablet,10
+Volfenac,B,M,FULL-101,Jun 2028,100,130,50,Tablet,10
+Zopan DS,B,M,FULL-102,Jun 2028,200,250,50,Tablet,10
+Diactal,B,M,FULL-103,2027-06-30,50,100,10,Tablet,10
+Sunny D,B,M,FULL-104,2027-06-30,100,130,20,Tablet,10
+Noadic,B,M,FULL-105,Jun 2028,150,170,20,Tablet,10
+Macromax,B,M,FULL-106,Apr 2027,120,150,80,Tablet,10
+Traxon,B,M,FULL-107,Apr 2027,200,230,80,Tablet,10
+Gabmor,B,M,FULL-108,2027-06-30,50,70,80,Tablet,10
+Linzim,B,M,FULL-109,Jun 2028,50,70,10,Tablet,10
+Sensodyne Herbal Toothpaste,B,M,FULL-110,Apr 2027,80,100,80,Tablet,10
+Act-On,B,M,FULL-111,2027-06-30,120,190,20,Tablet,10
+Sapizine,B,M,FULL-112,Apr 2027,80,100,50,Tablet,10
+Zithrovel,B,M,FULL-113,2027-06-30,150,220,30,Tablet,10
+Ospexin,B,M,FULL-114,2027-06-30,50,80,30,Tablet,10
+Certeza Stethoscope For Children - CR-3003,B,M,FULL-115,2027-06-30,50,80,10,Tablet,10
+Alboflox,B,M,FULL-116,Apr 2027,200,220,30,Tablet,10
+Egix,B,M,FULL-117,Jun 2028,150,200,30,Tablet,10
+Efarex,B,M,FULL-118,Apr 2027,120,170,30,Tablet,10
+Efficent,B,M,FULL-119,2027-06-30,100,130,80,Tablet,10
+Flexion Moisturizing Lotion,B,M,FULL-120,Jun 2028,100,170,20,Tablet,10
+Duricef Susp 250mg/ 5ml,B,M,FULL-121,Jun 2028,50,70,20,Tablet,10
+Sustagen School 6+,B,M,FULL-122,Jun 2028,200,270,50,Tablet,10
+Paracetamol,B,M,FULL-123,Jun 2028,200,250,20,Tablet,10
+Zepose Plus,B,M,FULL-124,Jun 2028,150,220,20,Tablet,10
+Dijex MP Syp,B,M,FULL-125,Jun 2028,200,270,10,Tablet,10
+Hepa Merz,B,M,FULL-126,Jun 2028,120,140,50,Tablet,10
+Tamsolin,B,M,FULL-127,Apr 2027,150,170,20,Tablet,10
+Acylex 5%,B,M,FULL-128,Jun 2028,100,130,30,Tablet,10
+CaC-1000 Plus Mango (Sugar Free) 20s,B,M,FULL-129,Apr 2027,100,170,30,Tablet,10
+Sensodyne Complete Protection Toothpaste 70 gm Pack,B,M,FULL-130,2027-06-30,80,110,20,Tablet,10
+Piromak,B,M,FULL-131,2027-06-30,120,140,100,Tablet,10
+Elergifen,B,M,FULL-132,Apr 2027,120,190,100,Tablet,10
+Cefabact,B,M,FULL-133,2027-06-30,50,80,10,Tablet,10
+Droxilite,B,M,FULL-134,Apr 2027,150,170,20,Tablet,10
+Organic Liver Care Tonic,B,M,FULL-135,Jun 2028,100,170,100,Tablet,10
+Gabix,B,M,FULL-136,2027-06-30,100,120,10,Tablet,10
+Lanzop,B,M,FULL-137,Apr 2027,150,170,50,Tablet,10
+Humalog Mix  25,B,M,FULL-138,Jun 2028,120,140,80,Tablet,10
+Organic Mass Gainer - Chocolate,B,M,FULL-139,2027-06-30,80,100,20,Tablet,10
+CLA,B,M,FULL-140,Jun 2028,200,270,50,Tablet,10
+Oud Az-Zahra,B,M,FULL-141,Apr 2027,150,180,50,Tablet,10
+Levosrch,B,M,FULL-142,2027-06-30,50,80,10,Tablet,10
+Megaprin,B,M,FULL-143,2027-06-30,80,150,20,Tablet,10
+Daplazole,B,M,FULL-144,Apr 2027,200,220,50,Tablet,10
+Omega 20mg,B,M,FULL-145,Jun 2028,120,140,30,Tablet,10
+Flagyl Plus,B,M,FULL-146,Apr 2027,150,180,20,Tablet,10
+Sun Block Normal Skin 20g,B,M,FULL-147,Jun 2028,120,140,30,Tablet,10
+Qzon,B,M,FULL-148,Apr 2027,150,170,20,Tablet,10
+Exnal,B,M,FULL-149,2027-06-30,150,220,20,Tablet,10
+Butamol,B,M,FULL-150,Jun 2028,150,200,20,Tablet,10
+Tricardin,B,M,FULL-151,Jun 2028,150,200,80,Tablet,10
+Delaware,B,M,FULL-152,Apr 2027,100,120,100,Tablet,10
+Galvecta Plus 50/1000mg,B,M,FULL-153,Apr 2027,80,130,20,Tablet,10
+Hemani 2 In 1 Shampoo & Conditioner Nourishment 200Ml,B,M,FULL-154,2027-06-30,200,270,50,Tablet,10
+Phlogin SR,B,M,FULL-155,Apr 2027,100,130,30,Tablet,10
+Laproz,B,M,FULL-156,Jun 2028,200,270,100,Tablet,10
+nexton baby soap (moisturizing) 100g,B,M,FULL-157,Apr 2027,200,250,50,Tablet,10
+Kali Sulphuricum 30C,B,M,FULL-158,Apr 2027,100,120,30,Tablet,10
+ON Gold Standard 100% Casein-Flavors-Chocolate Supreme,B,M,FULL-159,Apr 2027,80,110,10,Tablet,10
+Parodontax Combo Pack Of 2 Extra Fresh 100 gm Toothpaste.,B,M,FULL-160,Jun 2028,150,200,10,Tablet,10
+Wnsoxil,B,M,FULL-161,Apr 2027,80,150,50,Tablet,10
+Flamar,B,M,FULL-162,Jun 2028,120,170,20,Tablet,10
+Azomax,B,M,FULL-163,2027-06-30,200,230,100,Tablet,10
+Maxicam,B,M,FULL-164,Apr 2027,200,250,20,Tablet,10
+zopan tablets 250mg (1 strip = 10 tablets),B,M,FULL-165,Apr 2027,80,100,10,Tablet,10
+Treviamet XR,B,M,FULL-166,2027-06-30,200,250,20,Tablet,10
+Montrial,B,M,FULL-167,Apr 2027,200,230,10,Tablet,10
+Medimol,B,M,FULL-168,Jun 2028,200,220,100,Tablet,10
+Truglif Met,B,M,FULL-169,Apr 2027,200,270,10,Tablet,10
+Rel-Xicam,B,M,FULL-170,Apr 2027,200,250,80,Tablet,10
+Lignocaine Inj,B,M,FULL-171,Apr 2027,80,100,80,Tablet,10
+High-C 1000,B,M,FULL-172,Apr 2027,80,150,50,Tablet,10
+Bacticef,B,M,FULL-173,Apr 2027,150,180,80,Tablet,10
+Dicloran,B,M,FULL-174,2027-06-30,120,150,20,Tablet,10
+Lezoxib 200mg,B,M,FULL-175,Apr 2027,100,130,20,Tablet,10
+Swiflin,B,M,FULL-176,Apr 2027,100,170,100,Tablet,10
+Ramipace 10mg,B,M,FULL-177,2027-06-30,200,220,30,Tablet,10
+Mandel AC Serum 20mL,B,M,FULL-178,2027-06-30,50,100,80,Tablet,10
+Peditral - Lemon,B,M,FULL-179,Jun 2028,50,100,80,Tablet,10
+Hemani Cinnamon Oil 30ml,B,M,FULL-180,2027-06-30,100,120,20,Tablet,10
+The Vitamin Company Vita Hair Cream,B,M,FULL-181,Apr 2027,150,200,20,Tablet,10
+Plaquin-H,B,M,FULL-182,Apr 2027,120,140,30,Tablet,10
+Limbar,B,M,FULL-183,2027-06-30,120,150,30,Tablet,10
+Lemide,B,M,FULL-184,2027-06-30,100,120,20,Tablet,10
+Cilaquine,B,M,FULL-185,Apr 2027,80,110,10,Tablet,10
+Geozole,B,M,FULL-186,2027-06-30,120,170,10,Tablet,10
+Others,B,M,FULL-187,Apr 2027,200,220,50,Tablet,10
+Digesso,B,M,FULL-188,Jun 2028,150,180,50,Tablet,10
+Goodcef,B,M,FULL-189,2027-06-30,150,200,20,Tablet,10
+Clarx,B,M,FULL-190,Apr 2027,80,100,30,Tablet,10
+Misonate,B,M,FULL-191,Jun 2028,200,220,100,Tablet,10
+Falarax,B,M,FULL-192,Apr 2027,200,220,20,Tablet,10
+Dopamine 200mg,B,M,FULL-193,Jun 2028,100,120,50,Tablet,10
+Sayfim,B,M,FULL-194,Apr 2027,80,100,50,Tablet,10
+20% Off,B,M,FULL-195,Jun 2028,80,110,30,Tablet,10
+Effiquin,B,M,FULL-196,Apr 2027,50,100,100,Tablet,10
+nutrilov chocolate chip & coconut granola bar 40g,B,M,FULL-197,Jun 2028,200,220,30,Tablet,10
+Tefno,B,M,FULL-198,2027-06-30,120,190,100,Tablet,10
+Pucelle Mist Cologne Jolly Rhythm 150ml,B,M,FULL-199,Jun 2028,80,100,80,Tablet,10
+Biotran Forte,B,M,FULL-200,Jun 2028,100,170,100,Tablet,10
+Cefuzin,B,M,FULL-201,Apr 2027,150,180,10,Tablet,10
+Evofix,B,M,FULL-202,Jun 2028,200,220,30,Tablet,10
+Hatide,B,M,FULL-203,Apr 2027,80,100,20,Tablet,10
+Mimlux,B,M,FULL-204,2027-06-30,120,170,30,Tablet,10
+Tablet,B,M,FULL-205,2027-06-30,120,190,30,Tablet,10
+Brufen 120ml,B,M,FULL-206,2027-06-30,150,200,80,Tablet,10
+Aprovel,B,M,FULL-207,Apr 2027,150,170,10,Tablet,10
+Shield Pepper Mint Toothpaste 70 gm Pack,B,M,FULL-208,Jun 2028,80,130,100,Tablet,10
+Ceoxil,B,M,FULL-209,Jun 2028,80,130,80,Tablet,10
+BD-Syringe-5ml,B,M,FULL-210,Apr 2027,100,120,10,Tablet,10
+Liquid,B,M,FULL-211,Jun 2028,150,170,30,Tablet,10
+Acne Soft Bar,B,M,FULL-212,Jun 2028,50,100,80,Tablet,10
+Micam,B,M,FULL-213,Jun 2028,80,130,100,Tablet,10
+Kenac,B,M,FULL-214,Apr 2027,120,170,30,Tablet,10
+Foxime,B,M,FULL-215,2027-06-30,50,120,20,Tablet,10
+Bio Combination 25 (Acidity),B,M,FULL-216,Apr 2027,50,100,80,Tablet,10
+Herbo Natural Ginseng Capsules,B,M,FULL-217,Jun 2028,200,270,80,Tablet,10
+...,B,M,FULL-218,Apr 2027,200,250,80,Tablet,10
+Hexime,B,M,FULL-219,Jun 2028,200,250,20,Tablet,10
+Esonom,B,M,FULL-220,Jun 2028,150,200,30,Tablet,10
+Nutrifactor Glutazon Glutathione,B,M,FULL-221,Apr 2027,150,170,100,Tablet,10
+Astamol,B,M,FULL-222,Apr 2027,120,140,100,Tablet,10
+Hamdard Neoba 50s,B,M,FULL-223,Apr 2027,80,130,50,Tablet,10
+Orva,B,M,FULL-224,Apr 2027,120,170,10,Tablet,10
+Wezol,B,M,FULL-225,Jun 2028,120,150,30,Tablet,10
+Colgate Premier Clean - Soft Toothbrush (Triple Pack),B,M,FULL-226,2027-06-30,200,250,80,Tablet,10
+Propex,B,M,FULL-227,Jun 2028,150,220,80,Tablet,10
+voltral emulgel 1% 50g,B,M,FULL-228,2027-06-30,120,170,80,Tablet,10
+Ibowin,B,M,FULL-229,Apr 2027,80,110,100,Tablet,10
+Xavor,B,M,FULL-230,Apr 2027,50,120,80,Tablet,10
+Hyruan,B,M,FULL-231,2027-06-30,120,170,100,Tablet,10
+Hamdard Sanon Post Moghilan 50 Gram,B,M,FULL-232,Jun 2028,120,140,80,Tablet,10
+Levobact,B,M,FULL-233,2027-06-30,120,140,10,Tablet,10
+Entaris,B,M,FULL-234,2027-06-30,100,170,20,Tablet,10
+Isopearl,B,M,FULL-235,Jun 2028,50,80,20,Tablet,10
+Remac,B,M,FULL-236,Jun 2028,100,120,50,Tablet,10
+Natural Element Extra Control Hair Wax for Men,B,M,FULL-237,Jun 2028,100,150,30,Tablet,10
+Nature's Bounty Melatonin 3mg,B,M,FULL-238,Jun 2028,200,230,30,Tablet,10
+Puffin Normal Tampon 16 Pcs. Pack,B,M,FULL-239,Jun 2028,100,170,10,Tablet,10
+Asthamol,B,M,FULL-240,Jun 2028,150,200,20,Tablet,10
+Muse-K,B,M,FULL-241,Apr 2027,200,220,30,Tablet,10
+Amiclar,B,M,FULL-242,2027-06-30,200,220,10,Tablet,10
+Tryzin,B,M,FULL-243,Jun 2028,200,270,100,Tablet,10
+marathon tablets 750mg/600mg (1 bottle = 30 tablets),B,M,FULL-244,2027-06-30,120,170,10,Tablet,10
+Doctor Flouride - Medium Toothpaste 35 gm Pack,B,M,FULL-245,Apr 2027,100,120,80,Tablet,10
+Reclor,B,M,FULL-246,2027-06-30,150,220,80,Tablet,10
+Vee-Burna-Fax,B,M,FULL-247,Apr 2027,150,170,80,Tablet,10
+Dayline,B,M,FULL-248,2027-06-30,100,150,50,Tablet,10
+bismark high tea zeera biscuits half roll,B,M,FULL-249,Jun 2028,150,220,80,Tablet,10
+slice mango tetra 200ml,B,M,FULL-250,Jun 2028,80,100,10,Tablet,10
+Meiji FM-T,B,M,FULL-251,Apr 2027,150,220,30,Tablet,10
+C-Nex,B,M,FULL-252,Apr 2027,120,140,80,Tablet,10
+Sebamed Feminine Intimate Wash,B,M,FULL-253,Jun 2028,120,190,20,Tablet,10
+Naveten,B,M,FULL-254,Apr 2027,50,70,100,Tablet,10
+Onseron,B,M,FULL-255,Apr 2027,50,70,10,Tablet,10
+Mcpime,B,M,FULL-256,Apr 2027,50,80,80,Tablet,10
+Pentoxol-M,B,M,FULL-257,Apr 2027,80,130,30,Tablet,10
+Apaurin,B,M,FULL-258,Apr 2027,200,250,50,Tablet,10
+Claramed,B,M,FULL-259,2027-06-30,150,200,100,Tablet,10
+Jentin,B,M,FULL-260,Apr 2027,120,140,80,Tablet,10
+Canter,B,M,FULL-261,Apr 2027,150,220,80,Tablet,10
+Cefinig,B,M,FULL-262,2027-06-30,100,170,20,Tablet,10
+Trag,B,M,FULL-263,Jun 2028,150,180,80,Tablet,10
+Preston Forte,B,M,FULL-264,2027-06-30,200,250,80,Tablet,10
+Sprahaler,B,M,FULL-265,Jun 2028,120,140,100,Tablet,10
+Velpaget,B,M,FULL-266,Jun 2028,100,150,100,Tablet,10
+Natrilix 2.5mg,B,M,FULL-267,Apr 2027,200,250,50,Tablet,10
+Coversyl Plus,B,M,FULL-268,2027-06-30,120,190,10,Tablet,10
+Glimtide,B,M,FULL-269,Jun 2028,100,150,20,Tablet,10
+Co-Trimoxazole Ds,B,M,FULL-270,2027-06-30,80,100,80,Tablet,10
+METEOR 500 mg,B,M,FULL-271,2027-06-30,100,120,20,Tablet,10
+osmolar ors sachet powder (1 box = 20 sachets),B,M,FULL-272,Jun 2028,50,120,10,Tablet,10
+M-Com,B,M,FULL-273,Apr 2027,80,130,20,Tablet,10
+Trusopt,B,M,FULL-274,Jun 2028,100,120,50,Tablet,10
+Artefrost,B,M,FULL-275,Jun 2028,120,170,50,Tablet,10
+Ceframed,B,M,FULL-276,2027-06-30,120,170,100,Tablet,10
+Valprosim,B,M,FULL-277,Apr 2027,120,190,50,Tablet,10
+loacker wafer napolitaner125 grams,B,M,FULL-278,2027-06-30,50,80,30,Tablet,10
+Rimona,B,M,FULL-279,Jun 2028,80,150,50,Tablet,10
+Liometacen,B,M,FULL-280,Jun 2028,50,80,10,Tablet,10
+Clariset,B,M,FULL-281,Apr 2027,100,150,50,Tablet,10
+Maxitrol,B,M,FULL-282,2027-06-30,80,110,20,Tablet,10
+Glif-K,B,M,FULL-283,2027-06-30,200,220,80,Tablet,10
+Hiclor,B,M,FULL-284,Jun 2028,150,220,100,Tablet,10
+Coover,B,M,FULL-285,Jun 2028,150,220,50,Tablet,10
+Allium Cepa 200C,B,M,FULL-286,Jun 2028,100,150,100,Tablet,10
+Stieprox,B,M,FULL-287,Apr 2027,100,130,100,Tablet,10
+Ampiclox Drop 90mg,B,M,FULL-288,2027-06-30,80,150,50,Tablet,10
+Citrus Boost Shampoo,B,M,FULL-289,2027-06-30,150,220,100,Tablet,10
+Lefoxin,B,M,FULL-290,Apr 2027,50,100,100,Tablet,10
+Kaldic,B,M,FULL-291,Jun 2028,50,70,50,Tablet,10
+Follicare 400mcg,B,M,FULL-292,Apr 2027,120,170,50,Tablet,10
+Giol-Kali,B,M,FULL-293,Jun 2028,100,130,80,Tablet,10
+Albendix,B,M,FULL-294,2027-06-30,150,200,50,Tablet,10
+Abex,B,M,FULL-295,2027-06-30,120,170,10,Tablet,10
+Tooth Rus,B,M,FULL-296,2027-06-30,80,150,20,Tablet,10
+Atcomid,B,M,FULL-297,Jun 2028,200,230,80,Tablet,10
+safety alcohol swab (1 box = 200pcs),B,M,FULL-298,2027-06-30,80,150,80,Tablet,10
+Lomac,B,M,FULL-299,Jun 2028,150,220,10,Tablet,10
+Lamnet,B,M,FULL-300,Jun 2028,150,170,50,Tablet,10
