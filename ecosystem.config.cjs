@@ -5,7 +5,7 @@ module.exports = {
     args: 'dev -p 3000',
     cwd: '/home/z/my-project',
     env: {
-      DATABASE_URL: 'postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres',
+      DATABASE_URL: 'postgresql://USER:PASSWORD@HOST:5432/postgres',
       NODE_ENV: 'development'
     },
     autorestart: true,

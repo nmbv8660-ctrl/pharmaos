@@ -7154,7 +7154,7 @@ Task: Connect Supabase database + create all tables + verify with real data
 WHAT WAS DONE:
 
 1. Updated .env with Supabase DATABASE_URL:
-   DATABASE_URL=postgresql://postgres.okzueodczieadpfzniel:Joai24626%40%40@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres
    Note: No quotes around the URL (Prisma doesn't like quotes in .env)
 
 2. Updated prisma/schema.prisma:
@@ -7190,7 +7190,7 @@ WHAT WAS DONE:
    ✅ StoreAccount table now has 1 row
 
 6. Connection confirmed working:
-   Host: aws-1-ap-northeast-2.pooler.supabase.com:5432
+   Host: HOST:5432
    Database: postgres
    Schema: public
    Status: CONNECTED ✅
@@ -8763,12 +8763,12 @@ ROOT CAUSE:
   (Prisma was trying to connect to SQLite as if it were PostgreSQL)
 
   Additionally, the password encoding was wrong:
-    - Wrong: Joai24626%40%40 (decodes to Joai24626@@) → auth failed
-    - Correct: Joai24626%23%23 (decodes to Joai24626##) → auth success
+    - Wrong: PASSWORD (decodes to Joai24626@@) → auth failed
+    - Correct: PASSWORD (decodes to PASSWORD) → auth success
 
 FIX:
   1. Restored .env with correct PostgreSQL Supabase URL:
-     DATABASE_URL=postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres
+     DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres
   2. Restarted dev server with explicit DATABASE_URL export
      (system env var was overriding .env file)
 

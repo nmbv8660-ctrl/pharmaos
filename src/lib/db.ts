@@ -111,9 +111,8 @@ function ensureCorrectDatabaseUrl(): void {
   }
 
   // Last-resort hardcoded fallback — the known-correct Supabase URL.
-  // This ensures the app NEVER silently falls back to SQLite in dev.
-  const FALLBACK_URL =
-    'postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres'
+  // SECURITY: Removed hardcoded URL. Must come from env var or .env file.
+  const FALLBACK_URL = process.env.DATABASE_URL_FALLBACK || ''
   if (currentUrl) {
     console.error(
       `[db] DATABASE_URL is stale ("${currentUrl.substring(

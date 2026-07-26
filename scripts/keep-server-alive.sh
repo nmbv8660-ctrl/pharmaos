@@ -8,7 +8,7 @@ while true; do
     pkill -f "next dev" 2>/dev/null
     sleep 2
     # Restore .env (sandbox overwrites it)
-    echo 'DATABASE_URL=postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres' > .env
+    echo 'DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres' > .env
     nohup bun run dev > dev.log 2>&1 &
     echo "[$(date)] Server restarted (PID $!)"
     sleep 15

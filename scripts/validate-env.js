@@ -46,7 +46,8 @@ let envFile = loadEnvFile(envPath);
 
 // HARDCODED FALLBACK: The correct Supabase PostgreSQL URL.
 // Used when the sandbox overwrites .env with a stale SQLite URL.
-const CORRECT_DB_URL = 'postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres';
+// SECURITY: Use env var if available, otherwise empty (must come from .env)
+const CORRECT_DB_URL = process.env.DATABASE_URL_FALLBACK || '';
 
 let correctUrl = envFile.DATABASE_URL;
 const systemUrl = process.env.DATABASE_URL;

@@ -41,7 +41,7 @@ In Vercel deploy screen, add these **Environment Variables**:
 
 | Name | Value | Environment |
 |------|-------|-------------|
-| `DATABASE_URL` | `postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres` | Production + Preview |
+| `DATABASE_URL` | `postgresql://USER:PASSWORD@HOST:5432/postgres` | Production + Preview |
 
 **That's the only required env var.** (Your `.env` file already has it.)
 
