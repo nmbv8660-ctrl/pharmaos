@@ -1,0 +1,23 @@
+# ============================================================
+# Render.com Deploy Configuration
+# ============================================================
+# This file tells Render how to deploy PharmaOS.
+# Render runs Next.js as a normal Node.js server (no serverless limits!).
+# ============================================================
+
+services:
+  - type: web
+    name: pharmaos
+    env: node
+    plan: free  # Free tier — 512MB RAM, spins down after 15 min idle
+    buildCommand: bun install && bun run build:sandbox
+    startCommand: bun run start
+    envVars:
+      - key: DATABASE_URL
+        sync: false  # Set this manually in Render dashboard (secret value)
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+    healthCheckPath: /api
+    autoDeploy: true  # Auto-deploy on every git push
