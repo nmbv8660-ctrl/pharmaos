@@ -9597,3 +9597,19 @@ Stage Summary:
 - Other devices/users WILL now see the data (multi-device sync works)
 - Previous "287 Saved" was fake count from localStorage — real cloud save was always broken
 - This fix applies to production too (Bug 2 was a code bug, not env-specific)
+
+---
+Task ID: trigger-vercel-deploy
+Agent: main
+Task: Harmless commit to trigger Vercel auto-deploy (GitHub repo was connected after initial push, so first push was missed)
+
+Work Log:
+- Verified git status clean (on main, up to date with origin/main)
+- Verified git remote has no token (security: token removed after initial push)
+- Adding this note to worklog.md as harmless change
+- Will push to trigger Vercel auto-deploy
+
+Stage Summary:
+- All previous fixes intact (date-parsing, DATABASE_URL self-heal, schema whitelist, matching-logic, silent-drop, Formulary search, mg strength)
+- No secrets in this commit — only worklog.md note
+- Ready for Vercel auto-deploy trigger
