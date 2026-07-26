@@ -7,13 +7,11 @@ services:
     env: node
     plan: free
     buildCommand: npm install && npm run build:sandbox
-    startCommand: npm run start
+    startCommand: node .next/standalone/server.js
     envVars:
       - key: DATABASE_URL
         sync: false
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 3000
     healthCheckPath: /api
     autoDeploy: true
