@@ -69,7 +69,7 @@ Scroll down to **"Environment Variables"** section. Add:
 
 | Key | Value |
 |-----|-------|
-| `DATABASE_URL` | `postgresql://postgres.okzueodczieadpfzniel:Joai24626%23%23@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres` |
+| `DATABASE_URL` | `postgresql://postgres.YOUR_PROJECT_REF:YOUR_PASSWORD@aws-X-XX.pooler.supabase.com:5432/postgres` (replace with your actual Supabase connection string — get it from Supabase Dashboard → Project Settings → Database → Connection string) |
 | `NODE_ENV` | `production` |
 
 **That's the only required env var.**
