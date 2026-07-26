@@ -6,14 +6,10 @@
   "installCommand": "bun install",
   "outputDirectory": ".next",
   "regions": ["sin1"],
-  "env": {
-    "DATABASE_URL": "@database-url"
-  },
-  "build": {
-    "env": {
-      "DATABASE_URL": "@database-url",
-      "NEXTAUTH_URL": "@nextauth-url",
-      "NEXTAUTH_SECRET": "@nextauth-secret"
+  "functions": {
+    "src/app/api/**/route.ts": {
+      "memory": 1024,
+      "maxDuration": 60
     }
   }
 }
