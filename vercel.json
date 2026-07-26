@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "bun run build",
+  "devCommand": "bun run dev",
+  "installCommand": "bun install",
+  "outputDirectory": ".next",
+  "regions": ["sin1"],
+  "env": {
+    "DATABASE_URL": "@database-url"
+  },
+  "build": {
+    "env": {
+      "DATABASE_URL": "@database-url",
+      "NEXTAUTH_URL": "@nextauth-url",
+      "NEXTAUTH_SECRET": "@nextauth-secret"
+    }
+  }
+}
