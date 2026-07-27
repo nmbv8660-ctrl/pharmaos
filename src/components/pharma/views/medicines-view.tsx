@@ -130,23 +130,49 @@ export function MedicinesView() {
     });
     if (!q) return preFiltered;
     // ============================================================
-    // FIX: Exact match priority + higher maxResults
+    // FIX: Multi-strategy search for fuzzy-match items
     // ============================================================
-    // Previous code used maxResults=50, which meant exact-name matches
-    // could be missed if 50 other medicines had higher fuzzy scores.
-    // FIX: 1) Always include exact name matches first
-    //      2) Increase maxResults to 200 (paginated anyway, PAGE_SIZE=50)
+    // ROOT CAUSE: When CSV has "Zyloric 100mg" and it fuzzy-matches
+    // to catalog "Zyloric", inventory is saved under "Zyloric".
+    // But Formulary search for "Zyloric 100mg" fails because
+    // fuzzySearch doesn't rank "Zyloric" high enough for that query.
+    //
+    // FIX: 3-layer search strategy:
+    //   1. Exact/startsWith matches (highest priority)
+    //   2. Word-level contains matches (e.g., "zyloric" in query matches "Zyloric")
+    //   3. Fuzzy search for remaining matches
     // ============================================================
     const qNorm = q.toLowerCase().trim();
+    const qWords = qNorm.split(/\s+/).filter(w => w.length >= 2);
 
-    // Step 1: Exact name matches (always shown, highest priority)
-    const exactMatches = preFiltered.filter(m =>
-      m.name.toLowerCase() === qNorm ||
-      m.name.toLowerCase().startsWith(qNorm + ' ') ||
-      m.name.toLowerCase().startsWith(qNorm)
-    );
+    // Step 1: Exact/startsWith matches
+    const exactMatches = preFiltered.filter(m => {
+      const name = m.name.toLowerCase();
+      return name === qNorm ||
+             name.startsWith(qNorm + ' ') ||
+             name.startsWith(qNorm) ||
+             qNorm.startsWith(name + ' ') ||
+             qNorm.startsWith(name);
+    });
+    const exactIds = new Set(exactMatches.map(m => m.id));
 
-    // Step 2: Fuzzy search for partial matches (higher maxResults)
+    // Step 2: Word-level contains matches (KEY FIX for fuzzy-match items)
+    // e.g., query "Zyloric 100mg" → word "zyloric" → matches "Zyloric" in catalog
+    const wordMatches = preFiltered.filter(m => {
+      if (exactIds.has(m.id)) return false;
+      const name = m.name.toLowerCase();
+      const generic = (m.generic_name || '').toLowerCase();
+      const brand = (m.brand || '').toLowerCase();
+      // Check if ANY word from query is contained in name/generic/brand
+      return qWords.some(word =>
+        name.includes(word) ||
+        generic.includes(word) ||
+        brand.includes(word)
+      );
+    });
+    const wordIds = new Set(wordMatches.map(m => m.id));
+
+    // Step 3: Fuzzy search for remaining matches
     const results = fuzzySearch(preFiltered, q, [
       { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
       { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
@@ -155,10 +181,11 @@ export function MedicinesView() {
       { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
     ], 200);
 
-    // Step 3: Merge — exact matches first, then fuzzy results (deduped)
-    const exactIds = new Set(exactMatches.map(m => m.id));
-    const fuzzyItems = results.map(r => r.item).filter(m => !exactIds.has(m.id));
-    return [...exactMatches, ...fuzzyItems];
+    // Step 4: Merge — exact first, word matches second, fuzzy third (all deduped)
+    const fuzzyItems = results.map(r => r.item).filter(m =>
+      !exactIds.has(m.id) && !wordIds.has(m.id)
+    );
+    return [...exactMatches, ...wordMatches, ...fuzzyItems];
   }, [medicines, debouncedQuery, categoryFilter, groupFilter, stockFilter]);
 
   // Build dynamic list of product groups (sub_categories) for the Group filter
