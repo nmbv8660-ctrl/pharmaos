@@ -52,4 +52,6 @@ prompt
 
 server.log
 # Skills directory
-/skills/
+
+# Bun lock file — use npm instead on Railway
+bun.lockb

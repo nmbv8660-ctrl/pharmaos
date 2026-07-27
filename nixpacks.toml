@@ -1,6 +1,6 @@
 # PharmaOS Nixpacks Configuration for Railway
-# Specifies Node.js 20 (LTS) for build and runtime
-# This prevents the "Node.js 18.x EOL" error
+# Specifies Node.js 20 (LTS) — prevents "Node.js 18.x EOL" error
+# All build/start commands use npm (no bun dependency)
 
 [phases.setup]
 nixPkgs = ['nodejs_20']
