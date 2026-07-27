@@ -56,22 +56,38 @@ console.log('='.repeat(60));
 console.log('🔍 Environment Validation');
 console.log('='.repeat(60));
 
-// AUTO-RESTORE .env: If .env is missing or has a stale SQLite URL,
-// write the correct PostgreSQL URL back to .env.
-// The sandbox provisioning system keeps overwriting .env with:
-//   DATABASE_URL=file:/home/z/my-project/db/custom.db
-// This fix ensures .env always has the correct PostgreSQL URL.
+// ============================================================
+// RAILWAY/RENDER FIX: On hosting platforms, .env file doesn't exist.
+// DATABASE_URL is set as a system environment variable.
+// Use systemUrl if .env is missing or stale.
+// ============================================================
 if (!correctUrl || correctUrl.startsWith('file:') || (!correctUrl.startsWith('postgresql://') && !correctUrl.startsWith('postgres://'))) {
-  console.warn('⚠️  .env file has stale/missing DATABASE_URL — auto-restoring...');
-  console.warn('   Old value: ' + (correctUrl || '(empty)').substring(0, 60));
-  try {
-    fs.writeFileSync(envPath, `DATABASE_URL=${CORRECT_DB_URL}\n`, 'utf-8');
-    correctUrl = CORRECT_DB_URL;
-    console.warn('✅ .env file restored with correct PostgreSQL URL');
-  } catch (e) {
-    console.error('❌ FATAL: Cannot write .env file: ' + e.message);
-    console.error('   Using hardcoded fallback URL instead.');
-    correctUrl = CORRECT_DB_URL;
+  // .env is missing or stale — check if system env has a valid URL
+  if (systemUrl && (systemUrl.startsWith('postgresql://') || systemUrl.startsWith('postgres://'))) {
+    console.log('✅ Using DATABASE_URL from system environment (hosting platform)');
+    correctUrl = systemUrl;
+    // Also write to .env file so child processes (next build) can read it
+    try {
+      fs.writeFileSync(envPath, `DATABASE_URL=${systemUrl}\n`, 'utf-8');
+      console.log('✅ .env file created from system env');
+    } catch (e) {
+      // Non-fatal — system env is already set
+    }
+  } else {
+    // Neither .env nor system env has valid URL — try fallback
+    console.warn('⚠️  .env file has stale/missing DATABASE_URL — trying fallback...');
+    if (CORRECT_DB_URL) {
+      try {
+        fs.writeFileSync(envPath, `DATABASE_URL=${CORRECT_DB_URL}\n`, 'utf-8');
+        correctUrl = CORRECT_DB_URL;
+        console.warn('✅ .env file restored with fallback URL');
+      } catch (e) {
+        correctUrl = CORRECT_DB_URL;
+      }
+    } else {
+      console.error('❌ FATAL: No valid DATABASE_URL found in .env, system env, or fallback');
+      console.error('   Set DATABASE_URL environment variable in your hosting platform dashboard.');
+    }
   }
 }
 
