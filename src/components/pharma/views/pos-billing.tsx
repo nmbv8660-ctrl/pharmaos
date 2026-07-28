@@ -231,11 +231,36 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const filteredMeds = useMemo(() => {
     const q = debouncedQuery.trim();
     if (!q) return medicines.slice(0, 24);
-    // BARCODE: Check for exact barcode match first — if found, show only that medicine
+    // BARCODE: Check for exact barcode match first
     const exactBarcode = medicines.find(m =>
       m.barcode && m.barcode.toLowerCase() === q.toLowerCase()
     );
     if (exactBarcode) return [exactBarcode];
+
+    // FIX: 3-layer search (same as Formulary) for fuzzy-match items
+    const qNorm = q.toLowerCase().trim();
+    const qWords = qNorm.split(/\s+/).filter(w => w.length >= 2);
+
+    // Step 1: Exact/startsWith matches
+    const exactMatches = medicines.filter(m => {
+      const name = m.name.toLowerCase();
+      const barcode = (m.barcode || '').toLowerCase();
+      return name === qNorm || name.startsWith(qNorm + ' ') || name.startsWith(qNorm) ||
+             qNorm.startsWith(name + ' ') || qNorm.startsWith(name) || barcode === qNorm;
+    });
+    const exactIds = new Set(exactMatches.map(m => m.id));
+
+    // Step 2: Word-level contains matches (KEY FIX)
+    const wordMatches = medicines.filter(m => {
+      if (exactIds.has(m.id)) return false;
+      const name = m.name.toLowerCase();
+      const generic = (m.generic_name || '').toLowerCase();
+      const brand = (m.brand || '').toLowerCase();
+      return qWords.some(word => name.includes(word) || generic.includes(word) || brand.includes(word));
+    });
+    const wordIds = new Set(wordMatches.map(m => m.id));
+
+    // Step 3: Fuzzy search for remaining
     const results = fuzzySearch(medicines, q, [
       { field: (m: Medicine) => m.name, weight: 1, name: 'name' },
       { field: (m: Medicine) => m.generic_name || '', weight: 2, name: 'generic' },
@@ -244,7 +269,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       { field: (m: Medicine) => m.sub_category || '', weight: 4, name: 'group' },
       { field: (m: Medicine) => m.barcode || '', weight: 1, name: 'barcode' },
     ], 24);
-    return results.map(r => r.item);
+    const fuzzyItems = results.map(r => r.item).filter(m => !exactIds.has(m.id) && !wordIds.has(m.id));
+
+    return [...exactMatches, ...wordMatches, ...fuzzyItems].slice(0, 24);
   }, [medicines, debouncedQuery]);
 
   const addToCart = (med: Medicine) => {
