@@ -118,6 +118,7 @@ model Medicine {
   nearest_expiry  String?
   status          String   @default("active")
   barcode         String?  // for barcode scanning
+  conversion_factor Int    @default(1) // 1 invoice-unit = kitne actual units (e.g., 1 box = 20 tablets)
   storage_conditions String?
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt

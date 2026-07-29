@@ -1800,8 +1800,11 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
       }
     } else {
       // PACK-LEVEL SALE (original logic)
+      // CONVERSION FACTOR: If selling a "pack", deduct conversion_factor units per pack
+      const cf = med?.conversion_factor || 1;
+      const unitsToDeduct = item.quantity * cf;
       if (medIdx !== -1) {
-        medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - item.quantity);
+        medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - unitsToDeduct);
       }
 
       // Decrement inventory batches (nearest expiry first)
@@ -1809,7 +1812,7 @@ export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale
       const batches = inventory
         .filter(inv => inv.medicine_id === item.medicine_id && (!saleBranchId || (inv.branch_id || null) === saleBranchId))
         .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
-      let qtyToDeduct = item.quantity;
+      let qtyToDeduct = unitsToDeduct;
 
       for (const batch of batches) {
         if (qtyToDeduct <= 0) break;
@@ -2066,6 +2069,11 @@ export async function bulkProcessMedicines(items: Array<{
   const CHUNK_SIZE = 25;
   for (let idx = 0; idx < items.length; idx++) {
     const item = items[idx];
+    // CONVERSION FACTOR: If medicine has factor > 1, multiply invoice quantity
+    // e.g., invoice says "3 Box", factor=20 → actual 60 units
+    const med4factor = medicines.find(m => m.id === item.matched_medicine_id);
+    const factor = med4factor?.conversion_factor || 1;
+    const actualUnits = factor > 1 ? item.stock_quantity * factor : item.stock_quantity;
 
     // Yield to UI thread every CHUNK_SIZE items — lets the browser repaint
     // and handle user interactions (clicks, navigation) during bulk processing
@@ -2111,8 +2119,8 @@ export async function bulkProcessMedicines(items: Array<{
             b.expiry_date === newExpiry && (b.sale_price ?? med.sale_price) === newPrice
           );
           if (matchingBatch) {
-            matchingBatch.quantity += item.stock_quantity;
-            matchingBatch.initial_quantity += item.stock_quantity;
+            matchingBatch.quantity += actualUnits;
+            matchingBatch.initial_quantity += actualUnits;
           } else {
             inventory.push({
               id: `inv-bulk-${generateId()}`,
@@ -2120,8 +2128,8 @@ export async function bulkProcessMedicines(items: Array<{
               medicine_name: med.name,
               batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
               expiry_date: newExpiry,
-              quantity: item.stock_quantity,
-              initial_quantity: item.stock_quantity,
+              quantity: actualUnits,
+              initial_quantity: actualUnits,
               purchase_price: Math.round(newPrice * 0.85),
               sale_price: newPrice,
             });
@@ -2168,9 +2176,9 @@ export async function bulkProcessMedicines(items: Array<{
 
           if (matchingBatch) {
             // Same expiry + price + packaging → add to existing batch
-            matchingBatch.quantity += item.stock_quantity;
-            matchingBatch.initial_quantity += item.stock_quantity;
-            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+            matchingBatch.quantity += actualUnits;
+            matchingBatch.initial_quantity += actualUnits;
+            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + actualUnits;
           } else {
             // New batch — different expiry, price, OR packaging variant
             inventory.push({
@@ -2179,13 +2187,13 @@ export async function bulkProcessMedicines(items: Array<{
               medicine_name: med.name,
               batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
               expiry_date: newExpiry,
-              quantity: item.stock_quantity,
-              initial_quantity: item.stock_quantity,
+              quantity: actualUnits,
+              initial_quantity: actualUnits,
               purchase_price: Math.round(newPrice * 0.85),
               sale_price: newPrice,
               units_per_pack: newItemUpp, // Store packaging info per-batch
             });
-            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + item.stock_quantity;
+            med.total_stock = existingBatches.reduce((sum, b) => sum + b.quantity, 0) + actualUnits;
 
             // If packaging variant detected, update medicine's units_per_pack to latest
             if (hasPackagingVariant) {
@@ -2231,6 +2239,7 @@ export async function bulkProcessMedicines(items: Array<{
             pack_size: 1,
             unit: 'Strip',
             units_per_pack: unitsPerPack,
+            conversion_factor: 1,
             purchase_price: Math.round(item.price * 0.85),
             sale_price: item.price,
             per_unit_price: perUnitPrice,
@@ -2252,8 +2261,8 @@ export async function bulkProcessMedicines(items: Array<{
               medicine_name: item.medicine_name,
               batch_number: `BN-${Date.now().toString(36)}`,
               expiry_date: item.expiry_date,
-              quantity: item.stock_quantity,
-              initial_quantity: item.stock_quantity,
+              quantity: actualUnits,
+              initial_quantity: actualUnits,
               purchase_price: Math.round(item.price * 0.85),
               sale_price: item.price,
             });
@@ -2276,8 +2285,8 @@ export async function bulkProcessMedicines(items: Array<{
             b.expiry_date === newExpiry && (b.sale_price ?? existingMed.sale_price) === newPrice
           );
           if (matchingBatch) {
-            matchingBatch.quantity += item.stock_quantity;
-            matchingBatch.initial_quantity += item.stock_quantity;
+            matchingBatch.quantity += actualUnits;
+            matchingBatch.initial_quantity += actualUnits;
           } else {
             inventory.push({
               id: `inv-bulk-${generateId()}`,
@@ -2285,8 +2294,8 @@ export async function bulkProcessMedicines(items: Array<{
               medicine_name: existingMed.name, // Use STORED name, never uploaded name
               batch_number: `BN-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
               expiry_date: newExpiry,
-              quantity: item.stock_quantity,
-              initial_quantity: item.stock_quantity,
+              quantity: actualUnits,
+              initial_quantity: actualUnits,
               purchase_price: Math.round(newPrice * 0.85),
               sale_price: newPrice,
             });
@@ -2324,6 +2333,7 @@ export async function bulkProcessMedicines(items: Array<{
           pack_size: 1,
           unit: 'Strip',
           units_per_pack: unitsPerPack,
+          conversion_factor: 1,
           purchase_price: Math.round(item.price * 0.85),
           sale_price: item.price,
           per_unit_price: perUnitPrice,
@@ -2334,6 +2344,7 @@ export async function bulkProcessMedicines(items: Array<{
           is_controlled_substance: false,
           total_stock: item.stock_quantity,
           nearest_expiry: item.expiry_date,
+          conversion_factor: 1,
           status: 'active',
         });
 
@@ -2347,8 +2358,8 @@ export async function bulkProcessMedicines(items: Array<{
             medicine_name: item.medicine_name, // Use original uploaded name
             batch_number: `BN-${Date.now().toString(36)}`,
             expiry_date: item.expiry_date,
-            quantity: item.stock_quantity,
-            initial_quantity: item.stock_quantity,
+            quantity: actualUnits,
+            initial_quantity: actualUnits,
             purchase_price: Math.round(item.price * 0.85),
             sale_price: item.price,
           });
@@ -2468,6 +2479,63 @@ export async function bulkProcessMedicines(items: Array<{
     savedIds: verifiedSavedIds,
     updatedIds: verifiedUpdatedIds,
   };
+}
+
+// ============================================================
+// CONVERSION FACTOR: Update factor + recalculate inventory
+// ============================================================
+// Called from batch dialog after Bulk Processor completes.
+// For each medicine where admin set a new factor:
+//   1. Update medicine.conversion_factor
+//   2. Recalculate inventory batches (original_box_qty × new_factor = actual_units)
+//   3. Update medicine.total_stock
+// ============================================================
+export function updateConversionFactors(
+  updates: Array<{ medicine_id: string; factor: number; original_box_qty: number }>
+): { updated: number; errors: string[] } {
+  const medicines = getMedicines();
+  const inventory = getInventory();
+  const errors: string[] = [];
+  let updated = 0;
+
+  for (const upd of updates) {
+    if (upd.factor <= 1) continue; // Skip if factor is 1 or less (no change)
+    
+    const med = medicines.find(m => m.id === upd.medicine_id);
+    if (!med) {
+      errors.push(`Medicine ${upd.medicine_id} not found`);
+      continue;
+    }
+
+    // Calculate new actual units
+    const newUnits = upd.original_box_qty * upd.factor;
+    const oldUnits = upd.original_box_qty; // Was saved as-is (factor was 1)
+    const diff = newUnits - oldUnits;
+
+    // Update medicine conversion_factor
+    med.conversion_factor = upd.factor;
+
+    // Find the most recent inventory batch for this medicine and update it
+    const batches = inventory.filter(inv => inv.medicine_id === med.id);
+    if (batches.length > 0) {
+      // Find the batch that was just created (most recent, matching original_box_qty)
+      const recentBatch = batches.find(b => b.quantity === oldUnits) || batches[batches.length - 1];
+      if (recentBatch) {
+        recentBatch.quantity = newUnits;
+        recentBatch.initial_quantity = newUnits;
+      }
+    }
+
+    // Update total_stock (add the difference)
+    med.total_stock += diff;
+    updated++;
+  }
+
+  // Save changes
+  saveMedicines(medicines);
+  saveInventory(inventory);
+
+  return { updated, errors };
 }
 
 export function bulkImportMedicines(records: Array<Omit<Medicine, 'id' | 'status' | 'total_stock'>>): { success: boolean; count: number } {

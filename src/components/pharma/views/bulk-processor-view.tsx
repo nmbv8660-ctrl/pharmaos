@@ -22,7 +22,7 @@ import {
 import type {
   BulkItem, ProcessedItem, ProcessingSummary, ProcessingMode
 } from '@/lib/pharma/bulk-processor';
-import { bulkProcessMedicines, getMedicines, getCurrentAccountId } from '@/lib/pharma/store';
+import { bulkProcessMedicines, getMedicines, getCurrentAccountId, updateConversionFactors } from '@/lib/pharma/store';
 import {
   createBulkSession, getActiveSession, getSessionInfo, applySessionChange, clearSession,
   type BulkEditSession, type BatchMedicineRecord
@@ -120,6 +120,18 @@ export function BulkProcessorView() {
   const [reviewEditForm, setReviewEditForm] = useState<{ name: string; price: string; stock: string; expiry: string }>({ name: '', price: '', stock: '', expiry: '' });
   const [reviewActionMsg, setReviewActionMsg] = useState<{ id: string; msg: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [reviewActionLoading, setReviewActionLoading] = useState<string | null>(null);
+
+  // --- Conversion Factor batch dialog state ---
+  const [conversionDialogItems, setConversionDialogItems] = useState<Array<{
+    medicine_id: string;
+    name: string;
+    original_box_qty: number;
+    currentFactor: number;
+    inputFactor: string;
+  }>>([]);
+  const [conversionDialogOpen, setConversionDialogOpen] = useState(false);
+  const [conversionSaving, setConversionSaving] = useState(false);
+  const [conversionResult, setConversionResult] = useState<string | null>(null);
 
   // --- Filter state for clickable stat cards ---
   // null = show all; otherwise filter by match_type or status
@@ -432,6 +444,9 @@ export function BulkProcessorView() {
           // and the errors array will contain "READ-BACK VERIFICATION FAILED"
           // messages. We surface these honestly to the user.
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
+
+          // CONVERSION FACTOR: Show batch dialog for factor=1 items
+          showConversionDialog({ savedIds: res.savedIds, updatedIds: res.updatedIds });
 
           // HONEST ERROR REPORTING: if verification found silent failures,
           // show them immediately (don't hide behind a "success" message)
@@ -855,6 +870,94 @@ export function BulkProcessorView() {
       refreshReviewQueue();
     }
   }, [mainTab]);
+
+  // Reset everything
+  // ============================================================
+  // CONVERSION FACTOR: Show batch dialog after processing
+  // ============================================================
+  // After Process Items completes, check which saved items have
+  // conversion_factor = 1 (default, not set). Show a single dialog
+  // with all such items so admin can set factors in batch.
+  // ============================================================
+  const showConversionDialog = (result: { savedIds: string[]; updatedIds: string[] }) => {
+    const allIds = new Set([...(result.savedIds || []), ...(result.updatedIds || [])]);
+    if (allIds.size === 0) return;
+
+    const meds = getMedicines();
+    const itemsToShow: Array<{
+      medicine_id: string;
+      name: string;
+      original_box_qty: number;
+      currentFactor: number;
+      inputFactor: string;
+    }> = [];
+
+    for (const id of allIds) {
+      const med = meds.find(m => m.id === id);
+      if (med && (med.conversion_factor || 1) === 1) {
+        // Get the most recent inventory batch to find original box qty
+        // (inventory.quantity was saved as box_qty since factor was 1)
+        // We can't easily access inventory here, so use total_stock as approximation
+        // Actually, we stored actualUnits (= stock_quantity since factor=1) in inventory
+        // So inventory.quantity = original box qty
+        itemsToShow.push({
+          medicine_id: id,
+          name: med.name,
+          original_box_qty: med.total_stock, // This is the quantity that was just saved (in "boxes" since factor=1)
+          currentFactor: 1,
+          inputFactor: '',
+        });
+      }
+    }
+
+    if (itemsToShow.length > 0) {
+      setConversionDialogItems(itemsToShow);
+      setConversionDialogOpen(true);
+      setConversionResult(null);
+    }
+  };
+
+  const handleConversionSave = () => {
+    setConversionSaving(true);
+    const updates: Array<{ medicine_id: string; factor: number; original_box_qty: number }> = [];
+    for (const item of conversionDialogItems) {
+      const factor = parseInt(item.inputFactor) || 1;
+      if (factor > 1) {
+        updates.push({
+          medicine_id: item.medicine_id,
+          factor,
+          original_box_qty: item.original_box_qty,
+        });
+      }
+    }
+
+    if (updates.length > 0) {
+      const result = updateConversionFactors(updates);
+      setConversionResult(`✅ ${result.updated} products ka conversion factor set ho gaya!`);
+      if (result.errors.length > 0) {
+        setConversionResult(`⚠️ ${result.updated} updated, ${result.errors.length} errors: ${result.errors.slice(0, 2).join('; ')}`);
+      }
+    } else {
+      setConversionResult('Koi factor set nahi hua. Sab default (1) par rahe.');
+    }
+    setConversionSaving(false);
+    // Close dialog after 2 seconds
+    setTimeout(() => {
+      setConversionDialogOpen(false);
+      setConversionResult(null);
+    }, 2000);
+  };
+
+  const handleConversionSkip = () => {
+    setConversionDialogOpen(false);
+    setConversionResult(null);
+  };
+
+  const handleConversionInputChange = (medicine_id: string, value: string) => {
+    setConversionDialogItems(prev => prev.map(item =>
+      item.medicine_id === medicine_id ? { ...item, inputFactor: value } : item
+    ));
+  };
 
   // Reset everything
   const handleReset = () => {
@@ -2013,6 +2116,68 @@ export function BulkProcessorView() {
         />
       )}
         </>
+      )}
+
+      {/* ============================================================
+          CONVERSION FACTOR BATCH DIALOG
+          Shows after Process Items completes for all factor=1 items.
+          Admin can set "1 Box = kitni units" for each product.
+          ============================================================ */}
+      {conversionDialogOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+            <h3 className="text-sm font-bold text-slate-100 mb-2 flex items-center gap-2">
+              <Package className="h-4 w-4 text-brand" /> Conversion Factor Set karein
+            </h3>
+            <p className="text-xs text-slate-400 mb-4">
+              Niche listed products ka conversion factor abhi default (1) hai. Agar aap jaante hain ke
+              1 Box mein kitni tablets/units hain, toh number daalein. Baaki khaali chhor sakte hain.
+            </p>
+            <div className="space-y-2 mb-4">
+              {conversionDialogItems.map((item) => (
+                <div key={item.medicine_id} className="flex items-center gap-3 bg-slate-950/50 border border-slate-700/40 rounded-lg p-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm text-slate-200 font-medium truncate">{item.name}</div>
+                    <div className="text-[10px] text-slate-500">Stock: {item.original_box_qty} units (factor=1)</div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] text-slate-400">1 Box =</span>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="1"
+                      value={item.inputFactor}
+                      onChange={(e) => handleConversionInputChange(item.medicine_id, e.target.value)}
+                      className="w-16 bg-slate-900 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 text-center"
+                    />
+                    <span className="text-[10px] text-slate-400">units</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {conversionResult && (
+              <div className="mb-3 text-sm text-brand bg-brand/10 border border-brand/30 rounded p-2">
+                {conversionResult}
+              </div>
+            )}
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={handleConversionSkip}
+                className="px-4 py-2 rounded-lg text-xs border border-slate-600/50 text-slate-300 hover:bg-slate-800/40"
+              >
+                Skip (sab 1 par rahein)
+              </button>
+              <button
+                onClick={handleConversionSave}
+                disabled={conversionSaving}
+                className="glow-btn px-4 py-2 rounded-lg text-xs flex items-center gap-2 disabled:opacity-40"
+              >
+                {conversionSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                Save & Continue
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
