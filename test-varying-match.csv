@@ -1,0 +1,21 @@
+name,brand,manufacturer,batch_no,expiry_date,cost_price,sale_price,quantity,category,pack_size
+Arnil,B,M,EXACT-001,Apr 2027,80,100,25,Tablet,10
+Artifen,B,M,EXACT-002,Apr 2027,80,100,25,Tablet,10
+Atcam,B,M,EXACT-003,Apr 2027,80,100,25,Tablet,10
+Ibuprofen 200mg,B,M,FUZZY-001,Apr 2027,80,100,25,Tablet,10
+Paracetamol 500mg,B,M,FUZZY-002,Apr 2027,80,100,25,Tablet,10
+Aspirin 75mg,B,M,FUZZY-003,Apr 2027,80,100,25,Tablet,10
+Diclofenac 50mg,B,M,FUZZY-004,Apr 2027,80,100,25,Tablet,10
+Tramadol 50mg,B,M,FUZZY-005,Apr 2027,80,100,25,Tablet,10
+Brufen 400mg,B,M,FUZZY-006,Apr 2027,80,100,25,Tablet,10
+Risek 40mg,B,M,FUZZY-007,Apr 2027,80,100,25,Tablet,10
+Augmentin 625mg,B,M,FUZZY-008,Apr 2027,80,100,25,Tablet,10
+Panadol Extra,B,M,FUZZY-009,Apr 2027,80,100,25,Tablet,10
+Zyloric 100mg,B,M,FUZZY-010,Apr 2027,80,100,25,Tablet,10
+AV-Sartan 10 mg/ 160 mg,B,M,FUZZY-011,Apr 2027,80,100,25,Tablet,10
+Cefuroxime 250mg Tablet,B,M,FUZZY-012,Apr 2027,80,100,25,Tablet,10
+Metformin 500mg,B,M,FUZZY-013,Apr 2027,80,100,25,Tablet,10
+Omeprazole 20mg,B,M,FUZZY-014,Apr 2027,80,100,25,Tablet,10
+Amoxicillin 500mg,B,M,FUZZY-015,Apr 2027,80,100,25,Tablet,10
+Ciprofloxacin 500mg,B,M,FUZZY-016,Apr 2027,80,100,25,Tablet,10
+Azithromycin 250mg,B,M,FUZZY-017,Apr 2027,80,100,25,Tablet,10
