@@ -10,8 +10,11 @@ interface AIAgentRequest {
   data: any;
   query?: string;
   language?: 'english' | 'roman_urdu';
-  action?: string; // Migration Wizard: 'map-columns'
+  action?: string; // Migration Wizard: 'map-columns', Conversion: 'guess-conversion-factor'
   headers?: string[]; // Migration Wizard: column headers to map
+  medicineName?: string; // Conversion factor: medicine name
+  dosageForm?: string; // Conversion factor: dosage form
+  category?: string; // Conversion factor: category
 }
 
 // Language instruction appended to every system prompt
@@ -28,6 +31,43 @@ export async function POST(req: NextRequest) {
     const { agentType, data, query } = body;
     const language: 'english' | 'roman_urdu' = body.language || 'roman_urdu';
     const langInstruction = getLanguageInstruction(language);
+
+    // ============================================================
+    // CONVERSION FACTOR: AI Guess
+    // ============================================================
+    if (body.action === 'guess-conversion-factor' && body.medicineName) {
+      const prompt = `You are a Pakistani pharmacy expert. Guess the conversion_factor for this medicine.
+conversion_factor = how many individual units (tablets/capsules/ml) are in ONE standard pack/strip/box sold in Pakistani pharmacies.
+
+Medicine: "${body.medicineName}"
+Dosage Form: "${body.dosageForm || 'Unknown'}"
+Category: "${body.category || 'Unknown'}"
+
+Rules:
+- Tablets/Capsules: usually 10, 14, 15, 20, 28, or 30 per strip
+- Syrups/Suspensions: 1 (sold as full bottle)
+- Injections: 1 (sold as single vial)
+- Drops: 1 (sold as full bottle)
+- Creams/Ointments: 1 (sold as full tube)
+
+Return ONLY JSON: {"factor":number,"confidence":"high|medium|low","reason":"brief explanation"}`;
+
+      try {
+        const aiResponse = await callZAIWithTimeout(prompt, 10000);
+        const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          return NextResponse.json({ factor: 1, confidence: 'low', reason: 'AI did not return valid JSON' });
+        }
+        const result = JSON.parse(jsonMatch[0]);
+        return NextResponse.json({
+          factor: result.factor || 1,
+          confidence: result.confidence || 'medium',
+          reason: result.reason || 'AI guess',
+        });
+      } catch (err: any) {
+        return NextResponse.json({ factor: 1, confidence: 'low', reason: err.message }, { status: 500 });
+      }
+    }
 
     // ============================================================
     // MIGRATION WIZARD: AI Column Mapping

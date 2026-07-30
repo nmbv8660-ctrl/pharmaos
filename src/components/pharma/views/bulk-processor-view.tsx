@@ -445,8 +445,8 @@ export function BulkProcessorView() {
           // messages. We surface these honestly to the user.
           setFastAutoSaved({ saved: res.saved, updated: res.updated });
 
-          // CONVERSION FACTOR: Show batch dialog for factor=1 items
-          showConversionDialog({ savedIds: res.savedIds, updatedIds: res.updatedIds });
+          // CONVERSION FACTOR: Show dialog ONLY for items AI couldn't guess
+          showConversionDialog({ savedIds: res.savedIds, updatedIds: res.updatedIds, needsReviewIds: res.needsReviewIds });
 
           // HONEST ERROR REPORTING: if verification found silent failures,
           // show them immediately (don't hide behind a "success" message)
@@ -879,9 +879,10 @@ export function BulkProcessorView() {
   // conversion_factor = 1 (default, not set). Show a single dialog
   // with all such items so admin can set factors in batch.
   // ============================================================
-  const showConversionDialog = (result: { savedIds: string[]; updatedIds: string[] }) => {
-    const allIds = new Set([...(result.savedIds || []), ...(result.updatedIds || [])]);
-    if (allIds.size === 0) return;
+  const showConversionDialog = (result: { savedIds: string[]; updatedIds: string[]; needsReviewIds?: string[] }) => {
+    // Only show dialog for items that AI couldn't guess (needsReviewIds)
+    const reviewIds = result.needsReviewIds || [];
+    if (reviewIds.length === 0) return; // All items were auto-guessed — no dialog needed
 
     const meds = getMedicines();
     const itemsToShow: Array<{
@@ -892,18 +893,13 @@ export function BulkProcessorView() {
       inputFactor: string;
     }> = [];
 
-    for (const id of allIds) {
+    for (const id of reviewIds) {
       const med = meds.find(m => m.id === id);
-      if (med && (med.conversion_factor || 1) === 1) {
-        // Get the most recent inventory batch to find original box qty
-        // (inventory.quantity was saved as box_qty since factor was 1)
-        // We can't easily access inventory here, so use total_stock as approximation
-        // Actually, we stored actualUnits (= stock_quantity since factor=1) in inventory
-        // So inventory.quantity = original box qty
+      if (med) {
         itemsToShow.push({
           medicine_id: id,
           name: med.name,
-          original_box_qty: med.total_stock, // This is the quantity that was just saved (in "boxes" since factor=1)
+          original_box_qty: med.total_stock,
           currentFactor: 1,
           inputFactor: '',
         });

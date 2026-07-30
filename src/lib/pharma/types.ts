@@ -64,6 +64,7 @@ export interface Medicine {
   status: 'active' | 'discontinued' | 'archived';
   barcode?: string; // Manufacturer barcode (EAN/UPC) or self-generated code for sticker printing
   conversion_factor: number; // 1 invoice-unit = kitne actual units (e.g., 1 box = 20 tablets). Default 1.
+  conversion_factor_confidence: 'unknown' | 'ai_guessed' | 'user_confirmed';
 }
 
 export interface SaleItem {

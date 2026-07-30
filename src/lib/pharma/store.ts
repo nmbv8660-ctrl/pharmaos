@@ -21,6 +21,7 @@ import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
 // PERF: Catalog cache (IndexedDB) — replaces 10MB static import
 import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFromServer } from './catalog-cache';
 import { safeJson } from './api-client';
+import { guessConversionFactorSync } from './conversion-factor-engine';
 
 // Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
 const CATALOG_VERSION = 'v1-23586';
@@ -2051,7 +2052,7 @@ export async function bulkProcessMedicines(items: Array<{
   match_type: 'new' | 'update';
   matched_medicine_id?: string;
   units_per_pack?: number; // FEATURE: Packaging-variant detection
-}>): Promise<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[] }> {
+}>): Promise<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[]; needsReviewIds: string[] }> {
   const medicines = getMedicines();
   const inventory = getInventory();
   const errors: string[] = [];
@@ -2059,6 +2060,7 @@ export async function bulkProcessMedicines(items: Array<{
   let updated = 0;
   const savedIds: string[] = [];
   const updatedIds: string[] = [];
+  const needsReviewIds: string[] = [];
 
   // Track medicines created in THIS batch to prevent intra-batch duplicates
   const createdInThisBatch = new Map<string, string>(); // normalized name → medicine ID
@@ -2069,10 +2071,38 @@ export async function bulkProcessMedicines(items: Array<{
   const CHUNK_SIZE = 25;
   for (let idx = 0; idx < items.length; idx++) {
     const item = items[idx];
-    // CONVERSION FACTOR: If medicine has factor > 1, multiply invoice quantity
-    // e.g., invoice says "3 Box", factor=20 → actual 60 units
+    // ============================================================
+    // CONVERSION FACTOR: AI-Automated Engine
+    // ============================================================
+    // 1. If medicine already has factor > 1 (ai_guessed or user_confirmed) → use it
+    // 2. If factor is unknown → run AI engine (keyword + similar product)
+    //    - High confidence → auto-apply (confidence = "ai_guessed")
+    //    - Low confidence → keep factor=1, add to needsReview list
+    // ============================================================
     const med4factor = medicines.find(m => m.id === item.matched_medicine_id);
-    const factor = med4factor?.conversion_factor || 1;
+    let factor = med4factor?.conversion_factor || 1;
+    let needsConversionReview = false;
+
+    if (med4factor && (med4factor.conversion_factor_confidence === 'unknown' || !med4factor.conversion_factor_confidence)) {
+      // Run AI engine (sync version — keyword + similar product, no API call)
+      const guess = guessConversionFactorSync(
+        item.medicine_name,
+        med4factor.dosage_form || '',
+        medicines
+      );
+      if (guess.confidence === 'high') {
+        // Auto-apply — no human needed
+        factor = guess.factor;
+        med4factor.conversion_factor = guess.factor;
+        med4factor.conversion_factor_confidence = 'ai_guessed';
+      } else {
+        // Low confidence — needs human review
+        factor = 1;
+        needsConversionReview = true;
+        if (med4factor.id) needsReviewIds.push(med4factor.id);
+      }
+    }
+
     const actualUnits = factor > 1 ? item.stock_quantity * factor : item.stock_quantity;
 
     // Yield to UI thread every CHUNK_SIZE items — lets the browser repaint
@@ -2240,6 +2270,7 @@ export async function bulkProcessMedicines(items: Array<{
             unit: 'Strip',
             units_per_pack: unitsPerPack,
             conversion_factor: 1,
+            conversion_factor_confidence: 'unknown',
             purchase_price: Math.round(item.price * 0.85),
             sale_price: item.price,
             per_unit_price: perUnitPrice,
@@ -2334,6 +2365,7 @@ export async function bulkProcessMedicines(items: Array<{
           unit: 'Strip',
           units_per_pack: unitsPerPack,
           conversion_factor: 1,
+          conversion_factor_confidence: 'unknown',
           purchase_price: Math.round(item.price * 0.85),
           sale_price: item.price,
           per_unit_price: perUnitPrice,
@@ -2345,6 +2377,7 @@ export async function bulkProcessMedicines(items: Array<{
           total_stock: item.stock_quantity,
           nearest_expiry: item.expiry_date,
           conversion_factor: 1,
+          conversion_factor_confidence: 'unknown',
           status: 'active',
         });
 
@@ -2478,6 +2511,7 @@ export async function bulkProcessMedicines(items: Array<{
     errors: allErrors,
     savedIds: verifiedSavedIds,
     updatedIds: verifiedUpdatedIds,
+    needsReviewIds,
   };
 }
 
@@ -2512,8 +2546,9 @@ export function updateConversionFactors(
     const oldUnits = upd.original_box_qty; // Was saved as-is (factor was 1)
     const diff = newUnits - oldUnits;
 
-    // Update medicine conversion_factor
+    // Update medicine conversion_factor + confidence
     med.conversion_factor = upd.factor;
+    med.conversion_factor_confidence = 'user_confirmed';
 
     // Find the most recent inventory batch for this medicine and update it
     const batches = inventory.filter(inv => inv.medicine_id === med.id);

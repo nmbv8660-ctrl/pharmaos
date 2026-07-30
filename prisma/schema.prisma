@@ -119,6 +119,7 @@ model Medicine {
   status          String   @default("active")
   barcode         String?  // for barcode scanning
   conversion_factor Int    @default(1) // 1 invoice-unit = kitne actual units (e.g., 1 box = 20 tablets)
+  conversion_factor_confidence String @default("unknown") // "unknown" | "ai_guessed" | "user_confirmed"
   storage_conditions String?
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
