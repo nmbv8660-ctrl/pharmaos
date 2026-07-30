@@ -2061,6 +2061,7 @@ export async function bulkProcessMedicines(items: Array<{
   const savedIds: string[] = [];
   const updatedIds: string[] = [];
   const needsReviewIds: string[] = [];
+  const factorSetInThisBatch = new Set<string>(); // Track medIDs that already had factor set in this batch
 
   // Track medicines created in THIS batch to prevent intra-batch duplicates
   const createdInThisBatch = new Map<string, string>(); // normalized name → medicine ID
@@ -2084,9 +2085,14 @@ export async function bulkProcessMedicines(items: Array<{
     let needsConversionReview = false;
 
     // Run AI engine for BOTH update (unknown confidence) AND new items
-    const needsGuess = !med4factor ||
+    // BUT skip if this medID already had factor set earlier in THIS SAME batch
+    const medIdForKey = med4factor?.id || '';
+    const alreadySetThisBatch = medIdForKey && factorSetInThisBatch.has(medIdForKey);
+    const needsGuess = !alreadySetThisBatch && (
+      !med4factor ||
       !med4factor.conversion_factor_confidence ||
-      med4factor.conversion_factor_confidence === 'unknown';
+      med4factor.conversion_factor_confidence === 'unknown'
+    );
 
     if (needsGuess) {
       // Run AI engine (sync version — keyword + similar product, no API call)
@@ -2101,6 +2107,7 @@ export async function bulkProcessMedicines(items: Array<{
         if (med4factor) {
           med4factor.conversion_factor = guess.factor;
           med4factor.conversion_factor_confidence = 'ai_guessed';
+          factorSetInThisBatch.add(med4factor.id);
         }
         // For NEW items, we'll set these fields when creating the medicine record
         // Store the guess for NEW item creation to pick up
@@ -2416,6 +2423,7 @@ export async function bulkProcessMedicines(items: Array<{
         }
         saved++;
         savedIds.push(medId);
+        if ((item as any)?._needsReview) needsReviewIds.push(medId);
       } else {
         errors.push(`Row "${item.medicine_name}": invalid match_type "${item.match_type}" — skipped`);
       }
