@@ -1,0 +1,6 @@
+ProductName,QtyOn,P.Rate,S.Rate,ExpiryDate,BatchNo,MfgCompany
+Paracetamol 500mg,100,50,75,04/2027,BATCH001,GSK
+Ibuprofen 400mg,50,80,120,05/2027,BATCH002,Abbott
+Amoxicillin 250mg,30,60,90,06/2027,BATCH003,GSK
+Aspirin 75mg,200,30,50,04/2028,BATCH004,Bayer
+Omeprazole 20mg,80,90,150,03/2028,BATCH005,Getz
