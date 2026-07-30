@@ -41,7 +41,7 @@ let zaiInstance: any = null;
 export async function getZAI(): Promise<any> {
   if (zaiInstance) return zaiInstance;
 
-  // Try env vars first (Vercel production)
+  // Try env vars first (Vercel/Railway production)
   const envApiKey = process.env.ZAI_API_KEY;
   const envBaseUrl = process.env.ZAI_BASE_URL || 'https://api.z.ai/api/paas/v4';
 
@@ -52,6 +52,19 @@ export async function getZAI(): Promise<any> {
       apiKey: envApiKey,
     });
     return zaiInstance;
+  }
+
+  // Try reading .z-ai-config from project root (Railway/Render deploy)
+  try {
+    const configPath = join(process.cwd(), '.z-ai-config');
+    const configStr = await import('fs/promises').then(fs => fs.readFile(configPath, 'utf-8'));
+    const config = JSON.parse(configStr);
+    if (config.baseUrl && config.apiKey) {
+      zaiInstance = new (ZAI as any)(config);
+      return zaiInstance;
+    }
+  } catch {
+    // File doesn't exist — continue to next fallback
   }
 
   // Fall back to ZAI.create() (sandbox/dev — reads from /etc/.z-ai-config)
