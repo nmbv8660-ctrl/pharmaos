@@ -2083,23 +2083,39 @@ export async function bulkProcessMedicines(items: Array<{
     let factor = med4factor?.conversion_factor || 1;
     let needsConversionReview = false;
 
-    if (med4factor && (med4factor.conversion_factor_confidence === 'unknown' || !med4factor.conversion_factor_confidence)) {
+    // Run AI engine for BOTH update (unknown confidence) AND new items
+    const needsGuess = !med4factor ||
+      !med4factor.conversion_factor_confidence ||
+      med4factor.conversion_factor_confidence === 'unknown';
+
+    if (needsGuess) {
       // Run AI engine (sync version — keyword + similar product, no API call)
       const guess = guessConversionFactorSync(
         item.medicine_name,
-        med4factor.dosage_form || '',
+        med4factor?.dosage_form || '',
         medicines
       );
       if (guess.confidence === 'high') {
         // Auto-apply — no human needed
         factor = guess.factor;
-        med4factor.conversion_factor = guess.factor;
-        med4factor.conversion_factor_confidence = 'ai_guessed';
+        if (med4factor) {
+          med4factor.conversion_factor = guess.factor;
+          med4factor.conversion_factor_confidence = 'ai_guessed';
+        }
+        // For NEW items, we'll set these fields when creating the medicine record
+        // Store the guess for NEW item creation to pick up
+        (item as any)._aiFactor = guess.factor;
+        (item as any)._aiConfidence = 'ai_guessed';
       } else {
         // Low confidence — needs human review
         factor = 1;
         needsConversionReview = true;
-        if (med4factor.id) needsReviewIds.push(med4factor.id);
+        if (med4factor?.id) {
+          needsReviewIds.push(med4factor.id);
+        } else {
+          // For NEW items — we'll add to needsReviewIds after medicine is created
+          (item as any)._needsReview = true;
+        }
       }
     }
 
@@ -2269,8 +2285,8 @@ export async function bulkProcessMedicines(items: Array<{
             pack_size: 1,
             unit: 'Strip',
             units_per_pack: unitsPerPack,
-            conversion_factor: 1,
-            conversion_factor_confidence: 'unknown',
+            conversion_factor: (item as any)?._aiFactor || 1,
+            conversion_factor_confidence: (item as any)?._aiConfidence || 'unknown',
             purchase_price: Math.round(item.price * 0.85),
             sale_price: item.price,
             per_unit_price: perUnitPrice,
@@ -2300,6 +2316,7 @@ export async function bulkProcessMedicines(items: Array<{
           }
           saved++;
           savedIds.push(medId);
+        if ((item as any)?._needsReview) needsReviewIds.push(medId);
         }
       } else if (item.match_type === 'new') {
         // DUPLICATE GUARD: Check if a medicine with the same normalized name
@@ -2364,8 +2381,8 @@ export async function bulkProcessMedicines(items: Array<{
           pack_size: 1,
           unit: 'Strip',
           units_per_pack: unitsPerPack,
-          conversion_factor: 1,
-          conversion_factor_confidence: 'unknown',
+          conversion_factor: (item as any)?._aiFactor || 1,
+          conversion_factor_confidence: (item as any)?._aiConfidence || 'unknown',
           purchase_price: Math.round(item.price * 0.85),
           sale_price: item.price,
           per_unit_price: perUnitPrice,
@@ -2376,8 +2393,8 @@ export async function bulkProcessMedicines(items: Array<{
           is_controlled_substance: false,
           total_stock: item.stock_quantity,
           nearest_expiry: item.expiry_date,
-          conversion_factor: 1,
-          conversion_factor_confidence: 'unknown',
+          conversion_factor: (item as any)?._aiFactor || 1,
+          conversion_factor_confidence: (item as any)?._aiConfidence || 'unknown',
           status: 'active',
         });
 
