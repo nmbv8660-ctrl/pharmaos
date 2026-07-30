@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User, Repeat
+  ShoppingBag, Brain, Download, User, Repeat, Wand2
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -29,6 +29,7 @@ import { StoreManagerView } from './views/store-manager-view';
 import { PricingView } from './views/pricing-view';
 import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
 import { PaymentRequestView } from './views/payment-request-view';
+import { MigrationWizard } from './views/migration-wizard-view';
 import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
@@ -746,6 +747,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       ...(hasFeatureAccess('aiStoreManager') ? [{ route: 'store-manager' as AppRoute, label: 'AI Store Manager', icon: Brain }] : []),
       // MODULE 3: Substitute Admin — Owner/Manager only
       { route: 'substitute-admin' as AppRoute, label: 'Substitute Admin', icon: Repeat },
+      // Migration Wizard — Owner only
+      { route: 'migration-wizard' as AppRoute, label: 'Migration Wizard', icon: Wand2 },
     ] : []),
   ];
 
@@ -1177,6 +1180,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'purchase-orders' && (currentRole === 'owner' || currentRole === 'manager') && (
                 <PurchaseOrdersView />
+              )}
+
+              {currentRoute === 'migration-wizard' && currentRole === 'owner' && (
+                <MigrationWizard />
               )}
 
               {currentRoute === 'expiry-alerts' && (

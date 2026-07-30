@@ -10,6 +10,8 @@ interface AIAgentRequest {
   data: any;
   query?: string;
   language?: 'english' | 'roman_urdu';
+  action?: string; // Migration Wizard: 'map-columns'
+  headers?: string[]; // Migration Wizard: column headers to map
 }
 
 // Language instruction appended to every system prompt
@@ -26,6 +28,42 @@ export async function POST(req: NextRequest) {
     const { agentType, data, query } = body;
     const language: 'english' | 'roman_urdu' = body.language || 'roman_urdu';
     const langInstruction = getLanguageInstruction(language);
+
+    // ============================================================
+    // MIGRATION WIZARD: AI Column Mapping
+    // ============================================================
+    if (body.action === 'map-columns' && body.headers) {
+      const headers = body.headers;
+      const mapPrompt = `You are a pharmacy software migration expert. Map each column header to the correct field.
+
+Our system fields:
+- medicine_name: Product/medicine name
+- price: Sale price (selling price, retail price)
+- stock_quantity: Quantity in stock
+- expiry_date: Expiry date
+- batch_number: Batch/lot number
+- manufacturer: Manufacturer/company
+- brand: Brand name
+- category: Product category
+- ignore: Not relevant
+
+Column headers:
+${headers.map((h, i) => `${i + 1}. "${h}"`).join('\n')}
+
+Return ONLY JSON: [{"source":"exact header","target":"field_name","confidence":"high|medium|low"}]`;
+
+      try {
+        const aiResponse = await callZAIWithTimeout(mapPrompt, 15000);
+        const jsonMatch = aiResponse.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) {
+          return NextResponse.json({ error: 'AI did not return valid JSON' }, { status: 500 });
+        }
+        const mappings = JSON.parse(jsonMatch[0]);
+        return NextResponse.json({ mappings });
+      } catch (err: any) {
+        return NextResponse.json({ error: err.message }, { status: 500 });
+      }
+    }
 
     let systemPrompt = '';
     let userPrompt = '';

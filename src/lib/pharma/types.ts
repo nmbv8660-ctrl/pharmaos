@@ -418,6 +418,7 @@ export type AppRoute =
   | 'license'
   | 'store-manager'
   | 'returns-history'
+  | 'migration-wizard'
   | 'pricing'
   | 'payment-requests'
   | 'renew-plan'
