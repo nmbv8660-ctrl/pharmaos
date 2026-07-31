@@ -1425,7 +1425,7 @@ export function saveMedicines(data: Medicine[]): void {
     }
     const allOverrides = Array.from(existingMap.values());
     write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
-    dbSave('medicines', allOverrides).catch(() => {});
+    dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
     return;
   }
 
@@ -1469,7 +1469,7 @@ export function saveInventory(data: Inventory[]): void {
   // Invalidate branch meds cache — stock changed, need to recalculate
   _branchMedsCache = null;
   write(acctKey(DATA_KEYS.INVENTORY), data);
-  dbSave('inventory', data).catch(() => {});
+  dbSave('inventory', data).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
 }
 
 /**
@@ -2451,7 +2451,7 @@ export async function bulkProcessMedicines(items: Array<{
     }
     const allOverrides = Array.from(overrideMap.values());
     write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
-    dbSave('medicines', allOverrides).catch(() => {});
+    dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
 
   // ISSUE 2 FIX: Stamp branch_id on ALL new inventory batches created
@@ -2702,7 +2702,7 @@ export function receiveStock(items: ReceivedItem[]): { success: boolean; receive
     }
     const allOverrides = Array.from(overrideMap.values());
     write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
-    dbSave('medicines', allOverrides).catch(() => {});
+    dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
   saveInventory(inventory);
   return { success: true, received };
