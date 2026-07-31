@@ -16,7 +16,7 @@
  * Storage: localStorage key `po_bulk_session_{accountId}_{timestamp}`
  */
 
-import { getMedicines, saveMedicines } from './store';
+import { getMedicines, saveMedicines, getInventory, saveInventory } from './store';
 import type { Medicine } from './types';
 
 // ============================================================
@@ -244,6 +244,18 @@ export function applySessionChange(
 
   // Save updated medicines
   saveMedicines(medicines);
+
+  // FIX: Also update inventory sale_price when price changes
+  // (otherwise DB inventory still has old price after refresh)
+  if (field === 'price') {
+    const inventory = getInventory();
+    for (const inv of inventory) {
+      if (inv.medicine_id === medicineId) {
+        inv.sale_price = newValue as number;
+      }
+    }
+    saveInventory(inventory);
+  }
 
   // Record change in audit trail
   session.changes.push({
