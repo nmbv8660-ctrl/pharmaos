@@ -32,11 +32,49 @@
  */
 
 const CHECKPOINT_PREFIX = 'po_agent_checkpoint_';
-const CACHE_PREFIX = 'po_agent_cache_v5_'; // v5: bumped to invalidate v4 caches that lack the mandated clinical/architectural corrections (Doctor/Researcher/Pharmacist)
+const CACHE_PREFIX = 'po_agent_cache_v6_'; // v6: bumped to invalidate v5 caches that may contain raw JSON {"success":true,"result":"..."} from the old backend fallback. v6 guarantees only clean text is cached.
 const AUTO_SAVE_INTERVAL_MS = 5000;
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
 const HARD_TIMEOUT_MS = 12000; // 12s — VERCEL FREE TIER (was 20s)
+
+/**
+ * JSON SAFEGUARD — extracts clean text from any accidental JSON response.
+ *
+ * If the backend fallback returns {"success":true,"result":"...","raw":"..."}
+ * instead of plain text (happens when streaming fails and the route's catch
+ * block returns JSON), this function detects the JSON pattern and extracts
+ * the inner `result` field, unescaping JSON string escapes (\n → newline,
+ * \" → ", \\ → \).
+ *
+ * This is applied INSIDE resilientStream so ALL callers (Oracle, Store Manager,
+ * Stock Advisor) automatically get clean text — no per-callback duplication.
+ *
+ * If the text is NOT JSON, it's returned as-is (fast path — no regex match).
+ */
+function extractFromPossibleJson(text: string): string {
+  if (!text) return text;
+  const trimmed = text.trim();
+  // Fast path: if it doesn't start with '{', it's not JSON — return as-is
+  if (trimmed.charAt(0) !== '{') return text;
+  // Match {"success":true,"result":"...",...} or {"success":true,"result":"..."}
+  // The result value can contain escaped characters (\n, \", \\, etc.)
+  const jsonMatch = trimmed.match(/^\s*\{\s*"success"\s*:\s*true\s*,\s*"result"\s*:\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*"[a-zA-Z_]+"\s*:\s*(?:"(?:[^"\\]|\\.)*"|[^,}\s]+)\s*)*\}\s*$/s);
+  if (jsonMatch) {
+    try {
+      // Unescape JSON string escapes
+      return jsonMatch[1]
+        .replace(/\\n/g, '\n')
+        .replace(/\\r/g, '\r')
+        .replace(/\\t/g, '\t')
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, '\\');
+    } catch {
+      return text;
+    }
+  }
+  return text;
+}
 
 export interface StreamResult {
   text: string;
@@ -261,7 +299,11 @@ async function streamFromServer(
         accumulated += chunk;
 
         const percent = calculateProgress(accumulated.length, expectedLength, false);
-        callbacks.onChunk(accumulated, chunk);
+        // JSON SAFEGUARD: extract clean text before passing to UI, so users
+        // never see raw {"success":true,"result":"..."} if the backend
+        // fallback returned JSON instead of plain text.
+        const displayText = extractFromPossibleJson(accumulated);
+        callbacks.onChunk(displayText, chunk);
         callbacks.onProgress?.(`Generating: ${percent}%`, percent);
 
         const now = Date.now();
@@ -327,9 +369,12 @@ export async function resilientStream(
   // ── STEP 1: Check cache first ──
   const cached = getCachedResponse(body);
   if (cached) {
+    // JSON SAFEGUARD: extract clean text from cached response too (in case
+    // a v5 cache entry somehow survives the version bump)
+    const displayText = extractFromPossibleJson(cached);
     callbacks.onProgress?.('Loaded from cache (instant)', 100);
-    callbacks.onChunk(cached, cached);
-    callbacks.onComplete?.(cached, true);
+    callbacks.onChunk(displayText, displayText);
+    callbacks.onComplete?.(displayText, true);
     return;
   }
 
@@ -343,7 +388,8 @@ export async function resilientStream(
     accumulated = existing.text;
     const percent = calculateProgress(accumulated.length, expectedLength, false);
     callbacks.onProgress?.(`Resuming from checkpoint (${percent}% saved)...`, percent);
-    callbacks.onChunk(accumulated, existing.text);
+    const displayText = extractFromPossibleJson(accumulated);
+    callbacks.onChunk(displayText, existing.text);
   }
 
   callbacks.onProgress?.('Generating response...', 0);
@@ -359,7 +405,7 @@ export async function resilientStream(
   clearCheckpoint(sessionId);
 
   if (accumulated.trim()) {
-    const finalText = finalizeResponse(accumulated);
+    const finalText = finalizeResponse(extractFromPossibleJson(accumulated));
     setCachedResponse(body, finalText);
     callbacks.onProgress?.('Complete ✅', 100);
     callbacks.onChunk(finalText, finalText.slice(accumulated.length));
@@ -389,7 +435,7 @@ export async function resumeStream(
     return;
   }
 
-  callbacks.onChunk(checkpoint.text, checkpoint.text);
+  callbacks.onChunk(extractFromPossibleJson(checkpoint.text), checkpoint.text);
   const expectedLength = estimateExpectedLength(body);
   const percent = calculateProgress(checkpoint.text.length, expectedLength, false);
   callbacks.onProgress?.('Resuming generation...', percent);
@@ -404,7 +450,7 @@ export async function resumeStream(
 
   clearCheckpoint(sessionId);
   if (accumulated.trim()) {
-    const finalText = finalizeResponse(accumulated);
+    const finalText = finalizeResponse(extractFromPossibleJson(accumulated));
     setCachedResponse(body, finalText);
     callbacks.onProgress?.('Complete ✅', 100);
     callbacks.onComplete?.(finalText, false);

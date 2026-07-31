@@ -41,7 +41,7 @@ interface ChatMessage {
 // ============================================================
 
 export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (route: string) => void; currentRole?: string }) {
-  const [activeTab, setActiveTab] = useState<FeatureTab>('prescription-ocr');
+  const [activeTab, setActiveTab] = useState<FeatureTab>('sales-insights');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
@@ -1083,19 +1083,25 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
         {tabs.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
+          const isComingSoon = tab.id === 'prescription-ocr';
           return (
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`p-3 rounded-xl border transition-all cursor-pointer text-left ${
+              className={`p-3 rounded-xl border transition-all cursor-pointer text-left relative ${
                 isActive
-                  ? 'bg-brand/10 border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]'
+                  ? isComingSoon
+                    ? 'bg-amber-500/10 border-amber-500/40'
+                    : 'bg-brand/10 border-brand/40 shadow-[0_0_15px_rgba(2,195,154,0.1)]'
                   : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-700'
               }`}
             >
-              <Icon className={`h-5 w-5 mb-1.5 ${isActive ? 'text-brand' : 'text-slate-400'}`} />
-              <p className={`text-[11px] font-bold leading-tight ${isActive ? 'text-brand' : 'text-slate-200'}`}>{tab.label}</p>
+              <Icon className={`h-5 w-5 mb-1.5 ${isActive ? (isComingSoon ? 'text-amber-400' : 'text-brand') : 'text-slate-400'}`} />
+              <p className={`text-[11px] font-bold leading-tight ${isActive ? (isComingSoon ? 'text-amber-400' : 'text-brand') : 'text-slate-200'}`}>{tab.label}</p>
               <p className="text-[9px] text-slate-500">{tab.desc}</p>
+              {isComingSoon && (
+                <span className="absolute top-1.5 right-1.5 text-[8px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 px-1.5 py-0.5 rounded-full">Soon</span>
+              )}
             </button>
           );
         })}
@@ -1119,51 +1125,20 @@ export function AIFeaturesView({ onNavigate, currentRole }: { onNavigate?: (rout
                   <div className="flex items-center gap-2 mb-2">
                     <ScanLine className="h-5 w-5 text-brand" />
                     <h3 className="font-semibold text-slate-100 text-sm">Prescription OCR</h3>
+                    <span className="ml-auto text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded-full">Coming Soon</span>
                   </div>
-                  <p className="text-xs text-slate-400">Upload a prescription image. AI extracts every medicine line item.</p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full border-2 border-dashed border-slate-700 hover:border-brand/40 rounded-lg p-6 text-center transition-colors cursor-pointer"
-                  >
-                    {imageData ? (
-                      <div className="space-y-2">
-                        <img src={imageData} alt="Preview" className="max-h-32 mx-auto rounded" />
-                        <p className="text-xs text-slate-300 truncate">{imageName}</p>
-                        <p className="text-[10px] text-brand">Click to change</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <Upload className="h-8 w-8 mx-auto text-slate-500" />
-                        <p className="text-xs text-slate-400">Click to upload prescription</p>
-                        <p className="text-[10px] text-slate-600">PNG, JPG up to ~5MB</p>
-                      </div>
-                    )}
-                  </button>
-                  <button
-                    onClick={handleRunOCR}
-                    disabled={loading || !imageData}
-                    className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <ImageIcon className="h-4 w-4" /> Run OCR
-                  </button>
-                  {ocrProgress && (
-                    <div className="bg-brand/10 border border-brand/30 rounded-lg p-3 text-xs text-brand flex items-center gap-2 animate-pulse">
-                      <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      <span>{ocrProgress}</span>
+                  <div className="flex flex-col items-center justify-center py-12 px-4 text-center border-2 border-dashed border-slate-800 rounded-lg bg-slate-950/40">
+                    <div className="bg-amber-500/10 p-4 rounded-full border border-amber-500/30 mb-4">
+                      <ScanLine className="h-10 w-10 text-amber-400" />
                     </div>
-                  )}
+                    <p className="text-sm font-bold text-slate-200 mb-2">Prescription OCR — Coming Soon</p>
+                    <p className="text-xs text-slate-400 max-w-xs leading-relaxed mb-4">
+                      Yeh feature abhi tak available nahi hai. Prescription image upload karke AI se medicines extract karne ki capability par kaam ho raha hai.
+                    </p>
+                    <p className="text-[10px] text-slate-600">Tab change karke doosre AI features use karein.</p>
+                  </div>
                   <p className="text-[10px] text-slate-500 leading-relaxed">
-                    Tip: Image automatically resized to max 1280px for fast OCR. Complex handwritten prescriptions may take 30-60s. System auto-retries once on timeout.
+                    Alternative: <span className="text-brand">Invoice Parser</span> (AI Agents Hub) se text/image se medicines extract kar sakte hain.
                   </p>
                 </div>
               )}

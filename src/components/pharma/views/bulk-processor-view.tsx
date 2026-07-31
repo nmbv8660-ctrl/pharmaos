@@ -1126,7 +1126,7 @@ export function BulkProcessorView() {
     if (!editSession) return;
     const accountId = editSession.account_id;
 
-    const result = applySessionChange(
+    const result = await applySessionChange(
       accountId,
       pendingChange.medicine_id,
       pendingChange.field,

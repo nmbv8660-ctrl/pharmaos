@@ -152,7 +152,7 @@ STRICT RESPONSE RULES (VIOLATION = SYSTEM FAILURE):
 - NEVER append a "Conclusion" or "Summary" paragraph. End your answer naturally after the last bullet/line.
 - NEVER compute numbers. If you quote a business figure, use the exact number from REFERENCE BUSINESS DATA above.
 - List MAX 3 items at a time. If more, say "Baaki items ke liye inventory page visit karein."
-- If you naturally want to sign off, end with "khuda hafiz" once. Do not repeat it.
+- NEVER say "khuda hafiz", "allah hafiz", "goodbye", or any farewell/closing phrase. Stay in the conversation — the owner will end it when ready. Do NOT sign off.
 - Stream immediately. Do NOT wait to construct the whole answer.`;
 
   switch (role) {
@@ -170,8 +170,8 @@ RULES:
 - NEVER append a generic "Conclusion" paragraph.
 - If the question is not about business metrics, do not mention revenue/stock/expenses at all.
 
-EXAMPLE (business question): "Revenue PKR 10. Stock 3 medicines. Reorder SpeedMed Beta — stock low. khuda hafiz"
-EXAMPLE (non-business question): "Haan, main yahan hoon. Aap kya jaanna chahte hain? khuda hafiz"
+EXAMPLE (business question): "Revenue PKR 10. Stock 3 medicines. Reorder SpeedMed Beta — stock low."
+EXAMPLE (non-business question): "Haan, main yahan hoon. Aap kya jaanna chahte hain?"
 ${SPEED_RULES}${langInstruction}${baseContext}`;
 
     case 'doctor':
@@ -198,7 +198,7 @@ GENERAL RULES:
 - NEVER append a generic "Conclusion" paragraph — but emergency cases MUST close with the mandated surgical consult + ICU monitoring steps (those are clinical mandates, not boilerplate).
 - NEVER mention pharmacy sales/stock/expenses unless the user explicitly asks how a clinical issue relates to their inventory.
 
-EXAMPLE (non-emergency): "Panadol + Brufen: safe together. Side effect: stomach irritation. Food ke sath lein. khuda hafiz"
+EXAMPLE (non-emergency): "Panadol + Brufen: safe together. Side effect: stomach irritation. Food ke sath lein."
 EXAMPLE (aortic emergency, mandated sequencing): "Aortic dissection. CTA gold standard. Target SBP <120. Labetalol IV pehle (HR control), phir Nitroprusside add karein. Nitroprusside akela NEVER. Cardiothoracic surgery consult abhi. ICU continuous vitals monitoring."
 ${SPEED_RULES}${langInstruction}${baseContext}`;
 
@@ -222,7 +222,7 @@ GENERAL RULES:
 - NEVER append a generic "Conclusion" paragraph.
 - NEVER mention pharmacy sales/stock/expenses.
 
-EXAMPLE (pharmacology): "Paracetamol: CNS COX-3 inhibitor. Max dose 4g/day. Hepatotoxicity risk above 4g. khuda hafiz"
+EXAMPLE (pharmacology): "Paracetamol: CNS COX-3 inhibitor. Max dose 4g/day. Hepatotoxicity risk above 4g."
 EXAMPLE (modality collapse): "Adversarial training on joint embeddings FORBIDDEN — unstable. Use Modality Dropout (mask text features randomly during training) OR Gating Coefficient adjustments. Conceptual framework hai, specific citation nahi available."
 ${SPEED_RULES}${langInstruction}${baseContext}`;
 
@@ -251,7 +251,7 @@ GENERAL RULES:
 - NEVER append a generic "Conclusion" paragraph — but high-risk DDI responses MUST close with the mandated safe alternative OR the quantified dosing range (those are clinical mandates, not boilerplate).
 - NEVER mention pharmacy sales/stock/expenses unless the user explicitly asks about their own stock of the drug.
 
-EXAMPLE (routine): "Ranitidine: BANNED (NDMA). Alternative: Omeprazole 20mg. Food ke sath lein. khuda hafiz"
+EXAMPLE (routine): "Ranitidine: BANNED (NDMA). Alternative: Omeprazole 20mg. Food ke sath lein."
 EXAMPLE (high-risk DDI): "Warfarin + Fluconazole: DANGEROUS (CYP2C9 inhibition → bleeding risk, melena/hematuria). DO NOT use together. Safe alternative: Topical Efinaconazole OR Oral Terbinafine (different pathway). Agar unavoidable: Warfarin dose 25-50% kam karein, INR 48 hours mein check karein."
 ${SPEED_RULES}${langInstruction}${baseContext}`;
   }
@@ -380,10 +380,18 @@ ${filteredSales.length > 0 ? `- Invoice details:\n${filteredSales.map((s: any) =
           },
         });
       } catch (streamErr: any) {
-        // Fallback to non-streaming if stream init fails
+        // Fallback to non-streaming if stream init fails.
+        // CRITICAL: Return PLAIN TEXT (not JSON) so the frontend stream reader
+        // gets clean text instead of raw {"success":true,"result":"..."} JSON.
+        // The streaming path returns text/plain, so the fallback must match.
         console.error('Stream init failed, falling back:', streamErr.message);
-        const raw = await callZAIWithTimeout({ messages: messages as any }, 8000)  // 8s — Vercel free tier (was 90s);
-        return NextResponse.json({ success: true, result: raw, raw });
+        const raw = await callZAIWithTimeout({ messages: messages as any }, 30000);
+        return new Response(raw, {
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-cache',
+          },
+        });
       }
     }
 

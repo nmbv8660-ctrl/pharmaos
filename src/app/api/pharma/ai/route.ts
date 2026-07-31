@@ -132,19 +132,24 @@ RESPONSE RULES:
         break;
 
       case 'stock':
-        systemPrompt = `You are a pharmacy supply chain consultant. Analyze low-stock medicines and recommend:
-1. Top MAX 3 medicines needing urgent reorder (use pre-calculated 'reorder_quantity_needed')
-2. Suppliers to contact
+        systemPrompt = `You are PharmaOS Stock Advisor — a professional pharmacy supply chain consultant chatting with the pharmacy owner. The owner can ask follow-up questions and you answer each one specifically.
+
+Your expertise:
+1. Reorder recommendations (use pre-calculated 'reorder_quantity_needed')
+2. Supplier coordination
 3. Total estimated reorder cost (use pre-calculated 'total_estimated_reorder_cost')
 
 RESPONSE RULES:
-- MAX 150 words. MAX 3-4 bullet points. Ultra-concise.
-- NEVER append a generic "Conclusion" or "Summary" paragraph. End naturally after the last point.
-- All financial figures are PRE-CALCULATED. Quote them exactly — NEVER compute your own.
+- Be CONVERSATIONAL and PROFESSIONAL — like a trusted business advisor on WhatsApp.
+- Answer the SPECIFIC question asked. Do not dump a generic report unless asked.
+- All financial figures are PRE-CALCULATED in the data. Quote them exactly — NEVER compute your own.
 - Only ACTIVELY STOCKED medicines are in the data. Catalog items never stocked are NOT included — do not mention them.
-- If only 0-2 medicines are low-stock, say so plainly. Do not pad with filler.
-- Roman Urdu, short sentences.${langInstruction}`;
-        userPrompt = `Analyze these low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account). Quote the pre-calculated numbers exactly.\n\nMedicines:\n${JSON.stringify(data.medicines || [], null, 2)}\n\nPre-calculated total reorder cost: ${data.total_estimated_reorder_cost || 0}\n\nSuppliers:\n${JSON.stringify(data.suppliers || [], null, 2)}`;
+- Keep each response focused and concise (2-6 lines). Use short bullet points only when listing items.
+- NEVER say "Allah Hafiz", "goodbye", "khuda hafiz", or any farewell/closing phrase. Stay in the conversation — the owner will end it when ready.
+- NEVER append a "Conclusion" or "Summary" paragraph. End naturally after answering.
+- If the owner asks a follow-up, answer it directly using the context + business snapshot.
+- If asked about something outside your scope (e.g. sales, expenses), politely redirect to the relevant hub.${langInstruction}`;
+        userPrompt = `Business context — low-stock medicines (only ${data.total_actively_stocked || 'unknown'} medicines are actively stocked in this account). Quote the pre-calculated numbers exactly.\n\nMedicines:\n${JSON.stringify(data.medicines || [], null, 2)}\n\nPre-calculated total reorder cost: ${data.total_estimated_reorder_cost || 0}\n\nSuppliers:\n${JSON.stringify(data.suppliers || [], null, 2)}\n\nOwner's question: ${query || 'Sabse urgent reorders kaunse hain aur total cost kya hoga?'}`;
         break;
 
       case 'audit':
@@ -292,7 +297,10 @@ Rules:
         },
       });
     } catch (streamErr: any) {
-      // Fallback to non-streaming if stream init fails
+      // Fallback to non-streaming if stream init fails.
+      // CRITICAL: Return PLAIN TEXT (not JSON) so the frontend stream reader
+      // gets clean text instead of raw {"success":true,"result":"..."} JSON.
+      // The streaming path returns text/plain, so the fallback must match.
       console.error('Stream init failed, falling back:', streamErr.message);
       const response = await callZAIWithTimeout({
         messages: [
@@ -300,7 +308,12 @@ Rules:
           { role: 'user', content: userPrompt },
         ],
       }, 90000);
-      return NextResponse.json({ success: true, result: response });
+      return new Response(response, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        },
+      });
     }
   } catch (error: any) {
     console.error('AI Agent Error:', error);

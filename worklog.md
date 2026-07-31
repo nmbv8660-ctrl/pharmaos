@@ -9613,3 +9613,74 @@ Stage Summary:
 - All previous fixes intact (date-parsing, DATABASE_URL self-heal, schema whitelist, matching-logic, silent-drop, Formulary search, mg strength)
 - No secrets in this commit — only worklog.md note
 - Ready for Vercel auto-deploy trigger
+
+---
+Task ID: reapply-ocr-coming-soon
+Agent: full-stack-developer
+Task: Re-apply Prescription OCR Coming Soon (previous commit was lost in git reset)
+
+Work Log:
+- Read /home/z/my-project/worklog.md and src/components/pharma/views/ai-features-view.tsx to understand current state
+- Located three target areas via Grep: line 44 (default tab useState), lines 1083-1101 (tabs.map button rendering), lines 1117-1169 (OCR input panel)
+- Change (a): Changed default activeTab from 'prescription-ocr' to 'sales-insights' on line 44 so users no longer land on the Coming Soon tab by default
+- Change (c): Updated tabs.map block to compute isComingSoon = tab.id === 'prescription-ocr'. Button now uses amber colors (bg-amber-500/10, border-amber-500/40, text-amber-400) when active & coming-soon, retains brand teal colors for all other active tabs. Added a "Soon" badge in the top-right corner of the OCR tab button (absolute positioned, amber styling, uppercase tracking-wider)
+- Change (b): Replaced the entire functional OCR input panel ({activeTab === 'prescription-ocr' && ...}) with a Coming Soon placeholder. The placeholder includes: header with ScanLine icon, title, and an amber "Coming Soon" pill badge (ml-auto); a centered dashed-border card with an amber-tinted circular ScanLine icon, "Prescription OCR — Coming Soon" title, Hindi/English description explaining the feature is in progress, and a hint to use other tabs; and a footer note pointing users to the Invoice Parser alternative in AI Agents Hub
+- Ran `bun run lint` — 0 errors, only 19 pre-existing warnings in unrelated files (account-gate.tsx, additional-features.tsx, dashboard-view.tsx, pos-billing.tsx, security-view.tsx, inject-test-data.js). No new warnings introduced in ai-features-view.tsx
+- No dev.log file present at /home/z/my-project/dev.log (file does not exist), so no dev server log to inspect
+
+Stage Summary:
+- Prescription OCR tab in AIFeaturesView now displays a "Coming Soon" placeholder instead of the functional OCR upload/run UI
+- Default active tab switched to 'sales-insights' so users land on a working feature
+- OCR tab button visually distinguished with amber theme + "Soon" badge, making it clear the feature is unavailable while remaining accessible
+- Lint clean (0 errors). All edits applied to src/components/pharma/views/ai-features-view.tsx only — no other files touched
+
+---
+Task ID: reapply-bulk-session-fix
+Agent: full-stack-developer
+Task: Re-apply bulk-session async + store.ts promise return (previous commit was lost)
+
+Work Log:
+- Read /home/z/my-project/worklog.md for context (git reset lost prior fixes)
+- Read src/lib/pharma/bulk-session.ts (current applySessionChange was sync, only mutated medicine catalog record) and src/lib/pharma/store.ts (saveMedicines/saveInventory returned void)
+- Verified dbSave (store.ts:240) already returns Promise<boolean>; confirmed Inventory type (types.ts:128) has sale_price?, purchase_price, expiry_date, quantity, initial_quantity, branch_id, medicine_id, id — and Medicine type (types.ts:40) has sale_price, mrp, purchase_price, total_stock, nearest_expiry — all fields the new code mutates
+- Fix 2 (store.ts): Changed saveMedicines signature from `void` → `Promise<boolean>`; replaced early-return path's `dbSave('medicines', allOverrides).catch(() => {}); return;` with `return dbSave('medicines', allOverrides);`; replaced main path's `dbSave('medicines', overrides).catch(() => {});` with `return dbSave('medicines', overrides);`. Same pattern for saveInventory: `void` → `Promise<boolean>`, replaced `dbSave('inventory', data).catch(() => {});` with `return dbSave('inventory', data);`. Backward-compatible — existing callers that ignore the return value still work
+- Fix 1 (bulk-session.ts): Updated import to include `getInventory, saveInventory, invalidateBranchMedsCache, getBranchFilter` and added `Inventory` to the type import. Replaced the entire sync `applySessionChange` with the async version that:
+  * Returns `Promise<{ success; error?; oldValue?; medicineName?; dbSynced? }>`
+  * For price: updates med.sale_price/mrp/purchase_price on the catalog record AND iterates ALL branch-filtered inventory batches to set inv.sale_price + inv.purchase_price = price * 0.85 (price is account-wide)
+  * For stock: finds the matching batch (by post_save.expiry + post_save.price), falls back to single batch or last batch, then adjusts targetBatch.quantity/initial_quantity so the medicine's branch total equals the new value (preserving other batches' totals)
+  * For expiry: finds matching batch and updates expiry_date, falls back to updating ALL branch batches if no exact match
+  * Awaits saveMedicines + saveInventory, tracks dbSynced flag (false on rejection/throw), calls invalidateBranchMedsCache() so the UI updates immediately
+  * Tracks `parsedNewValue` separately so the audit trail records the normalized value (e.g., "Rs.999" → 999), not the raw user input
+- Found existing caller at src/components/pharma/views/bulk-processor-view.tsx:1129 (handleConfirmChange) was invoking applySessionChange synchronously — added `await` to prevent reading .success off a Promise (which would always be undefined → fall into error branch)
+- Ran `bun run lint` — 0 errors, 19 pre-existing warnings (all unused eslint-disable directives in unrelated files: account-gate.tsx, additional-features.tsx, dashboard-view.tsx, pos-billing.tsx, security-view.tsx, inject-test-data.js). No new warnings introduced in bulk-session.ts or store.ts
+- No dev.log file present at /home/z/my-project/dev.log (file does not exist), so no dev server log to inspect
+
+Stage Summary:
+- applySessionChange now writes through to inventory BATCHES, not just the medicine catalog record — this fixes the regression where `getMedicinesForActiveBranch()` recalculates total_stock + nearest_expiry from inventory batches, causing session edits to silently revert on refresh
+- saveMedicines and saveInventory now return Promise<boolean>, allowing callers to await DB sync and surface failures (dbSynced flag). Existing fire-and-forget callers continue to work unchanged
+- handleConfirmChange in bulk-processor-view.tsx correctly awaits the now-async applySessionChange call
+- Lint clean (0 errors). Files touched: src/lib/pharma/store.ts, src/lib/pharma/bulk-session.ts, src/components/pharma/views/bulk-processor-view.tsx
+
+---
+Task ID: reapply-stock-advisor-chat
+Agent: full-stack-developer
+Task: Re-apply Stock Advisor chat UI conversion (previous commit was lost in git reset)
+
+Work Log:
+- Read /home/z/my-project/worklog.md, current src/components/pharma/views/ai-agents-view.tsx, the Oracle chat reference (ai-features-view.tsx lines 372-490), and src/lib/pharma/resilient-stream.ts to understand the resilientStream API + extractFromPossibleJson built-in
+- Change (a) Imports: added `useEffect` to React import (line 3), added `Send` to lucide-react import (line 7), added `resilientStream` import from `@/lib/pharma/resilient-stream` (line 16)
+- Change (b) State + auto-scroll: added `stockChatMessages`, `stockChatInput`, `stockChatEndRef` state declarations (lines 43-46) and a `useEffect` that scrolls to the latest message on `stockChatMessages`/`loading` change (lines 48-51). Placed between `scanning` state and `callAI` for logical grouping
+- Change (c) handleStockChat (lines 210-302): replaces the old one-shot `handleStockAnalysis`. Follows the Oracle pattern exactly: trims input → appends user message → clears input → builds invSummary from `getInventorySummary()` + sorts low-stock medicines → early-return with assistant message when `actively_stocked === 0` (no AI call) → builds summary object with PRE-CALCULATED `reorder_quantity_needed`, `estimated_reorder_cost`, `current_stock_value`, `total_estimated_reorder_cost` (AI must quote, never compute) → setLoading(true) + setError(null) → adds empty assistant bubble → calls `resilientStream('/api/pharma/ai', { agentType: 'stock', data: summary, query: userMsg, language }, sessionId, { onChunk, onProgress, onError, onComplete })`. Callbacks pass `accumulated`/`finalText` directly — NO `extractFromPossibleJson` call needed because resilientStream already cleans JSON internally. Error handler appends err message to the last assistant bubble or replaces with "Network issue. Please try again." if bubble is empty
+- Change (d) Layout: input panel `lg:col-span-12` when `activeTab === 'stock'` (full-width chat), otherwise `lg:col-span-5` for invoice (line 399). Results panel wrapped in `{activeTab !== 'stock' && (...)}` so it's hidden for the Stock Advisor tab (line 603 + closing `)}` at line 666) — chat is self-contained
+- Change (e) Stock chat UI block (lines 498-598): heading "Stock Advisor Chat", description text, inventory summary badge (reused existing IIFE logic with `getInventorySummary()`), scrollable chat messages area (`flex-1 overflow-y-auto max-h-64 min-h-[200px]`), empty-state with TrendingUp icon + 3 quick-prompt suggestion chips (Reorder plan / Fastest selling / Slow-moving) that pre-fill `stockChatInput`, message bubbles (user right/brand, assistant left/slate with `whitespace-pre-wrap`), loading indicator "Stock Advisor soch raha hai..." with spinner, chat input + Send button (Enter to send via `onKeyDown` handler, Shift+Enter allowed), `stockChatEndRef` div at bottom for auto-scroll
+- Change (f) Removed old `handleStockAnalysis` function entirely (dead code after replacement)
+- Change (g) Invoice Parser tab and Bulk Upload tab untouched — `callAI` helper still used by Invoice Parser (kept as-is)
+- Ran `bun run lint` — 0 errors, only 19 pre-existing warnings in unrelated files (account-gate.tsx, additional-features.tsx, dashboard-view.tsx, pos-billing.tsx, security-view.tsx, inject-test-data.js). No new warnings introduced in ai-agents-view.tsx
+- No dev.log file present at /home/z/my-project/dev.log (file does not exist), so no dev server log to inspect
+
+Stage Summary:
+- Stock Advisor tab in AIAgentsView is now a conversational chat interface (matching the Oracle chat in ai-features-view.tsx), NOT a one-shot "Get Reorder Plan" button
+- Uses `resilientStream` from `@/lib/pharma/resilient-stream` — gets auto-save, network retry, checkpoint resume, per-account caching, and JSON-cleaning (extractFromPossibleJson) all built-in for free
+- Chat layout: full-width input panel (lg:col-span-12), results panel hidden. Empty state shows 3 quick-prompt chips. Messages stream in real-time with a "Stock Advisor soch raha hai..." loading indicator
+- Early-return path: when account has zero stocked medicines, the AI is NOT called — a pre-baked Roman Urdu message is shown directly (saves a wasted AI call + avoids confusing empty/short response)
+- handleStockChat: lines 210-302. Stock chat UI block: lines 498-598. Lint: 0 errors

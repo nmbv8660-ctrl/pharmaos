@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Bot, FileText, Sparkles, TrendingUp, AlertTriangle,
   RefreshCw, Printer,
-  Upload, Zap, Plus,
+  Upload, Zap, Plus, Send,
   Image as ImageIcon, FileSpreadsheet, Layers
 } from 'lucide-react';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/lib/pharma/store';
 import { authFetch, authFetchStream } from '@/lib/pharma/api-client';
 import { resizeImageForOCR } from '@/lib/pharma/image-utils';
+import { resilientStream } from '@/lib/pharma/resilient-stream';
 import type { Medicine, Inventory, Supplier } from '@/lib/pharma/types';
 import { BulkProcessorView } from './bulk-processor-view';
 
@@ -38,6 +39,16 @@ export function AIAgentsView() {
   const invoiceCSVInputRef = useRef<HTMLInputElement>(null);
   const invoiceExcelInputRef = useRef<HTMLInputElement>(null);
   const [scanning, setScanning] = useState(false);
+
+  // Stock Advisor chat state
+  const [stockChatMessages, setStockChatMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
+  const [stockChatInput, setStockChatInput] = useState('');
+  const stockChatEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll stock chat to latest message
+  useEffect(() => {
+    stockChatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [stockChatMessages, loading]);
 
   const callAI = async (agentType: AgentTab, data: any, query?: string) => {
     setLoading(true);
@@ -196,30 +207,37 @@ export function AIAgentsView() {
     e.target.value = '';
   };
 
-  const handleStockAnalysis = async () => {
+  // ===== Stock Advisor — Conversational Chat (replaces one-shot handleStockAnalysis) =====
+  // Uses resilientStream for auto-save / retry / checkpoint + extractFromPossibleJson
+  // built-in (no need to clean JSON in callbacks). Mirrors Oracle chat pattern.
+  const handleStockChat = async () => {
+    if (!stockChatInput.trim() || loading) return;
+    const userMsg = stockChatInput.trim();
+    setStockChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+    setStockChatInput('');
+
     // CRITICAL: Use shared getInventorySummary() — single source of truth.
     const invSummary = getInventorySummary();
-    const activelyStockedMeds = invSummary.low_stock_medicines;
-    const allLowStock = activelyStockedMeds
+    const allLowStock = invSummary.low_stock_medicines
       .filter(m => m.total_stock <= m.reorder_level && m.reorder_level > 0)
       .sort((a, b) => a.total_stock - b.total_stock);
     const meds = allLowStock.slice(0, 30);
     const suppliers = getSuppliers().slice(0, 20);
 
+    // Early-return: no inventory at all — skip AI call entirely
     if (invSummary.actively_stocked === 0) {
-      setResult('Aapke account mein abhi tak koi medicine stock nahi ki gayi. Bulk Upload ya Inventory page se medicines add karein, phir Stock Advisor useful recommendations dega.');
+      setStockChatMessages(prev => [...prev, {
+        role: 'assistant',
+        content: 'Aapke account mein abhi tak koi medicine stock nahi ki gayi. Bulk Upload ya Inventory page se medicines add karein, phir Stock Advisor useful recommendations dega.',
+      }]);
       return;
     }
-    if (meds.length === 0) {
-      setResult(`Aapke account mein ${invSummary.actively_stocked} medicines actively stocked hain. Sab well-stocked hain — abhi koi reorder zaroori nahi.`);
-      return;
-    }
-    const analysis = await callAI('stock', {
+
+    // Build summary with PRE-CALCULATED financials — AI must quote, never compute its own
+    const summary = {
       medicines: meds.map(m => {
-        // PRE-CALCULATE all financial figures — AI must quote these, never compute its own
         const reorderQty = Math.max(0, m.reorder_level - m.total_stock);
         const reorderCost = reorderQty * m.purchase_price;
-        const currentStockValue = m.total_stock * m.purchase_price;
         return {
           name: m.name,
           current_stock: m.total_stock,
@@ -227,19 +245,60 @@ export function AIAgentsView() {
           daily_usage: Math.ceil(m.total_stock / 30),
           purchase_price: m.purchase_price,
           supplier: m.manufacturer,
-          // PRE-CALCULATED financial figures — AI must quote these exactly
           reorder_quantity_needed: reorderQty,
           estimated_reorder_cost: reorderCost,
-          current_stock_value: currentStockValue,
+          current_stock_value: m.total_stock * m.purchase_price,
         };
       }),
       total_low_stock_count: allLowStock.length,
       total_actively_stocked: invSummary.actively_stocked,
-      // PRE-CALCULATED total reorder cost across all low-stock items
       total_estimated_reorder_cost: meds.reduce((sum, m) => sum + Math.max(0, m.reorder_level - m.total_stock) * m.purchase_price, 0),
       suppliers,
-    });
-    if (analysis) setResult(analysis);
+    };
+
+    setLoading(true);
+    setError(null);
+
+    const sessionId = `stock-advisor-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    // Add empty assistant message — onChunk updates its content as text streams in
+    setStockChatMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+    await resilientStream(
+      '/api/pharma/ai',
+      { agentType: 'stock', data: summary, query: userMsg, language },
+      sessionId,
+      {
+        onChunk: (accumulated) => {
+          setStockChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: accumulated };
+            return updated;
+          });
+        },
+        onProgress: () => {},
+        onError: (err) => {
+          setLoading(false);
+          setStockChatMessages(prev => {
+            const updated = [...prev];
+            const last = updated[updated.length - 1];
+            if (last && last.role === 'assistant' && last.content.trim()) {
+              updated[updated.length - 1] = { role: 'assistant', content: last.content + '\n\n' + err };
+            } else {
+              updated[updated.length - 1] = { role: 'assistant', content: 'Network issue. Please try again.' };
+            }
+            return updated;
+          });
+        },
+        onComplete: (finalText) => {
+          setStockChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: finalText };
+            return updated;
+          });
+        },
+      }
+    );
+    setLoading(false);
   };
 
   const handleImportParsed = () => {
@@ -336,8 +395,8 @@ export function AIAgentsView() {
       {activeTab !== 'bulk' && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-        {/* Input Panel */}
-        <div className="lg:col-span-5 immersive-card rounded-xl p-5 space-y-3">
+        {/* Input Panel — full-width when Stock Advisor chat is active */}
+        <div className={`${activeTab === 'stock' ? 'lg:col-span-12' : 'lg:col-span-5'} immersive-card rounded-xl p-5 space-y-3 flex flex-col`}>
           {/* Global Language Selector — applies to ALL AI agents (Oracle, Expiry, Stock, Audit) */}
           <div className="flex items-center gap-2">
             <span className="text-[9px] text-slate-500 font-mono uppercase tracking-wider">Language:</span>
@@ -440,9 +499,11 @@ export function AIAgentsView() {
             <>
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp className="h-5 w-5 text-brand" />
-                <h3 className="font-semibold text-slate-100 text-sm">Stock Advisor</h3>
+                <h3 className="font-semibold text-slate-100 text-sm">Stock Advisor Chat</h3>
               </div>
-              <p className="text-xs text-slate-400">AI recommends optimal reorder quantities and supplier contacts for low-stock items.</p>
+              <p className="text-xs text-slate-400">AI se reorder plan, supplier contacts aur stock-related sawal poochein. Conversational advice — har sawal ka jawab real-time stream hota hai.</p>
+
+              {/* Inventory summary badge */}
               <div className="bg-slate-950/40 border border-slate-800/50 rounded-lg p-3 space-y-1">
                 {(() => {
                   // CRITICAL: Use shared getInventorySummary() — single source of truth.
@@ -457,19 +518,89 @@ export function AIAgentsView() {
                   return <p className="text-xs text-amber-400">Low stock: <span className="font-bold">{lowCount}</span> of {invSummary.actively_stocked} stocked medicines need attention</p>;
                 })()}
               </div>
-              <button
-                onClick={handleStockAnalysis}
-                disabled={loading}
-                className="w-full glow-btn py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <TrendingUp className="h-4 w-4" /> Get Reorder Plan
-              </button>
+
+              {/* Chat messages area */}
+              <div className="flex-1 overflow-y-auto space-y-3 max-h-64 border border-slate-800/50 rounded-lg p-3 bg-slate-950/40 min-h-[200px]">
+                {stockChatMessages.length === 0 ? (
+                  <div className="text-center py-8 text-slate-500 text-xs">
+                    <TrendingUp className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <p className="mb-3">Stock Advisor se poochein — reorder plan, supplier contacts, slow-moving stock, etc.</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      <button
+                        onClick={() => setStockChatInput('Sab low stock medicines ka reorder plan banao with quantities and cost')}
+                        className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors"
+                      >
+                        📦 Reorder plan
+                      </button>
+                      <button
+                        onClick={() => setStockChatInput('Top 5 fastest-selling medicines konsi hain?')}
+                        className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors"
+                      >
+                        ⚡ Fastest selling
+                      </button>
+                      <button
+                        onClick={() => setStockChatInput('Slow-moving stock kiya hai jise dispose karna chahiye?')}
+                        className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 hover:text-brand hover:border-brand/30 px-2.5 py-1.5 rounded cursor-pointer transition-colors"
+                      >
+                        🐌 Slow-moving
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  stockChatMessages.map((msg, i) => (
+                    <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[85%] rounded-lg p-3 text-xs ${
+                        msg.role === 'user'
+                          ? 'bg-brand text-[#050a15] font-medium'
+                          : 'bg-slate-950/60 border border-slate-800/50 text-slate-200'
+                      }`}>
+                        <div className="whitespace-pre-wrap">{msg.content}</div>
+                      </div>
+                    </div>
+                  ))
+                )}
+                {loading && (
+                  <div className="flex justify-start">
+                    <div className="bg-slate-950/60 border border-slate-800/50 rounded-lg p-3 text-xs text-slate-400 flex items-center gap-2">
+                      <RefreshCw className="h-3 w-3 animate-spin text-brand" /> Stock Advisor soch raha hai...
+                    </div>
+                  </div>
+                )}
+                <div ref={stockChatEndRef} />
+              </div>
+
+              {/* Chat input + Send button */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={stockChatInput}
+                  onChange={e => setStockChatInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleStockChat();
+                    }
+                  }}
+                  placeholder="Stock Advisor se kuch poochein..."
+                  disabled={loading}
+                  className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 p-2.5 rounded-lg text-xs focus:outline-none focus:border-brand disabled:opacity-50"
+                />
+                <button
+                  onClick={handleStockChat}
+                  disabled={loading || !stockChatInput.trim()}
+                  className="glow-btn px-4 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  aria-label="Send message"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </div>
             </>
           )}
 
         </div>
 
-        {/* Results Panel */}
+        {/* Results Panel — hidden for Stock Advisor (chat is self-contained) */}
+        {activeTab !== 'stock' && (
         <div className="lg:col-span-7 immersive-card rounded-xl p-5 min-h-[500px] flex flex-col">
           <div className="flex-1">
               <div className="flex items-center justify-between mb-3">
@@ -532,6 +663,7 @@ export function AIAgentsView() {
               )}
           </div>
         </div>
+        )}
       </div>
       )}
     </div>

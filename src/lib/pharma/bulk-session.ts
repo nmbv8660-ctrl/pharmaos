@@ -16,8 +16,8 @@
  * Storage: localStorage key `po_bulk_session_{accountId}_{timestamp}`
  */
 
-import { getMedicines, saveMedicines, getInventory, saveInventory } from './store';
-import type { Medicine } from './types';
+import { getMedicines, saveMedicines, getInventory, saveInventory, invalidateBranchMedsCache, getBranchFilter } from './store';
+import type { Medicine, Inventory } from './types';
 
 // ============================================================
 // TYPES
@@ -179,83 +179,131 @@ export function findMedicineInBatch(
  * Apply a change to a medicine in the session AND in the actual inventory.
  * Records the change in the session's audit trail.
  */
-export function applySessionChange(
+export async function applySessionChange(
   accountId: string,
   medicineId: string,
   field: 'price' | 'stock' | 'expiry',
   newValue: number | string,
   userMessage: string
-): { success: boolean; error?: string; oldValue?: string; medicineName?: string } {
+): Promise<{ success: boolean; error?: string; oldValue?: string; medicineName?: string; dbSynced?: boolean }> {
   const key = `${SESSION_KEY_PREFIX}${accountId}`;
   const session = readSession(key);
   if (!session) return { success: false, error: 'No active session found' };
-
   if (session.status === 'expired') {
     return { success: false, error: 'Session expired — edit via inventory page' };
   }
 
-  // Find medicine in batch
   const batchMed = session.batch_medicines.find(m => m.medicine_id === medicineId);
   if (!batchMed) {
     return { success: false, error: 'Medicine not in this batch — cannot edit via session' };
   }
 
-  // Get old value
   const oldValue = field === 'price' ? String(batchMed.post_save.price)
     : field === 'stock' ? String(batchMed.post_save.stock)
     : batchMed.post_save.expiry;
 
-  // Update the actual medicine in inventory
   const medicines = getMedicines();
-  const idx = medicines.findIndex(m => m.id === medicineId);
-  if (idx === -1) {
+  const medIdx = medicines.findIndex(m => m.id === medicineId);
+  if (medIdx === -1) {
     return { success: false, error: 'Medicine not found in inventory' };
   }
+  const med = medicines[medIdx];
+
+  let parsedNewValue: number | string = newValue;
+  let medicineChanged = false;
 
   if (field === 'price') {
-    // Handle values like "Rs.999", "rs 999", "999", "Rs. 500.50"
-    // First remove all non-digit/non-dot chars, then remove leading dots
-    // (e.g., "Rs.999" → ".999" → "999" — the dot from "Rs." must not be kept)
     let priceStr = String(newValue).replace(/[^0-9.]/g, '');
-    // Remove leading dots (from "Rs." prefix)
     priceStr = priceStr.replace(/^\.+/, '');
-    // If there are multiple dots, keep only the first one
     const parts = priceStr.split('.');
     if (parts.length > 2) priceStr = parts[0] + '.' + parts.slice(1).join('');
     const price = Number(priceStr);
     if (isNaN(price) || price < 0) return { success: false, error: 'Invalid price' };
-    medicines[idx].sale_price = price;
-    medicines[idx].mrp = price;
-    medicines[idx].purchase_price = Math.round(price * 0.85);
+    parsedNewValue = price;
+    med.sale_price = price;
+    med.mrp = price;
+    med.purchase_price = Math.round(price * 0.85);
     batchMed.post_save.price = price;
+    medicineChanged = true;
   } else if (field === 'stock') {
-    // Handle values like "200 units", "200", "200.5"
     let stockStr = String(newValue).replace(/[^0-9.]/g, '');
     stockStr = stockStr.replace(/^\.+/, '');
     const stock = Number(stockStr);
     if (isNaN(stock) || stock < 0) return { success: false, error: 'Invalid stock quantity' };
-    medicines[idx].total_stock = stock;
+    parsedNewValue = stock;
+    med.total_stock = stock;
     batchMed.post_save.stock = stock;
+    medicineChanged = true;
   } else if (field === 'expiry') {
-    const expiry = String(newValue);
-    medicines[idx].nearest_expiry = expiry;
+    const expiry = String(newValue).trim();
+    parsedNewValue = expiry;
+    med.nearest_expiry = expiry;
     batchMed.post_save.expiry = expiry;
+    medicineChanged = true;
   }
 
-  // Save updated medicines
-  saveMedicines(medicines);
+  // CRITICAL FIX: Update the INVENTORY BATCHES too
+  const inventory = getInventory();
+  const activeBranchId = getBranchFilter();
+  let medBatches = inventory.filter(inv =>
+    inv.medicine_id === medicineId &&
+    (activeBranchId ? (inv.branch_id || null) === activeBranchId : true)
+  );
+  if (medBatches.length === 0) {
+    medBatches = inventory.filter(inv => inv.medicine_id === medicineId);
+  }
 
-  // FIX: Also update inventory sale_price when price changes
-  // (otherwise DB inventory still has old price after refresh)
+  let inventoryChanged = false;
+
   if (field === 'price') {
-    const inventory = getInventory();
-    for (const inv of inventory) {
-      if (inv.medicine_id === medicineId) {
-        inv.sale_price = newValue as number;
-      }
+    const price = parsedNewValue as number;
+    for (const inv of medBatches) {
+      inv.sale_price = price;
+      inv.purchase_price = Math.round(price * 0.85);
     }
-    saveInventory(inventory);
+    inventoryChanged = medBatches.length > 0;
+  } else if (field === 'stock') {
+    const newTotal = parsedNewValue as number;
+    const targetExpiry = batchMed.post_save.expiry;
+    const targetPrice = batchMed.post_save.price;
+    let targetBatch: Inventory | undefined = medBatches.find(b =>
+      b.expiry_date === targetExpiry && (b.sale_price ?? med.sale_price) === targetPrice
+    );
+    if (!targetBatch && medBatches.length === 1) targetBatch = medBatches[0];
+    if (!targetBatch && medBatches.length > 1) targetBatch = medBatches[medBatches.length - 1];
+    if (targetBatch) {
+      const otherBatchesTotal = medBatches.filter(b => b.id !== targetBatch!.id).reduce((sum, b) => sum + b.quantity, 0);
+      const newBatchQty = Math.max(0, newTotal - otherBatchesTotal);
+      const delta = newBatchQty - targetBatch.quantity;
+      targetBatch.quantity = newBatchQty;
+      targetBatch.initial_quantity = Math.max(0, targetBatch.initial_quantity + delta);
+      inventoryChanged = true;
+    }
+  } else if (field === 'expiry') {
+    const newExpiry = parsedNewValue as string;
+    const targetExpiry = batchMed.post_save.expiry;
+    const targetPrice = batchMed.post_save.price;
+    let targetBatch: Inventory | undefined = medBatches.find(b =>
+      b.expiry_date === targetExpiry && (b.sale_price ?? med.sale_price) === targetPrice
+    );
+    if (!targetBatch && medBatches.length === 1) targetBatch = medBatches[0];
+    if (targetBatch) {
+      targetBatch.expiry_date = newExpiry;
+      inventoryChanged = true;
+    } else if (medBatches.length > 0) {
+      for (const inv of medBatches) { inv.expiry_date = newExpiry; }
+      inventoryChanged = true;
+    }
   }
+
+  let dbSynced = true;
+  if (medicineChanged) {
+    try { const ok = await saveMedicines(medicines); if (!ok) dbSynced = false; } catch { dbSynced = false; }
+  }
+  if (inventoryChanged) {
+    try { const ok = await saveInventory(inventory); if (!ok) dbSynced = false; } catch { dbSynced = false; }
+  }
+  invalidateBranchMedsCache();
 
   // Record change in audit trail
   session.changes.push({
@@ -264,13 +312,12 @@ export function applySessionChange(
     medicine_name: batchMed.medicine_name,
     field,
     old_value: oldValue,
-    new_value: String(newValue),
+    new_value: String(parsedNewValue),
     user_message: userMessage,
   });
-
   writeSession(key, session);
 
-  return { success: true, oldValue, medicineName: batchMed.medicine_name };
+  return { success: true, oldValue, medicineName: batchMed.medicine_name, dbSynced };
 }
 
 /**

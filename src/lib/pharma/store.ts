@@ -1399,7 +1399,7 @@ export function getMedicines(): Medicine[] {
   return result;
 }
 
-export function saveMedicines(data: Medicine[]): void {
+export function saveMedicines(data: Medicine[]): Promise<boolean> {
   // Only save medicines that differ from the base catalog.
   // PERF FIX: Use shallow field-by-field comparison instead of JSON.stringify
   // (JSON.stringify on 23K medicines takes 100-500ms; shallow diff is <10ms).
@@ -1425,8 +1425,7 @@ export function saveMedicines(data: Medicine[]): void {
     }
     const allOverrides = Array.from(existingMap.values());
     write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
-    dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
-    return;
+    return dbSave('medicines', allOverrides);
   }
 
   const globalMap = new Map(baseCatalog.map(m => [m.id, m]));
@@ -1448,7 +1447,7 @@ export function saveMedicines(data: Medicine[]): void {
   });
   write(acctKey(DATA_KEYS.MEDICINES), overrides);
   // DB sync — save account-specific overrides + custom medicines to Supabase
-  dbSave('medicines', overrides).catch(() => {});
+  return dbSave('medicines', overrides);
 }
 
 export function getSales(): Sale[] { return read<Sale[]>(acctKey(DATA_KEYS.SALES), []); }
@@ -1465,11 +1464,11 @@ export function saveSuppliers(data: Supplier[]): void {
 }
 
 export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
-export function saveInventory(data: Inventory[]): void {
+export function saveInventory(data: Inventory[]): Promise<boolean> {
   // Invalidate branch meds cache — stock changed, need to recalculate
   _branchMedsCache = null;
   write(acctKey(DATA_KEYS.INVENTORY), data);
-  dbSave('inventory', data).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
+  return dbSave('inventory', data);
 }
 
 /**
