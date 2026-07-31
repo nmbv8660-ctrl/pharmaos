@@ -130,14 +130,14 @@ export function MedicinesView() {
     });
     if (!q) return preFiltered;
     // ============================================================
-    // FIX: Multi-strategy search for fuzzy-match items
+    // ⚠️ DO NOT REMOVE — CRITICAL: 3-layer fuzzy-match search
     // ============================================================
     // ROOT CAUSE: When CSV has "Zyloric 100mg" and it fuzzy-matches
     // to catalog "Zyloric", inventory is saved under "Zyloric".
     // But Formulary search for "Zyloric 100mg" fails because
     // fuzzySearch doesn't rank "Zyloric" high enough for that query.
     //
-    // FIX: 3-layer search strategy:
+    // FIX: 3-layer search strategy (DO NOT REMOVE — 2026-07-31):
     //   1. Exact/startsWith matches (highest priority)
     //   2. Word-level contains matches (e.g., "zyloric" in query matches "Zyloric")
     //   3. Fuzzy search for remaining matches

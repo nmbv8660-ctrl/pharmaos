@@ -237,7 +237,10 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     );
     if (exactBarcode) return [exactBarcode];
 
-    // FIX: 3-layer search (same as Formulary) for fuzzy-match items
+    // ⚠️ DO NOT REMOVE — CRITICAL: 3-layer fuzzy-match search (same as Formulary)
+    // See medicines-view.tsx for full explanation. Without this, UPD items
+    // (75%+ fuzzy-matched from Bulk Processor) won't be findable in POS.
+    // DO NOT REMOVE — 2026-07-31
     const qNorm = q.toLowerCase().trim();
     const qWords = qNorm.split(/\s+/).filter(w => w.length >= 2);
 
