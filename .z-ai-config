@@ -1,7 +1,4 @@
 {
-  "baseUrl": "https://internal-api.z.ai/v1",
-  "apiKey": "Z.ai",
-  "chatId": "chat-3c6d8f56-1a67-4d4e-99e9-7def72d2aaed",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTJkZmUwNjUtMjcwYi00MDdkLWI4YmYtMzYwMzNlMTgxNzRlIiwiY2hhdF9pZCI6ImNoYXQtM2M2ZDhmNTYtMWE2Ny00ZDRlLTk5ZTktN2RlZjcyZDJhYWVkIiwicGxhdGZvcm0iOiJ6YWkifQ.3fHzp1cyWX61X0-5EyP6Bcl2HkGGyznlkBnl4d848Wk",
-  "userId": "a2dfe065-270b-407d-b8bf-36033e18174e"
+  "baseUrl": "https://api.z.ai/api/paas/v4",
+  "apiKey": "5aa3a634780d4d19945935a6050242ad.krkIemOgxJNdwK85"
 }

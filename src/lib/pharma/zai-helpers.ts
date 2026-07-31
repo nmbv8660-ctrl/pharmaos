@@ -33,8 +33,8 @@ import { tmpdir } from 'os';
 // MODEL CONFIGURATION — defaults to FREE models
 // ============================================================
 // Change these via env vars if Z.AI uses different model IDs
-const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4-flash';
-const VISION_MODEL = process.env.ZAI_VISION_MODEL || 'glm-4v-flash';
+const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4.5-flash';
+const VISION_MODEL = process.env.ZAI_VISION_MODEL || 'glm-4.5v-flash';
 
 let zaiInstance: any = null;
 
