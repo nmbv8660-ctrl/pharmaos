@@ -3,7 +3,7 @@ import { callZAIWithTimeout } from '@/lib/pharma/zai-helpers';
 import { callZAIStream, transformZAIToText } from '@/lib/pharma/zai-stream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 10  // VERCEL FREE TIER: 10s max; // 5 minutes — streaming keeps connection alive
+export const maxDuration = 60  // Railway FREE TIER: 10s max; // 5 minutes — streaming keeps connection alive
 
 /**
  * Store Manager API (Owner-only)

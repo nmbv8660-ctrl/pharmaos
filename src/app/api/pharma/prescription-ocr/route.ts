@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { callZAIVisionWithTimeout } from '@/lib/pharma/zai-helpers';
 
 export const runtime = 'nodejs';
-export const maxDuration = 10  // VERCEL FREE TIER: 10s max; // 5 minutes — vision processing can be slow on complex images
+export const maxDuration = 60  // Railway FREE TIER: 10s max; // 5 minutes — vision processing can be slow on complex images
 
 /**
  * Prescription OCR API

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
 export const runtime = 'nodejs';
-export const maxDuration = 10  // VERCEL FREE TIER;
+export const maxDuration = 60  // Railway FREE TIER;
 
 /**
  * POST /api/pharma/data/bulk
