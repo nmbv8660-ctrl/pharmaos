@@ -16,13 +16,33 @@ export const maxDuration = 60;
  * This endpoint is idempotent — safe to call multiple times.
  * If columns already exist, it reports success without changes.
  *
- * Usage: POST /api/pharma/migrate
+ * AUTH: No session token required. Protected by a simple secret key.
+ *   Pass ?key=pharmaos-migrate-2026 as a query parameter.
+ *
+ * Usage:
+ *   POST /api/pharma/migrate?key=pharmaos-migrate-2026
+ *
+ * Or from browser console:
+ *   fetch('/api/pharma/migrate?key=pharmaos-migrate-2026', {method:'POST'}).then(r=>r.json()).then(console.log)
  */
+
+const MIGRATE_SECRET = 'pharmaos-migrate-2026';
+
 export async function POST(req: NextRequest) {
+  // Simple secret-key check (no session auth needed)
+  const url = new URL(req.url);
+  const key = url.searchParams.get('key');
+  if (key !== MIGRATE_SECRET) {
+    return NextResponse.json(
+      { success: false, error: 'Invalid or missing secret key. Use ?key=pharmaos-migrate-2026' },
+      { status: 403 }
+    );
+  }
+
   try {
     const results: string[] = [];
 
-    // Check + add each column using raw SQL (idempotent)
+    // Check + add each column using raw SQL (idempotent — IF NOT EXISTS)
     const columnsToAdd = [
       {
         name: 'conversion_factor',
@@ -51,7 +71,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Verify columns exist
+    // Verify columns exist via information_schema
     let verification: any[] = [];
     try {
       verification = await db.$queryRawUnsafe(`
@@ -74,6 +94,9 @@ export async function POST(req: NextRequest) {
         type: v.data_type,
         default: v.column_default,
       })),
+      columnsFound: verification.length,
+      columnsExpected: 4,
+      allColumnsPresent: verification.length === 4,
     });
   } catch (error: any) {
     console.error('Migration error:', error);
@@ -82,4 +105,15 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/**
+ * GET handler — same as POST but accessible via browser URL bar.
+ * Useful for quick verification without browser console.
+ *
+ * Usage:
+ *   Open in browser: /api/pharma/migrate?key=pharmaos-migrate-2026
+ */
+export async function GET(req: NextRequest) {
+  return POST(req);
 }

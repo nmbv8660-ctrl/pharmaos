@@ -81,6 +81,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // ============================================================
+  // MIGRATION ENDPOINT — exempt from session auth
+  // Protected by its own simple secret key (see route handler)
+  // ============================================================
+  if (pathname === '/api/pharma/migrate') {
+    return NextResponse.next();
+  }
+
   const authHeader =
     request.headers.get('authorization') ||
     request.headers.get('Authorization') ||
