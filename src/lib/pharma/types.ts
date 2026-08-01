@@ -65,6 +65,7 @@ export interface Medicine {
   barcode?: string; // Manufacturer barcode (EAN/UPC) or self-generated code for sticker printing
   conversion_factor: number; // 1 invoice-unit = kitne actual units (e.g., 1 box = 20 tablets). Default 1.
   conversion_factor_confidence: 'unknown' | 'ai_guessed' | 'user_confirmed';
+  icon_category?: string; // VISUAL-LAYER ONLY: cached category for icon display ('tablet'|'syrup'|'injection'|'cream'|'drops'|'inhaler'|'default'). Auto-detected from name if missing. Does NOT affect any business logic.
 }
 
 export interface SaleItem {

@@ -13,6 +13,7 @@ import { logAuditEvent } from '@/lib/pharma/security';
 import { authFetch } from '@/lib/pharma/api-client';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { formatDisplay } from '@/lib/pharma/date-utils';
+import { MedicineIcon } from '@/lib/pharma/medicine-icons';
 import { DatePicker } from '@/components/pharma/date-picker';
 import type { Medicine, MedicineCategory, DosageForm, PackUnit } from '@/lib/pharma/types';
 
@@ -451,16 +452,21 @@ export function MedicinesView() {
                 paginatedMeds.map(med => (
                   <tr key={med.id} className="border-b border-slate-800/30 hover:bg-slate-900/30 transition-colors">
                     <td className="p-3">
-                      <p className="font-semibold text-slate-200">
-                        {med.name}
-                        {(med.units_per_pack || med.pack_size) && Number(med.units_per_pack || med.pack_size) > 1 && (
-                          <span className="ml-1.5 text-[8px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1 py-0.5 rounded font-bold align-middle">
-                            {med.units_per_pack || med.pack_size}/pack
-                          </span>
-                        )}
-                      </p>
+                      <div className="flex items-start gap-2">
+                        <MedicineIcon name={med.name} category={med.icon_category} className="h-5 w-5 flex-shrink-0 text-brand mt-0.5" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-slate-200">
+                            {med.name}
+                            {(med.units_per_pack || med.pack_size) && Number(med.units_per_pack || med.pack_size) > 1 && (
+                              <span className="ml-1.5 text-[8px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1 py-0.5 rounded font-bold align-middle">
+                                {med.units_per_pack || med.pack_size}/pack
+                              </span>
+                            )}
+                          </p>
                       <p className="text-[10px] text-slate-500">{med.generic_name} {med.strength && `• ${med.strength}`}</p>
                       {med.is_prescription_required && <span className="inline-block text-[8px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 rounded mt-0.5 font-bold">Rx</span>}
+                        </div>
+                      </div>
                     </td>
                     <td className="p-3 hidden md:table-cell text-slate-300">
                       {med.sub_category ? (

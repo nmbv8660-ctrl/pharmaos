@@ -22,6 +22,7 @@ import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
 import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFromServer } from './catalog-cache';
 import { safeJson } from './api-client';
 import { guessConversionFactorSync } from './conversion-factor-engine';
+import { detectIconCategory } from './medicine-icons';
 
 // Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
 const CATALOG_VERSION = 'v1-23586';
@@ -2304,6 +2305,7 @@ export async function bulkProcessMedicines(items: Array<{
             total_stock: item.stock_quantity,
             nearest_expiry: item.expiry_date,
             status: 'active',
+            icon_category: detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
           });
           createdInThisBatch.set(normalizedName, medId);
 
@@ -2402,6 +2404,7 @@ export async function bulkProcessMedicines(items: Array<{
           conversion_factor: (item as any)?._aiFactor || 1,
           conversion_factor_confidence: (item as any)?._aiConfidence || 'unknown',
           status: 'active',
+          icon_category: detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
         });
 
         // Track this creation for intra-batch duplicate prevention

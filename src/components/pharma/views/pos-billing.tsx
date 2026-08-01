@@ -11,6 +11,7 @@ import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, g
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
 import { formatDisplay } from '@/lib/pharma/date-utils';
+import { MedicineIcon } from '@/lib/pharma/medicine-icons';
 import type { Medicine, Sale, SaleItem, SellerRole, Inventory, Customer } from '@/lib/pharma/types';
 
 interface POSBillingProps {
@@ -716,7 +717,10 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     }`}
                   >
                     <div className="flex justify-between items-start mb-1">
-                      <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
+                      <div className="flex items-start gap-1.5 flex-1 min-w-0">
+                        <MedicineIcon name={med.name} category={med.icon_category} className="h-4 w-4 flex-shrink-0 text-brand mt-0.5" />
+                        <p className="text-xs font-semibold text-slate-200 line-clamp-2 leading-tight">{med.name}</p>
+                      </div>
                       {/* FEATURE 4: EXPIRY SALE badge */}
                       {(() => {
                         const expiryDiscount = getActiveExpiryDiscountForMedicine(med.id);
