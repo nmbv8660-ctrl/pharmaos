@@ -18,11 +18,11 @@ import { tmpdir } from 'os';
  *
  * SOLUTION: We explicitly inject the model into every request body.
  * The model is configurable via env vars:
- *   - ZAI_MODEL: for text/chat (default: "glm-4-flash" — FREE)
+ *   - ZAI_MODEL: for text/chat (default: "glm-4.5-flash" — FREE)
  *   - ZAI_VISION_MODEL: for vision/OCR (default: "glm-4v-flash" — FREE)
  *
  * FREE MODELS (no charge):
- *   - glm-4-flash / glm-4.5-flash / glm-4.7-flash → text/chat
+ *   - glm-4.5-flash / glm-4.7-flash → text/chat
  *   - glm-4v-flash / glm-4.6v-flash → vision/OCR
  *
  * PAID MODELS (avoid):
@@ -84,7 +84,7 @@ export async function getZAI(): Promise<any> {
 /**
  * Calls the ZAI chat completions API with a server-side timeout.
  *
- * CRITICAL: Explicitly sets model to FREE tier (glm-4-flash by default).
+ * CRITICAL: Explicitly sets model to FREE tier (glm-4.5-flash by default).
  * Override via ZAI_MODEL env var if needed.
  */
 export async function callZAIWithTimeout(

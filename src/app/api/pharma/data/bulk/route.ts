@@ -72,7 +72,7 @@ const ALLOWED_FIELDS_BY_MODEL: Record<string, string[]> = {
     'unit', 'units_per_pack', 'purchase_price', 'sale_price', 'per_unit_price',
     'mrp', 'tax_percentage', 'reorder_level', 'is_prescription_required',
     'is_controlled_substance', 'total_stock', 'nearest_expiry', 'status',
-    'barcode', 'conversion_factor', 'conversion_factor_confidence', 'storage_conditions', 'created_at', 'updated_at',
+    'barcode', 'conversion_factor', 'conversion_factor_confidence', 'icon_category', 'icon_category_confidence', 'storage_conditions', 'created_at', 'updated_at',
   ],
   inventory: [
     'id', 'account_id', 'branch_id', 'medicine_id', 'medicine_name',

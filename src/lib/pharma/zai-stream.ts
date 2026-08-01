@@ -24,7 +24,7 @@ export async function callZAIStream(
   }
 
   // CRITICAL: Explicitly set the model to FREE tier (same as callZAIWithTimeout)
-  const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4-flash';
+  const TEXT_MODEL = process.env.ZAI_MODEL || 'glm-4.5-flash';
 
   const stream = await zai.chat.completions.create({
     messages: params.messages,
