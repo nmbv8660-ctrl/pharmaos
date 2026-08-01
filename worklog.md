@@ -10167,3 +10167,47 @@ Stage Summary:
 - Low-confidence items go to same dialog as conversion-factor (one popup)
 - Formulary-search permanent fix untouched (500/500 still passes)
 - Pushed to GitHub — ready for Railway deploy
+
+---
+Task ID: migrate-endpoint-public-access
+Agent: main
+Task: Fix 401 on /api/pharma/migrate — make it accessible with simple secret key (no session auth)
+
+ISSUE:
+  User got 401 Unauthorized when calling POST /api/pharma/migrate because the
+  middleware (src/middleware.ts) protects ALL /api/pharma/* routes with session
+  token auth. The migrate endpoint had no way to bypass this.
+
+FIX:
+  1. src/middleware.ts: Added /api/pharma/migrate to public routes (bypasses
+     session auth, same as payment routes)
+  2. src/app/api/pharma/migrate/route.ts: Added simple secret-key protection
+     (?key=pharmaos-migrate-2026 query param) — no session token needed
+  3. Added GET handler so it can be opened directly in browser URL bar
+  4. Response now includes columnsFound + allColumnsPresent for easy verification
+
+USAGE (3 ways):
+
+  A. Browser URL bar (easiest):
+     https://pharmaos-production-6178.up.railway.app/api/pharma/migrate?key=pharmaos-migrate-2026
+
+  B. Browser console (while logged in):
+     fetch('/api/pharma/migrate?key=pharmaos-migrate-2026', {method:'POST'}).then(r=>r.json()).then(console.log)
+
+  C. curl:
+     curl -X POST "https://pharmaos-production-6178.up.railway.app/api/pharma/migrate?key=pharmaos-migrate-2026"
+
+EXPECTED RESPONSE (if columns exist):
+  {
+    "success": true,
+    "columnsFound": 4,
+    "allColumnsPresent": true,
+    "verifiedColumns": [
+      {"name": "conversion_factor", "type": "integer", "default": "1"},
+      {"name": "conversion_factor_confidence", "type": "text", "default": "'unknown'"},
+      {"name": "icon_category", "type": "text", "default": null},
+      {"name": "icon_category_confidence", "type": "text", "default": "'unknown'"}
+    ]
+  }
+
+PUSH: commit d0b83ca pushed to GitHub
