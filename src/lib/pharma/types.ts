@@ -66,6 +66,7 @@ export interface Medicine {
   conversion_factor: number; // 1 invoice-unit = kitne actual units (e.g., 1 box = 20 tablets). Default 1.
   conversion_factor_confidence: 'unknown' | 'ai_guessed' | 'user_confirmed';
   icon_category?: string; // VISUAL-LAYER ONLY: cached category for icon display ('tablet'|'syrup'|'injection'|'cream'|'drops'|'inhaler'|'default'). Auto-detected from name if missing. Does NOT affect any business logic.
+  icon_category_confidence?: 'unknown' | 'ai_guessed' | 'user_confirmed'; // SELF-LEARNING: 'user_confirmed' is used as reference for similar-named products (like conversion_factor_confidence)
 }
 
 export interface SaleItem {

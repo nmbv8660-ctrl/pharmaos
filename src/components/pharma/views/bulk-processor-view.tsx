@@ -22,7 +22,7 @@ import {
 import type {
   BulkItem, ProcessedItem, ProcessingSummary, ProcessingMode
 } from '@/lib/pharma/bulk-processor';
-import { bulkProcessMedicines, getMedicines, getCurrentAccountId, updateConversionFactors } from '@/lib/pharma/store';
+import { bulkProcessMedicines, getMedicines, getCurrentAccountId, updateConversionFactors, updateIconCategories } from '@/lib/pharma/store';
 import {
   createBulkSession, getActiveSession, getSessionInfo, applySessionChange, clearSession,
   type BulkEditSession, type BatchMedicineRecord
@@ -132,6 +132,8 @@ export function BulkProcessorView() {
   const [conversionDialogOpen, setConversionDialogOpen] = useState(false);
   const [conversionSaving, setConversionSaving] = useState(false);
   const [conversionResult, setConversionResult] = useState<string | null>(null);
+  // Icon category review state (same dialog as conversion-factor)
+  const [iconCategoryInputs, setIconCategoryInputs] = useState<Record<string, string>>({});
 
   // --- Filter state for clickable stat cards ---
   // null = show all; otherwise filter by match_type or status
@@ -927,20 +929,39 @@ export function BulkProcessorView() {
       }
     }
 
+    // Also collect icon-category updates (same dialog)
+    const iconUpdates: Array<{ medicine_id: string; category: string }> = [];
+    for (const item of conversionDialogItems) {
+      const cat = iconCategoryInputs[item.medicine_id];
+      if (cat && cat !== 'default') {
+        iconUpdates.push({ medicine_id: item.medicine_id, category: cat });
+      }
+    }
+
+    let msgParts: string[] = [];
     if (updates.length > 0) {
       const result = updateConversionFactors(updates);
-      setConversionResult(`✅ ${result.updated} products ka conversion factor set ho gaya!`);
+      msgParts.push(`${result.updated} conversion factors set`);
       if (result.errors.length > 0) {
-        setConversionResult(`⚠️ ${result.updated} updated, ${result.errors.length} errors: ${result.errors.slice(0, 2).join('; ')}`);
+        msgParts.push(`${result.errors.length} errors`);
       }
+    }
+    if (iconUpdates.length > 0) {
+      const iconResult = updateIconCategories(iconUpdates);
+      msgParts.push(`${iconResult.updated} icon categories set`);
+    }
+
+    if (msgParts.length > 0) {
+      setConversionResult(`✅ ${msgParts.join(', ')}!`);
     } else {
-      setConversionResult('Koi factor set nahi hua. Sab default (1) par rahe.');
+      setConversionResult('Koi change nahi hua. Sab default par rahe.');
     }
     setConversionSaving(false);
     // Close dialog after 2 seconds
     setTimeout(() => {
       setConversionDialogOpen(false);
       setConversionResult(null);
+      setIconCategoryInputs({});
     }, 2000);
   };
 
@@ -2121,35 +2142,60 @@ export function BulkProcessorView() {
           ============================================================ */}
       {conversionDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto">
             <h3 className="text-sm font-bold text-slate-100 mb-2 flex items-center gap-2">
-              <Package className="h-4 w-4 text-brand" /> Conversion Factor Set karein
+              <Package className="h-4 w-4 text-brand" /> Review: Conversion Factor + Icon Category
             </h3>
             <p className="text-xs text-slate-400 mb-4">
-              Niche listed products ka conversion factor abhi default (1) hai. Agar aap jaante hain ke
-              1 Box mein kitni tablets/units hain, toh number daalein. Baaki khaali chhor sakte hain.
+              Niche listed products ke liye AI confident nahi hai. Agar aap jaante hain ke
+              1 Box mein kitni units hain (conversion factor) aur product ka type kya hai
+              (Tablet/Syrup/Injection waghera), toh select karein. Baaki khaali chhor sakte hain.
             </p>
             <div className="space-y-2 mb-4">
-              {conversionDialogItems.map((item) => (
-                <div key={item.medicine_id} className="flex items-center gap-3 bg-slate-950/50 border border-slate-700/40 rounded-lg p-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm text-slate-200 font-medium truncate">{item.name}</div>
-                    <div className="text-[10px] text-slate-500">Stock: {item.original_box_qty} units (factor=1)</div>
+              {conversionDialogItems.map((item) => {
+                const meds = getMedicines();
+                const med = meds.find(m => m.id === item.medicine_id);
+                const currentIconCat = med?.icon_category || 'default';
+                return (
+                  <div key={item.medicine_id} className="flex items-center gap-3 bg-slate-950/50 border border-slate-700/40 rounded-lg p-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm text-slate-200 font-medium truncate">{item.name}</div>
+                      <div className="text-[10px] text-slate-500">Stock: {item.original_box_qty} units (factor=1) | Icon: {currentIconCat}</div>
+                    </div>
+                    {/* Icon category selector */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] text-slate-400">Icon:</span>
+                      <select
+                        value={iconCategoryInputs[item.medicine_id] || ''}
+                        onChange={(e) => setIconCategoryInputs(prev => ({ ...prev, [item.medicine_id]: e.target.value }))}
+                        className="bg-slate-900 border border-slate-700/50 rounded px-1.5 py-1 text-[11px] text-slate-200"
+                      >
+                        <option value="">—</option>
+                        <option value="tablet">Tablet</option>
+                        <option value="syrup">Syrup</option>
+                        <option value="injection">Injection</option>
+                        <option value="cream">Cream</option>
+                        <option value="drops">Drops</option>
+                        <option value="inhaler">Inhaler</option>
+                        <option value="default">Default</option>
+                      </select>
+                    </div>
+                    {/* Conversion factor input */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] text-slate-400">1 Box =</span>
+                      <input
+                        type="number"
+                        min="1"
+                        placeholder="1"
+                        value={item.inputFactor}
+                        onChange={(e) => handleConversionInputChange(item.medicine_id, e.target.value)}
+                        className="w-16 bg-slate-900 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 text-center"
+                      />
+                      <span className="text-[10px] text-slate-400">units</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-400">1 Box =</span>
-                    <input
-                      type="number"
-                      min="1"
-                      placeholder="1"
-                      value={item.inputFactor}
-                      onChange={(e) => handleConversionInputChange(item.medicine_id, e.target.value)}
-                      className="w-16 bg-slate-900 border border-slate-700/50 rounded px-2 py-1 text-xs text-slate-200 text-center"
-                    />
-                    <span className="text-[10px] text-slate-400">units</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             {conversionResult && (
               <div className="mb-3 text-sm text-brand bg-brand/10 border border-brand/30 rounded p-2">

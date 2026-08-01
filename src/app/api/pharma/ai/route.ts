@@ -10,11 +10,12 @@ interface AIAgentRequest {
   data: any;
   query?: string;
   language?: 'english' | 'roman_urdu';
-  action?: string; // Migration Wizard: 'map-columns', Conversion: 'guess-conversion-factor'
+  action?: string; // Migration Wizard: 'map-columns', Conversion: 'guess-conversion-factor', Icon: 'guess-icon-category'
   headers?: string[]; // Migration Wizard: column headers to map
-  medicineName?: string; // Conversion factor: medicine name
+  medicineName?: string; // Conversion factor / Icon category: medicine name
   dosageForm?: string; // Conversion factor: dosage form
-  category?: string; // Conversion factor: category
+  category?: string; // Conversion factor / Icon category: category
+  genericName?: string; // Icon category: generic name (optional hint)
 }
 
 // Language instruction appended to every system prompt
@@ -66,6 +67,62 @@ Return ONLY JSON: {"factor":number,"confidence":"high|medium|low","reason":"brie
         });
       } catch (err: any) {
         return NextResponse.json({ factor: 1, confidence: 'low', reason: err.message }, { status: 500 });
+      }
+    }
+
+    // ============================================================
+    // ICON CATEGORY: AI Guess (Learn Once pattern — mirrors conversion-factor)
+    // ============================================================
+    if (body.action === 'guess-icon-category' && body.medicineName) {
+      const prompt = `You are a Pakistani pharmacy expert. Guess the dosage form / icon category for this medicine.
+
+Medicine: "${body.medicineName}"
+Generic Name: "${body.genericName || 'Unknown'}"
+Category: "${body.category || 'Unknown'}"
+
+Categories (pick ONE):
+- tablet — oral tablets, capsules, pills (Panadol, Augmentin, Brufen tablets)
+- syrup — liquid syrups, suspensions, elixirs (Panadol Syrup, Klaricid Suspension)
+- injection — injectable vials, ampoules, pre-filled syringes (Insulin, Ceftriaxone)
+- cream — topical creams, ointments, gels (Polyfax, Betnovate)
+- drops — eye/ear/nasal drops (Refresh Tears, Otosporin)
+- inhaler — asthma inhalers (Ventolin, Seretide)
+- default — cannot determine (unknown product)
+
+Rules:
+- If the name contains "Tab/Tablet/Cap/Capsule" → tablet
+- If the name contains "Syrup/Susp/Suspension" → syrup
+- If the name contains "Inj/Injection/Vial" → injection
+- If the name contains "Cream/Oint/Gel" → cream
+- If the name contains "Drop/Drops" → drops
+- If the name contains "Inhaler" → inhaler
+- For brand names without keywords: use your knowledge of Pakistani pharmacy products.
+  Most oral medicines are tablets. If generic_name suggests injection (Insulin, Ceftriaxone), guess injection.
+- If genuinely unsure, return "default" with confidence "low".
+
+Return ONLY JSON: {"category":"tablet|syrup|injection|cream|drops|inhaler|default","confidence":"high|medium|low","reason":"brief explanation"}`;
+
+      try {
+        const aiResponse = await callZAIWithTimeout({
+          messages: [
+            { role: 'system', content: 'You are a Pakistani pharmacy expert. Return ONLY valid JSON, no markdown.' },
+            { role: 'user', content: prompt },
+          ],
+        }, 10000);
+        const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          return NextResponse.json({ category: 'default', confidence: 'low', reason: 'AI did not return valid JSON' });
+        }
+        const result = JSON.parse(jsonMatch[0]);
+        const validCategories = ['tablet', 'syrup', 'injection', 'cream', 'drops', 'inhaler', 'default'];
+        const category = validCategories.includes(result.category) ? result.category : 'default';
+        return NextResponse.json({
+          category,
+          confidence: result.confidence || 'medium',
+          reason: result.reason || 'AI guess',
+        });
+      } catch (err: any) {
+        return NextResponse.json({ category: 'default', confidence: 'low', reason: err.message }, { status: 500 });
       }
     }
 

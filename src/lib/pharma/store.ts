@@ -23,6 +23,7 @@ import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFrom
 import { safeJson } from './api-client';
 import { guessConversionFactorSync } from './conversion-factor-engine';
 import { detectIconCategory } from './medicine-icons';
+import { guessIconCategorySync } from './icon-category-engine';
 
 // Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
 const CATALOG_VERSION = 'v1-23586';
@@ -2128,6 +2129,57 @@ export async function bulkProcessMedicines(items: Array<{
 
     const actualUnits = factor > 1 ? item.stock_quantity * factor : item.stock_quantity;
 
+    // ============================================================
+    // ICON CATEGORY: AI-Automated Engine (Learn Once — mirrors conversion-factor)
+    // ============================================================
+    // 1. If medicine already has icon_category with ai_guessed/user_confirmed → use it
+    // 2. If icon_category is unknown/default → run AI engine (keyword + similar product)
+    //    - High confidence → auto-apply (confidence = "ai_guessed")
+    //    - Low confidence → keep default, add to needsReview list (same dialog as conversion-factor)
+    // ============================================================
+    let iconCategory = detectIconCategory(item.medicine_name);
+    let needsIconReview = false;
+    const med4icon = item.matched_medicine_id ? medicines.find(m => m.id === item.matched_medicine_id) : null;
+
+    // Only run AI engine if keyword detection returned 'default' AND the medicine
+    // doesn't already have a confirmed/guessed category
+    const needsIconGuess = iconCategory === 'default' && (
+      !med4icon ||
+      !med4icon.icon_category_confidence ||
+      med4icon.icon_category_confidence === 'unknown' ||
+      !med4icon.icon_category ||
+      med4icon.icon_category === 'default'
+    );
+
+    if (needsIconGuess) {
+      // Run AI engine (sync version — keyword + similar product, no API call)
+      // Pass the FULL medicines array so similar-product lookup works for
+      // BOTH update items (med4icon) AND new items (no med4icon but similar
+      // names exist in the catalog).
+      const iconGuess = guessIconCategorySync(item.medicine_name, medicines);
+      if (iconGuess.confidence === 'high' && iconGuess.category !== 'default') {
+        // Auto-apply — no human needed
+        iconCategory = iconGuess.category;
+        if (med4icon) {
+          med4icon.icon_category = iconGuess.category;
+          med4icon.icon_category_confidence = 'ai_guessed';
+        }
+        // For NEW items, store the guess for creation to pick up
+        (item as any)._aiIconCategory = iconGuess.category;
+        (item as any)._aiIconConfidence = 'ai_guessed';
+      } else {
+        // Low confidence — needs human review (added to same dialog as conversion-factor)
+        needsIconReview = true;
+        // For NEW items — we'll add to needsReviewIds after medicine is created
+        if (!med4icon || !med4icon.id) {
+          (item as any)._needsIconReview = true;
+        } else if (!needsReviewIds.includes(med4icon.id)) {
+          // Only add if not already in the list (avoid duplicates from conversion-factor)
+          needsReviewIds.push(med4icon.id);
+        }
+      }
+    }
+
     // Yield to UI thread every CHUNK_SIZE items — lets the browser repaint
     // and handle user interactions (clicks, navigation) during bulk processing
     if (idx > 0 && idx % CHUNK_SIZE === 0) {
@@ -2305,7 +2357,8 @@ export async function bulkProcessMedicines(items: Array<{
             total_stock: item.stock_quantity,
             nearest_expiry: item.expiry_date,
             status: 'active',
-            icon_category: detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
+            icon_category: (item as any)?._aiIconCategory || detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
+            icon_category_confidence: (item as any)?._aiIconConfidence || 'unknown',
           });
           createdInThisBatch.set(normalizedName, medId);
 
@@ -2325,6 +2378,7 @@ export async function bulkProcessMedicines(items: Array<{
           saved++;
           savedIds.push(medId);
         if ((item as any)?._needsReview) needsReviewIds.push(medId);
+        if ((item as any)?._needsIconReview && !needsReviewIds.includes(medId)) needsReviewIds.push(medId);
         }
       } else if (item.match_type === 'new') {
         // DUPLICATE GUARD: Check if a medicine with the same normalized name
@@ -2404,7 +2458,8 @@ export async function bulkProcessMedicines(items: Array<{
           conversion_factor: (item as any)?._aiFactor || 1,
           conversion_factor_confidence: (item as any)?._aiConfidence || 'unknown',
           status: 'active',
-          icon_category: detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
+          icon_category: (item as any)?._aiIconCategory || detectIconCategory(item.medicine_name), // VISUAL-LAYER: auto-detect icon category from name
+          icon_category_confidence: (item as any)?._aiIconConfidence || 'unknown',
         });
 
         // Track this creation for intra-batch duplicate prevention
@@ -2426,6 +2481,7 @@ export async function bulkProcessMedicines(items: Array<{
         saved++;
         savedIds.push(medId);
         if ((item as any)?._needsReview) needsReviewIds.push(medId);
+        if ((item as any)?._needsIconReview && !needsReviewIds.includes(medId)) needsReviewIds.push(medId);
       } else {
         errors.push(`Row "${item.medicine_name}": invalid match_type "${item.match_type}" — skipped`);
       }
@@ -2596,6 +2652,40 @@ export function updateConversionFactors(
   // Save changes
   saveMedicines(medicines);
   saveInventory(inventory);
+
+  return { updated, errors };
+}
+
+/**
+ * Update icon categories for medicines (admin manual confirmation).
+ * Called from the needs-review dialog (same dialog as conversion-factor).
+ * Sets confidence='user_confirmed' so the engine uses these as reference
+ * for similar-named products in future (self-learning).
+ */
+export function updateIconCategories(
+  updates: Array<{ medicine_id: string; category: string }>
+): { updated: number; errors: string[] } {
+  const medicines = getMedicines();
+  const errors: string[] = [];
+  let updated = 0;
+
+  for (const upd of updates) {
+    if (!upd.category || upd.category === 'default') continue; // Skip if default (no change)
+
+    const med = medicines.find(m => m.id === upd.medicine_id);
+    if (!med) {
+      errors.push(`Medicine ${upd.medicine_id} not found`);
+      continue;
+    }
+
+    // Update icon_category + confidence (user_confirmed = self-learning reference)
+    med.icon_category = upd.category;
+    med.icon_category_confidence = 'user_confirmed';
+    updated++;
+  }
+
+  // Save changes
+  saveMedicines(medicines);
 
   return { updated, errors };
 }
