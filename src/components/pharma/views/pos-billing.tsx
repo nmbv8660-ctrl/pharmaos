@@ -602,6 +602,16 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
 
     setLastSale(sale);
     setShowInvoice(true);
+
+    // OFFLINE-SALE FEEDBACK — let the user know the sale is saved locally
+    // and will auto-sync to Supabase when internet returns. This does NOT
+    // touch the sale-processing logic — it only reads navigator.onLine
+    // AFTER processSale() has already completed successfully.
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setToast(`✅ Sale saved offline (Invoice ${sale.invoice_number}). Internet aane par auto-sync ho jayegi.`);
+      setTimeout(() => setToast(null), 5000);
+    }
+
     setCart([]);
     setPatientName('');
     setPatientPhone('');

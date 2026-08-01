@@ -15,6 +15,7 @@ import {
   getBranches, getActiveBranchId, setActiveBranchId, isMultiBranchEnabled, getActiveBranchLabel
 } from '@/lib/pharma/store';
 import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
+import { useOnlineStatus, isRouteOnlineOnly } from '@/lib/pharma/use-online-status';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
 import { DashboardView } from './views/dashboard-view';
 import { POSBilling } from './views/pos-billing';
@@ -142,7 +143,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   // AMC + offline state
   const [amcActive, setAmcActive] = useState(false);
   const [amcDays, setAmcDays] = useState(0);
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useOnlineStatus();
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
   // Current store account
@@ -160,6 +161,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [branchList, setBranchList] = useState<{ id: string; name: string; is_main: boolean }[]>([]);
   const [activeBranchId, setActiveBranchIdState] = useState<string | null>(null);
   const [showBranchDropdown, setShowBranchDropdown] = useState(false);
+  // Offline help modal — shows which features are affected when offline
+  const [showOfflineHelp, setShowOfflineHelp] = useState(false);
   // Pending plan selection from Pricing page — passed to Renew Plan page
   const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
 
@@ -538,10 +541,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     }
   }, [storeAccount]);
 
-  // Track online/offline
+  // Track pending sync count (isOnline is now from useOnlineStatus hook).
+  // When network is restored, refresh the pending count + auto-retry syncs.
   useEffect(() => {
     const update = () => {
-      setIsOnline(navigator.onLine);
       setPendingSyncCount(getPendingSyncCount());
     };
     update();
@@ -925,12 +928,16 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             return null;
           })()}
 
-          {/* Offline indicator */}
+          {/* Offline indicator — clickable to see which features are affected */}
           {!isOnline && (
-            <span className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+            <button
+              onClick={() => setShowOfflineHelp(true)}
+              className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
+              title="Click to see which features need internet"
+            >
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
               Offline
-            </span>
+            </button>
           )}
           {isOnline && pendingSyncCount > 0 && (
             <span className="inline-flex items-center gap-1 bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
@@ -1032,20 +1039,32 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                 const Icon = item.icon;
                 const isActive = currentRoute === item.route ||
                   (item.route === 'prescriptions' && ['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute));
+                // OFFLINE MODE: Disable online-only routes (AI, Payment Requests, FBR)
+                const onlineOnly = isRouteOnlineOnly(item.route);
+                const disabledOffline = !isOnline && onlineOnly;
                 return (
                   <button
                     key={item.route}
-                    onClick={() => handleNavigate(item.route)}
-                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? isOwner
-                          ? 'bg-amber-500 text-slate-950 font-bold shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                          : 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)]'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    onClick={() => !disabledOffline && handleNavigate(item.route)}
+                    disabled={disabledOffline}
+                    title={disabledOffline ? 'Internet required — yeh feature offline available nahi hai' : undefined}
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
+                      disabledOffline
+                        ? 'text-slate-600 cursor-not-allowed opacity-50'
+                        : isActive
+                          ? isOwner
+                            ? 'bg-amber-500 text-slate-950 font-bold shadow-[0_0_15px_rgba(245,158,11,0.25)] cursor-pointer'
+                            : 'bg-brand text-[#050a15] font-bold shadow-[0_0_15px_rgba(2,195,154,0.25)] cursor-pointer'
+                          : 'text-slate-300 hover:bg-white/5 hover:text-white cursor-pointer'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${item.route === 'ai-agents' ? 'animate-pulse' : ''}`} />
+                    <Icon className={`h-4 w-4 ${item.route === 'ai-agents' && !disabledOffline ? 'animate-pulse' : ''}`} />
                     {item.label}
+                    {disabledOffline && (
+                      <span className="ml-auto text-[8px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-500 border border-amber-500/20 px-1 py-0.5 rounded">
+                        Online
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1405,6 +1424,73 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               className="text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer"
             >
               Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* OFFLINE HELP MODAL — shows which features need internet       */}
+      {/* ============================================================ */}
+      {showOfflineHelp && (
+        <div
+          className="fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowOfflineHelp(false)}
+        >
+          <div
+            className="bg-slate-900 border border-amber-500/40 rounded-xl p-6 max-w-md w-full space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/30">
+                <span className="h-3 w-3 rounded-full bg-amber-400 animate-pulse block" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-100">Offline Mode Active</h3>
+                <p className="text-[10px] text-slate-400">Internet connection nahi mil raha</p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <p className="text-green-400 font-bold mb-1.5 flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+                  Offline Available (kaam karte hain)
+                </p>
+                <p className="text-slate-400 leading-relaxed pl-3">
+                  POS Billing, Medicine Formulary, Dashboard, Customers (Udhaar),
+                  Returns & Refunds, Expiry Alerts, Branches, Sellers, Reports,
+                  Stock Receiving (manual), Bulk Processor (CSV parsing)
+                </p>
+              </div>
+
+              <div>
+                <p className="text-amber-400 font-bold mb-1.5 flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  Internet Required (disabled hain)
+                </p>
+                <p className="text-slate-400 leading-relaxed pl-3">
+                  AI Agents Hub, AI Features Hub, AI Store Manager,
+                  Interaction Checker, Migration Wizard, Payment Requests,
+                  FBR Settings, Inventory Financing
+                </p>
+              </div>
+
+              <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+                <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <span className="font-bold text-slate-200">Note:</span> Aapki
+                  sales aur data localStorage mein save hote rahenge. Jab
+                  internet wapas aayega, sab kuch automatically Supabase cloud
+                  mein sync ho jayega — koi manual step nahi.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowOfflineHelp(false)}
+              className="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors"
+            >
+              Samajh gaya
             </button>
           </div>
         </div>
