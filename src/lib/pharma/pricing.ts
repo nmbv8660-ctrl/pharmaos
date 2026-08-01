@@ -33,8 +33,8 @@ import { isDevAccount } from './dev-account';
 // TYPES
 // ============================================================
 
-export type PlanTier = 'starter' | 'pro' | 'enterprise';
-export type BillingCycle = 'monthly' | 'yearly';
+export type PlanTier = 'starter' | 'pro' | 'enterprise' | 'lifetime';
+export type BillingCycle = 'monthly' | 'yearly' | 'one_time';
 
 export interface PricingPlan {
   tier: PlanTier;
@@ -232,11 +232,73 @@ export const PRICING_PLANS: PricingPlan[] = [
     support: 'Dedicated support + phone',
     amcYearly: 15000, // per branch
   },
+  // LIFETIME PLAN — public-visible price (Rs. 150,000), but NOT self-purchasable.
+  // Customers see this on the pricing page with "Contact Sales" instead of a
+  // Buy button. The Owner (Dev John) grants it manually via the Grant Lifetime
+  // Access panel at a negotiated price (e.g., Rs. 100,000).
+  // The actual charged amount is stored per-account — the public 150k is just
+  // a marketing/list price and has no programmatic role in billing.
+  {
+    tier: 'lifetime',
+    name: 'Lifetime',
+    tagline: 'One-time payment — lifetime access, no monthly billing',
+    setupFee: 0, // no separate setup — the lifetime price IS the one-time payment
+    monthlyPrice: 0, // no monthly billing
+    yearlyPrice: 0, // no yearly billing
+    branchesIncluded: -1, // unlimited
+    sellersIncluded: -1, // unlimited
+    managersIncluded: -1, // unlimited
+    extraSellerPrice: 0,
+    devicesPerBranch: -1, // unlimited
+    aiCallsPerMonth: 500, // default — Owner can override per-account (e.g., 300)
+    bulkUploadLimit: -1, // unlimited
+    bulkUploadMonthlyLimit: -1, // unlimited
+    features: {
+      // Core (all tiers)
+      posBilling: true,
+      batchTracking: true,
+      perUnitSelling: true,
+      expiryAlerts: true,
+      sellersStats: true,
+      supplierPayments: true,
+      branches: true,
+      auditLog: true,
+      udhaarTracking: true,
+      barcodeScanning: true,
+      refillReminders: true,
+      fraudPrevention: true,
+      // Pro+ (unlocked)
+      bulkProcessor: true,
+      aiAgentsHub: true,
+      aiFeaturesHub: true,
+      aiStoreManager: true,
+      smartReorder: true,
+      dailyReport: true,
+      expiryDiscount: true,
+      fbrIntegration: true,
+      inventoryFinancing: true,
+      // Enterprise (unlocked)
+      multiBranch: true,
+      consolidatedReport: true,
+      dedicatedSupport: true,
+    },
+    support: 'Dedicated lifetime support + phone',
+    amcYearly: 0, // no AMC — lifetime
+  },
 ];
 
 export function getPlan(tier: PlanTier): PricingPlan {
   return PRICING_PLANS.find(p => p.tier === tier) || PRICING_PLANS[0];
 }
+
+// ============================================================
+// LIFETIME PLAN — PUBLIC LIST PRICE (marketing only)
+// ============================================================
+// This is the publicly-displayed price on the pricing page. It is NOT used
+// for billing — the actual charged amount is set per-account by the Owner
+// via grantLifetimeAccess() and stored in the account's plan record.
+// Customers cannot self-purchase; they must contact sales.
+export const LIFETIME_PLAN_PUBLIC_PRICE = 150000;
 
 /**
  * FEATURE ACCESS CHECK — checks if a feature is available for the current account's tier.
@@ -289,7 +351,12 @@ export interface AccountPlanInfo {
   planEnd?: string; // ISO timestamp when plan expires (monthly/yearly)
   extraSellers: number; // additional sellers purchased
   extraAICredits: number; // additional AI calls purchased (Rs. 800 per 100)
-  status: 'trial' | 'active' | 'expired' | 'read-only';
+  status: 'trial' | 'active' | 'expired' | 'read-only' | 'lifetime';
+  // LIFETIME-ONLY FIELDS — set when Owner grants lifetime access.
+  // These are ignored for non-lifetime tiers.
+  lifetimeGrantedAt?: string; // ISO timestamp when lifetime was granted
+  lifetimeChargedAmount?: number; // actual amount charged (e.g., 100000) — NOT the public 150k list price
+  lifetimeAICallsPerMonth?: number; // per-account AI limit override (default 500, Owner can set 300 etc.)
 }
 
 // TRIAL DAYS — aligned with AMC License trial (security.ts createTrialLicense)
@@ -357,6 +424,101 @@ export function purchasePlan(tier: PlanTier, billingCycle: BillingCycle): Accoun
 }
 
 // ============================================================
+// LIFETIME ACCESS — Owner-only grant function
+// ============================================================
+
+/**
+ * Grant Lifetime Access to a specific store account.
+ *
+ * OWNER-ONLY — this function is called from the Grant Lifetime Access panel
+ * (src/components/pharma/views/grant-lifetime-view.tsx) which is only
+ * accessible to the Owner role. Sellers/Managers cannot reach it.
+ *
+ * This writes the lifetime plan directly to the TARGET account's plan record
+ * (using the account-scoped storage key), NOT the current account's record.
+ * The Owner is logged in as the platform admin (Dev John) and grants lifetime
+ * to a client store by their account ID.
+ *
+ * Parameters:
+ *   targetAccountId  — the store account ID to grant lifetime to (e.g., 'acct-xyz123')
+ *   chargedAmount    — the ACTUAL negotiated price the Owner agreed on (e.g., 100000).
+ *                      This is what shows on the store's invoice — NOT the public
+ *                      150k list price.
+ *   aiCallsPerMonth  — per-account AI monthly limit override (e.g., 300 or 500).
+ *                      Defaults to 500 if not specified.
+ *
+ * Returns the granted plan record, or null if the target account doesn't exist.
+ */
+export function grantLifetimeAccess(
+  targetAccountId: string,
+  chargedAmount: number,
+  aiCallsPerMonth: number = 500
+): AccountPlanInfo | null {
+  if (typeof window === 'undefined') return null;
+  const ls = getLS();
+  if (!ls) return null;
+
+  // Verify the target account exists in the global accounts list
+  // (getStoreAccounts is imported lazily to avoid circular deps)
+  // We check by reading the global accounts list directly.
+  let accountsRaw: any[] = [];
+  try {
+    const raw = ls.getItem('po_store_accounts');
+    accountsRaw = raw ? JSON.parse(raw) : [];
+  } catch {
+    accountsRaw = [];
+  }
+  const targetExists = accountsRaw.some(a => a.id === targetAccountId);
+  if (!targetExists) return null;
+
+  // Build the lifetime plan record for the TARGET account
+  const now = new Date();
+  const plan: AccountPlanInfo = {
+    tier: 'lifetime',
+    billingCycle: 'one_time',
+    trialStart: now.toISOString(), // fresh trial start (irrelevant — lifetime)
+    trialEnd: new Date(now.getTime() + 100 * 365 * 24 * 60 * 60 * 1000).toISOString(), // 100 years — effectively never expires
+    planStart: now.toISOString(),
+    planEnd: new Date(now.getTime() + 100 * 365 * 24 * 60 * 60 * 1000).toISOString(), // 100 years — no expiry
+    extraSellers: 0,
+    extraAICredits: 0,
+    status: 'lifetime',
+    lifetimeGrantedAt: now.toISOString(),
+    lifetimeChargedAmount: chargedAmount,
+    lifetimeAICallsPerMonth: aiCallsPerMonth,
+  };
+
+  // Write to the TARGET account's plan key (account-scoped)
+  const targetPlanKey = `po_${targetAccountId}_plan`;
+  try {
+    ls.setItem(targetPlanKey, JSON.stringify(plan));
+  } catch {
+    return null;
+  }
+  return plan;
+}
+
+/**
+ * Check if the CURRENT account has lifetime access.
+ * Used to skip monthly billing checks, trial expiry overlays, etc.
+ */
+export function isLifetimeAccount(): boolean {
+  const plan = getAccountPlan();
+  return plan?.tier === 'lifetime' && plan?.status === 'lifetime';
+}
+
+/**
+ * Get the actual charged amount for the current account's lifetime plan.
+ * Returns the negotiated price the Owner entered (e.g., 100000), NOT the
+ * public 150k list price. Returns null if the account is not lifetime.
+ */
+export function getLifetimeChargedAmount(): number | null {
+  const plan = getAccountPlan();
+  if (plan?.tier !== 'lifetime') return null;
+  return plan.lifetimeChargedAmount ?? null;
+}
+
+// ============================================================
 // TRIAL MANAGEMENT
 // ============================================================
 
@@ -377,6 +539,8 @@ export function getTrialDaysRemaining(): number {
 export function getLicenseDaysRemaining(): number {
   // Dev account — unlimited
   if (isDevAccount(getCurrentAccountId())) return 999;
+  // LIFETIME account — no expiry, return a large number so countdowns never trigger
+  if (isLifetimeAccount()) return 9999;
 
   const plan = getAccountPlan();
   if (!plan || plan.status !== 'active') return 0;
@@ -390,8 +554,10 @@ export function getLicenseDaysRemaining(): number {
 /**
  * Check if license is about to expire (≤2 days remaining).
  * Used to show the dashboard renewal reminder banner.
+ * Lifetime accounts NEVER show this reminder.
  */
 export function isLicenseExpiringSoon(): boolean {
+  if (isLifetimeAccount()) return false;
   const days = getLicenseDaysRemaining();
   return days > 0 && days <= 2;
 }
@@ -399,6 +565,8 @@ export function isLicenseExpiringSoon(): boolean {
 export function isTrialExpired(): boolean {
   // INTERNAL DEV ACCOUNT BYPASS — unlimited free access, no trial/license checks
   if (isDevAccount(getCurrentAccountId())) return false;
+  // LIFETIME account — never expires, never read-only
+  if (isLifetimeAccount()) return false;
 
   const plan = getAccountPlan();
   if (!plan) return false; // No plan = old account, don't block (backward compat)
@@ -475,7 +643,12 @@ export function getAIUsageThisMonth(): AIUsageInfo {
       // ignore
     }
   }
-  const baseLimit = pricingPlan.aiCallsPerMonth;
+  // LIFETIME accounts use the per-account override (lifetimeAICallsPerMonth)
+  // set by the Owner during grant. Falls back to the plan default (500) if
+  // the override is missing.
+  const baseLimit = plan.tier === 'lifetime'
+    ? (plan.lifetimeAICallsPerMonth ?? pricingPlan.aiCallsPerMonth)
+    : pricingPlan.aiCallsPerMonth;
   const totalLimit = baseLimit + plan.extraAICredits;
   const remaining = totalLimit === -1 ? -1 : Math.max(0, totalLimit - used);
   // Reset date = first day of next month

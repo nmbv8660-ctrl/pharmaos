@@ -429,7 +429,8 @@ export type AppRoute =
   | 'inventory-financing'
   | 'reorder-drafts'
   | 'substitute-admin'
-  | 'purchase-orders';
+  | 'purchase-orders'
+  | 'grant-lifetime';
 
 export type UserRole = 'admin' | 'owner' | 'manager' | 'seller';
 

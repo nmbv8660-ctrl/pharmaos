@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import {
   PRICING_PLANS, PricingPlan, PlanTier, BillingCycle,
-  purchasePlan, getAccountPlan, setAccountPlan, initTrial
+  purchasePlan, getAccountPlan, setAccountPlan, initTrial,
+  LIFETIME_PLAN_PUBLIC_PRICE
 } from '@/lib/pharma/pricing';
 
 interface PricingViewProps {
@@ -31,7 +32,7 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
   const currentPlan = showCurrentPlan ? getAccountPlan() : null;
 
   const handleChoose = (tier: PlanTier) => {
-    if (tier === 'enterprise') {
+    if (tier === 'enterprise' || tier === 'lifetime') {
       onContactSales?.();
       return;
     }
@@ -76,7 +77,7 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
       </div>
 
       {/* Pricing cards */}
-      <div className={`grid gap-4 ${compact ? 'md:grid-cols-3' : 'md:grid-cols-3'} items-stretch`}>
+      <div className={`grid gap-4 ${compact ? 'md:grid-cols-2' : 'md:grid-cols-4'} items-stretch`}>
         {PRICING_PLANS.map((plan) => (
           <PricingCard
             key={plan.tier}
@@ -190,6 +191,15 @@ export function PricingView({ onSelectPlan, onContactSales, showCurrentPlan, com
           </tbody>
         </table>
         </div>
+        {!compact && (
+          <div className="text-center mt-4 p-3 bg-amber-500/5 border border-amber-500/20 rounded-lg">
+            <p className="text-xs text-amber-300">
+              <Crown className="h-3 w-3 inline mr-1" />
+              <strong>Lifetime Plan</strong> — Rs. 150,000 (one-time). Sab Enterprise features + unlimited branches/sellers/devices. 
+              <strong> Contact Sales</strong> se hi available hai — online self-purchase nahi.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Zaroori Limitations — collapsible */}
@@ -257,23 +267,34 @@ function PricingCard({
   const price = billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice;
   const priceLabel = plan.tier === 'enterprise'
     ? `Rs. ${price.toLocaleString()}/branch`
+    : plan.tier === 'lifetime'
+    ? `Rs. ${LIFETIME_PLAN_PUBLIC_PRICE.toLocaleString()}`
     : `Rs. ${price.toLocaleString()}`;
-  const period = billingCycle === 'monthly' ? '/month' : '/year';
+  const period = plan.tier === 'lifetime' ? '/lifetime' : billingCycle === 'monthly' ? '/month' : '/year';
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={`relative rounded-xl border-2 p-5 flex flex-col ${
-        plan.popular
+        plan.tier === 'lifetime'
+          ? 'border-amber-500 bg-gradient-to-b from-amber-500/10 to-slate-950/50 shadow-[0_0_30px_rgba(245,158,11,0.15)]'
+          : plan.popular
           ? 'border-brand bg-gradient-to-b from-brand/10 to-slate-950/50 md:scale-105 shadow-[0_0_30px_rgba(2,195,154,0.15)]'
           : 'border-slate-800 bg-slate-950/50'
       }`}
     >
-      {plan.popular && (
+      {plan.popular && plan.tier !== 'lifetime' && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
           <span className="bg-brand text-[#050a15] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide whitespace-nowrap">
             Most Popular
+          </span>
+        </div>
+      )}
+      {plan.tier === 'lifetime' && (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+          <span className="bg-amber-500 text-slate-950 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide whitespace-nowrap">
+            Best Value
           </span>
         </div>
       )}
@@ -291,6 +312,7 @@ function PricingCard({
           {plan.tier === 'starter' && <Sparkles className="h-5 w-5 text-slate-400" />}
           {plan.tier === 'pro' && <Zap className="h-5 w-5 text-brand" />}
           {plan.tier === 'enterprise' && <Building2 className="h-5 w-5 text-purple-400" />}
+          {plan.tier === 'lifetime' && <Crown className="h-5 w-5 text-amber-400" />}
           <h3 className="text-lg font-bold text-slate-100">{plan.name}</h3>
         </div>
         <p className="text-[11px] text-slate-400 leading-snug">{plan.tagline}</p>
@@ -302,13 +324,21 @@ function PricingCard({
           <span className="text-2xl font-bold text-slate-100">{priceLabel}</span>
           <span className="text-xs text-slate-400">{period}</span>
         </div>
-        <p className="text-[10px] text-slate-500 mt-1">
-          Setup: Rs. {plan.setupFee.toLocaleString()} (one-time)
-        </p>
-        {billingCycle === 'yearly' && plan.tier !== 'enterprise' && (
-          <p className="text-[10px] text-emerald-400 mt-0.5">
-            2 mahine free! (Rs. {(plan.monthlyPrice * 12).toLocaleString()} ki jagah Rs. {plan.yearlyPrice.toLocaleString()})
+        {plan.tier === 'lifetime' ? (
+          <p className="text-[10px] text-amber-400/80 mt-1">
+            One-time payment · No recurring fees
           </p>
+        ) : (
+          <>
+            <p className="text-[10px] text-slate-500 mt-1">
+              Setup: Rs. {plan.setupFee.toLocaleString()} (one-time)
+            </p>
+            {billingCycle === 'yearly' && plan.tier !== 'enterprise' && (
+              <p className="text-[10px] text-emerald-400 mt-0.5">
+                2 mahine free! (Rs. {(plan.monthlyPrice * 12).toLocaleString()} ki jagah Rs. {plan.yearlyPrice.toLocaleString()})
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -319,6 +349,8 @@ function PricingCard({
         className={`w-full py-2.5 rounded-lg text-sm font-bold mb-4 transition-all cursor-pointer ${
           isCurrentPlan
             ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            : plan.tier === 'lifetime'
+            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
             : plan.popular
             ? 'glow-btn text-[#050a15]'
             : 'bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700'
@@ -326,7 +358,7 @@ function PricingCard({
       >
         {isCurrentPlan
           ? 'Current Plan'
-          : plan.tier === 'enterprise'
+          : plan.tier === 'enterprise' || plan.tier === 'lifetime'
           ? 'Contact Sales'
           : `Choose ${plan.name}`}
       </button>

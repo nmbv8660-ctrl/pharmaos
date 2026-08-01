@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User, Repeat, Wand2
+  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -31,6 +31,7 @@ import { PricingView } from './views/pricing-view';
 import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
 import { PaymentRequestView } from './views/payment-request-view';
 import { MigrationWizard } from './views/migration-wizard-view';
+import { GrantLifetimeView } from './views/grant-lifetime-view';
 import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
@@ -752,6 +753,12 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       { route: 'substitute-admin' as AppRoute, label: 'Substitute Admin', icon: Repeat },
       // Migration Wizard — Owner only
       { route: 'migration-wizard' as AppRoute, label: 'Migration Wizard', icon: Wand2 },
+      // Grant Lifetime Access — PLATFORM ADMIN ONLY (Owner of the software)
+      // This is hidden from regular store owners, managers, and sellers.
+      // Only Dev John / Platform Admin can grant lifetime access to client stores.
+      ...(isPlatformAdmin(storeAccount?.id || getCurrentAccountId())
+        ? [{ route: 'grant-lifetime' as AppRoute, label: 'Grant Lifetime', icon: Crown }]
+        : []),
     ] : []),
   ];
 
@@ -1203,6 +1210,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'migration-wizard' && currentRole === 'owner' && (
                 <MigrationWizard />
+              )}
+
+              {currentRoute === 'grant-lifetime' && currentRole === 'owner' && storeAccount?.id && isPlatformAdmin(storeAccount.id) && (
+                <GrantLifetimeView />
               )}
 
               {currentRoute === 'expiry-alerts' && (

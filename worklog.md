@@ -9773,3 +9773,56 @@ Stage Summary:
 - Auto-sync mechanism already in place (dbSave + pending queue + online event)
 - No regression in Formulary search (25/25 pass) or offline-capable features
 - Pushed to GitHub — ready for Railway deploy
+
+---
+Task ID: lifetime-pricing-card
+Agent: full-stack-developer
+Task: Add 4th Lifetime plan card to pricing page (visible, Contact Sales button)
+
+Work Log:
+- Read worklog.md and current pricing-view.tsx (394 lines) to understand context
+- Verified backend pricing.ts already exports LIFETIME_PLAN_PUBLIC_PRICE = 150000, 'lifetime' PlanTier, and Lifetime plan entry in PRICING_PLANS
+- Imported LIFETIME_PLAN_PUBLIC_PRICE from '@/lib/pharma/pricing' (added to existing import block)
+- Updated handleChoose() — 'lifetime' tier now triggers onContactSales (same as 'enterprise'), preventing self-purchase
+- Changed pricing cards grid from md:grid-cols-3 to md:grid-cols-4 (and compact md:grid-cols-2) so the 4th card fits cleanly
+- Updated PricingCard price label logic: Lifetime shows `Rs. 150,000` (fixed) and period `/lifetime`; billing cycle toggle no longer affects the Lifetime card
+- Replaced setup fee + 2-mahine-free text for Lifetime with amber "One-time payment · No recurring fees" note
+- Added Crown icon (already imported from lucide-react) for the Lifetime tier in the plan header
+- Added special Lifetime styling: amber-500 border, amber gradient bg, amber glow shadow
+- Added "Best Value" amber badge for Lifetime (Most Popular badge suppressed for lifetime)
+- Updated CTA button: Lifetime shows amber-styled "Contact Sales" button (instead of "Choose Lifetime")
+- Added amber note below the feature comparison table: "Lifetime Plan — Rs. 150,000 (one-time). Sab Enterprise features + unlimited branches/sellers/devices. Contact Sales se hi available hai — online self-purchase nahi."
+- Ran `bun run lint`: 0 errors, 19 warnings (all pre-existing in other files, none in pricing-view.tsx)
+
+Stage Summary:
+- 4th "Lifetime — Rs. 150,000" pricing card now appears on the public pricing page alongside Starter/Pro/Enterprise
+- Card is visually distinct (amber border + glow + Crown icon + "Best Value" badge) so it stands out
+- Price is one-time and unaffected by the monthly/yearly billing toggle
+- CTA button reads "Contact Sales" (no self-purchase); clicking it triggers onContactSales callback (Owner grants lifetime access manually)
+- Feature comparison table preserved as-is; amber informational note appended below table summarizing Lifetime plan
+- Lint clean (0 errors); no regression to existing Starter/Pro/Enterprise cards
+
+---
+Task ID: grant-lifetime-view
+Agent: full-stack-developer
+Task: Create Owner-only Grant Lifetime Access panel view
+
+Work Log:
+- Read worklog.md and reviewed existing pricing.ts (grantLifetimeAccess, LIFETIME_PLAN_PUBLIC_PRICE, AccountPlanInfo), store.ts (getStoreAccounts), security.ts (logAuditEvent signature), and types.ts (StoreAccount interface) for accurate integration.
+- Reviewed existing view components (pricing-view.tsx, store-manager-view.tsx, payment-requests-panel.tsx) to match the project's dark slate theme (bg-slate-950, border-slate-800, immersive-card pattern) and Urdu/Roman-Urdu microcopy conventions.
+- Created src/components/pharma/views/grant-lifetime-view.tsx — a fully self-contained 'use client' Owner-only panel featuring:
+  * Header card with Crown icon, "Owner Only" badge, public-price note (Rs. 150,000) and amber gradient styling.
+  * Form card with 3 fields: store selector dropdown (filters out is_dev_account, is_platform_admin, and accounts that already have lifetime), PKR price input (placeholder "e.g., 100000"), AI monthly limit input (default 500). All inputs use lucide leading icons and amber focus rings.
+  * "Grant Lifetime Access" gradient amber button with Loader2 spinner state. Calls grantLifetimeAccess(selectedAccountId, amount, limit) and logAuditEvent({ actor_id:'owner', actor_name:'Owner', actor_role:'owner', action:'GRANT_LIFETIME_ACCESS', ... }).
+  * Result card: green success state showing store name + account ID + charged amount + AI limit + timestamp, plus the "store permanently unlock / monthly billing rukk gayi" note. Red error state for failures.
+  * "Already Lifetime Stores" section: scans po_{accountId}_plan keys in localStorage for tier==='lifetime' && status==='lifetime' records, renders each with store name, owner, account ID, charged amount, AI limit, granted date, sorted most-recent first. Wrapped in max-h-96 overflow-y-auto custom-scrollbar container. Empty state included. No revoke button (lifetime is permanent).
+  * After a successful grant: refreshes the lifetime list, removes the granted account from the eligible dropdown, and resets the form.
+  * Hydration guard (hydrated flag) prevents SSR/CSR mismatch on localStorage access.
+- Ran `bun run lint` — 0 errors, 19 warnings (all pre-existing in other files; none in the new file).
+
+Stage Summary:
+- File created: /home/z/my-project/src/components/pharma/views/grant-lifetime-view.tsx (~430 lines)
+- Exports: named `GrantLifetimeView` and default export.
+- Lint: 0 errors. New file produces zero warnings/errors.
+- Integration points ready: import { grantLifetimeAccess, LIFETIME_PLAN_PUBLIC_PRICE } from '@/lib/pharma/pricing'; import { getStoreAccounts } from '@/lib/pharma/store'; import { logAuditEvent } from '@/lib/pharma/security'. All symbols verified present in their respective modules.
+- The view is ready to be wired into the app shell's Owner-only route map by a downstream task (route registration was intentionally NOT modified per task scope).
