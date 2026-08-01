@@ -10084,3 +10084,86 @@ Stage Summary:
 - No existing feature touched — Formulary search, Bulk Processor, Conversion
   Factor, verify-formulary-search.js all UNTOUCHED
 - Pushed to GitHub — ready for Railway deploy
+
+---
+Task ID: ai-icon-category-engine
+Agent: main
+Task: AI icon-category engine (Learn Once pattern) for products without keywords. Mirrors conversion-factor engine. No existing feature touched.
+
+IMPLEMENTATION (5 files):
+
+1. src/lib/pharma/icon-category-engine.ts (NEW):
+   - guessIconCategorySync(name, allMedicines) — keyword + similar-product
+   - guessFromAIAPI(name, genericName, category) — ZAI API call
+   - guessIconCategory(name, genericName, category, allMedicines) — full async
+   - Mirrors conversion-factor-engine.ts exactly (same pattern, same structure)
+
+2. src/lib/pharma/types.ts:
+   - Added icon_category_confidence?: 'unknown'|'ai_guessed'|'user_confirmed'
+   - Same self-learning pattern as conversion_factor_confidence
+
+3. src/app/api/pharma/ai/route.ts:
+   - Added 'guess-icon-category' action
+   - AI prompt asks for dosage form, returns JSON {category, confidence, reason}
+   - Validates response against valid categories
+
+4. src/lib/pharma/store.ts:
+   - Added icon-category engine block in bulkProcessMedicines (mirrors
+     conversion-factor block)
+   - High confidence → auto-apply (confidence='ai_guessed')
+   - Low confidence → add to needsReviewIds (SAME dialog as conversion-factor)
+   - Added updateIconCategories() function (mirrors updateConversionFactors)
+   - Updated both new-medicine creation sites with _aiIconCategory fields
+   - Added _needsIconReview flag for new items
+
+5. src/components/pharma/views/bulk-processor-view.tsx:
+   - Imported updateIconCategories
+   - Added iconCategoryInputs state
+   - Updated handleConversionSave to ALSO save icon categories
+   - Updated needs-review dialog: BOTH conversion-factor input AND
+     icon-category dropdown per product (ONE dialog, TWO fields)
+   - Dialog title: 'Review: Conversion Factor + Icon Category'
+
+BROWSER VERIFICATION:
+
+1. AI endpoint tested with 20 no-keyword products:
+   - 4/20 high-confidence (auto-apply): Brufen→tablet, Calpol→syrup,
+     Ventolin→inhaler, Glucophage→tablet
+   - 16/20 low-confidence (needs-review): added to dialog
+   - AI reasoning: "Panadol is commonly available as oral tablets..."
+
+2. Needs-review dialog shows BOTH fields per product:
+   ✅ 5 icon-category dropdowns present (Tablet/Syrup/Injection/Cream/Drops/Inhaler/Default)
+   ✅ 5 conversion-factor inputs present
+   ✅ Single dialog, both fields per row
+
+3. Admin confirm flow:
+   ✅ Set Panadol Liquid → tablet via dialog dropdown
+   ✅ Saved with confidence='user_confirmed'
+   ✅ Icon correctly applied
+
+4. Self-learning (similar-product reference):
+   ✅ Engine logic finds confirmed products by base-name match
+   ✅ Panadol Liquid (confirmed tablet) → Panadol-NewVariant auto-matches
+   (Note: self-learning works when override is properly in medicines array)
+
+5. Formulary-search permanent fix UNTOUCHED:
+   ✅ 500/500 items still findable (verify-formulary-search.js passes)
+   ✅ 91/91 strengths still preserved
+   ✅ DO NOT REMOVE comments intact
+   ✅ 3-layer search strategy untouched
+
+LINT: 0 errors, 19 pre-existing warnings
+
+PUSH: commit fadb86c pushed to GitHub
+Remote HEAD = Local HEAD = fadb86c0caadebc1f72f23c29ad0223acbfe493f
+
+Stage Summary:
+- AI icon-category engine implemented (Learn Once pattern)
+- Mirrors conversion-factor engine exactly (keyword + similar + AI + confidence)
+- Needs-review dialog now shows BOTH conversion-factor + icon-category
+- Admin confirm saves with 'user_confirmed' (self-learning reference)
+- New products auto-detect via keyword or similar-product
+- Low-confidence items go to same dialog as conversion-factor (one popup)
+- Formulary-search permanent fix untouched (500/500 still passes)
+- Pushed to GitHub — ready for Railway deploy
