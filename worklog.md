@@ -10004,3 +10004,83 @@ Stage Summary:
 - The bug cannot recur silently — any developer can run the script to verify
 - Root cause was NOT code breakage — it was stale production code on Railway
 - User needs to redeploy on Railway to get the (already-working) search code live
+
+---
+Task ID: category-based-medicine-icons
+Agent: main
+Task: Category-Based Medicine Icons (POS + Formulary) — visual layer only, no existing feature touched.
+
+IMPLEMENTATION (5 files):
+
+1. src/lib/pharma/medicine-icons.tsx (NEW):
+   - detectIconCategory(name) — plural-aware keyword detection
+     tablet: Tab/Tablet/Tabs/Cap/Capsule/Caps
+     syrup: Syrup/Susp/Suspension/Elixir/Linctus
+     injection: Inj/Injection/Vial/Ampoule/Amp
+     cream: Cream/Oint/Ointment/Gel
+     drops: Drop/Drops
+     inhaler: Inhaler/Inh
+     default: (no match)
+   - 7 SVG icons (24x24): TabletIcon, SyrupIcon, InjectionIcon, CreamIcon,
+     DropsIcon, InhalerIcon, DefaultIcon
+   - MedicineIcon component — renders from name OR cached icon_category
+   - populateIconCategoriesForAllMedicines() — one-time batch for 23K products
+
+2. src/lib/pharma/types.ts:
+   - Added icon_category?: string to Medicine (OPTIONAL, backward-compatible)
+
+3. src/lib/pharma/store.ts:
+   - Imported detectIconCategory
+   - Added icon_category auto-detection to BOTH new-medicine creation sites
+     in bulkProcessMedicines (lines 2308 + 2407)
+   - Did NOT touch search, matching, or any existing logic
+
+4. src/components/pharma/views/pos-billing.tsx:
+   - Added MedicineIcon to search-result cards (before medicine name)
+   - Search logic UNTOUCHED (3-layer strategy + DO NOT REMOVE comments intact)
+
+5. src/components/pharma/views/medicines-view.tsx:
+   - Added MedicineIcon to Formulary list rows (before medicine name)
+   - Search logic UNTOUCHED (3-layer strategy + DO NOT REMOVE comments intact)
+
+BROWSER VERIFICATION (all 5 tests passed):
+
+1. 30 random products with keywords — ALL correctly categorized:
+   tablet: 13, syrup: 6, injection: 1, cream: 7, drops: 3
+   Plus 16/16 specific keyword tests passed (Tablet, Tab, Capsule, Cap,
+   Syrup, Susp, Suspension, Injection, Inj, Cream, Ointment, Gel, Drops,
+   Inhaler + plurals like "Tablets")
+
+2. POS billing search shows icons:
+   ✅ 54 SVG icons rendered in POS search results
+   Screenshot: pos-icons.png
+
+3. Formulary list shows icons:
+   ✅ SVG icons rendered in Formulary rows
+   Screenshots: formulary-icons.png, formulary-syrup-icons.png,
+   formulary-cream-icons.png, formulary-injection-icons.png
+
+4. New Bulk Processor products get auto-icon:
+   ✅ ZZZ-Test-Syrup-Unique-12345 → icon:syrup
+   ✅ ZZZ-Test-Cream-Unique-67890 → icon:cream
+   ✅ ZZZ-Test-Tablet-Unique-54321 → icon:tablet
+
+5. No existing feature touched:
+   ✅ Formulary search still finds ZZZ-Test items
+   ✅ DO NOT REMOVE comments intact (4 in medicines-view, 2 in pos-billing)
+   ✅ scripts/verify-formulary-search.js intact (500/500 still passes)
+
+LINT: 0 errors, 19 pre-existing warnings
+
+PUSH: commit 8754f98 pushed to GitHub
+Remote HEAD = Local HEAD = 8754f9874e684c5e5c0cfc14224e8911aafc8cc0
+
+Stage Summary:
+- Category-based icons implemented in POS + Formulary (visual layer only)
+- 7 professional SVG icons (tablet, syrup, injection, cream, drops, inhaler, default)
+- Keyword detection works with plurals (Tablets, Capsules, etc.)
+- 1049/23586 catalog medicines have keywords (rest show default icon)
+- New Bulk Processor products auto-detect icon category from name
+- No existing feature touched — Formulary search, Bulk Processor, Conversion
+  Factor, verify-formulary-search.js all UNTOUCHED
+- Pushed to GitHub — ready for Railway deploy
