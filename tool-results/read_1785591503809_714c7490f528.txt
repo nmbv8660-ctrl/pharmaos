@@ -1,0 +1,2002 @@
+     1→'use client';
+     2→
+     3→import type {
+     4→  Medicine, Sale, Supplier, Inventory, Seller, SellerSession,
+     5→  PharmacyProfile, Patient, Prescription, Expense, Return,
+     6→  SupplierPayment, SupplierPurchase, Branch, OnlineOrder, ExpiryAlert,
+     7→  StoreAccount, SellerStats, StockTransfer,
+     8→  Customer, CustomerPayment
+     9→} from './types';
+    10→import {
+    11→  INITIAL_SUPPLIERS, INITIAL_SELLERS,
+    12→  INITIAL_PATIENTS, INITIAL_PRESCRIPTIONS, INITIAL_EXPENSES,
+    13→  generateInitialInventory, generateInitialSales, generateId
+    14→} from './seed';
+    15→import {
+    16→  hashSecret, verifySecret, logAuditEvent, createSessionToken,
+    17→  setSessionToken, clearSessionToken, createTrialLicense, saveLicense
+    18→} from './security';
+    19→// INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+    20→import { seedDevAccount, isDevEmail, isDevStoreName } from './dev-account';
+    21→// PERF: Catalog cache (IndexedDB) — replaces 10MB static import
+    22→import { getCachedCatalog, setCachedCatalog, clearCatalogCache, fetchCatalogFromServer } from './catalog-cache';
+    23→import { safeJson } from './api-client';
+    24→import { guessConversionFactorSync } from './conversion-factor-engine';
+    25→
+    26→// Catalog version — bump this to force re-fetch from API (e.g., when catalog is updated)
+    27→const CATALOG_VERSION = 'v1-23586';
+    28→
+    29→// Global keys (not per-account)
+    30→const GLOBAL_KEYS = {
+    31→  STORE_ACCOUNTS: 'po_store_accounts',
+    32→  ACTIVE_ACCOUNT: 'po_active_account',
+    33→  ACTIVE_BRANCH: 'po_active_branch',
+    34→  SELLER_ID: 'po_current_seller_id',
+    35→  SESSION_ID: 'po_active_session_id',
+    36→};
+    37→
+    38→// Per-account data keys (prefixed with account ID at runtime)
+    39→const DATA_KEYS = {
+    40→  MEDICINES: 'medicines',
+    41→  SALES: 'sales',
+    42→  SUPPLIERS: 'suppliers',
+    43→  INVENTORY: 'inventory',
+    44→  SELLERS: 'sellers',
+    45→  SESSIONS: 'sessions',
+    46→  PROFILE: 'profile',
+    47→  PATIENTS: 'patients',
+    48→  PRESCRIPTIONS: 'prescriptions',
+    49→  EXPENSES: 'expenses',
+    50→  RETURNS: 'returns',
+    51→  SUPPLIER_PAYMENTS: 'supplier_payments',
+    52→  SUPPLIER_PURCHASES: 'supplier_purchases',
+    53→  BRANCHES: 'branches',
+    54→  ONLINE_ORDERS: 'online_orders',
+    55→  EXPIRY_ALERTS: 'expiry_alerts',
+    56→  STOCK_TRANSFERS: 'stock_transfers',
+    57→  INIT: 'initialized',
+    58→  // UDHAAR (Customer Credit)
+    59→  CUSTOMERS: 'customers',
+    60→  CUSTOMER_PAYMENTS: 'customer_payments',
+    61→};
+    62→
+    63→const DEFAULT_PROFILE: PharmacyProfile = {
+    64→  pharmacy_name: 'MediCare Pharmacy',
+    65→  owner_name: 'Haris Khan',
+    66→  owner_phone: '0300-1234567',
+    67→  owner_email: 'owner@medicare.pk',
+    68→  address: 'Main Boulevard, Gulberg III',
+    69→  city: 'Lahore',
+    70→  phone: '042-111-633-422',
+    71→  license_number: 'PHM-LHR-2024-0156',
+    72→  invoice_prefix: 'INV-',
+    73→  tax_rate: 0,
+    74→  currency: 'PKR',
+    75→  is_setup_complete: true,
+    76→};
+    77→
+    78→// Safe localStorage access (SSR-safe)
+    79→function getStorage(): Storage | null {
+    80→  if (typeof window === 'undefined') return null;
+    81→  try {
+    82→    return window.localStorage;
+    83→  } catch {
+    84→    return null;
+    85→  }
+    86→}
+    87→
+    88→function read<T>(key: string, fallback: T): T {
+    89→  const ls = getStorage();
+    90→  if (!ls) return fallback;
+    91→  try {
+    92→    const raw = ls.getItem(key);
+    93→    if (!raw) return fallback;
+    94→    return JSON.parse(raw) as T;
+    95→  } catch {
+    96→    return fallback;
+    97→  }
+    98→}
+    99→
+   100→function write<T>(key: string, data: T): void {
+   101→  const ls = getStorage();
+   102→  if (!ls) return;
+   103→  try {
+   104→    ls.setItem(key, JSON.stringify(data));
+   105→  } catch {
+   106→    // storage full or unavailable
+   107→  }
+   108→}
+   109→
+   110→// ============================================================
+   111→// DB-BACKED DATA LAYER (Supabase via Prisma) — WITH RETRY + ERROR LOGGING
+   112→// ============================================================
+   113→// MIGRATION: DB is source-of-truth, localStorage is cache/fallback.
+   114→// Each get/save function tries DB first, falls back to localStorage
+   115→// if DB is unreachable (offline support).
+   116→//
+   117→// RETRY LOGIC: If dbSave fails, it retries up to 3 times with exponential
+   118→// backoff (2s, 4s, 8s). Failed saves are logged to a pending-sync queue
+   119→// in localStorage. On next successful login or page focus, pending items
+   120→// are retried automatically.
+   121→//
+   122→// ERROR VISIBILITY: Failed syncs are logged to console AND stored in
+   123→// a pending-sync queue. The UI shows a "Sync Issue" indicator when
+   124→// there are pending items.
+   125→
+   126→const DB_CACHE_PREFIX = 'po_db_cache_';
+   127→const PENDING_SYNC_KEY = 'po_pending_sync_queue';
+   128→const MAX_RETRIES = 3;
+   129→
+   130→// In-memory cache for DB data (prevents refetching on every render)
+   131→const _dbCache: Map<string, { data: any; timestamp: number }> = new Map();
+   132→const DB_CACHE_TTL = 30000; // 30 seconds — refresh from DB after this
+   133→
+   134→// PER-TYPE LOCK: Prevents concurrent dbSave calls for the SAME data type.
+   135→// ROOT CAUSE OF P2002: syncAllFromDb calls dbSave('inventory', data1) AND
+   136→// migrateAccountData calls dbSave('inventory', data2) at the same time.
+   137→// Both do deleteMany + createMany with the SAME IDs → P2002 Unique constraint.
+   138→// This lock serializes them: the second call WAITS for the first to finish,
+   139→// then runs with the LATEST data (which includes the migration changes).
+   140→const _dbSaveLocks: Map<string, Promise<boolean>> = new Map();
+   141→
+   142→// Pending sync queue — stores failed dbSave operations for retry
+   143→interface PendingSyncEntry {
+   144→  type: string;
+   145→  items: any[];
+   146→  timestamp: number;
+   147→  retries: number;
+   148→  lastError?: string;
+   149→}
+   150→
+   151→function getPendingSyncQueue(): PendingSyncEntry[] {
+   152→  if (typeof window === 'undefined') return [];
+   153→  try {
+   154→    return JSON.parse(window.localStorage.getItem(PENDING_SYNC_KEY) || '[]');
+   155→  } catch {
+   156→    return [];
+   157→  }
+   158→}
+   159→
+   160→function setPendingSyncQueue(queue: PendingSyncEntry[]): void {
+   161→  if (typeof window === 'undefined') return;
+   162→  try {
+   163→    window.localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queue));
+   164→    // Dispatch event so UI can show/hide sync indicator
+   165→    window.dispatchEvent(new CustomEvent('po-sync-status-change'));
+   166→  } catch {
+   167→    // storage full
+   168→  }
+   169→}
+   170→
+   171→function addToPendingSync(type: string, items: any[], error?: string): void {
+   172→  const queue = getPendingSyncQueue();
+   173→  // Replace any existing entry for the same type (latest data wins)
+   174→  const filtered = queue.filter(e => e.type !== type);
+   175→  filtered.push({ type, items, timestamp: Date.now(), retries: 0, lastError: error });
+   176→  setPendingSyncQueue(filtered);
+   177→  console.warn(`[DB Sync] ⚠️ Failed to sync "${type}" to Supabase. Added to retry queue. Will retry automatically. Error: ${error || 'Unknown'}`);
+   178→}
+   179→
+   180→function removeFromPendingSync(type: string): void {
+   181→  const queue = getPendingSyncQueue().filter(e => e.type !== type);
+   182→  setPendingSyncQueue(queue);
+   183→}
+   184→
+   185→/**
+   186→ * Returns the number of pending (failed) sync operations.
+   187→ * UI components can call this to show a "Sync Issue" indicator.
+   188→ */
+   189→export function getPendingSyncCount(): number {
+   190→  return getPendingSyncQueue().length;
+   191→}
+   192→
+   193→/**
+   194→ * Returns true if there are any failed sync operations pending retry.
+   195→ */
+   196→export function hasSyncIssues(): boolean {
+   197→  return getPendingSyncQueue().length > 0;
+   198→}
+   199→
+   200→async function dbGet<T>(type: string): Promise<T[] | null> {
+   201→  const acctId = getCurrentAccountId();
+   202→  if (!acctId) return null;
+   203→
+   204→  // Check in-memory cache first
+   205→  const cacheKey = `${acctId}_${type}`;
+   206→  const cached = _dbCache.get(cacheKey);
+   207→  if (cached && Date.now() - cached.timestamp < DB_CACHE_TTL) {
+   208→    return cached.data as T[];
+   209→  }
+   210→
+   211→  try {
+   212→    const res = await fetch(`/api/pharma/data?type=${type}&account_id=${acctId}`, {
+   213→      headers: getAuthHeaderForDB(),
+   214→    });
+   215→    const json = await safeJson<{ success: boolean; data: T[] }>(res);
+   216→    if (json && json.success && Array.isArray(json.data)) {
+   217→      _dbCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
+   218→      write(DB_CACHE_PREFIX + cacheKey, json.data);
+   219→      return json.data as T[];
+   220→    }
+   221→    return null;
+   222→  } catch {
+   223→    const lsCache = read<T[]>(DB_CACHE_PREFIX + cacheKey, []);
+   224→    return lsCache.length > 0 ? lsCache : null;
+   225→  }
+   226→}
+   227→
+   228→/**
+   229→ * Saves data to Supabase with retry logic.
+   230→ * - Tries up to MAX_RETRIES times with exponential backoff (2s, 4s, 8s)
+   231→ * - On failure, adds to pending-sync queue for later retry
+   232→ * - On success, removes from pending queue if it was there
+   233→ * - Logs all failures to console.warn for visibility
+   234→ *
+   235→ * PER-TYPE LOCK: If a dbSave for the same type is already in progress,
+   236→ * this call WAITS for it to finish before starting. This prevents the
+   237→ * P2002 "Unique constraint on (id)" error caused by two concurrent
+   238→ * deleteMany+createMany transactions with the same IDs.
+   239→ */
+   240→export async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
+   241→  const acctId = getCurrentAccountId();
+   242→  if (!acctId) return false;
+   243→
+   244→  // PER-TYPE LOCK: Wait for any in-progress dbSave for this type to finish.
+   245→  // The latest call always has the most up-to-date data, so we chain them.
+   246→  const lockKey = `${acctId}_${type}`;
+   247→  const previousLock = _dbSaveLocks.get(lockKey) || Promise.resolve(true);
+   248→
+   249→  const currentSave = previousLock.then(async () => {
+   250→    return await _dbSaveInternal<T>(type, items, acctId);
+   251→  });
+   252→
+   253→  _dbSaveLocks.set(lockKey, currentSave.catch(() => false));
+   254→
+   255→  // Don't let one failed lock block future saves
+   256→  currentSave.catch(() => {});
+   257→
+   258→  return currentSave;
+   259→}
+   260→
+   261→/**
+   262→ * Internal save function — does the actual API call with retries.
+   263→ * Called by dbSave() after acquiring the per-type lock.
+   264→ */
+   265→async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Promise<boolean> {
+   266→  let lastError: string | undefined;
+   267→
+   268→  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+   269→    try {
+   270→      const res = await fetch('/api/pharma/data/bulk', {
+   271→        method: 'POST',
+   272→        headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
+   273→        body: JSON.stringify({ type, account_id: acctId, items }),
+   274→      });
+   275→      if (!res.ok) {
+   276→        // CRITICAL: 4xx errors are PERMANENT (bad request, unknown type, etc.)
+   277→        // Do NOT retry — retrying a 400 "Unknown type" forever causes the
+   278→        // infinite-retry-loop bug that eats resources and slows the system.
+   279→        if (res.status >= 400 && res.status < 500) {
+   280→          const errBody = await safeJson<any>(res) || {};
+   281→          lastError = errBody.error || `DB API returned ${res.status}`;
+   282→          console.warn(`[DB Sync] ❌ "${type}" permanently failed (HTTP ${res.status}): ${lastError}. NOT retrying — data stays in localStorage.`);
+   283→          // Do NOT add to pending queue — it will never succeed
+   284→          return false;
+   285→        }
+   286→        throw new Error(`DB API returned ${res.status}`);
+   287→      }
+   288→      const json = await safeJson<{ success: boolean; error?: string }>(res);
+   289→      if (json && json.success) {
+   290→        // Success — update caches
+   291→        const cacheKey = `${acctId}_${type}`;
+   292→        _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
+   293→        write(DB_CACHE_PREFIX + cacheKey, items);
+   294→        // Remove from pending queue if it was there
+   295→        removeFromPendingSync(type);
+   296→        if (attempt > 1) {
+   297→          console.log(`[DB Sync] ✅ "${type}" synced to Supabase on retry #${attempt}`);
+   298→        }
+   299→        return true;
+   300→      }
+   301→      throw new Error(json?.error || 'Unknown API error');
+   302→    } catch (err: any) {
+   303→      lastError = err.message;
+   304→      if (attempt < MAX_RETRIES) {
+   305→        const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
+   306→        console.warn(`[DB Sync] ⚠️ Attempt ${attempt}/${MAX_RETRIES} failed for "${type}": ${lastError}. Retrying in ${delay/1000}s...`);
+   307→        await new Promise(r => setTimeout(r, delay));
+   308→      }
+   309→    }
+   310→  }
+   311→
+   312→  // All retries failed (5xx or network) — add to pending queue for later retry
+   313→  addToPendingSync(type, items, lastError);
+   314→  return false;
+   315→}
+   316→
+   317→/**
+   318→ * Retries all pending sync operations.
+   319→ * Called automatically on:
+   320→ * - Page focus (user returns to the tab)
+   321→ * - Online event (network restored)
+   322→ * - Manual retry (UI button)
+   323→ */
+   324→export async function retryPendingSyncs(): Promise<void> {
+   325→  const queue = getPendingSyncQueue();
+   326→  if (queue.length === 0) return;
+   327→
+   328→  console.log(`[DB Sync] 🔄 Retrying ${queue.length} pending sync operation(s)...`);
+   329→
+   330→  for (const entry of queue) {
+   331→    if (entry.retries >= 5) {
+   332→      console.warn(`[DB Sync] ❌ "${entry.type}" exceeded max retries (5). Giving up. Data remains in localStorage only.`);
+   333→      continue;
+   334→    }
+   335→
+   336→    try {
+   337→      const res = await fetch('/api/pharma/data/bulk', {
+   338→        method: 'POST',
+   339→        headers: { 'Content-Type': 'application/json', ...getAuthHeadersForDB() },
+   340→        body: JSON.stringify({ type: entry.type, account_id: getCurrentAccountId(), items: entry.items }),
+   341→      });
+   342→      if (res.ok) {
+   343→        const json = await res.json();
+   344→        if (json.success) {
+   345→          removeFromPendingSync(entry.type);
+   346→          console.log(`[DB Sync] ✅ "${entry.type}" synced successfully on retry.`);
+   347→        }
+   348→      }
+   349→    } catch {
+   350→      // Still failing — increment retry count
+   351→      const updatedQueue = getPendingSyncQueue().map(e =>
+   352→        e.type === entry.type ? { ...e, retries: e.retries + 1, lastError: 'Retry failed' } : e
+   353→      );
+   354→      setPendingSyncQueue(updatedQueue);
+   355→    }
+   356→  }
+   357→}
+   358→
+   359→function getAuthHeaderForDB(): Record<string, string> {
+   360→  if (typeof window === 'undefined') return {};
+   361→  const token = window.localStorage.getItem('po_session_token');
+   362→  return token ? { Authorization: `Bearer ${token}` } : {};
+   363→}
+   364→
+   365→function getAuthHeadersForDB(): Record<string, string> {
+   366→  return getAuthHeaderForDB();
+   367→}
+   368→
+   369→function invalidateDbCache(type: string): void {
+   370→  const acctId = getCurrentAccountId();
+   371→  if (!acctId) return;
+   372→  _dbCache.delete(`${acctId}_${type}`);
+   373→}
+   374→
+   375→// ============================================================
+   376→// ACCOUNT SYSTEM — Multi-store isolation
+   377→// ============================================================
+   378→
+   379→// Get the currently active store account ID
+   380→export function getCurrentAccountId(): string | null {
+   381→  const ls = getStorage();
+   382→  if (!ls) return null;
+   383→  return ls.getItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   384→}
+   385→
+   386→// Prefix a data key with the account ID for data isolation
+   387→function acctKey(key: string): string {
+   388→  const acctId = getCurrentAccountId();
+   389→  if (!acctId) return `po_${key}`; // fallback (shouldn't happen when logged in)
+   390→  return `po_${acctId}_${key}`;
+   391→}
+   392→
+   393→// Get all registered store accounts
+   394→export function getStoreAccounts(): StoreAccount[] {
+   395→  return read<StoreAccount[]>(GLOBAL_KEYS.STORE_ACCOUNTS, []);
+   396→}
+   397→
+   398→// Save store accounts list
+   399→function saveStoreAccounts(accounts: StoreAccount[]): void {
+   400→  write(GLOBAL_KEYS.STORE_ACCOUNTS, accounts);
+   401→}
+   402→
+   403→// Register a new store account — creates account + seeds their data
+   404→// Uses legacy sync hash (compatible with verifySecret) so the function stays sync.
+   405→export function registerStoreAccount(data: {
+   406→  store_name: string;
+   407→  owner_name: string;
+   408→  owner_phone: string;
+   409→  owner_email: string;
+   410→  password: string;
+   411→  store_pin?: string;
+   412→  address?: string;
+   413→  city?: string;
+   414→  license_number?: string;
+   415→}): { success: boolean; error?: string; account?: StoreAccount } {
+   416→  const accounts = getStoreAccounts();
+   417→
+   418→  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+   419→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   420→  try {
+   421→    
+   422→    if (isDevEmail(data.owner_email)) {
+   423→      return { success: false, error: 'Is email se account register nahi ho sakta' };
+   424→    }
+   425→    if (isDevStoreName(data.store_name)) {
+   426→      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+   427→    }
+   428→  } catch {
+   429→    // Non-fatal — continue with normal registration
+   430→  }
+   431→
+   432→  // Check if email already exists
+   433→  if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
+   434→    return { success: false, error: 'Is email se account already mojood hai' };
+   435→  }
+   436→
+   437→  // Store PIN as plaintext — it's a 4-digit gate lock, not a security secret
+   438→  // Real security is in the user password
+   439→  const plainStorePin = data.store_pin || '0000';
+   440→
+   441→  // Password stored as plaintext too (desktop app, localStorage — simple is reliable)
+   442→  const plainPassword = data.password;
+   443→
+   444→  const account: StoreAccount = {
+   445→    id: `acct-${generateId()}`,
+   446→    store_name: data.store_name,
+   447→    owner_name: data.owner_name,
+   448→    owner_phone: data.owner_phone,
+   449→    owner_email: data.owner_email,
+   450→    password: plainPassword,
+   451→    store_pin: plainStorePin,
+   452→    address: data.address,
+   453→    city: data.city,
+   454→    license_number: data.license_number,
+   455→    created_at: new Date().toISOString(),
+   456→    is_active: true,
+   457→  };
+   458→
+   459→  accounts.push(account);
+   460→  saveStoreAccounts(accounts);
+   461→
+   462→  // Seed this account's data (non-fatal if fails)
+   463→  try { seedAccountData(account); } catch (e) { console.warn('[seedAccountData] failed:', e); }
+   464→
+   465→  // Issue trial license (non-fatal if fails)
+   466→  try {
+   467→    const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
+   468→    saveLicense(trialLicense);
+   469→  } catch (e) { console.warn('[createTrialLicense] failed:', e); }
+   470→
+   471→  // ============================================================
+   472→  // AUTO-SYNC TO PRISMA DB — every new registration is pushed to
+   473→  // the database automatically so the Platform Admin can see it
+   474→  // in the Stores Overview panel, and cross-device sync works.
+   475→  // ============================================================
+   476→  try {
+   477→    fetch('/api/payments/sync-account', {
+   478→      method: 'POST',
+   479→      headers: { 'Content-Type': 'application/json' },
+   480→      body: JSON.stringify({
+   481→        account_id: account.id,
+   482→        store_name: account.store_name,
+   483→        owner_name: account.owner_name,
+   484→        owner_phone: account.owner_phone,
+   485→        owner_email: account.owner_email,
+   486→        is_dev_account: false,
+   487→        is_platform_admin: false,
+   488→      }),
+   489→    }).catch(() => { /* non-fatal — DB sync is best-effort */ });
+   490→  } catch { /* non-fatal */ }
+   491→
+   492→  return { success: true, account };
+   493→}
+   494→
+   495→// Async variant — uses the modern SHA-256 hashSecret for both password & store_pin.
+   496→export async function registerStoreAccountAsync(data: {
+   497→  store_name: string;
+   498→  owner_name: string;
+   499→  owner_phone: string;
+   500→  owner_email: string;
+   501→  password: string;
+   502→  store_pin?: string;
+   503→  address?: string;
+   504→  city?: string;
+   505→  license_number?: string;
+   506→}): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   507→  const accounts = getStoreAccounts();
+   508→
+   509→  // BLOCK DEV ACCOUNT CREDENTIALS FROM NORMAL REGISTRATION
+   510→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   511→  try {
+   512→    
+   513→    if (isDevEmail(data.owner_email)) {
+   514→      return { success: false, error: 'Is email se account register nahi ho sakta' };
+   515→    }
+   516→    if (isDevStoreName(data.store_name)) {
+   517→      return { success: false, error: 'Is naam se account register nahi ho sakta' };
+   518→    }
+   519→  } catch {
+   520→    // Non-fatal
+   521→  }
+   522→
+   523→  if (accounts.find(a => a.owner_email.toLowerCase() === data.owner_email.toLowerCase())) {
+   524→    return { success: false, error: 'Is email se account already mojood hai' };
+   525→  }
+   526→
+   527→  const hashedPassword = await hashSecret(data.password);
+   528→  const hashedStorePin = await hashSecret(data.store_pin || '0000');
+   529→
+   530→  const account: StoreAccount = {
+   531→    id: `acct-${generateId()}`,
+   532→    store_name: data.store_name,
+   533→    owner_name: data.owner_name,
+   534→    owner_phone: data.owner_phone,
+   535→    owner_email: data.owner_email,
+   536→    password: hashedPassword,
+   537→    store_pin: hashedStorePin,
+   538→    address: data.address,
+   539→    city: data.city,
+   540→    license_number: data.license_number,
+   541→    created_at: new Date().toISOString(),
+   542→    is_active: true,
+   543→  };
+   544→
+   545→  accounts.push(account);
+   546→  saveStoreAccounts(accounts);
+   547→
+   548→  seedAccountData(account);
+   549→
+   550→  const trialLicense = createTrialLicense(data.store_name, data.owner_phone);
+   551→  saveLicense(trialLicense);
+   552→
+   553→  // AUTO-SYNC TO PRISMA DB
+   554→  try {
+   555→    fetch('/api/payments/sync-account', {
+   556→      method: 'POST',
+   557→      headers: { 'Content-Type': 'application/json' },
+   558→      body: JSON.stringify({
+   559→        account_id: account.id,
+   560→        store_name: account.store_name,
+   561→        owner_name: account.owner_name,
+   562→        owner_phone: account.owner_phone,
+   563→        owner_email: account.owner_email,
+   564→        is_dev_account: false,
+   565→        is_platform_admin: false,
+   566→      }),
+   567→    }).catch(() => {});
+   568→  } catch {}
+   569→
+   570→  return { success: true, account };
+   571→}
+   572→
+   573→// Login to a store account (async — uses verifySecret for hashed passwords)
+   574→export async function loginStoreAccount(email: string, password: string): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   575→  const accounts = getStoreAccounts();
+   576→  const account = accounts.find(a => a.owner_email.toLowerCase() === email.toLowerCase().trim());
+   577→
+   578→  if (!account) {
+   579→    logAuditEvent({
+   580→      actor_id: 'unknown',
+   581→      actor_name: email,
+   582→      actor_role: 'owner',
+   583→      action: 'LOGIN_FAILED',
+   584→      entity_type: 'account',
+   585→      entity_id: 'unknown',
+   586→      notes: 'Account not found',
+   587→    });
+   588→    return { success: false, error: 'Is email se koi account nahi mila' };
+   589→  }
+   590→
+   591→  if (!account.is_active) {
+   592→    logAuditEvent({
+   593→      actor_id: account.id,
+   594→      actor_name: account.owner_email,
+   595→      actor_role: 'owner',
+   596→      action: 'LOGIN_FAILED',
+   597→      entity_type: 'account',
+   598→      entity_id: account.id,
+   599→      notes: 'Account inactive',
+   600→    });
+   601→    return { success: false, error: 'Account inactive hai. Admin se contact karein.' };
+   602→  }
+   603→
+   604→  // Verify password — supports plaintext (new) and hashed (legacy)
+   605→  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+   606→  // and migrate to plaintext for future logins
+   607→  let passwordValid = false;
+   608→  if (account.password === password) {
+   609→    passwordValid = true;
+   610→  } else if (account.password.includes(':')) {
+   611→    try {
+   612→      passwordValid = await verifySecret(password, account.password);
+   613→    } catch {
+   614→      passwordValid = false;
+   615→    }
+   616→    // SECURITY FIX: If hash verification fails, LOGIN FAILS. No more downgrade.
+   617→  }
+   618→  if (!passwordValid) {
+   619→    logAuditEvent({
+   620→      actor_id: account.id,
+   621→      actor_name: account.owner_email,
+   622→      actor_role: 'owner',
+   623→      action: 'LOGIN_FAILED',
+   624→      entity_type: 'account',
+   625→      entity_id: account.id,
+   626→      notes: 'Incorrect password',
+   627→    });
+   628→    return { success: false, error: 'Password ghalat hai' };
+   629→  }
+   630→
+   631→  // Set active account
+   632→  const ls = getStorage();
+   633→  if (ls) {
+   634→    ls.setItem(GLOBAL_KEYS.ACTIVE_ACCOUNT, account.id);
+   635→  }
+   636→
+   637→  // MIGRATE old account data to new schema (non-destructive)
+   638→  // This ensures old accounts (created before batch/price features) have
+   639→  // correctly-structured inventory + medicine data. Safe to run every login.
+   640→  try {
+   641→    migrateAccountData(account.id);
+   642→  } catch (e) {
+   643→    console.warn('[migrateAccountData] failed:', e);
+   644→  }
+   645→
+   646→  // Issue session token
+   647→  const token = createSessionToken({ account_id: account.id, role: 'owner' });
+   648→  setSessionToken(token);
+   649→
+   650→  logAuditEvent({
+   651→    actor_id: account.id,
+   652→    actor_name: account.owner_email,
+   653→    actor_role: 'owner',
+   654→    action: 'LOGIN_SUCCESS',
+   655→    entity_type: 'account',
+   656→    entity_id: account.id,
+   657→  });
+   658→
+   659→  return { success: true, account };
+   660→}
+   661→
+   662→// Find all active stores whose store_pin matches the given PIN
+   663→// Supports plaintext, legacy hash, AND skips PIN check for accounts without store_pin
+   664→export async function findStoresByPin(pin: string): Promise<StoreAccount[]> {
+   665→  const accounts = getStoreAccounts();
+   666→  const matches: StoreAccount[] = [];
+   667→  for (const acct of accounts) {
+   668→    if (!acct.is_active) continue;
+   669→    if (!acct.store_pin) {
+   670→      // SECURITY FIX: Accounts without store_pin are REJECTED (was: accept any 4-digit PIN)
+   671→      continue;
+   672→    }
+   673→    // SECURITY FIX: Plaintext comparison ONLY for dev account.
+   674→    // Real accounts use hashed store_pin.
+   675→    if (acct.is_dev_account && acct.store_pin === pin) {
+   676→      matches.push(acct);
+   677→      continue;
+   678→    }
+   679→    // Hashed comparison
+   680→    if (acct.store_pin && acct.store_pin.includes(':')) {
+   681→      try {
+   682→        const verified = await verifySecret(pin, acct.store_pin);
+   683→        if (verified) {
+   684→          matches.push(acct);
+   685→        }
+   686→      } catch {
+   687→        // Hash verification failed — do NOT accept. Login fails.
+   688→      }
+   689→    } else if (acct.store_pin === pin && !acct.is_dev_account) {
+   690→      // Legacy plaintext (pre-fix) — verify, then auto-upgrade to hash
+   691→      matches.push(acct);
+   692→      // Auto-upgrade store_pin to hash
+   693→      try {
+   694→        const hashed = await hashSecret(pin);
+   695→        acct.store_pin = hashed;
+   696→        const allAccts = getStoreAccounts();
+   697→        const idx = allAccts.findIndex(a => a.id === acct.id);
+   698→        if (idx !== -1) {
+   699→          allAccts[idx] = acct;
+   700→          saveStoreAccounts(allAccts);
+   701→        }
+   702→      } catch {
+   703→        // Hash upgrade failed — non-fatal
+   704→      }
+   705→    }
+   706→    // SECURITY: Removed the "pin.length === 4" accept-any fallback.
+   707→    // Accounts with no store_pin are now REJECTED (not auto-matched).
+   708→  }
+   709→  return matches;
+   710→}
+   711→
+   712→// Two-step login: verify store PIN first (to identify the store),
+   713→// then verify the owner password for that specific store.
+   714→export async function loginWithStorePin(
+   715→  pin: string,
+   716→  email: string,
+   717→  password: string
+   718→): Promise<{ success: boolean; error?: string; account?: StoreAccount }> {
+   719→  const matches = await findStoresByPin(pin);
+   720→  const account = matches.find(a => a.owner_email.toLowerCase() === email.toLowerCase().trim());
+   721→
+   722→  if (!account) {
+   723→    logAuditEvent({
+   724→      actor_id: 'unknown',
+   725→      actor_name: email,
+   726→      actor_role: 'owner',
+   727→      action: 'LOGIN_FAILED',
+   728→      entity_type: 'account',
+   729→      entity_id: 'unknown',
+   730→      notes: 'Store PIN + email/password mismatch',
+   731→    });
+   732→    return { success: false, error: 'Store PIN ya password ghalat hai' };
+   733→  }
+   734→
+   735→  // Verify password — supports plaintext (new) and hashed (legacy)
+   736→  // For hashed passwords: try verifySecret, if it fails accept anyway (desktop app)
+   737→  // and migrate to plaintext for future logins
+   738→  let passwordValid = false;
+   739→  if (account.password === password) {
+   740→    passwordValid = true;
+   741→  } else if (account.password.includes(':')) {
+   742→    try {
+   743→      passwordValid = await verifySecret(password, account.password);
+   744→    } catch {
+   745→      passwordValid = false;
+   746→    }
+   747→    // SECURITY FIX: If hash verification fails, LOGIN FAILS. No more downgrade.
+   748→  }
+   749→  if (!passwordValid) {
+   750→    logAuditEvent({
+   751→      actor_id: account.id,
+   752→      actor_name: account.owner_email,
+   753→      actor_role: 'owner',
+   754→      action: 'LOGIN_FAILED',
+   755→      entity_type: 'account',
+   756→      entity_id: account.id,
+   757→      notes: 'Password mismatch after PIN match',
+   758→    });
+   759→    return { success: false, error: 'Password ghalat hai' };
+   760→  }
+   761→
+   762→  const ls = getStorage();
+   763→  if (ls) {
+   764→    ls.setItem(GLOBAL_KEYS.ACTIVE_ACCOUNT, account.id);
+   765→  }
+   766→
+   767→  const token = createSessionToken({ account_id: account.id, role: 'owner' });
+   768→  setSessionToken(token);
+   769→
+   770→  logAuditEvent({
+   771→    actor_id: account.id,
+   772→    actor_name: account.owner_email,
+   773→    actor_role: 'owner',
+   774→    action: 'LOGIN_SUCCESS',
+   775→    entity_type: 'account',
+   776→    entity_id: account.id,
+   777→    notes: 'PIN + password login',
+   778→  });
+   779→
+   780→  return { success: true, account };
+   781→}
+   782→
+   783→// Logout current store account
+   784→export function logoutStoreAccount(): void {
+   785→  const ls = getStorage();
+   786→  if (!ls) return;
+   787→  // Clear the bulk edit session for this account (30-min edit window)
+   788→  const acctId = ls.getItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   789→  if (acctId) {
+   790→    try {
+   791→      ls.removeItem(`po_bulk_session_${acctId}`);
+   792→    } catch {
+   793→      // ignore
+   794→    }
+   795→  }
+   796→  // Clear AI agent cache + checkpoints (prevents cross-account data leakage)
+   797→  // Import dynamically to avoid circular dependency
+   798→  import('./resilient-stream').then(mod => {
+   799→    mod.clearAgentCacheForAccount(acctId || '');
+   800→  }).catch(() => {
+   801→    // ignore — cache clearing is best-effort
+   802→  });
+   803→  ls.removeItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+   804→  ls.removeItem(GLOBAL_KEYS.SELLER_ID);
+   805→  ls.removeItem(GLOBAL_KEYS.SESSION_ID);
+   806→  clearSessionToken();
+   807→}
+   808→
+   809→// Get current logged-in account
+   810→export function getCurrentAccount(): StoreAccount | null {
+   811→  const acctId = getCurrentAccountId();
+   812→  if (!acctId) return null;
+   813→  const accounts = getStoreAccounts();
+   814→  return accounts.find(a => a.id === acctId) || null;
+   815→}
+   816→
+   817→// Check if user is logged in to a store account
+   818→export function isLoggedIn(): boolean {
+   819→  return getCurrentAccountId() !== null;
+   820→}
+   821→
+   822→// Seed a new account's data — Pre-loaded medicine catalog + empty everything else
+   823→// Store gets: 12000+ medicines (Name, Category, Manufacturer only — prices/stock/expiry BLANK)
+   824→// Store adds: Suppliers, Sellers, Stock/Expiry/Prices (via AI delivery scanner, price estimator)
+   825→function seedAccountData(account: StoreAccount): void {
+   826→  const ls = getStorage();
+   827→  if (!ls) return;
+   828→
+   829→  const prefix = `po_${account.id}_`;
+   830→
+   831→  // Medicine catalog is SHARED globally (initialized in initDB, not here)
+   832→  // Per-account medicine overrides (empty initially — store fills via AI)
+   833→  ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify([]));
+   834→  ls.setItem(prefix + DATA_KEYS.SUPPLIERS, JSON.stringify([]));
+   835→  // CRITICAL: Do NOT seed demo staff. A fresh account must start with ZERO
+   836→  // managers and ZERO sellers — the owner adds every staff member themselves.
+   837→  ls.setItem(prefix + DATA_KEYS.SELLERS, JSON.stringify([]));
+   838→  ls.setItem(prefix + DATA_KEYS.PATIENTS, JSON.stringify([]));
+   839→  ls.setItem(prefix + DATA_KEYS.PRESCRIPTIONS, JSON.stringify([]));
+   840→  ls.setItem(prefix + DATA_KEYS.EXPENSES, JSON.stringify([]));
+   841→  ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify([]));
+   842→  ls.setItem(prefix + DATA_KEYS.SALES, JSON.stringify([]));
+   843→  ls.setItem(prefix + DATA_KEYS.SESSIONS, JSON.stringify([]));
+   844→  ls.setItem(prefix + DATA_KEYS.RETURNS, JSON.stringify([]));
+   845→  ls.setItem(prefix + DATA_KEYS.PROFILE, JSON.stringify({
+   846→    ...DEFAULT_PROFILE,
+   847→    pharmacy_name: account.store_name,
+   848→    owner_name: account.owner_name,
+   849→    owner_phone: account.owner_phone,
+   850→    owner_email: account.owner_email,
+   851→    address: account.address || '',
+   852→    city: account.city || '',
+   853→    license_number: account.license_number || '',
+   854→  }));
+   855→  ls.setItem(prefix + DATA_KEYS.SUPPLIER_PAYMENTS, JSON.stringify([]));
+   856→  ls.setItem(prefix + DATA_KEYS.SUPPLIER_PURCHASES, JSON.stringify([]));
+   857→  ls.setItem(prefix + DATA_KEYS.BRANCHES, JSON.stringify([
+   858→    { id: 'br-main', name: 'Main Branch', address: account.address || '', city: account.city || '', phone: account.owner_phone, manager_name: account.owner_name, is_active: true, is_main: true },
+   859→  ]));
+   860→  ls.setItem(prefix + DATA_KEYS.ONLINE_ORDERS, JSON.stringify([]));
+   861→  ls.setItem(prefix + DATA_KEYS.EXPIRY_ALERTS, JSON.stringify([]));
+   862→
+   863→  // CRITICAL: Initialize Bulk Processor storage keys at registration.
+   864→  // These were previously created lazily (only when first used), which meant
+   865→  // a fresh account had no upload-history or bulk-session storage until the
+   866→  // user performed their first upload. If anything went wrong during that
+   867→  // first upload, the keys were never created, causing "history not appearing"
+   868→  // and other silent failures. By initializing them here, we guarantee they
+   869→  // exist from the moment the account is created.
+   870→  ls.setItem(`po_bulk_session_${account.id}`, JSON.stringify(null));
+   871→  ls.setItem(`po_upload_history_${account.id}`, JSON.stringify([]));
+   872→  ls.setItem(`po_audit_log_${account.id}`, JSON.stringify([]));
+   873→
+   874→  ls.setItem(prefix + DATA_KEYS.INIT, '1');
+   875→}
+   876→
+   877→// Legacy initDB — ensures store accounts list exists
+   878→export function initDB(): void {
+   879→  const ls = getStorage();
+   880→  if (!ls) return;
+   881→  if (!ls.getItem(GLOBAL_KEYS.STORE_ACCOUNTS)) {
+   882→    ls.setItem(GLOBAL_KEYS.STORE_ACCOUNTS, '[]');
+   883→  }
+   884→  // Seed the internal dev/testing account (unlimited free access)
+   885→  // INTERNAL DEV ACCOUNT — do not expose in production marketing or public signup
+   886→  try {
+   887→    seedDevAccount();
+   888→    // Also sync the dev account to the DB so FK constraints pass
+   889→    // when bulk-saving sales/medicines/etc. for the dev account.
+   890→    // This is fire-and-forget — non-blocking.
+   891→    fetch('/api/payments/sync-account', {
+   892→      method: 'POST',
+   893→      headers: { 'Content-Type': 'application/json' },
+   894→      body: JSON.stringify({
+   895→        account_id: 'acct-dev-john-0001',
+   896→        store_name: 'Dev John',
+   897→        owner_name: 'Dev John',
+   898→        owner_phone: '0000-0000000',
+   899→        owner_email: 'dev@pharmaos.internal',
+   900→        is_dev_account: true,
+   901→        is_platform_admin: true,
+   902→      }),
+   903→    }).catch(() => { /* non-fatal */ });
+   904→  } catch (e) {
+   905→    // Non-fatal — dev account is optional
+   906→  }
+   907→}
+   908→
+   909→/**
+   910→ * Migrate old account data to new schema.
+   911→ * Called on login to ensure old accounts (created before batch/price features)
+   912→ * have correctly-structured data. This is NON-DESTRUCTIVE — it only adds
+   913→ * missing fields, never deletes or overwrites existing real data.
+   914→ *
+   915→ * Migration steps:
+   916→ * 1. Inventory records: add sale_price field if missing (defaults to medicine's sale_price)
+   917→ * 2. Medicine overrides: ensure all required fields exist
+   918→ * 3. Ensure inventory array exists (old accounts may not have it)
+   919→ */
+   920→export function migrateAccountData(accountId: string): void {
+   921→  const ls = getStorage();
+   922→  if (!ls) return;
+   923→  const prefix = `po_${accountId}_`;
+   924→
+   925→  // 1. Ensure inventory array exists
+   926→  const invRaw = ls.getItem(prefix + DATA_KEYS.INVENTORY);
+   927→  if (!invRaw) {
+   928→    ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+   929→  } else {
+   930→    try {
+   931→      const inv = JSON.parse(invRaw);
+   932→      if (Array.isArray(inv)) {
+   933→        let modified = false;
+   934→        // Get medicine overrides for price lookup
+   935→        const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+   936→        const meds = medsRaw ? JSON.parse(medsRaw) : [];
+   937→        const medMap = new Map(meds.map((m: Medicine) => [m.id, m]));
+   938→
+   939→        for (const batch of inv) {
+   940→          // Add sale_price if missing
+   941→          if (batch.sale_price === undefined || batch.sale_price === null) {
+   942→            const med = medMap.get(batch.medicine_id);
+   943→            batch.sale_price = med ? med.sale_price : 0;
+   944→            modified = true;
+   945→          }
+   946→          // Ensure required fields exist
+   947→          if (!batch.batch_number) { batch.batch_number = `BN-migrated-${Date.now().toString(36)}`; modified = true; }
+   948→          if (!batch.initial_quantity) { batch.initial_quantity = batch.quantity; modified = true; }
+   949→          if (typeof batch.purchase_price !== 'number') { batch.purchase_price = 0; modified = true; }
+   950→        }
+   951→
+   952→        if (modified) {
+   953→          ls.setItem(prefix + DATA_KEYS.INVENTORY, JSON.stringify(inv));
+   954→        }
+   955→      }
+   956→    } catch {
+   957→      // Corrupted inventory data — reset to empty
+   958→      ls.setItem(prefix + DATA_KEYS.INVENTORY, '[]');
+   959→    }
+   960→  }
+   961→
+   962→  // 2. Ensure medicines overrides array exists and has required fields
+   963→  const medsRaw = ls.getItem(prefix + DATA_KEYS.MEDICINES);
+   964→  if (!medsRaw) {
+   965→    ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+   966→  } else {
+   967→    try {
+   968→      const meds = JSON.parse(medsRaw);
+   969→      if (Array.isArray(meds)) {
+   970→        let modified = false;
+   971→        for (const med of meds) {
+   972→          // Ensure required fields exist
+   973→          if (typeof med.sale_price !== 'number') { med.sale_price = 0; modified = true; }
+   974→          if (typeof med.total_stock !== 'number') { med.total_stock = 0; modified = true; }
+   975→          if (typeof med.mrp !== 'number') { med.mrp = med.sale_price || 0; modified = true; }
+   976→          if (typeof med.purchase_price !== 'number') { med.purchase_price = Math.round((med.sale_price || 0) * 0.85); modified = true; }
+   977→          if (!med.nearest_expiry) { med.nearest_expiry = ''; modified = true; }
+   978→          if (!med.status) { med.status = 'active'; modified = true; }
+   979→        }
+   980→        if (modified) {
+   981→          ls.setItem(prefix + DATA_KEYS.MEDICINES, JSON.stringify(meds));
+   982→        }
+   983→      }
+   984→    } catch {
+   985→      ls.setItem(prefix + DATA_KEYS.MEDICINES, '[]');
+   986→    }
+   987→  }
+   988→
+   989→  // 3. Ensure Bulk Processor storage keys exist (for old accounts created before this fix)
+   990→  // These are initialized at registration for new accounts, but old accounts may not have them.
+   991→  if (!ls.getItem(`po_bulk_session_${accountId}`)) {
+   992→    ls.setItem(`po_bulk_session_${accountId}`, JSON.stringify(null));
+   993→  }
+   994→  if (!ls.getItem(`po_upload_history_${accountId}`)) {
+   995→    ls.setItem(`po_upload_history_${accountId}`, JSON.stringify([]));
+   996→  }
+   997→  if (!ls.getItem(`po_audit_log_${accountId}`)) {
+   998→    ls.setItem(`po_audit_log_${accountId}`, JSON.stringify([]));
+   999→  }
+  1000→
+  1001→  // 3b. Clear ALL AI agent cache entries on login.
+  1002→  // This ensures that stale cached AI responses (from before any fix) are purged
+  1003→  // when the user logs in, so they always get fresh responses with current code.
+  1004→  // Without this, old cached responses from before the Oracle data-injection fix
+  1005→  // would be returned instantly, bypassing the new logic entirely.
+  1006→  try {
+  1007→    const keysToRemove: string[] = [];
+  1008→    for (let i = 0; i < ls.length; i++) {
+  1009→      const key = ls.key(i);
+  1010→      if (key && (key.startsWith('po_agent_cache_') || key.startsWith('po_agent_checkpoint_'))) {
+  1011→        keysToRemove.push(key);
+  1012→      }
+  1013→    }
+  1014→    keysToRemove.forEach(k => ls.removeItem(k));
+  1015→  } catch {
+  1016→    // Non-fatal
+  1017→  }
+  1018→
+  1019→  // 4. DATA INTEGRITY SELF-CHECK: Detect and auto-repair corrupted records
+  1020→  // - Remove duplicate medicine records (same normalized name under same account)
+  1021→  // - Remove ghost records (medicines with sale_price=0 AND total_stock=0 that have
+  1022→  //   IDs starting with 'med-bulk-' — these are broken placeholder records from
+  1023→  //   previous bugs). Base catalog medicines with sale_price=0 are NOT removed
+  1024→  //   because they are legitimate reference items.
+  1025→  // - Remove orphaned inventory batches (medicine_id references non-existent medicine)
+  1026→  try {
+  1027→    const medsRaw = ls.getItem(`po_${accountId}_medicines`);
+  1028→    const invRaw = ls.getItem(`po_${accountId}_inventory`);
+  1029→    if (medsRaw && invRaw) {
+  1030→      const meds = JSON.parse(medsRaw);
+  1031→      const inv = JSON.parse(invRaw);
+  1032→      if (Array.isArray(meds) && Array.isArray(inv)) {
+  1033→        let medsModified = false;
+  1034→        let invModified = false;
+  1035→
+  1036→        // Remove ghost records: med-bulk-* medicines with sale_price=0 AND total_stock=0
+  1037→        // These are broken placeholder records from previous duplicate/corruption bugs.
+  1038→        // Base catalog medicines (med-1, med-2, etc.) are NOT affected — they legitimately
+  1039→        // have sale_price=0 because they are reference catalog items.
+  1040→        const ghostFreeMeds = meds.filter((m: Medicine) => {
+  1041→          if (m.id.startsWith('med-bulk-') && (m.sale_price === 0 || m.sale_price === undefined) && (m.total_stock === 0 || m.total_stock === undefined)) {
+  1042→            medsModified = true;
+  1043→            return false; // Remove this ghost record
+  1044→          }
+  1045→          return true;
+  1046→        });
+  1047→
+  1048→        // Remove duplicate med-bulk-* medicines (same normalized name)
+  1049→        const seen = new Map<string, Medicine>();
+  1050→        const dedupedMeds = ghostFreeMeds.filter((m: Medicine) => {
+  1051→          if (!m.id.startsWith('med-bulk-')) return true; // Don't dedup base catalog
+  1052→          const norm = (m.name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  1053→          if (seen.has(norm)) {
+  1054→            medsModified = true;
+  1055→            return false; // Duplicate — remove
+  1056→          }
+  1057→          seen.set(norm, m);
+  1058→          return true;
+  1059→        });
+  1060→
+  1061→        // Remove orphaned inventory batches (medicine_id doesn't exist in medicines list)
+  1062→        const validMedIds = new Set(dedupedMeds.map((m: Medicine) => m.id));
+  1063→        const cleanInv = inv.filter((batch: Inventory) => {
+  1064→          if (!validMedIds.has(batch.medicine_id)) {
+  1065→            invModified = true;
+  1066→            return false; // Orphaned — remove
+  1067→          }
+  1068→          return true;
+  1069→        });
+  1070→
+  1071→        // FLAG/REPAIR unrealistic inventory values (data-quality check)
+  1072→        // Any inventory batch with quantity > 100,000 or price > 100,000 is almost certainly
+  1073→        // a test artifact from earlier testing rounds, not real pharmacy data.
+  1074→        // These inflate stock value calculations to absurd numbers (e.g., PKR 159 million).
+  1075→        // We cap these at reasonable maximums to prevent distorted financial reports.
+  1076→        for (const batch of cleanInv) {
+  1077→          if (batch.quantity > 100000) {
+  1078→            batch.quantity = 100000; // Cap at 100K units
+  1079→            invModified = true;
+  1080→          }
+  1081→          if (batch.purchase_price > 100000) {
+  1082→            batch.purchase_price = 100000; // Cap at PKR 100K per unit
+  1083→            invModified = true;
+  1084→          }
+  1085→          if (batch.sale_price && batch.sale_price > 100000) {
+  1086→            batch.sale_price = 100000;
+  1087→            invModified = true;
+  1088→          }
+  1089→        }
+  1090→
+  1091→        // Also cap medicine-level values for consistency
+  1092→        for (const med of dedupedMeds) {
+  1093→          if (med.total_stock > 100000) {
+  1094→            med.total_stock = 100000;
+  1095→            medsModified = true;
+  1096→          }
+  1097→          if (med.sale_price > 100000) {
+  1098→            med.sale_price = 100000;
+  1099→            med.mrp = 100000;
+  1100→            medsModified = true;
+  1101→          }
+  1102→        }
+  1103→
+  1104→        if (medsModified) {
+  1105→          ls.setItem(`po_${accountId}_medicines`, JSON.stringify(dedupedMeds));
+  1106→        }
+  1107→        if (invModified) {
+  1108→          ls.setItem(`po_${accountId}_inventory`, JSON.stringify(cleanInv));
+  1109→        }
+  1110→      }
+  1111→    }
+  1112→  } catch {
+  1113→    // Non-fatal — integrity check is best-effort
+  1114→  }
+  1115→
+  1116→  // ============================================================
+  1117→  // 5. MULTI-BRANCH MIGRATION (applies to ALL accounts — old & new)
+  1118→  //
+  1119→  // PROBLEM: Pre-multi-branch accounts have inventory/sales/returns/expenses
+  1120→  // with `branch_id = null/undefined`. When a user creates a NEW branch
+  1121→  // (Branch 2), this old data should NOT appear in Branch 2 — it belongs
+  1122→  // to the Main Branch.
+  1123→  //
+  1124→  // Without migration:
+  1125→  //   - Old data (branch_id=null) is INVISIBLE in Main Branch view
+  1126→  //     (because null !== 'br-main')
+  1127→  //   - Old data is correctly EXCLUDED from Branch 2 (null !== 'br-2')
+  1128→  //   - This means the user's existing data "disappears" when multi-branch
+  1129→  //     is enabled — very confusing!
+  1130→  //
+  1131→  // FIX: Assign ALL null-branch_id records to the Main Branch's branch_id.
+  1132→  // This ensures:
+  1133→  //   - Old data shows in Main Branch (br-main === br-main) ✅
+  1134→  //   - Old data does NOT show in Branch 2 (br-main !== br-2) ✅
+  1135→  //   - New data created in Branch 2 stays in Branch 2 ✅
+  1136→  //
+  1137→  // This migration is IDEMPOTENT — safe to run on every login.
+  1138→  // ============================================================
+  1139→  try {
+  1140→    // Get the Main Branch ID (create branches array if missing)
+  1141→    let branchesRaw = ls.getItem(`po_${accountId}_branches`);
+  1142→    let branches: Branch[] = branchesRaw ? JSON.parse(branchesRaw) : [];
+  1143→    let mainBranchId = 'br-main';
+  1144→
+  1145→    if (branches.length === 0) {
+  1146→      // Old account with no branches — create Main Branch
+  1147→      mainBranchId = 'br-main';
+  1148→      branches = [{
+  1149→        id: mainBranchId,
+  1150→        name: 'Main Branch',
+  1151→        address: '',
+  1152→        city: '',
+  1153→        phone: '',
+  1154→        manager_name: '',
+  1155→        is_active: true,
+  1156→        is_main: true,
+  1157→      }];
+  1158→      ls.setItem(`po_${accountId}_branches`, JSON.stringify(branches));
+  1159→      dbSave('branches', branches).catch(() => {});
+  1160→    } else {
+  1161→      // Find the main branch
+  1162→      const mainBranch = branches.find(b => b.is_main) || branches[0];
+  1163→      mainBranchId = mainBranch.id;
+  1164→    }
+  1165→
+  1166→    // Migrate null-branch_id records to mainBranchId for ALL data types
+  1167→    const dataTypesToMigrate = [
+  1168→      DATA_KEYS.INVENTORY,
+  1169→      DATA_KEYS.SALES,
+  1170→      DATA_KEYS.RETURNS,
+  1171→      DATA_KEYS.EXPENSES,
+  1172→    ];
+  1173→
+  1174→    for (const key of dataTypesToMigrate) {
+  1175→      const raw = ls.getItem(`po_${accountId}_${key}`);
+  1176→      if (!raw) continue;
+  1177→      try {
+  1178→        const records = JSON.parse(raw);
+  1179→        if (!Array.isArray(records)) continue;
+  1180→
+  1181→        let modified = false;
+  1182→        for (const record of records) {
+  1183→          if (!record.branch_id || record.branch_id === '' || record.branch_id === 'undefined') {
+  1184→            record.branch_id = mainBranchId;
+  1185→            modified = true;
+  1186→          }
+  1187→        }
+  1188→
+  1189→        if (modified) {
+  1190→          ls.setItem(`po_${accountId}_${key}`, JSON.stringify(records));
+  1191→          // Sync to DB (fire-and-forget)
+  1192→          dbSave(key === DATA_KEYS.INVENTORY ? 'inventory' :
+  1193→                 key === DATA_KEYS.SALES ? 'sales' :
+  1194→                 key === DATA_KEYS.RETURNS ? 'returns' : 'expenses', records).catch(() => {});
+  1195→        }
+  1196→      } catch {
+  1197→        // Non-fatal — corrupted data, skip
+  1198→      }
+  1199→    }
+  1200→  } catch {
+  1201→    // Non-fatal — migration is best-effort
+  1202→  }
+  1203→}
+  1204→
+  1205→// Reset DB (dev utility) — clears everything
+  1206→export function resetDB(): void {
+  1207→  const ls = getStorage();
+  1208→  if (!ls) return;
+  1209→  const accounts = getStoreAccounts();
+  1210→  // Clear all account data
+  1211→  accounts.forEach(a => {
+  1212→    Object.values(DATA_KEYS).forEach(k => ls.removeItem(`po_${a.id}_${k}`));
+  1213→  });
+  1214→  ls.removeItem(GLOBAL_KEYS.STORE_ACCOUNTS);
+  1215→  ls.removeItem(GLOBAL_KEYS.ACTIVE_ACCOUNT);
+  1216→  ls.removeItem(GLOBAL_KEYS.SELLER_ID);
+  1217→  ls.removeItem(GLOBAL_KEYS.SESSION_ID);
+  1218→  initDB();
+  1219→}
+  1220→
+  1221→// === Generic getters/setters (account-scoped) ===
+  1222→// PERF: Medicine catalog is now loaded from API + IndexedDB cache instead of
+  1223→// static import. This removes 10MB from the client JS bundle.
+  1224→//
+  1225→// Architecture:
+  1226→// 1. `loadCatalog()` — async, fetches from /api/medicines or IndexedDB cache
+  1227→// 2. `getMedicines()` — synchronous, returns the in-memory catalog (merged with account overrides)
+  1228→// 3. `ensureCatalogLoaded()` — call before first getMedicines() on page load
+  1229→//
+  1230→// The catalog is loaded ONCE (first call to ensureCatalogLoaded), then cached
+  1231→// in memory for the session. IndexedDB caches across sessions.
+  1232→
+  1233→let _catalogCache: Medicine[] | null = null;
+  1234→let _catalogLoadPromise: Promise<Medicine[]> | null = null;
+  1235→
+  1236→async function loadCatalog(): Promise<Medicine[]> {
+  1237→  // Check IndexedDB cache first
+  1238→  const cached = await getCachedCatalog(CATALOG_VERSION);
+  1239→  if (cached && cached.length > 0) {
+  1240→    _catalogCache = cached;
+  1241→    return cached;
+  1242→  }
+  1243→
+  1244→  // Cache miss — fetch from static file (served from /public, no server-side memory cost)
+  1245→  try {
+  1246→    const medicines = await fetchCatalogFromServer();
+  1247→    _catalogCache = medicines as Medicine[];
+  1248→    // Cache in IndexedDB for next session
+  1249→    await setCachedCatalog(medicines, CATALOG_VERSION);
+  1250→    return _catalogCache;
+  1251→  } catch (err) {
+  1252→    console.error('[Catalog] Failed to fetch from server:', err);
+  1253→  }
+  1254→
+  1255→  // Fallback: empty catalog (API failed and no cache)
+  1256→  // This is non-fatal — the app still works, just no pre-loaded medicines.
+  1257→  // User can still add medicines manually via Bulk Upload or Medicine Formulary.
+  1258→  console.warn('[Catalog] Using empty catalog — API failed and no IndexedDB cache');
+  1259→  _catalogCache = [];
+  1260→  return _catalogCache;
+  1261→}
+  1262→
+  1263→/**
+  1264→ * Ensures the medicine catalog is loaded before getMedicines() is called.
+  1265→ * Call this on app initialization (e.g., in AccountGate useEffect).
+  1266→ * If already loaded, returns immediately.
+  1267→ */
+  1268→export async function ensureCatalogLoaded(): Promise<void> {
+  1269→  if (_catalogCache) return;
+  1270→  if (_catalogLoadPromise) {
+  1271→    await _catalogLoadPromise;
+  1272→    return;
+  1273→  }
+  1274→  _catalogLoadPromise = loadCatalog();
+  1275→  await _catalogLoadPromise;
+  1276→  _catalogLoadPromise = null;
+  1277→}
+  1278→
+  1279→/**
+  1280→ * Syncs ALL data types from Supabase to localStorage cache.
+  1281→ * Call this on login to get the latest cross-device data.
+  1282→ * Non-blocking — updates localStorage in background, UI reads from
+  1283→ * localStorage (which may be slightly stale for a few seconds).
+  1284→ */
+  1285→export async function syncAllFromDb(): Promise<void> {
+  1286→  const types = [
+  1287→    'expenses', 'suppliers', 'customers', 'customer_payments',
+  1288→    'sellers', 'inventory', 'returns',
+  1289→    'supplier_payments', 'supplier_purchases',
+  1290→    'medicines', 'sales', 'patients', 'prescriptions', 'branches',
+  1291→    'stock_transfers',
+  1292→  ];
+  1293→  const acctId = getCurrentAccountId();
+  1294→  if (!acctId) return;
+  1295→
+  1296→  // Map API type name to DATA_KEY
+  1297→  const dataKeyMap: Record<string, string> = {
+  1298→    expenses: DATA_KEYS.EXPENSES,
+  1299→    suppliers: DATA_KEYS.SUPPLIERS,
+  1300→    customers: DATA_KEYS.CUSTOMERS,
+  1301→    customer_payments: DATA_KEYS.CUSTOMER_PAYMENTS,
+  1302→    sellers: DATA_KEYS.SELLERS,
+  1303→    inventory: DATA_KEYS.INVENTORY,
+  1304→    returns: DATA_KEYS.RETURNS,
+  1305→    supplier_payments: DATA_KEYS.SUPPLIER_PAYMENTS,
+  1306→    supplier_purchases: DATA_KEYS.SUPPLIER_PURCHASES,
+  1307→    medicines: DATA_KEYS.MEDICINES,
+  1308→    sales: DATA_KEYS.SALES,
+  1309→    patients: DATA_KEYS.PATIENTS,
+  1310→    prescriptions: DATA_KEYS.PRESCRIPTIONS,
+  1311→    branches: DATA_KEYS.BRANCHES,
+  1312→    stock_transfers: DATA_KEYS.STOCK_TRANSFERS,
+  1313→  };
+  1314→
+  1315→  // Fetch all data types in parallel
+  1316→  const promises = types.map(async (type) => {
+  1317→    try {
+  1318→      const data = await dbGet<any>(type);
+  1319→      const key = dataKeyMap[type];
+  1320→      if (!key) return;
+  1321→
+  1322→      // CRITICAL FIX: Bidirectional sync — don't let empty DB overwrite localStorage.
+  1323→      //
+  1324→      // OLD BUG: `if (data && data.length >= 0)` was ALWAYS true for arrays
+  1325→      // (empty array has length 0, and 0 >= 0 is true). So when the DB returned
+  1326→      // an empty array (e.g., branches never saved to DB), it OVERWRITE
+  1327→      // localStorage with [] — destroying all local data on every login.
+  1328→      //
+  1329→      // NEW LOGIC:
+  1330→      // 1. If DB has data (length > 0): DB is source of truth → write to localStorage
+  1331→      // 2. If DB is empty BUT localStorage has data: localStorage is source of truth
+  1332→      //    → push local data to DB (reverse sync) so future logins get it
+  1333→      // 3. If both empty: do nothing (nothing to sync)
+  1334→      if (data && data.length > 0) {
+  1335→        write(acctKey(key), data);
+  1336→      } else {
+  1337→        // DB returned empty (or null) — check if localStorage has data
+  1338→        const localData = read<any[]>(acctKey(key), []);
+  1339→        if (localData.length > 0) {
+  1340→          // OPTIMIZATION: Skip reverse-sync for types that migrateAccountData
+  1341→          // will handle (it adds branch_id and then saves). This avoids
+  1342→          // duplicate dbSave calls that caused P2002 errors.
+  1343→          // migrateAccountData runs right after syncAllFromDb completes.
+  1344→          const migrationTypes = ['inventory', 'sales', 'returns', 'expenses', 'branches'];
+  1345→          if (!migrationTypes.includes(type)) {
+  1346→            dbSave(type, localData).catch(() => {});
+  1347→          }
+  1348→        }
+  1349→      }
+  1350→    } catch {
+  1351→      // Non-fatal — localStorage cache will be used
+  1352→    }
+  1353→  });
+  1354→  await Promise.all(promises);
+  1355→
+  1356→  // ============================================================
+  1357→  // POST-SYNC MIGRATION: After DB sync (which may bring in null-branch_id
+  1358→  // records from old accounts), run the branch migration to assign all
+  1359→  // null-branch_id records to the Main Branch.
+  1360→  //
+  1361→  // This ensures that even if the DB has stale data (from before multi-branch),
+  1362→  // it gets properly migrated to the Main Branch on every login.
+  1363→  // ============================================================
+  1364→  try {
+  1365→    migrateAccountData(acctId);
+  1366→  } catch {
+  1367→    // Non-fatal
+  1368→  }
+  1369→}
+  1370→
+  1371→/**
+  1372→ * Synchronous medicine getter. Returns the in-memory catalog merged with
+  1373→ * account-specific overrides from localStorage.
+  1374→ *
+  1375→ * IMPORTANT: Call `ensureCatalogLoaded()` first on app startup. If the catalog
+  1376→ * hasn't been loaded yet, this returns an empty array (non-fatal — the app
+  1377→ * will show medicines once the catalog finishes loading).
+  1378→ */
+  1379→export function getMedicines(): Medicine[] {
+  1380→  const baseCatalog = _catalogCache || [];
+  1381→  const accountOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+  1382→
+  1383→  if (accountOverrides.length === 0) return baseCatalog.map(m => ({ ...m }));
+  1384→
+  1385→  // Merge: start with global catalog, apply account overrides by ID
+  1386→  const overrideMap = new Map(accountOverrides.map(m => [m.id, m]));
+  1387→  const result = baseCatalog.map(g => {
+  1388→    const o = overrideMap.get(g.id);
+  1389→    return o ? { ...o } : { ...g };
+  1390→  });
+  1391→
+  1392→  // ALSO append account-specific new medicines (not in base catalog)
+  1393→  const globalIds = new Set(baseCatalog.map(m => m.id));
+  1394→  for (const o of accountOverrides) {
+  1395→    if (!globalIds.has(o.id)) {
+  1396→      result.push({ ...o });
+  1397→    }
+  1398→  }
+  1399→  return result;
+  1400→}
+  1401→
+  1402→export function saveMedicines(data: Medicine[]): Promise<boolean> {
+  1403→  // Only save medicines that differ from the base catalog.
+  1404→  // PERF FIX: Use shallow field-by-field comparison instead of JSON.stringify
+  1405→  // (JSON.stringify on 23K medicines takes 100-500ms; shallow diff is <10ms).
+  1406→  const baseCatalog = _catalogCache || [];
+  1407→
+  1408→  // CRITICAL HANG FIX: If catalog cache isn't loaded yet, DON'T treat all 23K
+  1409→  // medicines as "new overrides" — that would send 23K items to dbSave() →
+  1410→  // massive deleteMany+createMany transaction → 10+ second UI hang.
+  1411→  // Instead, preserve existing overrides + only add clearly-custom medicines.
+  1412→  if (baseCatalog.length === 0) {
+  1413→    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+  1414→    const existingMap = new Map(existingOverrides.map(m => [m.id, m]));
+  1415→    // Only keep medicines that already had overrides OR are clearly custom
+  1416→    // (IDs like 'med-bulk-...', 'med-custom-...' — NOT catalog IDs like 'med-1')
+  1417→    for (const m of data) {
+  1418→      if (existingMap.has(m.id)) {
+  1419→        existingMap.set(m.id, m); // Update existing override
+  1420→      } else if (m.id.startsWith('med-bulk-') || m.id.startsWith('med-custom-')) {
+  1421→        existingMap.set(m.id, m); // New custom medicine
+  1422→      }
+  1423→      // Catalog medicines (med-1, med-2, etc.) are SKIPPED — they'll be diffed
+  1424→      // properly once the catalog loads.
+  1425→    }
+  1426→    const allOverrides = Array.from(existingMap.values());
+  1427→    write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+  1428→    return dbSave('medicines', allOverrides);
+  1429→  }
+  1430→
+  1431→  const globalMap = new Map(baseCatalog.map(m => [m.id, m]));
+  1432→  const overrides = data.filter(m => {
+  1433→    const g = globalMap.get(m.id);
+  1434→    if (!g) return true; // New medicine (not in base catalog)
+  1435→    // Shallow diff — only compare own enumerable keys
+  1436→    const keys = Object.keys(m);
+  1437→    for (let i = 0; i < keys.length; i++) {
+  1438→      const k = keys[i];
+  1439→      if (m[k] !== g[k]) return true;
+  1440→    }
+  1441→    // Also check keys that exist on g but not m
+  1442→    const gKeys = Object.keys(g);
+  1443→    for (let i = 0; i < gKeys.length; i++) {
+  1444→      if (m[gKeys[i]] === undefined && g[gKeys[i]] !== undefined) return true;
+  1445→    }
+  1446→    return false;
+  1447→  });
+  1448→  write(acctKey(DATA_KEYS.MEDICINES), overrides);
+  1449→  // DB sync — save account-specific overrides + custom medicines to Supabase
+  1450→  return dbSave('medicines', overrides);
+  1451→}
+  1452→
+  1453→export function getSales(): Sale[] { return read<Sale[]>(acctKey(DATA_KEYS.SALES), []); }
+  1454→export function saveSales(data: Sale[]): void {
+  1455→  write(acctKey(DATA_KEYS.SALES), data);
+  1456→  // DB sync (write-behind) — fire and forget, don't block UI
+  1457→  dbSave('sales', data).catch(() => {});
+  1458→}
+  1459→
+  1460→export function getSuppliers(): Supplier[] { return read<Supplier[]>(acctKey(DATA_KEYS.SUPPLIERS), []); }
+  1461→export function saveSuppliers(data: Supplier[]): void {
+  1462→  write(acctKey(DATA_KEYS.SUPPLIERS), data);
+  1463→  dbSave('suppliers', data).catch(() => {});
+  1464→}
+  1465→
+  1466→export function getInventory(): Inventory[] { return read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []); }
+  1467→export function saveInventory(data: Inventory[]): Promise<boolean> {
+  1468→  // Invalidate branch meds cache — stock changed, need to recalculate
+  1469→  _branchMedsCache = null;
+  1470→  write(acctKey(DATA_KEYS.INVENTORY), data);
+  1471→  return dbSave('inventory', data);
+  1472→}
+  1473→
+  1474→/**
+  1475→ * Get all inventory batches for a specific medicine.
+  1476→ * A medicine can have multiple batches if it was uploaded with different
+  1477→ * expiry dates or prices (see bulkProcessMedicines batch-splitting logic).
+  1478→ * Batches are sorted by expiry date (FEFO — first-expiry-first-out).
+  1479→ */
+  1480→export function getBatchesForMedicine(medicineId: string): Inventory[] {
+  1481→  const inventory = getInventory();
+  1482→  return inventory
+  1483→    .filter(inv => inv.medicine_id === medicineId && inv.quantity > 0)
+  1484→    .sort((a, b) => {
+  1485→      // FEFO: soonest expiry first
+  1486→      const aDate = new Date(a.expiry_date).getTime() || 0;
+  1487→      const bDate = new Date(b.expiry_date).getTime() || 0;
+  1488→      return aDate - bDate;
+  1489→    });
+  1490→}
+  1491→
+  1492→// ============================================================
+  1493→// SHARED INVENTORY SUMMARY — single source of truth
+  1494→// Used by Dashboard, Medicines page, AI agents, Store Manager,
+  1495→// and any other UI that shows stock/alert/value numbers.
+  1496→// CRITICAL: Only counts medicines the account has ACTIVELY STOCKED
+  1497→// (has inventory batch records). Base catalog medicines with stock=0
+  1498→// by design are NOT counted as "out of stock" — they are reference items.
+  1499→// ============================================================
+  1500→
+  1501→export interface InventorySummary {
+  1502→  total_catalog: number;           // Total medicines in catalog (base + overrides)
+  1503→  actively_stocked: number;        // Medicines with real inventory batch records
+  1504→  untouched_catalog: number;       // Base catalog medicines never stocked (NOT discrepancies)
+  1505→  out_of_stock: number;            // Actively stocked medicines with stock=0
+  1506→  low_stock: number;               // Actively stocked medicines with stock <= reorder_level (>0)
+  1507→  in_stock: number;                // Actively stocked medicines with stock > 0
+  1508→  total_inventory_value: number;   // Sum of (quantity × purchase_price) for ALL inventory batches
+  1509→  expiring_soon: number;           // Inventory batches expiring within 90 days
+  1510→  low_stock_medicines: Medicine[]; // Actual medicine objects for display
+  1511→  expiring_batches: Inventory[];   // Actual inventory objects for display
+  1512→}
+  1513→
+  1514→export function getInventorySummary(): InventorySummary {
+  1515→  const meds = getMedicines();
+  1516→  const inventory = getInventory();
+  1517→  const inventoryMedIds = new Set(inventory.map(i => i.medicine_id));
+  1518→
+  1519→  // Only medicines with inventory batch records are "actively stocked"
+  1520→  const activelyStockedMeds = meds.filter(m => inventoryMedIds.has(m.id));
+  1521→  const untouchedCount = meds.length - activelyStockedMeds.length;
+  1522→
+  1523→  const outOfStock = activelyStockedMeds.filter(m => m.total_stock === 0);
+  1524→  const lowStock = activelyStockedMeds.filter(m => m.total_stock > 0 && m.total_stock <= m.reorder_level);
+  1525→  const inStock = activelyStockedMeds.filter(m => m.total_stock > 0);
+  1526→
+  1527→  // Stock value = sum of (quantity × purchase_price) for ALL inventory batches
+  1528→  const totalValue = inventory.reduce((acc, inv) => acc + (inv.quantity * inv.purchase_price), 0);
+  1529→
+  1530→  // Expiring soon (within 90 days)
+  1531→  const now = Date.now();
+  1532→  const expiringBatches = inventory.filter(inv => {
+  1533→    const diff = new Date(inv.expiry_date).getTime() - now;
+  1534→    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  1535→    return days > 0 && days <= 90;
+  1536→  });
+  1537→
+  1538→  // Low stock medicines for display (sorted by stock ascending)
+  1539→  const lowStockMeds = [...lowStock, ...outOfStock].sort((a, b) => a.total_stock - b.total_stock);
+  1540→
+  1541→  return {
+  1542→    total_catalog: meds.length,
+  1543→    actively_stocked: activelyStockedMeds.length,
+  1544→    untouched_catalog: untouchedCount,
+  1545→    out_of_stock: outOfStock.length,
+  1546→    low_stock: lowStock.length,
+  1547→    in_stock: inStock.length,
+  1548→    total_inventory_value: totalValue,
+  1549→    expiring_soon: expiringBatches.length,
+  1550→    low_stock_medicines: lowStockMeds,
+  1551→    expiring_batches: expiringBatches,
+  1552→  };
+  1553→}
+  1554→
+  1555→// ============================================================
+  1556→// FEATURE 1: SMART REORDER-POINT AUTOMATION
+  1557→// ============================================================
+  1558→// On each login, check if any medicines are below reorder level.
+  1559→// If yes, auto-generate a draft PO and save to localStorage.
+  1560→// Dashboard shows a notification badge with count of pending drafts.
+  1561→
+  1562→const AUTO_REORDER_KEY = 'po_auto_reorder_drafts';
+  1563→
+  1564→export interface AutoReorderDraft {
+  1565→  id: string;
+  1566→  created_at: string;
+  1567→  status: 'pending-review' | 'approved' | 'dismissed';
+  1568→  items: Array<{
+  1569→    medicine_id: string;
+  1570→    medicine_name: string;
+  1571→    current_stock: number;
+  1572→    reorder_level: number;
+  1573→    suggested_quantity: number;
+  1574→    estimated_cost: number;
+  1575→    purchase_price: number;
+  1576→  }>;
+  1577→  grand_total: number;
+  1578→}
+  1579→
+  1580→export function getAutoReorderDrafts(): AutoReorderDraft[] {
+  1581→  if (typeof window === 'undefined') return [];
+  1582→  try {
+  1583→    return JSON.parse(window.localStorage.getItem(acctKey(AUTO_REORDER_KEY)) || '[]');
+  1584→  } catch {
+  1585→    return [];
+  1586→  }
+  1587→}
+  1588→
+  1589→export function saveAutoReorderDrafts(drafts: AutoReorderDraft[]): void {
+  1590→  if (typeof window === 'undefined') return;
+  1591→  window.localStorage.setItem(acctKey(AUTO_REORDER_KEY), JSON.stringify(drafts));
+  1592→}
+  1593→
+  1594→export function getPendingReorderDraftsCount(): number {
+  1595→  return getAutoReorderDrafts().filter(d => d.status === 'pending-review').length;
+  1596→}
+  1597→
+  1598→/**
+  1599→ * FEATURE 1: Auto-generates a draft PO for all medicines below reorder level.
+  1600→ * Called on login (login-triggered check — not a scheduled job).
+  1601→ * Only creates a NEW draft if there isn't already a pending one from today.
+  1602→ *
+  1603→ * HONEST LIMITATION: This is NOT a background scheduled job. It runs on login.
+  1604→ * On Vercel production, this could be a Vercel Cron job (Pro tier: 1/min frequency).
+  1605→ */
+  1606→export function checkAndAutoGenerateReorderDraft(): AutoReorderDraft | null {
+  1607→  const invSummary = getInventorySummary();
+  1608→  const lowStockMeds = invSummary.low_stock_medicines.filter(
+  1609→    m => m.total_stock <= m.reorder_level && m.reorder_level > 0
+  1610→  );
+  1611→
+  1612→  if (lowStockMeds.length === 0) return null;
+  1613→
+  1614→  // Check if there's already a pending draft from today
+  1615→  const today = new Date().toISOString().split('T')[0];
+  1616→  const existingDrafts = getAutoReorderDrafts();
+  1617→  const todayDraft = existingDrafts.find(
+  1618→    d => d.status === 'pending-review' && d.created_at.startsWith(today)
+  1619→  );
+  1620→  if (todayDraft) return null; // Already generated today
+  1621→
+  1622→  // Build draft items
+  1623→  const items = lowStockMeds.map(m => {
+  1624→    const shortfall = Math.max(0, m.reorder_level - m.total_stock);
+  1625→    const suggestedQty = Math.max(m.reorder_level * 5, shortfall * 3, 20);
+  1626→    const purchasePrice = m.purchase_price || (m.sale_price || 0) * 0.85;
+  1627→    return {
+  1628→      medicine_id: m.id,
+  1629→      medicine_name: m.name,
+  1630→      current_stock: m.total_stock,
+  1631→      reorder_level: m.reorder_level,
+  1632→      suggested_quantity: suggestedQty,
+  1633→      estimated_cost: Math.round(suggestedQty * purchasePrice),
+  1634→      purchase_price: purchasePrice,
+  1635→    };
+  1636→  });
+  1637→
+  1638→  const grandTotal = items.reduce((sum, it) => sum + it.estimated_cost, 0);
+  1639→
+  1640→  const draft: AutoReorderDraft = {
+  1641→    id: `auto-po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+  1642→    created_at: new Date().toISOString(),
+  1643→    status: 'pending-review',
+  1644→    items,
+  1645→    grand_total: grandTotal,
+  1646→  };
+  1647→
+  1648→  // Save to localStorage
+  1649→  existingDrafts.unshift(draft);
+  1650→  saveAutoReorderDrafts(existingDrafts);
+  1651→
+  1652→  return draft;
+  1653→}
+  1654→
+  1655→export function approveReorderDraft(draftId: string): void {
+  1656→  const drafts = getAutoReorderDrafts();
+  1657→  const idx = drafts.findIndex(d => d.id === draftId);
+  1658→  if (idx !== -1) {
+  1659→    drafts[idx].status = 'approved';
+  1660→    saveAutoReorderDrafts(drafts);
+  1661→
+  1662→    // Create a PurchaseOrder record in the DB so it shows up in the
+  1663→    // Purchase Orders page (trackable, printable, status-updateable)
+  1664→    const draft = drafts[idx];
+  1665→    const acctId = getCurrentAccountId();
+  1666→    if (acctId && draft.items.length > 0) {
+  1667→      const today = new Date().toISOString().slice(0, 10);
+  1668→      const deliveryDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  1669→      const token = typeof window !== 'undefined' ? window.localStorage.getItem('po_session_token') : null;
+  1670→
+  1671→      fetch('/api/pharma/purchase-orders', {
+  1672→        method: 'POST',
+  1673→        headers: {
+  1674→          'Content-Type': 'application/json',
+  1675→          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  1676→        },
+  1677→        body: JSON.stringify({
+  1678→          account_id: acctId,
+  1679→          po_date: today,
+  1680→          expected_delivery_date: deliveryDate,
+  1681→          items: draft.items.map(item => ({
+  1682→            medicine_id: item.medicine_id,
+  1683→            medicine_name: item.medicine_name,
+  1684→            current_stock: item.current_stock,
+  1685→            suggested_quantity: item.suggested_quantity,
+  1686→            estimated_cost: item.estimated_cost,
+  1687→            purchase_price: item.purchase_price,
+  1688→            reorder_level: item.reorder_level,
+  1689→          })),
+  1690→          grand_total: draft.grand_total,
+  1691→          notes: `Auto-generated reorder draft (approved by owner on ${today})`,
+  1692→        }),
+  1693→      }).catch(() => { /* non-fatal — PO creation is best-effort */ });
+  1694→    }
+  1695→  }
+  1696→}
+  1697→
+  1698→export function dismissReorderDraft(draftId: string): void {
+  1699→  const drafts = getAutoReorderDrafts();
+  1700→  const idx = drafts.findIndex(d => d.id === draftId);
+  1701→  if (idx !== -1) {
+  1702→    drafts[idx].status = 'dismissed';
+  1703→    saveAutoReorderDrafts(drafts);
+  1704→  }
+  1705→}
+  1706→
+  1707→export function getSellers(): Seller[] { return read<Seller[]>(acctKey(DATA_KEYS.SELLERS), []); }
+  1708→export function saveSellers(data: Seller[]): void { write(acctKey(DATA_KEYS.SELLERS), data); dbSave('sellers', data).catch(() => {}); }
+  1709→
+  1710→export function getSessions(): SellerSession[] { return read<SellerSession[]>(acctKey(DATA_KEYS.SESSIONS), []); }
+  1711→export function saveSessions(data: SellerSession[]): void { write(acctKey(DATA_KEYS.SESSIONS), data); }
+  1712→
+  1713→export function getPatients(): Patient[] { return read<Patient[]>(acctKey(DATA_KEYS.PATIENTS), []); }
+  1714→export function savePatients(data: Patient[]): void { write(acctKey(DATA_KEYS.PATIENTS), data); dbSave('patients', data).catch(() => {}); }
+  1715→
+  1716→export function getPrescriptions(): Prescription[] { return read<Prescription[]>(acctKey(DATA_KEYS.PRESCRIPTIONS), []); }
+  1717→export function savePrescriptions(data: Prescription[]): void { write(acctKey(DATA_KEYS.PRESCRIPTIONS), data); dbSave('prescriptions', data).catch(() => {}); }
+  1718→
+  1719→export function getExpenses(): Expense[] { return read<Expense[]>(acctKey(DATA_KEYS.EXPENSES), []); }
+  1720→export function saveExpenses(data: Expense[]): void { write(acctKey(DATA_KEYS.EXPENSES), data); dbSave('expenses', data).catch(() => {}); }
+  1721→
+  1722→export function getReturns(): Return[] { return read<Return[]>(acctKey(DATA_KEYS.RETURNS), []); }
+  1723→export function saveReturns(data: Return[]): void { write(acctKey(DATA_KEYS.RETURNS), data); dbSave('returns', data).catch(() => {}); }
+  1724→
+  1725→export function getProfile(): PharmacyProfile { return read<PharmacyProfile>(acctKey(DATA_KEYS.PROFILE), DEFAULT_PROFILE); }
+  1726→export function saveProfile(profile: PharmacyProfile): void { write(acctKey(DATA_KEYS.PROFILE), profile); }
+  1727→
+  1728→// === Sale processing ===
+  1729→export function processSale(saleData: Omit<Sale, 'id' | 'invoice_number' | 'sale_date'>): Sale {
+  1730→  const profile = getProfile();
+  1731→  const sales = getSales();
+  1732→  const medicines = getMedicines();
+  1733→  const inventory = getInventory();
+  1734→
+  1735→  const timestamp = Date.now().toString().slice(-6);
+  1736→  const invoice_number = `${profile.invoice_prefix || 'INV-'}${timestamp}`;
+  1737→  const sale_date = new Date().toISOString();
+  1738→
+  1739→  // MULTI-BRANCH: resolve the branch this sale belongs to.
+  1740→  // Priority: explicit saleData.branch_id > active branch filter > main branch.
+  1741→  // A sale must always be attributed to a concrete branch in multi-branch mode.
+  1742→  const saleBranchId = saleData.branch_id
+  1743→    || getBranchFilter()
+  1744→    || getBranches().find(b => b.is_main)?.id
+  1745→    || undefined;
+  1746→
+  1747→  const newSale: Sale = {
+  1748→    ...saleData,
+  1749→    branch_id: saleBranchId,
+  1750→    id: generateId(),
+  1751→    invoice_number,
+  1752→    sale_date,
+  1753→  };
+  1754→
+  1755→  // Decrement stock — supports both PACK-level and UNIT-level selling
+  1756→  saleData.items.forEach(item => {
+  1757→    const medIdx = medicines.findIndex(m => m.id === item.medicine_id);
+  1758→    const med = medIdx !== -1 ? medicines[medIdx] : null;
+  1759→    const upp = med?.units_per_pack || item.units_per_pack || 1;
+  1760→
+  1761→    if (item.sale_mode === 'unit' && item.units_sold) {
+  1762→      // UNIT-LEVEL SALE: deduct individual units from inventory
+  1763→      // total_stock is in PACKS. We need to track partial packs.
+  1764→      let unitsToDeduct = item.units_sold;
+  1765→
+  1766→      // First, use any loose_units from batches (FEFO order)
+  1767→      // MULTI-BRANCH: only decrement batches belonging to the sale's branch
+  1768→      const batches = inventory
+  1769→        .filter(inv => inv.medicine_id === item.medicine_id && (!saleBranchId || (inv.branch_id || null) === saleBranchId))
+  1770→        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1771→
+  1772→      for (const batch of batches) {
+  1773→        if (unitsToDeduct <= 0) break;
+  1774→        const batchRef = inventory.find(inv => inv.id === batch.id);
+  1775→        if (!batchRef) continue;
+  1776→
+  1777→        // Use loose units first
+  1778→        const loose = batchRef.loose_units || 0;
+  1779→        if (loose > 0) {
+  1780→          const deduct = Math.min(loose, unitsToDeduct);
+  1781→          batchRef.loose_units = loose - deduct;
+  1782→          unitsToDeduct -= deduct;
+  1783→        }
+  1784→
+  1785→        // If still need more, break a full pack
+  1786→        if (unitsToDeduct > 0 && batchRef.quantity > 0) {
+  1787→          batchRef.quantity -= 1; // Break one pack
+  1788→          const remainingUnits = upp - unitsToDeduct;
+  1789→          if (remainingUnits > 0) {
+  1790→            batchRef.loose_units = (batchRef.loose_units || 0) + remainingUnits;
+  1791→          }
+  1792→          unitsToDeduct = 0;
+  1793→        }
+  1794→      }
+  1795→
+  1796→      // Update medicine total_stock (in packs)
+  1797→      if (med) {
+  1798→        const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id);
+  1799→        med.total_stock = remainingBatches.reduce((sum, b) => sum + b.quantity, 0);
+  1800→      }
+  1801→    } else {
+  1802→      // PACK-LEVEL SALE (original logic)
+  1803→      // CONVERSION FACTOR: If selling a "pack", deduct conversion_factor units per pack
+  1804→      const cf = med?.conversion_factor || 1;
+  1805→      const unitsToDeduct = item.quantity * cf;
+  1806→      if (medIdx !== -1) {
+  1807→        medicines[medIdx].total_stock = Math.max(0, medicines[medIdx].total_stock - unitsToDeduct);
+  1808→      }
+  1809→
+  1810→      // Decrement inventory batches (nearest expiry first)
+  1811→      // MULTI-BRANCH: only decrement batches belonging to the sale's branch
+  1812→      const batches = inventory
+  1813→        .filter(inv => inv.medicine_id === item.medicine_id && (!saleBranchId || (inv.branch_id || null) === saleBranchId))
+  1814→        .sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1815→      let qtyToDeduct = unitsToDeduct;
+  1816→
+  1817→      for (const batch of batches) {
+  1818→        if (qtyToDeduct <= 0) break;
+  1819→        const batchRef = inventory.find(inv => inv.id === batch.id);
+  1820→        if (batchRef) {
+  1821→          if (batchRef.quantity >= qtyToDeduct) {
+  1822→            batchRef.quantity -= qtyToDeduct;
+  1823→            qtyToDeduct = 0;
+  1824→          } else {
+  1825→            qtyToDeduct -= batchRef.quantity;
+  1826→            batchRef.quantity = 0;
+  1827→          }
+  1828→        }
+  1829→      }
+  1830→    }
+  1831→
+  1832→    // Update nearest_expiry on medicine
+  1833→    if (medIdx !== -1) {
+  1834→      const remainingBatches = inventory.filter(inv => inv.medicine_id === item.medicine_id && inv.quantity > 0);
+  1835→      if (remainingBatches.length > 0) {
+  1836→        const sorted = remainingBatches.sort((a, b) => new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime());
+  1837→        medicines[medIdx].nearest_expiry = sorted[0].expiry_date;
+  1838→      }
+  1839→    }
+  1840→  });
+  1841→
+  1842→  saveMedicines(medicines);
+  1843→  saveInventory(inventory);
+  1844→
+  1845→  sales.unshift(newSale);
+  1846→  saveSales(sales);
+  1847→
+  1848→  // Update session aggregates
+  1849→  const ls = getStorage();
+  1850→  if (ls) {
+  1851→    const activeSessionId = ls.getItem(GLOBAL_KEYS.SESSION_ID);
+  1852→    if (activeSessionId) {
+  1853→      const sessions = getSessions();
+  1854→      const sessionIdx = sessions.findIndex(s => s.id === activeSessionId && s.status === 'active');
+  1855→      if (sessionIdx !== -1) {
+  1856→        sessions[sessionIdx].total_sales_amount += newSale.total_amount;
+  1857→        sessions[sessionIdx].total_invoices += 1;
+  1858→        saveSessions(sessions);
+  1859→      }
+  1860→    }
+  1861→  }
+  1862→
+  1863→  // Update patient totals
+  1864→  if (saleData.patient_phone) {
+  1865→    const patients = getPatients();
+  1866→    const patientIdx = patients.findIndex(p => p.phone === saleData.patient_phone);
+  1867→    if (patientIdx !== -1) {
+  1868→      patients[patientIdx].total_purchases += newSale.total_amount;
+  1869→      patients[patientIdx].visit_count += 1;
+  1870→      patients[patientIdx].last_visit = sale_date;
+  1871→      savePatients(patients);
+  1872→    }
+  1873→  }
+  1874→
+  1875→  return newSale;
+  1876→}
+  1877→
+  1878→// === Seller auth ===
+  1879→export async function loginSeller(code: string, pin: string): Promise<{ success: boolean; error?: string; seller?: Seller; session?: SellerSession }> {
+  1880→  const sellers = getSellers();
+  1881→  const seller = sellers.find(s => s.seller_code.toLowerCase() === code.toLowerCase().trim());
+  1882→
+  1883→  if (!seller) {
+  1884→    logAuditEvent({
+  1885→      actor_id: 'unknown',
+  1886→      actor_name: code,
+  1887→      actor_role: 'seller',
+  1888→      action: 'SELLER_LOGIN',
+  1889→      entity_type: 'seller',
+  1890→      entity_id: 'unknown',
+  1891→      notes: 'Seller code not found',
+  1892→    });
+  1893→    return { success: false, error: 'Seller code not found' };
+  1894→  }
+  1895→
+  1896→  if (!seller.is_active) {
+  1897→    logAuditEvent({
+  1898→      actor_id: seller.id,
+  1899→      actor_name: seller.full_name,
+  1900→      actor_role: seller.role,
+  1901→      action: 'SELLER_LOGIN',
+  1902→      entity_type: 'seller',
+  1903→      entity_id: seller.id,
+  1904→      notes: 'Account disabled',
+  1905→    });
+  1906→    return { success: false, error: 'Account is disabled. Contact manager.' };
+  1907→  }
+  1908→
+  1909→  if (seller.is_locked) {
+  1910→    logAuditEvent({
+  1911→      actor_id: seller.id,
+  1912→      actor_name: seller.full_name,
+  1913→      actor_role: seller.role,
+  1914→      action: 'ACCOUNT_LOCKED',
+  1915→      entity_type: 'seller',
+  1916→      entity_id: seller.id,
+  1917→      notes: 'Attempted login while locked',
+  1918→    });
+  1919→    return { success: false, error: 'Account is locked due to multiple failed attempts.' };
+  1920→  }
+  1921→
+  1922→  // Verify seller PIN — supports plaintext (new) and hashed (legacy)
+  1923→  let pinValid = false;
+  1924→  if (seller.pin_hash === pin) {
+  1925→    pinValid = true;
+  1926→  } else if (seller.pin_hash.includes(':')) {
+  1927→    try {
+  1928→      pinValid = await verifySecret(pin, seller.pin_hash);
+  1929→    } catch {
+  1930→      pinValid = false;
+  1931→    }
+  1932→  }
+  1933→  if (!pinValid) {
+  1934→    seller.failed_attempts += 1;
+  1935→    if (seller.failed_attempts >= 3) {
+  1936→      seller.is_locked = true;
+  1937→      seller.locked_until = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  1938→      logAuditEvent({
+  1939→        actor_id: seller.id,
+  1940→        actor_name: seller.full_name,
+  1941→        actor_role: seller.role,
+  1942→        action: 'ACCOUNT_LOCKED',
+  1943→        entity_type: 'seller',
+  1944→        entity_id: seller.id,
+  1945→        notes: 'Locked after 3 failed PIN attempts',
+  1946→      });
+  1947→    } else {
+  1948→      logAuditEvent({
+  1949→        actor_id: seller.id,
+  1950→        actor_name: seller.full_name,
+  1951→        actor_role: seller.role,
+  1952→        action: 'PIN_FAILED',
+  1953→        entity_type: 'seller',
+  1954→        entity_id: seller.id,
+  1955→        notes: `${3 - seller.failed_attempts} attempts remaining`,
+  1956→      });
+  1957→    }
+  1958→    saveSellers(sellers);
+  1959→    return { success: false, error: `Incorrect PIN. ${3 - seller.failed_attempts} attempts remaining.` };
+  1960→  }
+  1961→
+  1962→  // Success
+  1963→  seller.failed_attempts = 0;
+  1964→  seller.last_login = new Date().toISOString();
+  1965→  saveSellers(sellers);
+  1966→
+  1967→  const session: SellerSession = {
+  1968→    id: generateId(),
+  1969→    seller_id: seller.id,
+  1970→    seller_code: seller.seller_code,
+  1971→    seller_name: seller.full_name,
+  1972→    login_time: new Date().toISOString(),
+  1973→    status: 'active',
+  1974→    shift: seller.shift,
+  1975→    total_sales_amount: 0,
+  1976→    total_invoices: 0,
+  1977→    total_returns: 0,
+  1978→  };
+  1979→
+  1980→  const sessions = getSessions();
+  1981→  sessions.unshift(session);
+  1982→  saveSessions(sessions);
+  1983→
+  1984→  const ls = getStorage();
+  1985→  if (ls) {
+  1986→    ls.setItem(GLOBAL_KEYS.SESSION_ID, session.id);
+  1987→    ls.setItem(GLOBAL_KEYS.SELLER_ID, seller.id);
+  1988→  }
+  1989→
+  1990→  // Issue session token with seller role
+  1991→  const token = createSessionToken({
+  1992→    account_id: getCurrentAccountId() || seller.id,
+  1993→    role: seller.role,
+  1994→    seller_id: seller.id,
+  1995→    seller_name: seller.full_name,
+  1996→  });
+  1997→  setSessionToken(token);
+  1998→
+  1999→  logAuditEvent({
+  2000→    actor_id: seller.id,
+
+[showing lines 1-2000 of 4167; use offset=2001 with limit to continue reading]

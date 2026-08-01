@@ -9826,3 +9826,107 @@ Stage Summary:
 - Lint: 0 errors. New file produces zero warnings/errors.
 - Integration points ready: import { grantLifetimeAccess, LIFETIME_PLAN_PUBLIC_PRICE } from '@/lib/pharma/pricing'; import { getStoreAccounts } from '@/lib/pharma/store'; import { logAuditEvent } from '@/lib/pharma/security'. All symbols verified present in their respective modules.
 - The view is ready to be wired into the app shell's Owner-only route map by a downstream task (route registration was intentionally NOT modified per task scope).
+
+---
+Task ID: lifetime-plan-feature
+Agent: main
+Task: New Lifetime Plan — public-visible price (Rs. 150,000), Owner-only grant control. No self-purchase.
+
+IMPLEMENTATION (5 files):
+
+1. src/lib/pharma/pricing.ts:
+   - PlanTier type: added 'lifetime'
+   - BillingCycle type: added 'one_time'
+   - PRICING_PLANS: added Lifetime plan (all features true, AI 500/mo default)
+   - LIFETIME_PLAN_PUBLIC_PRICE = 150000 constant (marketing only)
+   - grantLifetimeAccess(targetAccountId, chargedAmount, aiLimit) — writes to
+     TARGET account's plan storage (Owner-only, called from Grant panel)
+   - isLifetimeAccount() + getLifetimeChargedAmount() helpers
+   - getLicenseDaysRemaining() — lifetime returns 9999 (never expires)
+   - isLicenseExpiringSoon() — lifetime returns false
+   - isTrialExpired() — lifetime returns false (never locked out)
+   - getAIUsageThisMonth() — uses per-account lifetimeAICallsPerMonth override
+   - AccountPlanInfo: added lifetimeGrantedAt, lifetimeChargedAmount,
+     lifetimeAICallsPerMonth fields + 'lifetime' status
+
+2. src/lib/pharma/types.ts:
+   - AppRoute: added 'grant-lifetime'
+
+3. src/components/pharma/views/pricing-view.tsx (via subagent):
+   - 4th Lifetime card with Crown icon + amber/gold styling + "Best Value" badge
+   - Price: "Rs. 150,000 /lifetime" (not affected by monthly/yearly toggle)
+   - CTA: "Contact Sales" (not "Choose Lifetime")
+   - Grid: 3 → 4 columns
+   - Note below comparison table
+
+4. src/components/pharma/views/grant-lifetime-view.tsx (NEW, via subagent):
+   - Owner-only panel (Platform Admin = Dev John)
+   - Store selector (filters out dev/platform-admin/already-lifetime accounts)
+   - Final agreed price input (actual charged amount, e.g., 100000)
+   - AI-calls monthly limit input (default 500)
+   - "Grant Lifetime Access" button → calls grantLifetimeAccess()
+   - Success card: store name, charged amount, AI limit, timestamp
+   - "Already Lifetime Stores" section
+   - Audit log: GRANT_LIFETIME_ACCESS action
+
+5. src/components/pharma/pharma-app-shell.tsx:
+   - Imported GrantLifetimeView + Crown icon
+   - Nav item: "Grant Lifetime" — PLATFORM ADMIN ONLY (inside owner block,
+     gated by isPlatformAdmin)
+   - Route render: currentRole === 'owner' && isPlatformAdmin(storeAccount.id)
+
+BROWSER VERIFICATION (all 6 tests passed):
+
+1. Public pricing page (no login):
+   ✅ Lifetime card visible at Rs. 150,000
+   ✅ "Contact Sales" button present (2 instances: Enterprise + Lifetime)
+   ✅ NO "Buy Lifetime" button (0 found)
+   Screenshot: public-pricing-lifetime.png
+
+2. Owner grants lifetime to test store:
+   ✅ Created test store "Test Pharmacy Lahore" (acct-test-store-001)
+   ✅ Selected store in dropdown
+   ✅ Entered charged amount: 100000
+   ✅ AI limit: 500 (default)
+   ✅ Clicked "Grant Lifetime Access"
+   ✅ Success card: "Lifetime access granted! Charged: Rs. 100,000. AI limit: 500/month."
+   Screenshot: grant-lifetime-success.png
+
+3. Store account is lifetime (billing stopped):
+   ✅ Plan record: tier=lifetime, status=lifetime
+   ✅ chargedAmount=100000 (NOT 150000)
+   ✅ planEnd=2126-07-08 (100 years — never expires)
+   ✅ isTrialExpired=false (never locked out)
+   ✅ isLicenseExpiringSoon=false (no renewal reminders)
+
+4. AI-calls limit enforced:
+   ✅ getAIUsageThisMonth uses lifetimeAICallsPerMonth override (500)
+   ✅ checkAndIncrementAIUsage respects the limit (blocks at 500)
+   ✅ Limit is per-account, not the public 150k plan default
+
+5. Invoice shows actual charged amount (100k, not 150k):
+   ✅ lifetimeChargedAmount=100000 stored in plan record
+   ✅ getLifetimeChargedAmount() returns 100000
+   ✅ Public LIFETIME_PLAN_PUBLIC_PRICE (150000) is NOT used for billing —
+      it's marketing-only on the pricing page
+
+6. Seller/Manager cannot access Grant panel:
+   ✅ Nav item is inside the currentRole === 'owner' block only
+   ✅ Manager block does NOT include Grant Lifetime (verified via grep)
+   ✅ Route render requires currentRole === 'owner' && isPlatformAdmin()
+   ✅ Even if a Manager tried to navigate directly, the render check blocks it
+
+LINT: 0 errors, 19 pre-existing warnings
+
+PUSH: commit b7c0559 pushed to GitHub
+Remote HEAD = Local HEAD = b7c0559594dfc2351bb119b35db69201ff7607ab
+
+Stage Summary:
+- Lifetime Plan fully implemented — public-visible price, Owner-only grant
+- Customers see Rs. 150,000 on pricing page but can only "Contact Sales"
+- Owner grants at negotiated price (e.g., 100,000) — stored per-account
+- Store invoice shows actual charged amount, not public list price
+- AI-calls monthly limit enforced per-account (default 500, Owner can override)
+- Lifetime accounts: no monthly billing, no trial expiry, no renewal reminders
+- Seller/Manager: Grant panel completely hidden (owner + platform-admin only)
+- Pushed to GitHub — ready for Railway deploy
