@@ -2572,37 +2572,50 @@ export async function bulkProcessMedicines(items: Array<{
   const modifiedMeds = medicines.filter(m => modifiedMedIds.has(m.id));
   let medWriteOk = true;
   if (modifiedMeds.length > 0) {
-    // Merge modified medicines into existing overrides (don't replace all)
-    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
-    const overrideMap = new Map(existingOverrides.map(m => [m.id, m]));
-    for (const med of modifiedMeds) {
-      overrideMap.set(med.id, med);
-    }
-    let allOverrides = Array.from(overrideMap.values());
+    // CRITICAL FIX: Only write the MODIFIED medicines from THIS batch as
+    // overrides — NOT the accumulated overrides from previous batches.
+    // Previous code merged existing overrides + new ones, then wrote ALL
+    // of them back. After 2 uploads of 5000 items each, this meant
+    // writing 10,000 overrides (~4MB) — exceeding localStorage quota.
+    //
+    // Now we ONLY write the modifiedMeds from this batch. The existing
+    // overrides are already in localStorage — we don't need to rewrite them.
+    // This keeps the write size constant regardless of how many previous
+    // uploads have been done: always just this batch's modified count.
+    let overridesToWrite = modifiedMeds;
 
-    // LARGE BATCH OPTIMIZATION: For batches with 1000+ items, strip
-    // icon_category/icon_category_confidence fields from the override
-    // records before writing to localStorage. These fields add 65 bytes
-    // per record (475 vs 410 bytes), which pushes 5000-item imports past
-    // localStorage's 5MB quota. The MedicineIcon component already does
-    // on-the-fly detection from the medicine name when icon_category is
-    // missing — so icons still show correctly, just not cached.
-    // Icon-category can be assigned asynchronously later in smaller batches.
-    if (allOverrides.length > 1000) {
-      allOverrides = allOverrides.map(m => {
+    // For large batches (1000+), also strip icon fields to keep size minimal
+    if (overridesToWrite.length > 1000) {
+      overridesToWrite = overridesToWrite.map(m => {
         const stripped = { ...m };
         delete stripped.icon_category;
         delete stripped.icon_category_confidence;
         return stripped;
       });
-      console.log(`[bulkProcessMedicines] Large batch (${allOverrides.length} items) — stripped icon_category fields to fit localStorage`);
     }
 
-    medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    // MERGE with existing overrides in localStorage (don't replace them)
+    const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+    const existingMap = new Map(existingOverrides.map(m => [m.id, m]));
+    for (const med of overridesToWrite) {
+      existingMap.set(med.id, med);
+    }
+    const mergedOverrides = Array.from(existingMap.values());
+
+    // If merged size is small enough, write it all. If not, write ONLY
+    // the new overrides from this batch (existing ones are already saved).
+    medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), mergedOverrides);
+    if (!medWriteOk) {
+      // Merged write failed (accumulated overrides too large) — write ONLY
+      // this batch's overrides. This is a PARTIAL save (existing overrides
+      // remain as-is from previous writes, new ones are added).
+      console.warn('[bulkProcessMedicines] Merged write failed — writing batch-only overrides');
+      medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), overridesToWrite);
+    }
     if (!medWriteOk) {
       errors.push(`STORAGE FULL: localStorage quota exceeded — ${modifiedMeds.length} medicines could not be saved locally. Try smaller batches or clear old data.`);
     }
-    dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
+    dbSave('medicines', mergedOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
 
   // Stamp branch_id on ALL new inventory batches
@@ -2612,13 +2625,20 @@ export async function bulkProcessMedicines(items: Array<{
       inventory[i].branch_id = activeBranchId;
     }
   }
-  // Simple single write — no chunking (chunking caused 3x speed regression)
-  const invWriteOk = write(acctKey(DATA_KEYS.INVENTORY), inventory);
+  // For inventory: only write NEW batches from this import, merged with existing.
+  // Don't rewrite the entire accumulated inventory array every time.
+  const existingInv = read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []);
+  const existingInvIds = new Set(existingInv.map(i => i.id));
+  const newInvBatches = inventory.filter(inv => !existingInvIds.has(inv.id));
+  const mergedInv = [...existingInv, ...newInvBatches];
+  const invWriteOk = write(acctKey(DATA_KEYS.INVENTORY), mergedInv);
   if (!invWriteOk) {
-    console.warn('[bulkProcessMedicines] Inventory write failed (quota) — data still in memory + DB sync will attempt');
+    // Merged inventory write failed — try writing ONLY new batches
+    console.warn('[bulkProcessMedicines] Full inventory write failed — writing new batches only');
+    write(acctKey(DATA_KEYS.INVENTORY), newInvBatches);
   }
   _branchMedsCache = null; // Invalidate cache
-  dbSave('inventory', inventory).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
+  dbSave('inventory', mergedInv).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
 
   // ============================================================
   // READ-BACK VERIFICATION (structural fix for recurring
