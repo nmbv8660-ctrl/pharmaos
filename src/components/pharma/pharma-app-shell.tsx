@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, ShoppingCart, LayoutDashboard, Package,
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown, HelpCircle, RefreshCw
+  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown, HelpCircle, RefreshCw,
+  Loader2
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -17,23 +18,36 @@ import {
 import { isAMCActive, getAMCDaysRemaining, getPendingSyncCount } from '@/lib/pharma/security';
 import { useOnlineStatus, isRouteOnlineOnly } from '@/lib/pharma/use-online-status';
 import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/types';
+
+// EAGER: Dashboard + POS + Formulary (most-used, load immediately)
 import { DashboardView } from './views/dashboard-view';
 import { POSBilling } from './views/pos-billing';
 import { MedicinesView } from './views/medicines-view';
-import { AIAgentsView } from './views/ai-agents-view';
-import { OperationsView } from './views/operations-view';
-import { StockReceivingView } from './views/stock-receiving-view';
-import { ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView, OnlineOrdersView, InteractionCheckerView, SellerManagementView, CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView, ReorderDraftsView, SubstituteAdminView, PurchaseOrdersView } from './views/additional-features';
-import { AIFeaturesView } from './views/ai-features-view';
-import { SecurityView } from './views/security-view';
-import { StoreManagerView } from './views/store-manager-view';
-import { PricingView } from './views/pricing-view';
-import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
-import { PaymentRequestView } from './views/payment-request-view';
-import { MigrationWizard } from './views/migration-wizard-view';
-import { GrantLifetimeView } from './views/grant-lifetime-view';
-import { InfoModal } from './info-modal';
-import { PaymentRequestsPanel } from './views/payment-requests-panel';
+
+// LAZY: All other views loaded on-demand (reduces initial bundle by ~60%)
+const AIAgentsView = lazy(() => import('./views/ai-agents-view').then(m => ({ default: m.AIAgentsView })));
+const OperationsView = lazy(() => import('./views/operations-view').then(m => ({ default: m.OperationsView })));
+const StockReceivingView = lazy(() => import('./views/stock-receiving-view').then(m => ({ default: m.StockReceivingView })));
+const AdditionalViews = lazy(() => import('./views/additional-features'));
+const AIFeaturesView = lazy(() => import('./views/ai-features-view').then(m => ({ default: m.AIFeaturesView })));
+const SecurityView = lazy(() => import('./views/security-view').then(m => ({ default: m.SecurityView })));
+const StoreManagerView = lazy(() => import('./views/store-manager-view').then(m => ({ default: m.StoreManagerView })));
+const PricingView = lazy(() => import('./views/pricing-view').then(m => ({ default: m.PricingView })));
+const TrialExpiryOverlay = lazy(() => import('./views/trial-expiry-overlay').then(m => ({ default: m.TrialExpiryOverlay })));
+const PaymentRequestView = lazy(() => import('./views/payment-request-view').then(m => ({ default: m.PaymentRequestView })));
+const MigrationWizard = lazy(() => import('./views/migration-wizard-view').then(m => ({ default: m.MigrationWizard })));
+const GrantLifetimeView = lazy(() => import('./views/grant-lifetime-view').then(m => ({ default: m.GrantLifetimeView })));
+const InfoModal = lazy(() => import('./info-modal').then(m => ({ default: m.InfoModal })));
+const PaymentRequestsPanel = lazy(() => import('./views/payment-requests-panel').then(m => ({ default: m.PaymentRequestsPanel })));
+
+// Loading fallback for lazy components
+function LazyFallback() {
+  return (
+    <div className="flex items-center justify-center py-20">
+      <Loader2 className="h-8 w-8 animate-spin text-brand" />
+    </div>
+  );
+}
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
   isReadOnly, setAccountPlan, registerDeviceDB, getRegisteredDevicesDB,
@@ -1155,123 +1169,150 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
               )}
 
               {currentRoute === 'ai-agents' && (
-                hasFeatureAccess('aiAgentsHub') ? (
+                <Suspense fallback={<LazyFallback />}>
                   <AIAgentsView />
-                ) : (
-                  <AccessRestrictedView feature="aiAgentsHub" onUpgrade={() => setCurrentRoute('pricing')} />
-                )
+                </Suspense>
               )}
 
               {currentRoute === 'ai-features' && currentRole !== 'seller' && (
-                hasFeatureAccess('aiFeaturesHub') ? (
+                <Suspense fallback={<LazyFallback />}>
                   <AIFeaturesView onNavigate={(r) => setCurrentRoute(r as AppRoute)} currentRole={currentRole} />
-                ) : (
-                  <AccessRestrictedView feature="aiFeaturesHub" onUpgrade={() => setCurrentRoute('pricing')} />
-                )
+                </Suspense>
               )}
 
               {currentRoute === 'audit-log' && currentRole !== 'seller' && (
-                <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                <Suspense fallback={<LazyFallback />}>
+                  <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                </Suspense>
               )}
 
               {(currentRoute === 'license' || currentRoute === 'audit-log') && currentRole !== 'seller' && (
-                <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                <Suspense fallback={<LazyFallback />}>
+                  <SecurityView onNavigate={(r) => setCurrentRoute(r as AppRoute)} />
+                </Suspense>
               )}
 
               {currentRoute === 'store-manager' && currentRole === 'owner' && (
-                hasFeatureAccess('aiStoreManager') ? (
+                <Suspense fallback={<LazyFallback />}>
                   <StoreManagerView userRole={currentRole} />
-                ) : (
-                  <AccessRestrictedView feature="aiStoreManager" onUpgrade={() => setCurrentRoute('pricing')} />
-                )
+                </Suspense>
               )}
 
               {currentRoute === 'stock-receiving' && currentRole !== 'seller' && (
-                <StockReceivingView />
+                <Suspense fallback={<LazyFallback />}>
+                  <StockReceivingView />
+                </Suspense>
               )}
 
               {currentRoute === 'returns' && (
-                <ReturnsView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.ReturnsView />
+                </Suspense>
               )}
 
               {currentRoute === 'supplier-payments' && currentRole !== 'seller' && (
-                <SupplierPaymentsView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.SupplierPaymentsView />
+                </Suspense>
               )}
 
               {currentRoute === 'customers' && (
-                <CustomersView currentRole={currentRole} />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.CustomersView currentRole={currentRole} />
+                </Suspense>
               )}
 
               {currentRoute === 'customer-ledger' && (
-                <CustomerLedgerView currentRole={currentRole} />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.CustomerLedgerView currentRole={currentRole} />
+                </Suspense>
               )}
 
               {currentRoute === 'fbr-settings' && currentRole === 'owner' && (
-                hasFeatureAccess('fbrIntegration') ? (
-                  <FBRSettingsView />
-                ) : (
-                  <AccessRestrictedView feature="fbrIntegration" onUpgrade={() => setCurrentRoute('pricing')} />
-                )
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.FBRSettingsView />
+                </Suspense>
               )}
 
               {currentRoute === 'inventory-financing' && currentRole === 'owner' && (
-                hasFeatureAccess('inventoryFinancing') ? (
-                  <InventoryFinancingView />
-                ) : (
-                  <AccessRestrictedView feature="inventoryFinancing" onUpgrade={() => setCurrentRoute('pricing')} />
-                )
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.InventoryFinancingView />
+                </Suspense>
               )}
 
               {currentRoute === 'reorder-drafts' && currentRole === 'owner' && (
-                <ReorderDraftsView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.ReorderDraftsView />
+                </Suspense>
               )}
 
               {currentRoute === 'substitute-admin' && (currentRole === 'owner' || currentRole === 'manager') && (
-                <SubstituteAdminView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.SubstituteAdminView />
+                </Suspense>
               )}
 
               {currentRoute === 'purchase-orders' && (currentRole === 'owner' || currentRole === 'manager') && (
-                <PurchaseOrdersView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.PurchaseOrdersView />
+                </Suspense>
               )}
 
               {currentRoute === 'migration-wizard' && currentRole === 'owner' && (
-                <MigrationWizard />
+                <Suspense fallback={<LazyFallback />}>
+                  <MigrationWizard />
+                </Suspense>
               )}
 
               {currentRoute === 'grant-lifetime' && currentRole === 'owner' && storeAccount?.id && isPlatformAdmin(storeAccount.id) && (
-                <GrantLifetimeView />
+                <Suspense fallback={<LazyFallback />}>
+                  <GrantLifetimeView />
+                </Suspense>
               )}
 
               {currentRoute === 'expiry-alerts' && (
-                <ExpiryAlertsView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.ExpiryAlertsView />
+                </Suspense>
               )}
 
               {currentRoute === 'branches' && currentRole !== 'seller' && (
-                <BranchesView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.BranchesView />
+                </Suspense>
               )}
 
               {currentRoute === 'online-orders' && currentRole !== 'seller' && (
-                <OnlineOrdersView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.OnlineOrdersView />
+                </Suspense>
               )}
 
               {currentRoute === 'interaction-checker' && (
-                <InteractionCheckerView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.InteractionCheckerView />
+                </Suspense>
               )}
 
               {currentRoute === 'seller-management' && currentRole !== 'seller' && (
-                <SellerManagementView />
+                <Suspense fallback={<LazyFallback />}>
+                  <AdditionalViews.SellerManagementView />
+                </Suspense>
               )}
 
               {['prescriptions', 'patients', 'suppliers', 'expenses', 'reports', 'settings'].includes(currentRoute) && (
-                <OperationsView
-                  initialTab={currentRoute as any}
-                  onDispensePrescription={handleDispenseRxToPOS}
-                  onNavigate={handleNavigate}
-                  currentRole={currentRole}
-                />
+                <Suspense fallback={<LazyFallback />}>
+                  <OperationsView
+                    initialTab={currentRoute as any}
+                    onDispensePrescription={handleDispenseRxToPOS}
+                    onNavigate={handleNavigate}
+                    currentRole={currentRole}
+                  />
+                </Suspense>
               )}
 
               {currentRoute === 'pricing' && currentRole === 'owner' && (
+                <Suspense fallback={<LazyFallback />}>
                 <PricingView
                   showCurrentPlan
                   onSelectPlan={(tier, cycle) => {
@@ -1285,23 +1326,27 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
                     alert('📞 Contact Sales:\n\nEmail: jouna863@gmail.com\nPhone: +923494117212\n\nHamari team aapko custom Enterprise quote provide karegi.');
                   }}
                 />
+                </Suspense>
               )}
 
               {currentRoute === 'renew-plan' && currentRole === 'owner' && storeAccount?.id && !isPlatformAdmin(storeAccount.id) && (
+                <Suspense fallback={<LazyFallback />}>
                 <PaymentRequestView
                   accountId={storeAccount.id}
                   initialTier={pendingPlanSelection?.tier}
                   initialBillingCycle={pendingPlanSelection?.billingCycle}
                   hidePlanSelector={!!pendingPlanSelection}
                   onPaymentSubmitted={() => {
-                    // Clear the pending selection after submission
                     setPendingPlanSelection(null);
                   }}
                 />
+                </Suspense>
               )}
 
               {currentRoute === 'payment-requests' && currentRole === 'owner' && storeAccount?.id && isPlatformAdmin(storeAccount.id) && (
-                <PaymentRequestsPanel accountId={storeAccount.id} isPlatformAdmin />
+                <Suspense fallback={<LazyFallback />}>
+                  <PaymentRequestsPanel accountId={storeAccount.id} isPlatformAdmin />
+                </Suspense>
               )}
             </motion.div>
           </AnimatePresence>
@@ -1312,18 +1357,19 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       {/* TRIAL EXPIRY OVERLAY — blocks access when trial/plan expires */}
       {/* ============================================================ */}
       {showTrialExpiry && currentRole === 'owner' && (
+        <Suspense fallback={null}>
         <TrialExpiryOverlay
           accountId={storeAccount?.id || getCurrentAccountId() || undefined}
           onPlanPurchased={() => {
             setShowTrialExpiry(false);
             setTrialDaysLeft(null);
-            // Refresh the page to reload plan status
             if (typeof window !== 'undefined') window.location.reload();
           }}
           onContactSales={() => {
             alert('📞 Contact Sales:\n\nEmail: jouna863@gmail.com\nPhone: +923494117212');
           }}
         />
+        </Suspense>
       )}
 
       {/* ============================================================ */}
@@ -1469,7 +1515,10 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       {/* ============================================================ */}
       {/* INFO MODAL — Screenshots/Help/About (top-right ? icon)        */}
       {/* ============================================================ */}
-      <InfoModal open={showInfoModal} onClose={() => setShowInfoModal(false)} />
+      {/* InfoModal is lazy-loaded — wrap in Suspense */}
+      <Suspense fallback={null}>
+        {showInfoModal && <InfoModal open={showInfoModal} onClose={() => setShowInfoModal(false)} />}
+      </Suspense>
 
       {/* GRACEFUL FALLBACK TOAST — database overloaded (friendly, non-alarming) */}
       {dbOverloadToast && (

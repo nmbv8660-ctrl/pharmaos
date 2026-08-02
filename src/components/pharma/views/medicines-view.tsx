@@ -46,9 +46,13 @@ export function MedicinesView() {
 
   useEffect(() => {
     setMedicines(getMedicines());
-    // REFRESH FIX: Also refresh medicines when the page receives focus
-    // (e.g., user returns from Bulk Processor after saving items)
+    // PERF: Throttle focus-refresh to avoid re-cloning 23K medicines on
+    // every window focus (was causing freezes when switching tabs rapidly).
+    // Only refresh if >5 seconds since last refresh.
+    let lastRefresh = Date.now();
     const handleFocus = () => {
+      if (Date.now() - lastRefresh < 5000) return; // throttle: max 1 refresh per 5s
+      lastRefresh = Date.now();
       invalidateBranchMedsCache();
       setMedicines(getMedicines());
     };

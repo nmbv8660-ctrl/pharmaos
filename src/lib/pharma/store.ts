@@ -3792,7 +3792,7 @@ export function getMedicinesForActiveBranch(): Medicine[] {
   }
 
   // Clone medicines with branch-specific stock
-  return allMeds.map(med => {
+  const result = allMeds.map(med => {
     const branchStock = branchStockMap.get(med.id);
     if (branchStock) {
       return {
@@ -3808,7 +3808,8 @@ export function getMedicinesForActiveBranch(): Medicine[] {
     };
   });
 
-  // Cache the result
+  // Cache the result (MUST be before return — previous code had this
+  // AFTER the return statement, making it dead code — cache never worked!)
   _branchMedsCache = { branchId: bid, data: result, timestamp: Date.now() };
   return result;
 }
