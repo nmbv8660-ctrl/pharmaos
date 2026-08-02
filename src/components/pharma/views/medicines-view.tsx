@@ -456,7 +456,7 @@ export function MedicinesView() {
                         <MedicineIcon name={med.name} category={med.icon_category} className="h-5 w-5 flex-shrink-0 text-brand mt-0.5" />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-slate-200">
-                            {med.name}
+                            {med.name}{med.strength ? ` ${med.strength}` : ''}
                             {(med.units_per_pack || med.pack_size) && Number(med.units_per_pack || med.pack_size) > 1 && (
                               <span className="ml-1.5 text-[8px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1 py-0.5 rounded font-bold align-middle">
                                 {med.units_per_pack || med.pack_size}/pack
