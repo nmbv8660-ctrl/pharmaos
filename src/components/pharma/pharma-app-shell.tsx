@@ -23,12 +23,22 @@ import type { AppRoute, UserRole, Seller, Prescription } from '@/lib/pharma/type
 import { DashboardView } from './views/dashboard-view';
 import { POSBilling } from './views/pos-billing';
 import { MedicinesView } from './views/medicines-view';
+// FIX: Direct import (not lazy) for additional-features. The lazy() pattern
+// was causing React error #130 because additional-features.tsx has NAMED exports
+// (not a default export). lazy() expects { default: Component }, but the module
+// has no default export → undefined → "This page couldn't load".
+// Direct import is slightly larger bundle but 100% reliable.
+import {
+  ReturnsView, SupplierPaymentsView, ExpiryAlertsView, BranchesView,
+  OnlineOrdersView, InteractionCheckerView, SellerManagementView,
+  CustomersView, CustomerLedgerView, FBRSettingsView, InventoryFinancingView,
+  ReorderDraftsView, SubstituteAdminView, PurchaseOrdersView
+} from './views/additional-features';
 
-// LAZY: All other views loaded on-demand (reduces initial bundle by ~60%)
+// LAZY: All other views loaded on-demand (reduces initial bundle)
 const AIAgentsView = lazy(() => import('./views/ai-agents-view').then(m => ({ default: m.AIAgentsView })));
 const OperationsView = lazy(() => import('./views/operations-view').then(m => ({ default: m.OperationsView })));
 const StockReceivingView = lazy(() => import('./views/stock-receiving-view').then(m => ({ default: m.StockReceivingView })));
-const AdditionalViews = lazy(() => import('./views/additional-features'));
 const AIFeaturesView = lazy(() => import('./views/ai-features-view').then(m => ({ default: m.AIFeaturesView })));
 const SecurityView = lazy(() => import('./views/security-view').then(m => ({ default: m.SecurityView })));
 const StoreManagerView = lazy(() => import('./views/store-manager-view').then(m => ({ default: m.StoreManagerView })));
@@ -1206,55 +1216,55 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'returns' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.ReturnsView />
+                  <ReturnsView />
                 </Suspense>
               )}
 
               {currentRoute === 'supplier-payments' && currentRole !== 'seller' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.SupplierPaymentsView />
+                  <SupplierPaymentsView />
                 </Suspense>
               )}
 
               {currentRoute === 'customers' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.CustomersView currentRole={currentRole} />
+                  <CustomersView currentRole={currentRole} />
                 </Suspense>
               )}
 
               {currentRoute === 'customer-ledger' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.CustomerLedgerView currentRole={currentRole} />
+                  <CustomerLedgerView currentRole={currentRole} />
                 </Suspense>
               )}
 
               {currentRoute === 'fbr-settings' && currentRole === 'owner' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.FBRSettingsView />
+                  <FBRSettingsView />
                 </Suspense>
               )}
 
               {currentRoute === 'inventory-financing' && currentRole === 'owner' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.InventoryFinancingView />
+                  <InventoryFinancingView />
                 </Suspense>
               )}
 
               {currentRoute === 'reorder-drafts' && currentRole === 'owner' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.ReorderDraftsView />
+                  <ReorderDraftsView />
                 </Suspense>
               )}
 
               {currentRoute === 'substitute-admin' && (currentRole === 'owner' || currentRole === 'manager') && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.SubstituteAdminView />
+                  <SubstituteAdminView />
                 </Suspense>
               )}
 
               {currentRoute === 'purchase-orders' && (currentRole === 'owner' || currentRole === 'manager') && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.PurchaseOrdersView />
+                  <PurchaseOrdersView />
                 </Suspense>
               )}
 
@@ -1272,31 +1282,31 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
               {currentRoute === 'expiry-alerts' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.ExpiryAlertsView />
+                  <ExpiryAlertsView />
                 </Suspense>
               )}
 
               {currentRoute === 'branches' && currentRole !== 'seller' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.BranchesView />
+                  <BranchesView />
                 </Suspense>
               )}
 
               {currentRoute === 'online-orders' && currentRole !== 'seller' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.OnlineOrdersView />
+                  <OnlineOrdersView />
                 </Suspense>
               )}
 
               {currentRoute === 'interaction-checker' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.InteractionCheckerView />
+                  <InteractionCheckerView />
                 </Suspense>
               )}
 
               {currentRoute === 'seller-management' && currentRole !== 'seller' && (
                 <Suspense fallback={<LazyFallback />}>
-                  <AdditionalViews.SellerManagementView />
+                  <SellerManagementView />
                 </Suspense>
               )}
 
