@@ -528,6 +528,14 @@ export function BulkProcessorView() {
     setNotice(null);
     setSaving(true);
 
+    // TIMEOUT: If bulkProcessMedicines takes longer than 60 seconds (e.g.,
+    // DB connection hangs), abort and show an error instead of staying
+    // stuck on "Saving..." forever.
+    const SAVE_TIMEOUT_MS = 60000;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Save timed out after 60 seconds. Database may be busy — please try again.')), SAVE_TIMEOUT_MS);
+    });
+
     try {
       // CRITICAL: In Fast Mode, clean new/update items were ALREADY auto-saved.
       // The Save Approved Items button must NOT re-save them — that causes duplicates.
@@ -554,7 +562,12 @@ export function BulkProcessorView() {
       const preview = saveProcessedItems(summary, selectedIndices);
       void preview; // kept for potential future UX use
 
-      const res = await bulkProcessMedicines(toSave);
+      // Race the save against a timeout — if DB hangs, show error instead of
+      // staying stuck on "Saving..." forever.
+      const res = await Promise.race([
+        bulkProcessMedicines(toSave),
+        timeoutPromise,
+      ]);
       setSaveResult(res);
 
       // HONEST error handling: bulkProcessMedicines now returns VERIFIED counts
