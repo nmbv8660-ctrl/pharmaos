@@ -73,8 +73,14 @@ export type ProcessingMode = 'fast' | 'review';
 const PRICE_CHANGE_THRESHOLD = 300; // ±300% change = flag (genuine risk only)
 const STOCK_MAX_THRESHOLD = 50000; // >50,000 units = flag
 // BINARY MATCH SYSTEM — No "ambiguous" state. Only UPDATE or NEW.
-// Spec: Confidence ≥ 50% → UPDATE (mandatory), < 50% → NEW (mandatory)
-const MATCH_UPDATE_THRESHOLD = 50; // 50%+ = UPDATE, <50% = NEW
+// ⚠️ CRITICAL: Threshold raised from 50 to 75 (2026-08-01).
+// PREVIOUS BUG: At 50%, unrelated names like "TestLive-Med-001" matched
+// "TEST" at ~58% (Tier 4 startsWith) and were wrongly treated as UPDATE,
+// causing 3 different products to merge into 1 record. At 75%, only
+// genuine high-confidence matches (exact name, base-name exact, or
+// very close startsWith) trigger UPDATE. Loose matches → NEW.
+// DO NOT lower below 70 without running scripts/verify-formulary-search.js
+const MATCH_UPDATE_THRESHOLD = 75; // 75%+ = UPDATE, <75% = NEW
 
 // ============================================================
 // PARSERS — 4 Input Formats
@@ -880,9 +886,9 @@ export function matchAgainstInventoryFast(
         // ============================================================
         // Previous code gave up to 85% confidence here, which caused
         // completely unrelated names like "EditProofMed" → "Zithromed"
-        // to match at 51% (above the 50 UPDATE threshold) — WRONG!
+        // to match at 51% (above the old 50 UPDATE threshold) — WRONG!
         //
-        // FIX: Cap this fallback at 40 (below 50 threshold) so unrelated
+        // FIX: Cap this fallback at 40 (below 75 threshold) so unrelated
         // names NEVER match as UPDATE. This tier is only a weak signal,
         // not a confident match. Genuine same-name matches are already
         // caught by Tiers 1-6 (exact, starts-with, contains, base match).
@@ -893,7 +899,7 @@ export function matchAgainstInventoryFast(
           if (maxLen > 0) {
             const similarity = 1 - (dist / maxLen);
             // Only give meaningful confidence if similarity is very high (≥85%)
-            // and cap at 40 so it NEVER triggers UPDATE (threshold=50)
+            // and cap at 40 so it NEVER triggers UPDATE (threshold=75)
             if (similarity >= 0.85) {
               confidence = Math.round(similarity * 40);
               tier = 'Tier6b-levenshtein-full';
@@ -912,11 +918,11 @@ export function matchAgainstInventoryFast(
         // ============================================================
         // CRITICAL FIX: Different strength OR suffix = DIFFERENT product
         // ============================================================
-        // Previous code capped confidence at 75 (above the 50 UPDATE threshold),
+        // Previous code capped confidence at 75 (above the old 50 UPDATE threshold),
         // which caused "Risek 20mg" to merge into "Risek 40mg" — WRONG!
         // Different strength = different product. These MUST be NEW.
         //
-        // FIX: Cap confidence at 45 (below 50 threshold) so different-strength
+        // FIX: Cap confidence at 45 (below 75 threshold) so different-strength
         // items are ALWAYS created as NEW, never merged as UPDATE.
         // ============================================================
         const qBase = queryParsed.base;
