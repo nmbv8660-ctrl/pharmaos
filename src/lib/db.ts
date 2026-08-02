@@ -87,46 +87,70 @@ function ensureCorrectDatabaseUrl(): void {
     (currentUrl.startsWith('postgresql://') ||
       currentUrl.startsWith('postgres://'))
 
-  if (isCorrect) {
-    // Already correct — nothing to do
-    return
-  }
+  let finalUrl: string | null = null;
 
-  // The current URL is stale (SQLite `file:...`), missing, or wrong protocol.
-  // Try to recover from the .env file.
-  const recoveredUrl = loadDatabaseUrlFromEnvFile()
-  if (recoveredUrl) {
-    if (currentUrl) {
-      // Log only on first init (avoid spamming on every hot-reload)
-      if (!globalForPrisma.__dbUrlFixed) {
-        console.warn(
-          `[db] DATABASE_URL was stale ("${currentUrl.substring(0, 40)}...") — ` +
-            `recovered correct PostgreSQL URL from .env file.`
-        )
+  if (isCorrect) {
+    finalUrl = currentUrl!;
+  } else {
+    // The current URL is stale (SQLite `file:...`), missing, or wrong protocol.
+    // Try to recover from the .env file.
+    const recoveredUrl = loadDatabaseUrlFromEnvFile()
+    if (recoveredUrl) {
+      if (currentUrl) {
+        // Log only on first init (avoid spamming on every hot-reload)
+        if (!globalForPrisma.__dbUrlFixed) {
+          console.warn(
+            `[db] DATABASE_URL was stale ("${currentUrl.substring(0, 40)}...") — ` +
+              `recovered correct PostgreSQL URL from .env file.`
+          )
+        }
+      }
+      finalUrl = recoveredUrl;
+    } else {
+      // Last-resort fallback — must come from env var
+      const FALLBACK_URL = process.env.DATABASE_URL_FALLBACK || ''
+      if (FALLBACK_URL) {
+        if (currentUrl) {
+          console.error(
+            `[db] DATABASE_URL is stale ("${currentUrl.substring(0, 40)}...") and .env file could not be read — using fallback PostgreSQL URL.`
+          )
+        } else {
+          console.error('[db] DATABASE_URL is not set and .env file could not be read — using fallback PostgreSQL URL.')
+        }
+        finalUrl = FALLBACK_URL;
       }
     }
-    process.env.DATABASE_URL = recoveredUrl
-    globalForPrisma.__dbUrlFixed = true
-    return
   }
 
-  // Last-resort hardcoded fallback — the known-correct Supabase URL.
-  // SECURITY: Removed hardcoded URL. Must come from env var or .env file.
-  const FALLBACK_URL = process.env.DATABASE_URL_FALLBACK || ''
-  if (currentUrl) {
-    console.error(
-      `[db] DATABASE_URL is stale ("${currentUrl.substring(
-        0,
-        40
-      )}...") and .env file could not be read — using hardcoded fallback PostgreSQL URL.`
-    )
-  } else {
-    console.error(
-      '[db] DATABASE_URL is not set and .env file could not be read — using hardcoded fallback PostgreSQL URL.'
-    )
+  if (!finalUrl) {
+    console.error('[db] No valid DATABASE_URL found — database operations will fail.')
+    return;
   }
-  process.env.DATABASE_URL = FALLBACK_URL
-  globalForPrisma.__dbUrlFixed = true
+
+  // ============================================================
+  // CONNECTION POOL PROTECTION (Supabase PgBouncer)
+  // ============================================================
+  // Supabase's connection pooler (PgBouncer) limits to 15 concurrent
+  // connections in session mode. If Prisma opens multiple connections,
+  // it exhausts the pool and ALL database operations fail with:
+  //   "FATAL: max clients reached in session mode - max clients are limited to pool_size: 15"
+  //
+  // FIX: Append pgbouncer=true&connection_limit=1 to the DATABASE_URL.
+  // This tells Prisma to use PgBouncer-compatible mode with a single
+  // connection per PrismaClient instance, preventing pool exhaustion.
+  //
+  // Only append if not already present (idempotent).
+  // ============================================================
+  if (finalUrl && !finalUrl.includes('pgbouncer=true')) {
+    const separator = finalUrl.includes('?') ? '&' : '?';
+    finalUrl = finalUrl + separator + 'pgbouncer=true&connection_limit=1';
+    if (!globalForPrisma.__dbUrlFixed) {
+      console.log('[db] Added pgbouncer=true&connection_limit=1 to DATABASE_URL (Supabase pool protection)');
+    }
+  }
+
+  process.env.DATABASE_URL = finalUrl;
+  globalForPrisma.__dbUrlFixed = true;
 }
 
 const globalForPrisma = globalThis as unknown as {
