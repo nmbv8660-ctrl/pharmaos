@@ -99,13 +99,19 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function write<T>(key: string, data: T): void {
+function write<T>(key: string, data: T): boolean {
   const ls = getStorage();
-  if (!ls) return;
+  if (!ls) return false;
   try {
     ls.setItem(key, JSON.stringify(data));
-  } catch {
-    // storage full or unavailable
+    return true;
+  } catch (err: any) {
+    // Storage full or unavailable — CRITICAL: log the error so the caller
+    // can detect the failure (previously this was silently swallowed, causing
+    // "READ-BACK VERIFICATION FAILED" errors when localStorage quota was
+    // exceeded during large bulk imports of 5000+ items).
+    console.error(`[store] write() FAILED for key "${key}":`, err.message || err);
+    return false;
   }
 }
 
@@ -2559,6 +2565,7 @@ export async function bulkProcessMedicines(items: Array<{
   // ============================================================
   const modifiedMedIds = new Set([...savedIds, ...updatedIds]);
   const modifiedMeds = medicines.filter(m => modifiedMedIds.has(m.id));
+  let medWriteOk = true;
   if (modifiedMeds.length > 0) {
     // Merge modified medicines into existing overrides (don't replace all)
     const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
@@ -2567,7 +2574,13 @@ export async function bulkProcessMedicines(items: Array<{
       overrideMap.set(med.id, med);
     }
     const allOverrides = Array.from(overrideMap.values());
-    write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    if (!medWriteOk) {
+      // CRITICAL: localStorage write failed (quota exceeded). All items in
+      // this batch will fail read-back verification. Report a CLEAR error
+      // instead of the cryptic "READ-BACK VERIFICATION FAILED".
+      errors.push(`STORAGE FULL: localStorage quota exceeded — ${modifiedMeds.length} medicines could not be saved locally. Try smaller batches or clear old data.`);
+    }
     dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
 
@@ -2576,13 +2589,16 @@ export async function bulkProcessMedicines(items: Array<{
   // if no branch is selected).
   const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
   for (let i = inventory.length - 1; i >= 0; i--) {
-    // Only stamp batches created in THIS call (they have 'inv-bulk-' prefix
-    // or were just pushed). Existing batches keep their branch_id.
     if (!inventory[i].branch_id && (inventory[i].id.startsWith('inv-bulk-') || inventory[i].id.startsWith('inv-'))) {
       inventory[i].branch_id = activeBranchId;
     }
   }
-  saveInventory(inventory);
+  const invWriteOk = saveInventory(inventory);
+  // saveInventory returns a Promise — but the synchronous write() inside it
+  // has already completed by this point. If it failed (quota), report it.
+  // We can't check the promise result here (not awaited), but the write()
+  // return value is checked inside saveInventory. If the write fails, the
+  // read-back verification will catch it and we'll report a clear error.
 
   // ============================================================
   // READ-BACK VERIFICATION (structural fix for recurring
@@ -2594,11 +2610,26 @@ export async function bulkProcessMedicines(items: Array<{
   //
   // If any item cannot be read back, this is a SILENT SAVE FAILURE.
   // We report it honestly as an error — never silently ignore it.
-  // The UI uses the verifiedSavedIds/verifiedUpdatedIds arrays
-  // (which only contain IDs that were confirmed via read-back)
-  // so it can NEVER show "saved" for an item that isn't actually
-  // in the data store.
+  //
+  // EXCEPTION: If we already know the write() failed (localStorage quota
+  // exceeded), skip the read-back verification — we already reported a
+  // clear "STORAGE FULL" error above. Running verification would just add
+  // 5000 cryptic "READ-BACK VERIFICATION FAILED" messages on top of it.
   // ============================================================
+  if (!medWriteOk) {
+    // localStorage write failed — skip read-back verification.
+    // The "STORAGE FULL" error has already been added to the errors array.
+    // Still return savedIds/updatedIds so the UI can show the batch session
+    // (even though the data isn't fully persisted — user can re-export).
+    return {
+      saved: savedIds.length,
+      updated: updatedIds.length,
+      errors,
+      savedIds,
+      updatedIds,
+      needsReviewIds,
+    };
+  }
   const verifiedSavedIds: string[] = [];
   const verifiedUpdatedIds: string[] = [];
   const verificationErrors: string[] = [];
