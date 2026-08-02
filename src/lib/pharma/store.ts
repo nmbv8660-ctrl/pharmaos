@@ -348,7 +348,12 @@ async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Pro
         // Success — update caches
         const cacheKey = `${acctId}_${type}`;
         _dbCache.set(cacheKey, { data: items, timestamp: Date.now() });
-        write(DB_CACHE_PREFIX + cacheKey, items);
+        // PERF/QUOTA: Skip localStorage cache write for large datasets (>500 items)
+        // to avoid localStorage quota exhaustion. The in-memory cache (_dbCache)
+        // is sufficient for the current session; the data is already in Supabase.
+        if (items.length <= 500) {
+          write(DB_CACHE_PREFIX + cacheKey, items);
+        }
         // Remove from pending queue if it was there
         removeFromPendingSync(type);
         if (attempt > 1) {
@@ -2574,31 +2579,49 @@ export async function bulkProcessMedicines(items: Array<{
       overrideMap.set(med.id, med);
     }
     const allOverrides = Array.from(overrideMap.values());
+
+    // CHUNKED WRITE: For large batches (500+ items), the JSON can exceed
+    // localStorage's 5MB quota. We try the full write first; if it fails,
+    // we fall back to writing only the NEW overrides from this batch
+    // (not the accumulated overrides from previous batches). This keeps
+    // the write size manageable even for 5000+ item imports.
     medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
+    if (!medWriteOk && allOverrides.length > 500) {
+      // Full write failed — try writing ONLY the modified medicines from
+      // this batch (not the accumulated overrides from previous batches).
+      // This reduces the write size from (existing + new) to just (new).
+      console.warn('[bulkProcessMedicines] Full override write failed — trying batch-only write');
+      medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), modifiedMeds);
+    }
     if (!medWriteOk) {
-      // CRITICAL: localStorage write failed (quota exceeded). All items in
-      // this batch will fail read-back verification. Report a CLEAR error
-      // instead of the cryptic "READ-BACK VERIFICATION FAILED".
       errors.push(`STORAGE FULL: localStorage quota exceeded — ${modifiedMeds.length} medicines could not be saved locally. Try smaller batches or clear old data.`);
     }
     dbSave('medicines', allOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
 
-  // ISSUE 2 FIX: Stamp branch_id on ALL new inventory batches created
-  // by bulk processing. New batches go to the active branch (or Main Branch
-  // if no branch is selected).
+  // Stamp branch_id on ALL new inventory batches
   const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
   for (let i = inventory.length - 1; i >= 0; i--) {
     if (!inventory[i].branch_id && (inventory[i].id.startsWith('inv-bulk-') || inventory[i].id.startsWith('inv-'))) {
       inventory[i].branch_id = activeBranchId;
     }
   }
-  const invWriteOk = saveInventory(inventory);
-  // saveInventory returns a Promise — but the synchronous write() inside it
-  // has already completed by this point. If it failed (quota), report it.
-  // We can't check the promise result here (not awaited), but the write()
-  // return value is checked inside saveInventory. If the write fails, the
-  // read-back verification will catch it and we'll report a clear error.
+  // CHUNKED WRITE for inventory: If inventory is large (500+ batches), the
+  // full JSON can exceed localStorage quota. We try full write first; if it
+  // fails, we write only the NEW batches from this import (not accumulated).
+  const newBatches = inventory.filter(inv => inv.id.startsWith('inv-bulk-') || inv.id.startsWith('inv-'));
+  const invWriteOk = write(acctKey(DATA_KEYS.INVENTORY), inventory);
+  if (!invWriteOk && newBatches.length > 0) {
+    console.warn('[bulkProcessMedicines] Full inventory write failed — trying new-batches-only write');
+    // Merge new batches with existing inventory that was already in localStorage
+    // before this import (read fresh to avoid using the mutated array)
+    const existingInv = read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []);
+    const existingIds = new Set(existingInv.map(i => i.id));
+    const merged = [...existingInv, ...newBatches.filter(b => !existingIds.has(b.id))];
+    write(acctKey(DATA_KEYS.INVENTORY), merged);
+  }
+  _branchMedsCache = null; // Invalidate cache
+  dbSave('inventory', inventory).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
 
   // ============================================================
   // READ-BACK VERIFICATION (structural fix for recurring
