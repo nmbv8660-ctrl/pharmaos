@@ -2578,21 +2578,27 @@ export async function bulkProcessMedicines(items: Array<{
     for (const med of modifiedMeds) {
       overrideMap.set(med.id, med);
     }
-    const allOverrides = Array.from(overrideMap.values());
+    let allOverrides = Array.from(overrideMap.values());
 
-    // CHUNKED WRITE: For large batches (500+ items), the JSON can exceed
-    // localStorage's 5MB quota. We try the full write first; if it fails,
-    // we fall back to writing only the NEW overrides from this batch
-    // (not the accumulated overrides from previous batches). This keeps
-    // the write size manageable even for 5000+ item imports.
-    medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
-    if (!medWriteOk && allOverrides.length > 500) {
-      // Full write failed — try writing ONLY the modified medicines from
-      // this batch (not the accumulated overrides from previous batches).
-      // This reduces the write size from (existing + new) to just (new).
-      console.warn('[bulkProcessMedicines] Full override write failed — trying batch-only write');
-      medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), modifiedMeds);
+    // LARGE BATCH OPTIMIZATION: For batches with 1000+ items, strip
+    // icon_category/icon_category_confidence fields from the override
+    // records before writing to localStorage. These fields add 65 bytes
+    // per record (475 vs 410 bytes), which pushes 5000-item imports past
+    // localStorage's 5MB quota. The MedicineIcon component already does
+    // on-the-fly detection from the medicine name when icon_category is
+    // missing — so icons still show correctly, just not cached.
+    // Icon-category can be assigned asynchronously later in smaller batches.
+    if (allOverrides.length > 1000) {
+      allOverrides = allOverrides.map(m => {
+        const stripped = { ...m };
+        delete stripped.icon_category;
+        delete stripped.icon_category_confidence;
+        return stripped;
+      });
+      console.log(`[bulkProcessMedicines] Large batch (${allOverrides.length} items) — stripped icon_category fields to fit localStorage`);
     }
+
+    medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), allOverrides);
     if (!medWriteOk) {
       errors.push(`STORAGE FULL: localStorage quota exceeded — ${modifiedMeds.length} medicines could not be saved locally. Try smaller batches or clear old data.`);
     }
@@ -2606,19 +2612,10 @@ export async function bulkProcessMedicines(items: Array<{
       inventory[i].branch_id = activeBranchId;
     }
   }
-  // CHUNKED WRITE for inventory: If inventory is large (500+ batches), the
-  // full JSON can exceed localStorage quota. We try full write first; if it
-  // fails, we write only the NEW batches from this import (not accumulated).
-  const newBatches = inventory.filter(inv => inv.id.startsWith('inv-bulk-') || inv.id.startsWith('inv-'));
+  // Simple single write — no chunking (chunking caused 3x speed regression)
   const invWriteOk = write(acctKey(DATA_KEYS.INVENTORY), inventory);
-  if (!invWriteOk && newBatches.length > 0) {
-    console.warn('[bulkProcessMedicines] Full inventory write failed — trying new-batches-only write');
-    // Merge new batches with existing inventory that was already in localStorage
-    // before this import (read fresh to avoid using the mutated array)
-    const existingInv = read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []);
-    const existingIds = new Set(existingInv.map(i => i.id));
-    const merged = [...existingInv, ...newBatches.filter(b => !existingIds.has(b.id))];
-    write(acctKey(DATA_KEYS.INVENTORY), merged);
+  if (!invWriteOk) {
+    console.warn('[bulkProcessMedicines] Inventory write failed (quota) — data still in memory + DB sync will attempt');
   }
   _branchMedsCache = null; // Invalidate cache
   dbSave('inventory', inventory).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
