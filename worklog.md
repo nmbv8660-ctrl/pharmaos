@@ -10211,3 +10211,37 @@ EXPECTED RESPONSE (if columns exist):
   }
 
 PUSH: commit d0b83ca pushed to GitHub
+
+---
+Task ID: fix-build-pool-exhaustion
+Agent: main
+Task: Fix Railway build failure caused by Supabase connection pool exhaustion (EMAXCONNSESSION)
+
+ROOT CAUSE:
+  'npx prisma db push' in railway.json build command opens a new DB connection.
+  Supabase PgBouncer limits to 15 concurrent session-mode connections.
+  When the running app already holds connections, build-time prisma db push
+  fails: "FATAL: max clients reached in session mode - pool_size: 15"
+  This blocks ALL deploys — app stuck on old broken build.
+
+FIX 1 — railway.json:
+  Removed 'npx prisma db push --accept-data-loss' from build command.
+  Build is now: 'npm install && npx prisma generate && npm run build:sandbox'
+  Schema columns added ONLY via /api/pharma/migrate (runtime, single connection).
+
+FIX 2 — src/lib/db.ts:
+  Added PgBouncer pool protection:
+  - DATABASE_URL gets 'pgbouncer=true&connection_limit=1' appended automatically
+  - Prevents Prisma from opening multiple connections (pool exhaustion)
+  - Applied idempotently (only if not already present)
+  - Works regardless of Railway's DATABASE_URL format
+
+PUSH: commit 724fe38 pushed to GitHub
+Remote HEAD = 724fe38ada1785bab9acc41d2078f6c42a142bde
+
+POST-DEPLOY STEPS (for user):
+  1. Wait for Railway build to pass (should succeed now — no pool conflict)
+  2. Call migrate endpoint:
+     https://pharmaos-production-6178.up.railway.app/api/pharma/migrate?key=pharmaos-migrate-2026
+  3. Response should show allColumnsPresent: true
+  4. Test small bulk upload — no database errors
