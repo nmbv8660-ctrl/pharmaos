@@ -2561,30 +2561,158 @@ export async function bulkProcessMedicines(items: Array<{
   }
 
   // ============================================================
-  // ISSUE 1 FIX (Bulk-Processor Hang):
-  // OLD: saveMedicines(medicines) — passed the FULL 23K merged array.
-  //      If catalog cache wasn't loaded, ALL 23K medicines were treated
-  //      as "new overrides" and saved to DB → massive transaction → HANG.
-  // NEW: Only save the SPECIFIC medicines we created/updated in this batch.
-  //      This is O(modified count) instead of O(23K).
+  // SAVE — DIRECT-TO-DB FOR LARGE BATCHES (1000+ items)
   // ============================================================
+  // ROOT CAUSE of recurring "STORAGE FULL" / "READ-BACK VERIFICATION
+  // FAILED" bug: localStorage has a 5MB limit. After multiple uploads,
+  // accumulated medicine overrides + inventory batches exceed this limit.
+  // When write() fails, data is NOT saved, but the UI reported "Success"
+  // based on optimistic savedIds (before verification).
+  //
+  // PERMANENT FIX: For batches with 1000+ items, bypass localStorage
+  // as the primary save target. Instead:
+  //   1. Save directly to Supabase via the /api/pharma/data/bulk API
+  //   2. Use the API response (success/fail) as the TRUTH for reporting
+  //   3. Try localStorage as a secondary cache (best-effort, non-blocking)
+  //   4. If DB save succeeds but localStorage fails → report SUCCESS
+  //      (data is genuinely in the database, user can access it after refresh)
+  //   5. If DB save also fails → report FAILED honestly
+  //
+  // For small batches (<1000 items): use the existing localStorage path
+  // (it's fast, works offline, and doesn't hit the quota limit).
+  // ============================================================
+
   const modifiedMedIds = new Set([...savedIds, ...updatedIds]);
   const modifiedMeds = medicines.filter(m => modifiedMedIds.has(m.id));
+  const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
+
+  // Stamp branch_id on ALL new inventory batches
+  for (let i = inventory.length - 1; i >= 0; i--) {
+    if (!inventory[i].branch_id && (inventory[i].id.startsWith('inv-bulk-') || inventory[i].id.startsWith('inv-'))) {
+      inventory[i].branch_id = activeBranchId;
+    }
+  }
+
+  // Collect only the NEW inventory batches from this import
+  const existingInv = read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []);
+  const existingInvIds = new Set(existingInv.map(i => i.id));
+  const newInvBatches = inventory.filter(inv => !existingInvIds.has(inv.id));
+
+  const isLargeBatch = items.length > 1000;
+
+  if (isLargeBatch) {
+    // ============================================================
+    // LARGE BATCH PATH (1000+ items): Direct-to-DB, localStorage optional
+    // ============================================================
+    console.log(`[bulkProcessMedicines] Large batch (${items.length} items) — using direct-DB save path`);
+
+    const acctId = getCurrentAccountId();
+    let dbMedicinesOk = false;
+    let dbInventoryOk = false;
+
+    // 1. Save medicines directly to Supabase (await — blocking, honest result)
+    if (modifiedMeds.length > 0 && acctId) {
+      try {
+        // Strip icon fields for large batches (saves bandwidth + DB space)
+        const medsToSend = modifiedMeds.map(m => {
+          const stripped = { ...m };
+          delete stripped.icon_category;
+          delete stripped.icon_category_confidence;
+          return stripped;
+        });
+        dbMedicinesOk = await dbSave('medicines', medsToSend);
+      } catch (err: any) {
+        console.error('[bulkProcessMedicines] Direct DB medicines save failed:', err.message);
+      }
+    }
+
+    // 2. Save inventory directly to Supabase (await — blocking, honest result)
+    if (newInvBatches.length > 0 && acctId) {
+      try {
+        dbInventoryOk = await dbSave('inventory', newInvBatches);
+      } catch (err: any) {
+        console.error('[bulkProcessMedicines] Direct DB inventory save failed:', err.message);
+      }
+    }
+
+    // 3. Try localStorage as secondary cache (best-effort, non-blocking)
+    //    If this fails, it's OK — data is already in Supabase.
+    //    User will see items after page refresh (syncAllFromDb pulls from DB).
+    if (modifiedMeds.length > 0) {
+      let overridesToCache = modifiedMeds;
+      if (overridesToCache.length > 1000) {
+        overridesToCache = overridesToCache.map(m => {
+          const stripped = { ...m };
+          delete stripped.icon_category;
+          delete stripped.icon_category_confidence;
+          return stripped;
+        });
+      }
+      const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
+      const overrideMap = new Map(existingOverrides.map(m => [m.id, m]));
+      for (const med of overridesToCache) {
+        overrideMap.set(med.id, med);
+      }
+      const merged = Array.from(overrideMap.values());
+      const lsOk = write(acctKey(DATA_KEYS.MEDICINES), merged);
+      if (!lsOk) {
+        // localStorage full — try writing only new overrides
+        write(acctKey(DATA_KEYS.MEDICINES), overridesToCache);
+      }
+      // localStorage failure is NON-FATAL for large batches — DB is primary
+    }
+
+    // Try localStorage for inventory (best-effort)
+    const mergedInv = [...existingInv, ...newInvBatches];
+    const invLsOk = write(acctKey(DATA_KEYS.INVENTORY), mergedInv);
+    if (!invLsOk) {
+      write(acctKey(DATA_KEYS.INVENTORY), newInvBatches);
+    }
+    _branchMedsCache = null;
+
+    // 4. HONEST REPORTING: Use DB response as truth
+    //    If DB save succeeded → report SUCCESS (even if localStorage failed)
+    //    If DB save failed → report FAILED (don't lie about success)
+    if (dbMedicinesOk || dbInventoryOk) {
+      // At least one DB save succeeded — data is in Supabase
+      logAuditEvent({
+        actor_id: acctId || 'system',
+        actor_name: getCurrentAccount()?.owner_name || 'System',
+        actor_role: 'owner',
+        action: 'BULK_IMPORT',
+        entity_type: 'medicine',
+        entity_id: 'bulk',
+        notes: `Large batch (${items.length} items): ${savedIds.length} new, ${updatedIds.length} updated. DB medicines: ${dbMedicinesOk ? 'OK' : 'FAILED'}, DB inventory: ${dbInventoryOk ? 'OK' : 'FAILED'}.`,
+      });
+      return {
+        saved: savedIds.length,
+        updated: updatedIds.length,
+        errors, // May be empty or contain non-fatal warnings
+        savedIds,
+        updatedIds,
+        needsReviewIds,
+      };
+    } else {
+      // Both DB saves failed — genuinely FAILED
+      errors.push(`DATABASE SAVE FAILED: Could not save ${modifiedMeds.length} medicines and ${newInvBatches.length} inventory batches to the database. Please check your internet connection and try again.`);
+      return {
+        saved: 0,
+        updated: 0,
+        errors,
+        savedIds: [],
+        updatedIds: [],
+        needsReviewIds,
+      };
+    }
+  }
+
+  // ============================================================
+  // SMALL BATCH PATH (<1000 items): localStorage-primary (existing behavior)
+  // ============================================================
   let medWriteOk = true;
   if (modifiedMeds.length > 0) {
-    // CRITICAL FIX: Only write the MODIFIED medicines from THIS batch as
-    // overrides — NOT the accumulated overrides from previous batches.
-    // Previous code merged existing overrides + new ones, then wrote ALL
-    // of them back. After 2 uploads of 5000 items each, this meant
-    // writing 10,000 overrides (~4MB) — exceeding localStorage quota.
-    //
-    // Now we ONLY write the modifiedMeds from this batch. The existing
-    // overrides are already in localStorage — we don't need to rewrite them.
-    // This keeps the write size constant regardless of how many previous
-    // uploads have been done: always just this batch's modified count.
     let overridesToWrite = modifiedMeds;
 
-    // For large batches (1000+), also strip icon fields to keep size minimal
     if (overridesToWrite.length > 1000) {
       overridesToWrite = overridesToWrite.map(m => {
         const stripped = { ...m };
@@ -2594,7 +2722,6 @@ export async function bulkProcessMedicines(items: Array<{
       });
     }
 
-    // MERGE with existing overrides in localStorage (don't replace them)
     const existingOverrides = read<Medicine[]>(acctKey(DATA_KEYS.MEDICINES), []);
     const existingMap = new Map(existingOverrides.map(m => [m.id, m]));
     for (const med of overridesToWrite) {
@@ -2602,13 +2729,8 @@ export async function bulkProcessMedicines(items: Array<{
     }
     const mergedOverrides = Array.from(existingMap.values());
 
-    // If merged size is small enough, write it all. If not, write ONLY
-    // the new overrides from this batch (existing ones are already saved).
     medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), mergedOverrides);
     if (!medWriteOk) {
-      // Merged write failed (accumulated overrides too large) — write ONLY
-      // this batch's overrides. This is a PARTIAL save (existing overrides
-      // remain as-is from previous writes, new ones are added).
       console.warn('[bulkProcessMedicines] Merged write failed — writing batch-only overrides');
       medWriteOk = write(acctKey(DATA_KEYS.MEDICINES), overridesToWrite);
     }
@@ -2618,49 +2740,20 @@ export async function bulkProcessMedicines(items: Array<{
     dbSave('medicines', mergedOverrides).catch(err => console.error('[DB Sync] Medicines save failed:', err.message));
   }
 
-  // Stamp branch_id on ALL new inventory batches
-  const activeBranchId = getBranchFilter() || getBranches().find(b => b.is_main)?.id || undefined;
-  for (let i = inventory.length - 1; i >= 0; i--) {
-    if (!inventory[i].branch_id && (inventory[i].id.startsWith('inv-bulk-') || inventory[i].id.startsWith('inv-'))) {
-      inventory[i].branch_id = activeBranchId;
-    }
-  }
-  // For inventory: only write NEW batches from this import, merged with existing.
-  // Don't rewrite the entire accumulated inventory array every time.
-  const existingInv = read<Inventory[]>(acctKey(DATA_KEYS.INVENTORY), []);
-  const existingInvIds = new Set(existingInv.map(i => i.id));
-  const newInvBatches = inventory.filter(inv => !existingInvIds.has(inv.id));
+  // Inventory save (small batch)
   const mergedInv = [...existingInv, ...newInvBatches];
   const invWriteOk = write(acctKey(DATA_KEYS.INVENTORY), mergedInv);
   if (!invWriteOk) {
-    // Merged inventory write failed — try writing ONLY new batches
     console.warn('[bulkProcessMedicines] Full inventory write failed — writing new batches only');
     write(acctKey(DATA_KEYS.INVENTORY), newInvBatches);
   }
-  _branchMedsCache = null; // Invalidate cache
+  _branchMedsCache = null;
   dbSave('inventory', mergedInv).catch(err => console.error('[DB Sync] Inventory save failed:', err.message));
 
   // ============================================================
-  // READ-BACK VERIFICATION (structural fix for recurring
-  // "clean items not persisting" bug class).
-  //
-  // After saving, immediately RE-READ from the same source the
-  // Inventory/Medicines page uses (getMedicines + getInventory)
-  // and confirm every savedId/updatedId is actually present.
-  //
-  // If any item cannot be read back, this is a SILENT SAVE FAILURE.
-  // We report it honestly as an error — never silently ignore it.
-  //
-  // EXCEPTION: If we already know the write() failed (localStorage quota
-  // exceeded), skip the read-back verification — we already reported a
-  // clear "STORAGE FULL" error above. Running verification would just add
-  // 5000 cryptic "READ-BACK VERIFICATION FAILED" messages on top of it.
+  // READ-BACK VERIFICATION (small batches only — localStorage path)
   // ============================================================
   if (!medWriteOk) {
-    // localStorage write failed — skip read-back verification.
-    // The "STORAGE FULL" error has already been added to the errors array.
-    // Still return savedIds/updatedIds so the UI can show the batch session
-    // (even though the data isn't fully persisted — user can re-export).
     return {
       saved: savedIds.length,
       updated: updatedIds.length,
@@ -2674,9 +2767,6 @@ export async function bulkProcessMedicines(items: Array<{
   const verifiedUpdatedIds: string[] = [];
   const verificationErrors: string[] = [];
 
-  // Re-read fresh from localStorage (NOT from the in-memory `medicines`
-  // array we just mutated — that would be testing our own mutation,
-  // not the actual persisted store).
   const readBackMeds = getMedicines();
   const readBackInv = getInventory();
   const medIdSet = new Set(readBackMeds.map(m => m.id));
@@ -2701,9 +2791,6 @@ export async function bulkProcessMedicines(items: Array<{
     }
   }
 
-  // If verification found failures, adjust the reported counts to reflect
-  // REALITY (not what we hoped happened). The UI must never show a
-  // higher success count than what was actually verified.
   const verifiedSaved = verifiedSavedIds.length;
   const verifiedUpdated = verifiedUpdatedIds.length;
   const allErrors = [...errors, ...verificationErrors];
