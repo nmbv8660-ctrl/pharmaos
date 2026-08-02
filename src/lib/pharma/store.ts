@@ -223,7 +223,13 @@ async function dbGet<T>(type: string): Promise<T[] | null> {
     const json = await safeJson<{ success: boolean; data: T[] }>(res);
     if (json && json.success && Array.isArray(json.data)) {
       _dbCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
-      write(DB_CACHE_PREFIX + cacheKey, json.data);
+      // PERF/QUOTA: Skip localStorage cache write for large datasets (>500 items)
+      // to avoid localStorage quota exhaustion. The 23K medicine catalog is ~3.7MB
+      // and fills 75% of the 5MB localStorage limit, causing all other writes to fail.
+      // The in-memory cache (_dbCache) is sufficient for the current session.
+      if (json.data.length <= 500) {
+        write(DB_CACHE_PREFIX + cacheKey, json.data);
+      }
       return json.data as T[];
     }
     return null;
