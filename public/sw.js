@@ -4,7 +4,7 @@
  * Falls back to cache only when offline. PWA install + offline mode still work.
  */
 
-const CACHE_NAME = 'pharmaos-shell-v4';
+const CACHE_NAME = 'pharmaos-shell-v5';
 const APP_SHELL = [
   '/',
   '/manifest.json',
