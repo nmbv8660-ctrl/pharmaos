@@ -261,8 +261,45 @@ export async function dbSave<T>(type: string, items: T[]): Promise<boolean> {
 }
 
 /**
+ * Check if an error indicates database connection-pool exhaustion or
+ * database unavailability. These are TRANSIENT errors — the data is
+ * safely in localStorage, and the system should gracefully fall back
+ * to offline-mode instead of crashing or alarming the user.
+ *
+ * Triggers:
+ *   - "max clients reached" / "pool_size" (Supabase PgBouncer exhaustion)
+ *   - "ECONNREFUSED" / "ENOTFOUND" (database server unreachable)
+ *   - "PrismaClientInitializationError" (Prisma can't connect)
+ *   - "database connection" / "connection refused"
+ *   - HTTP 502 / 503 (gateway timeout — database behind proxy is down)
+ */
+function isDatabaseOverloadError(error: string): boolean {
+  const lower = error.toLowerCase();
+  return (
+    lower.includes('max clients') ||
+    lower.includes('pool_size') ||
+    lower.includes('pool size') ||
+    lower.includes('econnrefused') ||
+    lower.includes('enotfound') ||
+    lower.includes('prismaclientinitialization') ||
+    lower.includes('database connection') ||
+    lower.includes('connection refused') ||
+    lower.includes('connection terminated') ||
+    lower.includes('too many connections') ||
+    lower.includes('server unreachable') ||
+    lower.includes('emaxconnsession')
+  );
+}
+
+/**
  * Internal save function — does the actual API call with retries.
  * Called by dbSave() after acquiring the per-type lock.
+ *
+ * GRACEFUL FALLBACK: If the database is overloaded (pool exhaustion) or
+ * unavailable, the function does NOT retry aggressively. Instead, it
+ * immediately adds the data to the pending-sync queue and returns false.
+ * The data is safely in localStorage — the user sees a friendly message,
+ * and the pending queue auto-retries when the database recovers.
  */
 async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Promise<boolean> {
   let lastError: string | undefined;
@@ -285,7 +322,20 @@ async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Pro
           // Do NOT add to pending queue — it will never succeed
           return false;
         }
-        throw new Error(`DB API returned ${res.status}`);
+        // 5xx errors — check if it's a database overload error
+        const errBody = await safeJson<any>(res) || {};
+        lastError = errBody.error || `DB API returned ${res.status}`;
+        if (isDatabaseOverloadError(lastError)) {
+          // GRACEFUL FALLBACK: DB overloaded — don't retry, just queue
+          console.warn(`[DB Sync] 🔄 Database overloaded for "${type}": ${lastError}. Data safe in localStorage — will auto-retry when DB recovers.`);
+          addToPendingSync(type, items, lastError);
+          // Dispatch event so UI can show friendly "system busy" message
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('po-db-overload', { detail: { type, error: lastError } }));
+          }
+          return false;
+        }
+        throw new Error(lastError);
       }
       const json = await safeJson<{ success: boolean; error?: string }>(res);
       if (json && json.success) {
@@ -303,6 +353,15 @@ async function _dbSaveInternal<T>(type: string, items: T[], acctId: string): Pro
       throw new Error(json?.error || 'Unknown API error');
     } catch (err: any) {
       lastError = err.message;
+      // Check if this is a database overload error — if so, don't retry
+      if (isDatabaseOverloadError(lastError || '')) {
+        console.warn(`[DB Sync] 🔄 Database overloaded for "${type}": ${lastError}. Data safe in localStorage — will auto-retry when DB recovers.`);
+        addToPendingSync(type, items, lastError);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('po-db-overload', { detail: { type, error: lastError } }));
+        }
+        return false;
+      }
       if (attempt < MAX_RETRIES) {
         const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
         console.warn(`[DB Sync] ⚠️ Attempt ${attempt}/${MAX_RETRIES} failed for "${type}": ${lastError}. Retrying in ${delay/1000}s...`);

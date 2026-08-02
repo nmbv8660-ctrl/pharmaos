@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown, HelpCircle
+  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown, HelpCircle, RefreshCw
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -167,6 +167,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [showOfflineHelp, setShowOfflineHelp] = useState(false);
   // Info modal — Screenshots/Help/About (top-right ? icon)
   const [showInfoModal, setShowInfoModal] = useState(false);
+  // GRACEFUL FALLBACK: Friendly toast when database is overloaded
+  const [dbOverloadToast, setDbOverloadToast] = useState(false);
   // Pending plan selection from Pricing page — passed to Renew Plan page
   const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
 
@@ -175,11 +177,22 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
     const checkPending = () => setDbSyncPending(getDbPendingSyncCount());
     const handleRetry = () => { retryPendingSyncs().then(checkPending); };
 
+    // GRACEFUL FALLBACK: Listen for database-overload events.
+    // When the DB pool is exhausted, show a friendly non-alarming toast
+    // instead of a scary error. Data is safe in localStorage.
+    const handleDbOverload = () => {
+      setDbOverloadToast(true);
+      // Auto-hide after 5 seconds
+      setTimeout(() => setDbOverloadToast(false), 5000);
+    };
+
     // Check on mount
     checkPending();
 
     // Listen for sync status changes (dispatched by dbSave on failure)
     window.addEventListener('po-sync-status-change', checkPending);
+    // Listen for database overload events (dispatched by _dbSaveInternal)
+    window.addEventListener('po-db-overload', handleDbOverload);
     // Retry on page focus (user returns to tab)
     window.addEventListener('focus', handleRetry);
     // Retry when network restored
@@ -187,6 +200,7 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
 
     return () => {
       window.removeEventListener('po-sync-status-change', checkPending);
+      window.removeEventListener('po-db-overload', handleDbOverload);
       window.removeEventListener('focus', handleRetry);
       window.removeEventListener('online', handleRetry);
     };
@@ -1456,6 +1470,14 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       {/* INFO MODAL — Screenshots/Help/About (top-right ? icon)        */}
       {/* ============================================================ */}
       <InfoModal open={showInfoModal} onClose={() => setShowInfoModal(false)} />
+
+      {/* GRACEFUL FALLBACK TOAST — database overloaded (friendly, non-alarming) */}
+      {dbOverloadToast && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[95] bg-amber-500/90 text-slate-950 px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 text-sm font-bold">
+          <RefreshCw className="h-4 w-4 animate-spin" />
+          System thoda busy hai — aapka data safely save ho gaya hai, jald hi sync ho jayega.
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* OFFLINE HELP MODAL — shows which features need internet       */}
