@@ -21,6 +21,7 @@ import { PharmaAppShell } from './pharma-app-shell';
 import { PricingView } from './views/pricing-view';
 import { registerDeviceDB } from '@/lib/pharma/pricing';
 import { isDevAccount } from '@/lib/pharma/dev-account';
+import { PreSignupLanding } from './pre-signup-landing';
 
 export function AccountGate() {
   const [ready, setReady] = useState(false);
@@ -28,6 +29,9 @@ export function AccountGate() {
   const [loginRole, setLoginRole] = useState<'owner' | 'manager' | 'seller'>('owner');
   const [loginSellerName, setLoginSellerName] = useState<string | undefined>(undefined);
   const [view, setView] = useState<'login' | 'register'>('login');
+  // PRE-SIGNUP LANDING: New visitors see marketing content FIRST.
+  // When they click "Get Started", showLanding=false → login/register form appears.
+  const [showLanding, setShowLanding] = useState(true);
   // BUG 1 FIX: authSessionKey is incremented on every logout. It is passed as
   // the `key` prop to AccountAuthScreen, forcing React to FULLY unmount and
   // remount the entire login/register UI. This is the most reliable way to:
@@ -108,6 +112,7 @@ export function AccountGate() {
     logoutStoreAccount();
     setLoggedIn(false);
     setView('login');
+    setShowLanding(true); // Show landing page again on logout
     // BUG 1 FIX: Bump the authSessionKey so AccountAuthScreen is fully
     // remounted with empty fields (defeats browser autofill + clears state).
     setAuthSessionKey(k => k + 1);
@@ -154,6 +159,19 @@ export function AccountGate() {
 
   if (loggedIn) {
     return <PharmaAppShell onLogout={handleLogout} initialRole={loginRole} initialSellerName={loginSellerName} />;
+  }
+
+  // PRE-SIGNUP LANDING: New visitors see marketing content FIRST.
+  // When they click "Get Started" / "Login", showLanding=false → auth form appears.
+  if (showLanding) {
+    return (
+      <PreSignupLanding
+        onGetStarted={(action) => {
+          setView(action);
+          setShowLanding(false);
+        }}
+      />
+    );
   }
 
   return (

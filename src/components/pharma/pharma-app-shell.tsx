@@ -7,7 +7,7 @@ import {
   DollarSign, BarChart3, Settings, Shield,
   LogOut, Clock, Menu, X, Lock, Key, FileText, Truck, Users, TrendingUp,
   Activity, Sparkles, RotateCcw, CreditCard, Calendar, Building2,
-  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown
+  ShoppingBag, Brain, Download, User, Repeat, Wand2, Crown, HelpCircle
 } from 'lucide-react';
 import {
   initDB, loginSeller, logoutSeller, getActiveSeller,
@@ -32,6 +32,7 @@ import { TrialExpiryOverlay } from './views/trial-expiry-overlay';
 import { PaymentRequestView } from './views/payment-request-view';
 import { MigrationWizard } from './views/migration-wizard-view';
 import { GrantLifetimeView } from './views/grant-lifetime-view';
+import { InfoModal } from './info-modal';
 import { PaymentRequestsPanel } from './views/payment-requests-panel';
 import {
   isTrialExpired, getTrialDaysRemaining, getAccountPlan, initTrial,
@@ -164,6 +165,8 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   const [showBranchDropdown, setShowBranchDropdown] = useState(false);
   // Offline help modal — shows which features are affected when offline
   const [showOfflineHelp, setShowOfflineHelp] = useState(false);
+  // Info modal — Screenshots/Help/About (top-right ? icon)
+  const [showInfoModal, setShowInfoModal] = useState(false);
   // Pending plan selection from Pricing page — passed to Renew Plan page
   const [pendingPlanSelection, setPendingPlanSelection] = useState<{ tier: 'starter' | 'pro' | 'enterprise'; billingCycle: 'monthly' | 'yearly' } | null>(null);
 
@@ -952,6 +955,15 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
             </span>
           )}
 
+          {/* INFO BUTTON — opens Screenshots/Help/About modal (top-right ?) */}
+          <button
+            onClick={() => setShowInfoModal(true)}
+            className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/60 text-slate-400 border border-slate-700/50 hover:text-brand hover:border-brand/30 cursor-pointer transition-colors"
+            title="Screenshots, Help Guide, About Us"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
+
           {/* DB Sync Issue indicator — shows when Supabase sync failed */}
           {dbSyncPending > 0 && (
             <button
@@ -1439,6 +1451,11 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
           </div>
         </div>
       )}
+
+      {/* ============================================================ */}
+      {/* INFO MODAL — Screenshots/Help/About (top-right ? icon)        */}
+      {/* ============================================================ */}
+      <InfoModal open={showInfoModal} onClose={() => setShowInfoModal(false)} />
 
       {/* ============================================================ */}
       {/* OFFLINE HELP MODAL — shows which features need internet       */}
