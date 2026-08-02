@@ -58,17 +58,27 @@ function guessFromKeywords(name: string): IconCategoryGuess {
  * SELF-LEARNING: if "Panadol" was confirmed as 'tablet' by admin,
  * then "Panadol Extra" or "Panadol 500mg" will auto-get 'tablet'.
  */
+// PERF: Cache the confirmed-medicines list so we don't scan 23K medicines
+// on every single item in a 500-item bulk upload (was causing UI freeze).
+let _confirmedIconCache: Medicine[] | null = null;
+let _confirmedIconCacheKey: string = '';
+
 function guessFromSimilarProducts(
   name: string,
   allMedicines: Medicine[]
 ): IconCategoryGuess | null {
-  // Find medicines with user_confirmed icon_category
-  const confirmed = allMedicines.filter(
-    m => m.icon_category_confidence === 'user_confirmed' &&
-         m.icon_category && m.icon_category !== 'default'
-  );
+  // PERF: Use cached confirmed list instead of scanning allMedicines every call.
+  const cacheKey = allMedicines.length + ':' + (allMedicines[allMedicines.length - 1]?.id || '');
+  if (_confirmedIconCacheKey !== cacheKey) {
+    _confirmedIconCache = allMedicines.filter(
+      m => m.icon_category_confidence === 'user_confirmed' &&
+           m.icon_category && m.icon_category !== 'default'
+    );
+    _confirmedIconCacheKey = cacheKey;
+  }
+  const confirmed = _confirmedIconCache;
 
-  if (confirmed.length === 0) return null;
+  if (!confirmed || confirmed.length === 0) return null;
 
   // Extract base name (first word, e.g., "Panadol" from "Panadol 500mg")
   const baseName = name.toLowerCase().split(/\s+/)[0];

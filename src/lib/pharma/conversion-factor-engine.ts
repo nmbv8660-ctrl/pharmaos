@@ -116,14 +116,26 @@ function guessFromKeywords(name: string, dosageForm: string): ConversionGuess {
 /**
  * Step 2: Check existing user-confirmed factors for similar products
  */
+// PERF: Cache the confirmed-medicines list so we don't scan 23K medicines
+// on every single item in a 500-item bulk upload (was causing UI freeze).
+// The cache is rebuilt only when the medicines array changes.
+let _confirmedFactorCache: Medicine[] | null = null;
+let _confirmedFactorCacheKey: string = '';
+
 function guessFromSimilarProducts(
   name: string,
   allMedicines: Medicine[]
 ): ConversionGuess | null {
-  // Find medicines with user_confirmed factor that share similar name
-  const confirmed = allMedicines.filter(
-    m => m.conversion_factor_confidence === 'user_confirmed' && m.conversion_factor > 1
-  );
+  // PERF: Use cached confirmed list instead of scanning allMedicines every call.
+  // The cache key is based on array length + last item ID (cheap to compute).
+  const cacheKey = allMedicines.length + ':' + (allMedicines[allMedicines.length - 1]?.id || '');
+  if (_confirmedFactorCacheKey !== cacheKey) {
+    _confirmedFactorCache = allMedicines.filter(
+      m => m.conversion_factor_confidence === 'user_confirmed' && m.conversion_factor > 1
+    );
+    _confirmedFactorCacheKey = cacheKey;
+  }
+  const confirmed = _confirmedFactorCache;
 
   if (confirmed.length === 0) return null;
 

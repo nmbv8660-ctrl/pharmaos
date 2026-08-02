@@ -2146,8 +2146,15 @@ export async function bulkProcessMedicines(items: Array<{
   // ISSUE C FIX: Process in chunks + yield to UI thread so the rest of the
   // app stays responsive during bulk processing. Without this, processing 100+
   // items blocks the main thread for several seconds, freezing the UI.
-  const CHUNK_SIZE = 25;
+  // PERF: Reduced CHUNK_SIZE from 25 to 10 — yields more frequently so the
+  // browser can repaint + handle user interactions between chunks.
+  const CHUNK_SIZE = 10;
   for (let idx = 0; idx < items.length; idx++) {
+    // Yield to UI thread BEFORE processing each chunk — lets the browser
+    // repaint and handle user interactions (clicks, scroll) during bulk processing.
+    if (idx > 0 && idx % CHUNK_SIZE === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
     const item = items[idx];
     // ============================================================
     // CONVERSION FACTOR: AI-Automated Engine
@@ -2254,12 +2261,6 @@ export async function bulkProcessMedicines(items: Array<{
           needsReviewIds.push(med4icon.id);
         }
       }
-    }
-
-    // Yield to UI thread every CHUNK_SIZE items — lets the browser repaint
-    // and handle user interactions (clicks, navigation) during bulk processing
-    if (idx > 0 && idx % CHUNK_SIZE === 0) {
-      await new Promise(resolve => setTimeout(resolve, 0));
     }
 
     try {
