@@ -127,11 +127,15 @@ function ensureCorrectDatabaseUrl(): void {
     return;
   }
 
-  // DATABASE_URL is now used as-is — no pgbouncer or connection_limit
-  // params are appended. The previous pgbouncer=true&connection_limit=1
-  // was causing "Timed out fetching a new connection" errors because it
-  // restricted Prisma to a single connection, which couldn't handle
-  // concurrent requests (page loads + API calls simultaneously).
+  // BALANCED CONNECTION LIMIT: connection_limit=5 (not 1, not unlimited).
+  // - connection_limit=1 was too restrictive → "Timed out fetching a new connection"
+  // - No limit → too many connections → "max clients reached, pool_size: 15"
+  // - connection_limit=5 allows 5 concurrent queries (enough for page load + API + sync)
+  //   while staying well within Supabase's 15-connection pool limit.
+  if (finalUrl && !finalUrl.includes('connection_limit=')) {
+    const separator = finalUrl.includes('?') ? '&' : '?';
+    finalUrl = finalUrl + separator + 'connection_limit=5';
+  }
 
   process.env.DATABASE_URL = finalUrl;
   globalForPrisma.__dbUrlFixed = true;
@@ -147,8 +151,16 @@ const globalForPrisma = globalThis as unknown as {
 // any Prisma query.
 ensureCorrectDatabaseUrl()
 
-// PERF: Removed `log: ['query']` — was logging every SQL query to console
-// in development, causing excessive memory usage and console spam.
+// SINGLETON PATTERN: Reuse the SAME PrismaClient instance across all requests.
+// Without this, Next.js creates a NEW PrismaClient on every hot-reload (dev)
+// and potentially on every API route invocation → connection pool exhaustion.
+// The globalThis check ensures only ONE instance exists per Node.js process.
 export const db = globalForPrisma.prisma ?? new PrismaClient()
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+// In ALL environments (including production), cache the singleton on globalThis.
+// This prevents multiple PrismaClient instances from being created when multiple
+// API routes are imported — each would create its own PrismaClient without this,
+// exhausting the Supabase connection pool.
+if (!globalForPrisma.prisma) {
+  globalForPrisma.prisma = db
+}
