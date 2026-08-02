@@ -55,7 +55,7 @@ export function AccountGate() {
     // NEW: Check if a VALID session token exists. If yes, restore the session
     // (auto-login). If no (first visit or explicit logout), show login screen.
     if (!ready && typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('po_session_token');
+      const token = window.sessionStorage.getItem('po_session_token');
       const activeAcct = window.localStorage.getItem('po_active_account');
 
       if (token && activeAcct) {
@@ -76,13 +76,13 @@ export function AccountGate() {
             window.localStorage.removeItem('po_active_account');
             window.localStorage.removeItem('po_current_seller_id');
             window.localStorage.removeItem('po_active_session_id');
-            window.localStorage.removeItem('po_session_token');
+            window.sessionStorage.removeItem('po_session_token');
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setLoggedIn(false);
           }
         } catch {
           // Invalid token — clear and show login
-          window.localStorage.removeItem('po_session_token');
+          window.sessionStorage.removeItem('po_session_token');
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setLoggedIn(false);
         }
@@ -98,7 +98,7 @@ export function AccountGate() {
     // BUG 2 FIX: Listen for browser back/forward button.
     // If session is invalid (token cleared), force back to login screen.
     const handlePopState = () => {
-      const token = window.localStorage.getItem('po_session_token');
+      const token = window.sessionStorage.getItem('po_session_token');
       if (!token) {
         setLoggedIn(false);
         setView('login');
@@ -123,7 +123,7 @@ export function AccountGate() {
       window.localStorage.removeItem('po_active_account');
       window.localStorage.removeItem('po_current_seller_id');
       window.localStorage.removeItem('po_active_session_id');
-      window.localStorage.removeItem('po_session_token');
+      window.sessionStorage.removeItem('po_session_token');
       // Replace history state to prevent back navigation to authenticated views
       window.history.replaceState(null, '', window.location.href);
       // Push a new state so back button goes to the same login page
@@ -148,7 +148,7 @@ export function AccountGate() {
   // If loggedIn=true but session token is missing (e.g., after back-button),
   // force logout and show login screen.
   if (loggedIn && typeof window !== 'undefined') {
-    const token = window.localStorage.getItem('po_session_token');
+    const token = window.sessionStorage.getItem('po_session_token');
     const activeAcct = window.localStorage.getItem('po_active_account');
     if (!token || !activeAcct) {
       // Session was cleared (by logout or page reload) — force back to login

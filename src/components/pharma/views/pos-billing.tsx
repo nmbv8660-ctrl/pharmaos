@@ -67,7 +67,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       // STEP 2: Fetch admin overrides from server (pin_top, hide, weight_adjust)
       let overrides: any[] = [];
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
+        const token = typeof window !== 'undefined' ? sessionStorage.getItem('po_session_token') : null;
         const ovRes = await fetch('/api/pharma/substitute-switcher/overrides', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
@@ -118,7 +118,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
 
       // STEP 5: Log search to server (for analytics — non-blocking)
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('po_session_token') : null;
+        const token = typeof window !== 'undefined' ? sessionStorage.getItem('po_session_token') : null;
         fetch('/api/pharma/substitute-switcher', {
           method: 'POST',
           headers: {

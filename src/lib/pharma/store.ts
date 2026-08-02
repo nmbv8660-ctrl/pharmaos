@@ -436,7 +436,7 @@ export async function retryPendingSyncs(): Promise<void> {
 
 function getAuthHeaderForDB(): Record<string, string> {
   if (typeof window === 'undefined') return {};
-  const token = window.localStorage.getItem('po_session_token');
+  const token = window.sessionStorage.getItem('po_session_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -1744,7 +1744,7 @@ export function approveReorderDraft(draftId: string): void {
     if (acctId && draft.items.length > 0) {
       const today = new Date().toISOString().slice(0, 10);
       const deliveryDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-      const token = typeof window !== 'undefined' ? window.localStorage.getItem('po_session_token') : null;
+      const token = typeof window !== 'undefined' ? window.sessionStorage.getItem('po_session_token') : null;
 
       fetch('/api/pharma/purchase-orders', {
         method: 'POST',

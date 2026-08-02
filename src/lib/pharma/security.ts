@@ -147,17 +147,20 @@ export function createSessionToken(params: Omit<SessionToken, 'issued_at' | 'exp
 
 export function setSessionToken(token: string): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(SESSION_TOKEN_KEY, token);
+  // Use sessionStorage so the token is cleared when the browser/PWA closes.
+  // This ensures the user must re-login after app restart, but stays logged
+  // in during normal navigation within a single session.
+  window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
 }
 
 export function getSessionToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(SESSION_TOKEN_KEY);
+  return window.sessionStorage.getItem(SESSION_TOKEN_KEY);
 }
 
 export function clearSessionToken(): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.removeItem(SESSION_TOKEN_KEY);
+  window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
 }
 
 export function getAuthHeader(): string {

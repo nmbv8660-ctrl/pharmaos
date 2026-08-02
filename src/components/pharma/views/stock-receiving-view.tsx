@@ -229,7 +229,7 @@ export function StockReceivingView() {
 
   const fetchPOs = async () => {
     try {
-      const token = localStorage.getItem('po_session_token');
+      const token = sessionStorage.getItem('po_session_token');
       const acctId = localStorage.getItem('po_active_account');
       const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},

@@ -2987,7 +2987,7 @@ export function SubstituteAdminView() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('po_session_token');
+      const token = sessionStorage.getItem('po_session_token');
       const [ovRes, logRes] = await Promise.all([
         authFetch('/api/pharma/substitute-switcher/overrides'),
         authFetch('/api/pharma/substitute-switcher?days=30'),
@@ -3013,7 +3013,7 @@ export function SubstituteAdminView() {
       return;
     }
     try {
-      const token = localStorage.getItem('po_session_token');
+      const token = sessionStorage.getItem('po_session_token');
       const res = await authFetch('/api/pharma/substitute-switcher/overrides', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3238,7 +3238,7 @@ export function PurchaseOrdersView() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('po_session_token');
+      const token = sessionStorage.getItem('po_session_token');
       const acctId = localStorage.getItem('po_active_account');
       const res = await fetch(`/api/pharma/purchase-orders?account_id=${acctId}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -3258,7 +3258,7 @@ export function PurchaseOrdersView() {
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     try {
-      const token = localStorage.getItem('po_session_token');
+      const token = sessionStorage.getItem('po_session_token');
       await fetch('/api/pharma/purchase-orders', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
