@@ -127,27 +127,11 @@ function ensureCorrectDatabaseUrl(): void {
     return;
   }
 
-  // ============================================================
-  // CONNECTION POOL PROTECTION (Supabase PgBouncer)
-  // ============================================================
-  // Supabase's connection pooler (PgBouncer) limits to 15 concurrent
-  // connections in session mode. If Prisma opens multiple connections,
-  // it exhausts the pool and ALL database operations fail with:
-  //   "FATAL: max clients reached in session mode - max clients are limited to pool_size: 15"
-  //
-  // FIX: Append pgbouncer=true&connection_limit=1 to the DATABASE_URL.
-  // This tells Prisma to use PgBouncer-compatible mode with a single
-  // connection per PrismaClient instance, preventing pool exhaustion.
-  //
-  // Only append if not already present (idempotent).
-  // ============================================================
-  if (finalUrl && !finalUrl.includes('pgbouncer=true')) {
-    const separator = finalUrl.includes('?') ? '&' : '?';
-    finalUrl = finalUrl + separator + 'pgbouncer=true&connection_limit=1';
-    if (!globalForPrisma.__dbUrlFixed) {
-      console.log('[db] Added pgbouncer=true&connection_limit=1 to DATABASE_URL (Supabase pool protection)');
-    }
-  }
+  // DATABASE_URL is now used as-is — no pgbouncer or connection_limit
+  // params are appended. The previous pgbouncer=true&connection_limit=1
+  // was causing "Timed out fetching a new connection" errors because it
+  // restricted Prisma to a single connection, which couldn't handle
+  // concurrent requests (page loads + API calls simultaneously).
 
   process.env.DATABASE_URL = finalUrl;
   globalForPrisma.__dbUrlFixed = true;
