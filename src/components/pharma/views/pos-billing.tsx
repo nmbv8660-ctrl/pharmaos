@@ -7,7 +7,7 @@ import {
   CreditCard, Banknote, Smartphone, Clock, User, Phone,
   CheckCircle, AlertCircle, ScanLine, Lock, Repeat, Award
 } from 'lucide-react';
-import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getActiveExpiryDiscountForMedicine, getInventoryForActiveBranch as getInventory, invalidateBranchMedsCache } from '@/lib/pharma/store';
+import { getMedicinesForActiveBranch as getMedicines, processSale, getProfile, getBatchesForMedicineInActiveBranch as getBatchesForMedicine, getCustomers, getCustomerOutstanding, getAllCustomerOutstandings, addRefillReminder, getExpiryDiscounts, getInventoryForActiveBranch as getInventory, invalidateBranchMedsCache } from '@/lib/pharma/store';
 import { fuzzySearch } from '@/lib/pharma/fuzzy-search';
 import { findSubstitutes } from '@/lib/pharma/substitute-matcher';
 import { formatDisplay } from '@/lib/pharma/date-utils';
@@ -204,7 +204,18 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   }, [searchQuery]);
 
   // PERF: Batch-compute all customer outstanding balances ONCE (avoids N+1 reads per render)
-  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers, cart]);
+  const outstandingMap = useMemo(() => getAllCustomerOutstandings(), [customers]);
+
+  // PERF: Pre-compute expiry discounts map ONCE — avoids 48 localStorage reads per render
+  // (was calling getActiveExpiryDiscountForMedicine(med.id) twice per card × 24 cards = 48 reads)
+  const expiryDiscountMap = useMemo(() => {
+    const discounts = getExpiryDiscounts();
+    const map = new Map<string, any>();
+    for (const d of discounts) {
+      if (d.status === 'active') map.set(d.medicine_id, d);
+    }
+    return map;
+  }, [medicines]); // Re-compute when medicines change (after sale/stock update)
 
   // BARCODE SCANNING: Handle Enter key — if input matches a medicine's barcode
   // exactly, add it to cart instantly (USB scanners send Enter after the code).
@@ -480,21 +491,24 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     setCart(prev => prev.filter(i => i.medicine_id !== id));
   };
 
-  const subtotal = cart.reduce((acc, i) => acc + i.total, 0);
+  // PERF: Memoize profile + discount calculations so they DON'T re-run on every keystroke
+  const profile = useMemo(() => getProfile(), []);
+  const subtotal = useMemo(() => cart.reduce((acc, i) => acc + i.total, 0), [cart]);
   // The discount limit is LOCKED per seller — they can give less but never more than their limit.
   // Owner/Admin/Manager (no active seller shift, or manager role) have full discount authority (up to 100%).
   const isManagerOrAbove = currentSellerRole === 'manager' || currentSellerRole === 'admin';
   const maxDiscount = isManagerOrAbove ? 100 : Math.max(0, Math.min(100, currentSellerDiscountLimit));
-  const clampedDiscount = Math.min(discountPercent, maxDiscount);
-  const percentDiscountAmount = Math.round(subtotal * (clampedDiscount / 100));
-  const afterPercentDiscount = subtotal - percentDiscountAmount;
-  // Apply flat Rs. discount AFTER percent discount
-  const flatDiscountAmount = Math.min(flatDiscountRs, afterPercentDiscount);
-  const afterDiscount = afterPercentDiscount - flatDiscountAmount;
-  const totalDiscountAmount = percentDiscountAmount + flatDiscountAmount;
-  const profile = getProfile();
-  const taxAmount = Math.round(afterDiscount * (profile.tax_rate / 100));
-  const total = afterDiscount + taxAmount;
+  const { clampedDiscount, percentDiscountAmount, afterPercentDiscount, flatDiscountAmount, afterDiscount, totalDiscountAmount, taxAmount, total } = useMemo(() => {
+    const cd = Math.min(discountPercent, maxDiscount);
+    const pda = Math.round(subtotal * (cd / 100));
+    const apd = subtotal - pda;
+    const fda = Math.min(flatDiscountRs, apd);
+    const ad = apd - fda;
+    const tda = pda + fda;
+    const tax = Math.round(ad * (profile.tax_rate / 100));
+    const tot = ad + tax;
+    return { clampedDiscount: cd, percentDiscountAmount: pda, afterPercentDiscount: apd, flatDiscountAmount: fda, afterDiscount: ad, totalDiscountAmount: tda, taxAmount: tax, total: tot };
+  }, [subtotal, discountPercent, flatDiscountRs, maxDiscount, profile.tax_rate]);
 
   const handleCheckout = () => {
     if (cart.length === 0) {
@@ -731,9 +745,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                           {med.name}{med.strength ? ` ${med.strength}` : ''}
                         </p>
                       </div>
-                      {/* FEATURE 4: EXPIRY SALE badge */}
+                      {/* FEATURE 4: EXPIRY SALE badge — uses pre-computed map (not per-card localStorage read) */}
                       {(() => {
-                        const expiryDiscount = getActiveExpiryDiscountForMedicine(med.id);
+                        const expiryDiscount = expiryDiscountMap.get(med.id);
                         if (!expiryDiscount) return null;
                         return (
                           <span className="text-[8px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-bold whitespace-nowrap">
@@ -748,9 +762,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     )}
                     <div className="flex justify-between items-end">
                       <div>
-                        {/* FEATURE 4: Show discounted price if expiry discount active */}
+                        {/* FEATURE 4: Show discounted price if expiry discount active — uses pre-computed map */}
                         {(() => {
-                          const expiryDiscount = getActiveExpiryDiscountForMedicine(med.id);
+                          const expiryDiscount = expiryDiscountMap.get(med.id);
                           if (expiryDiscount) {
                             return (
                               <>
