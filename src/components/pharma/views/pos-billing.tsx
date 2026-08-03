@@ -1132,10 +1132,10 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
                     <span>Subtotal</span>
                     <span className="font-mono">{profile.currency} {subtotal.toLocaleString()}</span>
                   </div>
-                  {discountAmount > 0 && (
+                  {totalDiscountAmount > 0 && (
                     <div className="flex justify-between text-[11px] text-amber-400">
-                      <span>Discount ({clampedDiscount}%)</span>
-                      <span className="font-mono">- {profile.currency} {discountAmount.toLocaleString()}</span>
+                      <span>Discount{clampedDiscount > 0 ? ` (${clampedDiscount}%)` : ''}</span>
+                      <span className="font-mono">- {profile.currency} {totalDiscountAmount.toLocaleString()}</span>
                     </div>
                   )}
                   {taxAmount > 0 && (
