@@ -10245,3 +10245,46 @@ POST-DEPLOY STEPS (for user):
      https://pharmaos-production-6178.up.railway.app/api/pharma/migrate?key=pharmaos-migrate-2026
   3. Response should show allColumnsPresent: true
   4. Test small bulk upload — no database errors
+
+---
+Task ID: bulk-processor-freeze-fix
+Agent: main
+Task: Permanently fix recurring Bulk Processor freeze/upload-fail — root cause analysis + 3-layer fix + regression test
+
+Work Log:
+- Analyzed git diffs of recent commits (f397273, 0c199b9, 9609254, f984aba)
+  - f397273, 0c199b9, 9609254: Only touched POS billing — NOT related to bulk processor
+  - f984aba (most recent): Modified syncAllFromDb in store.ts — PRIME SUSPECT
+- Identified ROOT CAUSE in f984aba's syncAllFromDb change:
+  1. Deferred setTimeout(2000) for medicines/inventory/sales types
+  2. All 11 deferred types fired CONCURRENTLY via .map() — connection pool saturation (limit=5)
+  3. fetchOneType used raw OVERWRITE: write(acctKey(key), data) — destroys localStorage
+- Race condition: bulkProcessMedicines writes to localStorage (fast) + fires dbSave (async).
+  Deferred sync reads from DB (STALE — dbSave not committed) and OVERWRITES localStorage.
+  Result: just-imported items VANISH from Formulary/POS.
+- Implemented 3-layer fix in src/lib/pharma/store.ts:
+  A. _bulkSaveInProgress flag — deferred sync skips medicines/inventory during bulk save
+  B. Sequential deferred sync (for...of, not .map) — 1 concurrent request, not 11
+  C. Merge strategy (union by ID, local wins) — prevents data loss even without flag
+- Refactored bulkProcessMedicines into wrapper + _bulkProcessMedicinesImpl:
+  Wrapper sets flag=true, calls impl, clears flag in finally (guarantees cleanup)
+- Created scripts/verify-bulk-processor.js (browser-based runtime test)
+- Created scripts/verify-bulk-processor-source.js (static source verification — 15/15 checks)
+- Tested locally via Agent Browser:
+  - 10-item CSV: 10 meds + 10 inv saved, no freeze (<8s), items in Formulary + POS ✅
+  - 320-item CSV: 330 total items saved, no freeze (~16s) ✅
+  - _bulkSaveInProgress flag: true during save, false after ✅
+  - Deferred sync sequential (one type at a time, confirmed in console) ✅
+- Lint: 0 errors ✅
+- Static source verification: 15/15 PASS ✅
+- Committed as 179b46e (push pending — no GitHub credentials in sandbox)
+
+Stage Summary:
+- ROOT CAUSE: Commit f984aba introduced a deferred setTimeout in syncAllFromDb that
+  races with bulkProcessMedicines — overwrites localStorage with stale DB data +
+  saturates connection pool with 11 concurrent requests
+- FIX: 3-layer regression guard (flag + sequential + merge) in store.ts
+- REGRESSION TESTS: verify-bulk-processor.js (runtime) + verify-bulk-processor-source.js (static)
+  These are PERMANENT guardians — same pattern as verify-formulary-search.js
+- DO NOT REMOVE the _bulkSaveInProgress flag, the try/finally wrapper, or the merge strategy
+- Next: Push to GitHub + deploy to Railway + verify on live URL
