@@ -147,6 +147,35 @@ const DB_CACHE_TTL = 30000; // 30 seconds — refresh from DB after this
 // then runs with the LATEST data (which includes the migration changes).
 const _dbSaveLocks: Map<string, Promise<boolean>> = new Map();
 
+// ============================================================
+// BULK-SAVE GUARD: Prevents deferred syncAllFromDb from overwriting
+// freshly-saved localStorage data during a bulk import.
+//
+// ROOT CAUSE (commit f984aba regression):
+//   syncAllFromDb defers medicines/inventory/sales sync by 2s via setTimeout.
+//   If a user uploads a CSV during that 2s window, bulkProcessMedicines
+//   writes to localStorage (fast) and fires dbSave (async, fire-and-forget).
+//   The deferred sync then reads from DB (which may not have the new data yet
+//   because dbSave is still in flight) and OVERWRITES localStorage with STALE
+//   data — causing the just-imported items to VANISH.
+//
+// FIX: When _bulkSaveInProgress is true, the deferred sync SKIPS overwriting
+//   'medicines' and 'inventory' types. After the bulk save completes, a
+//   re-sync can safely pull from DB (which now has the new data).
+//
+// DO NOT REMOVE — CRITICAL REGRESSION GUARD (see verify-bulk-processor.js)
+// ============================================================
+let _bulkSaveInProgress = false;
+const _bulkSaveAffectedTypes = new Set(['medicines', 'inventory']);
+
+export function setBulkSaveInProgress(inProgress: boolean): void {
+  _bulkSaveInProgress = inProgress;
+}
+
+export function isBulkSaveInProgress(): boolean {
+  return _bulkSaveInProgress;
+}
+
 // Pending sync queue — stores failed dbSave operations for retry
 interface PendingSyncEntry {
   type: string;
@@ -1398,6 +1427,19 @@ export async function syncAllFromDb(): Promise<void> {
 
   const fetchOneType = async (type: string) => {
     try {
+      // ============================================================
+      // BULK-SAVE GUARD: If a bulk import is in progress, SKIP fetching
+      // medicines/inventory from DB. The deferred sync could read STALE
+      // DB data (dbSave still in flight) and OVERWRITE localStorage,
+      // causing just-imported items to vanish.
+      // See _bulkSaveInProgress docs + verify-bulk-processor.js
+      // DO NOT REMOVE — CRITICAL REGRESSION GUARD
+      // ============================================================
+      if (_bulkSaveInProgress && _bulkSaveAffectedTypes.has(type)) {
+        console.log(`[syncAllFromDb] ⏭️ Skipping "${type}" fetch — bulk save in progress (regression guard)`);
+        return;
+      }
+
       const data = await dbGet<any>(type);
       const key = dataKeyMap[type];
       if (!key) return;
@@ -1410,12 +1452,36 @@ export async function syncAllFromDb(): Promise<void> {
       // localStorage with [] — destroying all local data on every login.
       //
       // NEW LOGIC:
-      // 1. If DB has data (length > 0): DB is source of truth → write to localStorage
+      // 1. If DB has data (length > 0): MERGE with localStorage (union by ID,
+      //    preferring local data for conflicts — local is always at least as
+      //    fresh as DB for the current session). This prevents the race
+      //    condition where a deferred sync overwrites freshly-saved local
+      //    data with stale DB data.
       // 2. If DB is empty BUT localStorage has data: localStorage is source of truth
       //    → push local data to DB (reverse sync) so future logins get it
       // 3. If both empty: do nothing (nothing to sync)
       if (data && data.length > 0) {
-        write(acctKey(key), data);
+        // MERGE STRATEGY: Union by ID, preferring local data for conflicts.
+        // This is the KEY FIX for the deferred-sync race condition.
+        // Previously, `write(acctKey(key), data)` would OVERWRITE localStorage
+        // with DB data — destroying freshly-saved bulk-import items.
+        // Now we merge: local items always win, DB items are added only if
+        // they don't exist locally (e.g., created on another device/session).
+        const localData = read<any[]>(acctKey(key), []);
+        if (localData.length === 0) {
+          // No local data — DB is source of truth
+          write(acctKey(key), data);
+        } else {
+          // Merge: start with DB data, override with local data (local wins)
+          const localIds = new Set(localData.map((x: any) => x.id));
+          const newFromDb = data.filter((x: any) => !localIds.has(x.id));
+          if (newFromDb.length > 0) {
+            const merged = [...localData, ...newFromDb];
+            write(acctKey(key), merged);
+          }
+          // If newFromDb.length === 0, local data is a superset of DB data —
+          // no write needed (local already has everything)
+        }
       } else {
         // DB returned empty (or null) — check if localStorage has data
         const localData = read<any[]>(acctKey(key), []);
@@ -1438,9 +1504,38 @@ export async function syncAllFromDb(): Promise<void> {
   // Fetch priority types immediately
   await Promise.all(priorityTypes.map(fetchOneType));
 
-  // Fetch deferred types after 2s delay (non-blocking, doesn't hold up login)
-  setTimeout(() => {
-    deferredTypes.map(t => fetchOneType(t).catch(() => {}));
+  // ============================================================
+  // DEFERRED SYNC: Fetch remaining types SEQUENTIALLY (not concurrent).
+  //
+  // ROOT CAUSE (commit f984aba regression):
+  //   Previously, all 11 deferred types fired concurrently via
+  //   `deferredTypes.map(t => fetchOneType(t))`. With connection_limit=5,
+  //   only 5 could connect at a time — the other 6 queued up. If a bulk
+  //   save's dbSave fired during this window, it had to compete with 11
+  //   queued requests, causing multi-second delays and perceived "freeze".
+  //
+  // FIX: Fetch deferred types ONE AT A TIME with a yield between each.
+  //   This keeps the connection pool at 1 concurrent request (not 11),
+  //   leaving plenty of headroom for bulk-save dbSave calls.
+  //
+  // DO NOT REMOVE — CRITICAL REGRESSION GUARD (see verify-bulk-processor.js)
+  // ============================================================
+  setTimeout(async () => {
+    for (const type of deferredTypes) {
+      // Re-check bulk-save guard before each type — if a bulk save started
+      // while we were fetching previous types, skip medicines/inventory
+      if (_bulkSaveInProgress && _bulkSaveAffectedTypes.has(type)) {
+        console.log(`[syncAllFromDb] ⏭️ Skipping deferred "${type}" — bulk save in progress`);
+        continue;
+      }
+      try {
+        await fetchOneType(type);
+      } catch {
+        // Non-fatal — continue to next type
+      }
+      // Yield to UI thread between types (allows repaint + user interactions)
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
   }, 2000);
 
   // ============================================================
@@ -2133,7 +2228,32 @@ export function getActiveSeller(): Seller | null {
 // account. If found, it treats the item as an UPDATE instead.
 // ALSO: No medicine is ever created with price=0 or stock=0 — items with
 // invalid data are rejected with an error, never silently written.
+// ============================================================
+// BULK-SAVE GUARD WRAPPER
+// Sets _bulkSaveInProgress = true before the save, and false after
+// (in a finally block — guarantees cleanup even on exception).
+// This prevents the deferred syncAllFromDb from overwriting freshly-saved
+// localStorage data during a bulk import.
+// DO NOT REMOVE — CRITICAL REGRESSION GUARD (see verify-bulk-processor.js)
+// ============================================================
 export async function bulkProcessMedicines(items: Array<{
+  medicine_name: string;
+  price: number;
+  stock_quantity: number;
+  expiry_date: string;
+  match_type: 'new' | 'update';
+  matched_medicine_id?: string;
+  units_per_pack?: number;
+}>): Promise<{ saved: number; updated: number; errors: string[]; savedIds: string[]; updatedIds: string[]; needsReviewIds: string[] }> {
+  _bulkSaveInProgress = true;
+  try {
+    return await _bulkProcessMedicinesImpl(items);
+  } finally {
+    _bulkSaveInProgress = false;
+  }
+}
+
+async function _bulkProcessMedicinesImpl(items: Array<{
   medicine_name: string;
   price: number;
   stock_quantity: number;
