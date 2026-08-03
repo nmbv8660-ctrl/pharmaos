@@ -172,16 +172,18 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
   // DB SYNC: Auto-retry on page focus + online event + sync-status-change
   useEffect(() => {
     const checkPending = () => setDbSyncPending(getDbPendingSyncCount());
-    const handleRetry = () => { retryPendingSyncs().then(checkPending); };
+    // PERF: Throttle focus retries — don't retry on EVERY tab focus, wait 30s
+    let lastRetryTime = 0;
+    const handleRetry = () => {
+      const now = Date.now();
+      if (now - lastRetryTime < 30000) return; // 30s throttle
+      lastRetryTime = now;
+      retryPendingSyncs().then(checkPending);
+    };
 
-    // Check on mount
     checkPending();
-
-    // Listen for sync status changes (dispatched by dbSave on failure)
     window.addEventListener('po-sync-status-change', checkPending);
-    // Retry on page focus (user returns to tab)
     window.addEventListener('focus', handleRetry);
-    // Retry when network restored
     window.addEventListener('online', handleRetry);
 
     return () => {
@@ -235,7 +237,9 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
       }));
     };
     updateTime();
-    const timer = setInterval(updateTime, 1000);
+    // PERF: Update clock every 60s instead of 1s — reduces re-renders by 60x.
+    // The time display only shows date + HH:MM, so 1-second precision is wasteful.
+    const timer = setInterval(updateTime, 60000);
 
     // Restore active seller/manager session — set role based on the seller's actual role
     const seller = getActiveSeller();
@@ -885,55 +889,13 @@ export function PharmaAppShell({ onLogout, initialRole, initialSellerName }: Pha
           {/* Dev account → green "Dev Access" (no expiry)                */}
           {/* ============================================================ */}
           {(() => {
-            const currentAcctId = getCurrentAccountId();
-            if (isDevAccount(currentAcctId)) {
-              return (
-                <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-                  Dev Access
-                </span>
-              );
-            }
-            // Trial — amber, clickable
-            if (trialDaysLeft !== null && trialDaysLeft > 0 && currentRole === 'owner') {
-              return (
-                <button
-                  onClick={() => setCurrentRoute('pricing')}
-                  className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-amber-500/20 transition-colors"
-                  title="Free trial chal raha hai — plan purchase karein"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  Free Trial: {trialDaysLeft}d left
-                </button>
-              );
-            }
-            // Active plan — green (uses AMC days which is synced with plan)
-            if (amcActive && trialDaysLeft === null) {
-              return (
-                <button
-                  onClick={() => setCurrentRoute('pricing')}
-                  className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-brand/20 transition-colors"
-                  title="Plan active hai — renewal ke liye click karein"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-                  Plan Active &bull; {amcDays}d left
-                </button>
-              );
-            }
-            // Expired — red, clickable
-            if (!amcActive && trialDaysLeft === null) {
-              return (
-                <button
-                  onClick={() => setCurrentRoute('pricing')}
-                  className="inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer hover:bg-red-500/20 transition-colors"
-                  title="License expire ho gaya — renew karein"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse" />
-                  License Expired
-                </button>
-              );
-            }
-            return null;
+            // TEMPORARY: All accounts are FREE — no trial/plan/expiry badges
+            return (
+              <span className="hidden sm:inline-flex items-center gap-1 bg-brand/10 text-brand border border-brand/20 px-2.5 py-1 rounded-lg text-[10px] font-bold">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+                Full Access
+              </span>
+            );
           })()}
 
           {/* Offline indicator — clickable to see which features are affected */}

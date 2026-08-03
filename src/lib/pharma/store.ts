@@ -1390,8 +1390,13 @@ export async function syncAllFromDb(): Promise<void> {
     stock_transfers: DATA_KEYS.STOCK_TRANSFERS,
   };
 
-  // Fetch all data types in parallel
-  const promises = types.map(async (type) => {
+  // PERF: Fetch PRIORITY types first (small, essential), then DEFERRED types
+  // after a 2s delay. This prevents 15 parallel API calls from overwhelming
+  // the Supabase connection pool (limit=5).
+  const priorityTypes = ['branches', 'sellers', 'customers', 'suppliers'];
+  const deferredTypes = types.filter(t => !priorityTypes.includes(t));
+
+  const fetchOneType = async (type: string) => {
     try {
       const data = await dbGet<any>(type);
       const key = dataKeyMap[type];
@@ -1428,8 +1433,15 @@ export async function syncAllFromDb(): Promise<void> {
     } catch {
       // Non-fatal — localStorage cache will be used
     }
-  });
-  await Promise.all(promises);
+  };
+
+  // Fetch priority types immediately
+  await Promise.all(priorityTypes.map(fetchOneType));
+
+  // Fetch deferred types after 2s delay (non-blocking, doesn't hold up login)
+  setTimeout(() => {
+    deferredTypes.map(t => fetchOneType(t).catch(() => {}));
+  }, 2000);
 
   // ============================================================
   // POST-SYNC MIGRATION: After DB sync (which may bring in null-branch_id
