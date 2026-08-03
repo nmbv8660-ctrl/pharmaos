@@ -427,7 +427,6 @@ export type AppRoute =
   | 'renew-plan'
   | 'customers'
   | 'customer-ledger'
-  | 'fbr-settings'
   | 'inventory-financing'
   | 'reorder-drafts'
   | 'substitute-admin'

@@ -66,7 +66,7 @@ export const ONLINE_ONLY_ROUTES: Set<string> = new Set([
   'interaction-checker', // Interaction Checker (Z.AI)
   'migration-wizard',    // Migration Wizard — AI column mapping (Z.AI)
   'payment-requests',    // Payment Requests — Railway backend
-  'fbr-settings',        // FBR Settings — FBR API
+         // FBR Settings — FBR API
   'inventory-financing', // Inventory Financing — external API
 ]);
 

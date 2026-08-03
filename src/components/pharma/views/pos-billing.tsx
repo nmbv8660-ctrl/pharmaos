@@ -33,6 +33,9 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'upi' | 'credit'>('cash');
   const [discountPercent, setDiscountPercent] = useState(0);
   const [discountBlocked, setDiscountBlocked] = useState(false);
+  // FLAT DISCOUNT: Fixed Rs. off the total bill (in addition to % discount)
+  const [flatDiscountRs, setFlatDiscountRs] = useState(0);
+  const [discountMode, setDiscountMode] = useState<'percent' | 'flat'>('percent');
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [showInvoice, setShowInvoice] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -196,7 +199,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     // use a shorter debounce (50ms) so the scanner's fast input is processed quickly.
     // Normal text search keeps the 300ms debounce for typing.
     const isBarcodeLike = /^\d{8,}$/.test(searchQuery.trim());
-    const timer = setTimeout(() => setDebouncedQuery(searchQuery), isBarcodeLike ? 50 : 300);
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), isBarcodeLike ? 50 : 150);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
@@ -483,8 +486,12 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
   const isManagerOrAbove = currentSellerRole === 'manager' || currentSellerRole === 'admin';
   const maxDiscount = isManagerOrAbove ? 100 : Math.max(0, Math.min(100, currentSellerDiscountLimit));
   const clampedDiscount = Math.min(discountPercent, maxDiscount);
-  const discountAmount = Math.round(subtotal * (clampedDiscount / 100));
-  const afterDiscount = subtotal - discountAmount;
+  const percentDiscountAmount = Math.round(subtotal * (clampedDiscount / 100));
+  const afterPercentDiscount = subtotal - percentDiscountAmount;
+  // Apply flat Rs. discount AFTER percent discount
+  const flatDiscountAmount = Math.min(flatDiscountRs, afterPercentDiscount);
+  const afterDiscount = afterPercentDiscount - flatDiscountAmount;
+  const totalDiscountAmount = percentDiscountAmount + flatDiscountAmount;
   const profile = getProfile();
   const taxAmount = Math.round(afterDiscount * (profile.tax_rate / 100));
   const total = afterDiscount + taxAmount;
@@ -592,7 +599,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
       items: cart,
       subtotal,
       tax_amount: taxAmount,
-      discount_amount: discountAmount,
+      discount_amount: totalDiscountAmount,
       total_amount: total,
       payment_method: paymentMethod,
       payment_status: salePaymentStatus,
@@ -622,6 +629,7 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
     setPatientName('');
     setPatientPhone('');
     setDiscountPercent(0);
+    setFlatDiscountRs(0);
     // Reset credit state
     setSelectedCustomerId('');
     setCreditAmountPaid(0);
@@ -897,36 +905,76 @@ export function POSBilling({ currentSellerName, currentSellerId, currentSellerDi
             {/* Discount */}
             {cart.length > 0 && (
               <>
-                <div className="flex items-center gap-2 mb-3">
-                  <label className="text-[10px] text-slate-400 font-mono uppercase">Discount %</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max={maxDiscount}
-                    className={`flex-1 bg-slate-950 border text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none ${discountBlocked ? 'border-red-500/50' : 'border-slate-800 focus:border-brand'}`}
-                    value={discountPercent}
-                    onChange={e => {
-                      const v = Math.max(0, Number(e.target.value));
-                      if (v > maxDiscount) {
-                        setDiscountBlocked(true);
-                        setToast(`⚠️ Discount locked at ${maxDiscount}% — aap se ziada discount nahi de sakte`);
-                        setTimeout(() => setToast(null), 4000);
-                        setDiscountPercent(maxDiscount);
-                      } else {
-                        setDiscountBlocked(false);
-                        setDiscountPercent(v);
-                      }
-                    }}
-                  />
-                  {!isManagerOrAbove && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap" title="Discount limit locked per seller">
-                      MAX {maxDiscount}%
-                    </span>
-                  )}
+                {/* DISCOUNT MODE TOGGLE: % or Flat Rs */}
+                <div className="flex gap-1 mb-2 p-0.5 bg-slate-950/60 rounded-lg border border-slate-800">
+                  <button
+                    onClick={() => setDiscountMode('percent')}
+                    className={`flex-1 py-1 rounded text-[10px] font-bold cursor-pointer transition-all ${discountMode === 'percent' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+                  >
+                    Discount %
+                  </button>
+                  <button
+                    onClick={() => setDiscountMode('flat')}
+                    className={`flex-1 py-1 rounded text-[10px] font-bold cursor-pointer transition-all ${discountMode === 'flat' ? 'bg-brand text-[#050a15]' : 'text-slate-400 hover:text-slate-200'}`}
+                  >
+                    Flat Rs Off
+                  </button>
                 </div>
-                {!isManagerOrAbove && (
-                  <div className="mb-3 text-[9px] text-amber-400/80 bg-amber-500/5 border border-amber-500/10 rounded px-2 py-1 flex items-center gap-1">
-                    <Lock className="h-2.5 w-2.5" /> Discount locked at {maxDiscount}% — kam de sakte hain, zyada nahi
+
+                {/* PERCENT DISCOUNT INPUT */}
+                {discountMode === 'percent' && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <label className="text-[10px] text-slate-400 font-mono uppercase">Discount %</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max={maxDiscount}
+                      className={`flex-1 bg-slate-950 border text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none ${discountBlocked ? 'border-red-500/50' : 'border-slate-800 focus:border-brand'}`}
+                      value={discountPercent}
+                      onChange={e => {
+                        const v = Math.max(0, Number(e.target.value));
+                        if (v > maxDiscount) {
+                          setDiscountBlocked(true);
+                          setToast(`⚠️ Discount locked at ${maxDiscount}% — aap se ziada discount nahi de sakte`);
+                          setTimeout(() => setToast(null), 4000);
+                          setDiscountPercent(maxDiscount);
+                        } else {
+                          setDiscountBlocked(false);
+                          setDiscountPercent(v);
+                        }
+                      }}
+                    />
+                    {!isManagerOrAbove && (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap" title="Discount limit locked per seller">
+                        MAX {maxDiscount}%
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* FLAT RS DISCOUNT INPUT */}
+                {discountMode === 'flat' && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <label className="text-[10px] text-slate-400 font-mono uppercase">Rs. Off</label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      className="flex-1 bg-slate-950 border border-slate-800 text-slate-100 px-2 py-1 rounded text-xs font-mono focus:outline-none focus:border-brand"
+                      value={flatDiscountRs || ''}
+                      onChange={e => setFlatDiscountRs(Math.max(0, Number(e.target.value)))}
+                    />
+                    <span className="text-[9px] text-slate-500">{profile.currency}</span>
+                  </div>
+                )}
+
+                {/* Show total discount when > 0 */}
+                {totalDiscountAmount > 0 && (
+                  <div className="mb-3 text-[10px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded px-2 py-1">
+                    Total Discount: {profile.currency} {totalDiscountAmount.toLocaleString()}
+                    {percentDiscountAmount > 0 && flatDiscountAmount > 0 && (
+                      <span className="text-slate-500 ml-1">({clampedDiscount}% + {profile.currency} {flatDiscountAmount})</span>
+                    )}
                   </div>
                 )}
 

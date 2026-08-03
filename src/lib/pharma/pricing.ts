@@ -308,6 +308,12 @@ export const LIFETIME_PLAN_PUBLIC_PRICE = 150000;
  * If false, UI should show "Upgrade to Pro" prompt.
  */
 export function hasFeatureAccess(feature: keyof PricingPlan['features']): boolean {
+  // TEMPORARY: All accounts get full access — no plan restrictions.
+  // Billing/payment system is temporarily disabled. All features are FREE.
+  // To re-enable: remove this early return and restore the plan checks below.
+  return true;
+
+  // eslint-disable-next-line no-unreachable
   // Dev account — unlimited access to everything
   if (isDevAccount(getCurrentAccountId())) return true;
 
@@ -563,6 +569,10 @@ export function isLicenseExpiringSoon(): boolean {
 }
 
 export function isTrialExpired(): boolean {
+  // TEMPORARY: All accounts are FREE — no trial expiry
+  return false;
+
+  // eslint-disable-next-line no-unreachable
   // INTERNAL DEV ACCOUNT BYPASS — unlimited free access, no trial/license checks
   if (isDevAccount(getCurrentAccountId())) return false;
   // LIFETIME account — never expires, never read-only
@@ -598,6 +608,10 @@ export function isTrialExpired(): boolean {
 }
 
 export function isReadOnly(): boolean {
+  // TEMPORARY: All accounts are FREE — never read-only
+  return false;
+
+  // eslint-disable-next-line no-unreachable
   // INTERNAL DEV ACCOUNT BYPASS — never read-only
   if (isDevAccount(getCurrentAccountId())) return false;
 

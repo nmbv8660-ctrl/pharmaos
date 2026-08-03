@@ -34,9 +34,9 @@
 const CHECKPOINT_PREFIX = 'po_agent_checkpoint_';
 const CACHE_PREFIX = 'po_agent_cache_v6_'; // v6: bumped to invalidate v5 caches that may contain raw JSON {"success":true,"result":"..."} from the old backend fallback. v6 guarantees only clean text is cached.
 const AUTO_SAVE_INTERVAL_MS = 5000;
-const MAX_RETRIES = 3;
-const INITIAL_BACKOFF_MS = 1000;
-const HARD_TIMEOUT_MS = 12000; // 12s — VERCEL FREE TIER (was 20s)
+const MAX_RETRIES = 1; // Reduced from 3 — faster failure, less waiting
+const INITIAL_BACKOFF_MS = 500; // Reduced from 1000ms
+const HARD_TIMEOUT_MS = 15000; // 15s — enough for AI response, not too long
 
 /**
  * JSON SAFEGUARD — extracts clean text from any accidental JSON response.
